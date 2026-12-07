@@ -1,7 +1,7 @@
-title: Linux Container Escape via Nsenter, Host Mount, Debugfs, Cgroup, or LXD
+title: Linux Container Escape via Nsenter, Host Mount, Chroot, Debugfs, or Cgroup
 id: d5e3aee3-386c-4153-8f10-eafaaca38aff
 status: experimental
-description: Detects Linux container escape techniques including nsenter targeting host PID 1 namespaces, mounting host block devices with chroot, debugfs disk access, cgroup release_agent or core_pattern abuse, and LXD privileged root-filesystem mounts.
+description: Detects Linux container escape techniques modeled as realistic separate execve calls—nsenter targeting PID 1 (including combined/attached short flags), mounting host block devices to temp/mnt dirs, chrooting into mounted host trees, debugfs disk access, cgroup release_agent/core_pattern abuse, and LXD privileged root mounts.
 references:
     - https://github.com/elastic/detection-rules
     - https://github.com/falcosecurity/rules
@@ -18,8 +18,8 @@ detection:
     selection_nsenter_pid1:
         Image|endswith: '/nsenter'
         CommandLine|contains:
-            - '-t 1 '
-            - '-t1 '
+            - '-t 1'
+            - '-t1'
             - '--target 1'
             - '--target=1'
             - '/proc/1/ns/'
@@ -33,8 +33,31 @@ detection:
             - ' --uts'
             - ' -n'
             - ' --net'
+            - ' -i'
+            - ' --ipc'
             - ' -a'
             - ' --all'
+    selection_mount_host_dev:
+        Image|endswith: '/mount'
+        CommandLine|contains:
+            - '/dev/sd'
+            - '/dev/vd'
+            - '/dev/nvme'
+            - '/dev/xvd'
+            - '/dev/dm-'
+    selection_mount_escape_target:
+        CommandLine|contains:
+            - ' /mnt'
+            - ' /tmp/'
+            - ' /dev/shm/'
+            - ' /host'
+    selection_chroot_host:
+        Image|endswith: '/chroot'
+        CommandLine|contains:
+            - '/mnt'
+            - '/host'
+            - '/tmp/'
+            - '/proc/1/root'
     selection_debugfs_disk:
         Image|endswith: '/debugfs'
         CommandLine|contains:
@@ -48,14 +71,6 @@ detection:
             - 'release_agent'
             - '/proc/sys/kernel/core_pattern'
             - 'notify_on_release'
-    selection_mount_host_chroot:
-        CommandLine|contains:
-            - 'mount /dev/sd'
-            - 'mount /dev/vd'
-            - 'mount /dev/nvme'
-            - 'mount /dev/xvd'
-        CommandLine|contains|all:
-            - 'chroot'
     selection_lxd_priv_escape:
         Image|endswith:
             - '/lxc'
@@ -68,7 +83,9 @@ detection:
             - '/systemd'
             - '/kubelet'
             - '/containerd'
-    condition: ((selection_nsenter_pid1 and selection_nsenter_ns_flags) or selection_debugfs_disk or selection_cgroup_core_escape or selection_mount_host_chroot or selection_lxd_priv_escape) and not filter_main_systemd_maint
+            - '/cloud-init'
+            - '/udevadm'
+    condition: ((selection_nsenter_pid1 and selection_nsenter_ns_flags) or (selection_mount_host_dev and selection_mount_escape_target) or selection_chroot_host or selection_debugfs_disk or selection_cgroup_core_escape or selection_lxd_priv_escape) and not filter_main_systemd_maint
 falsepositives:
-    - Authorized Kubernetes node debugging pods or host-level administrative troubleshooting using nsenter -t 1
+    - Authorized Kubernetes node debugging pods or host recovery tasks manually mounting disks under /mnt and running chroot
 level: critical

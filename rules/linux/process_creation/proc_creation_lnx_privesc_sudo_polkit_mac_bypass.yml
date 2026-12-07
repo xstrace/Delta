@@ -19,6 +19,7 @@ detection:
         Image|endswith: '/sudo'
         CommandLine|contains:
             - ' -R '
+            - ' -R/'
             - '--chroot'
     selection_sudo_cve_uid:
         Image|endswith: '/sudo'
@@ -26,6 +27,14 @@ detection:
             - '-u#-1'
             - '-u#4294967295'
             - '--user=#-1'
+    selection_env_hijack_wrapper:
+        Image|endswith:
+            - '/sudo'
+            - '/env'
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
     selection_env_hijack_key:
         CommandLine|contains:
             - 'LD_PRELOAD='
@@ -78,7 +87,7 @@ detection:
             - '/systemd'
             - '/sshd'
         User: 'root'
-    condition: selection_sudo_cve_chroot or selection_sudo_cve_uid or (selection_env_hijack_key and selection_env_hijack_path) or (selection_pkexec_img and ((selection_service_parent and not filter_main_legit_sudo_root) or selection_pkexec_susp_cmd)) or selection_aa_exec or selection_doas_service
+    condition: selection_sudo_cve_chroot or selection_sudo_cve_uid or (selection_env_hijack_wrapper and selection_env_hijack_key and selection_env_hijack_path) or (selection_pkexec_img and ((selection_service_parent and not filter_main_legit_sudo_root) or selection_pkexec_susp_cmd)) or selection_aa_exec or selection_doas_service
 falsepositives:
     - Developers testing local shared libraries or Python packages located under /tmp via LD_LIBRARY_PATH or PYTHONPATH
     - Legitimate administrative troubleshooting invoking aa-exec -p unconfined

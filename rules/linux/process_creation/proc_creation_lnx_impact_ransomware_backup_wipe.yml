@@ -18,6 +18,11 @@ detection:
         CommandLine|contains:
             - ' -rf '
             - ' -fr '
+            - ' -Rf '
+            - ' -fR '
+            - ' -r -f '
+            - ' -f -r '
+            - '--recursive'
         CommandLine|contains|all:
             - 'backup'
     selection_volume_destroy:

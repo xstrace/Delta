@@ -18,12 +18,19 @@ detection:
         Image|endswith: '/curl'
         CommandLine|contains:
             - ' -T '
+            - ' -T/'
+            - ' -T.'
             - '--upload-file'
             - ' -F '
-            - '--form '
+            - " -F'"
+            - ' -F"'
+            - '--form'
             - '--data-binary @'
+            - '--data-binary@'
             - ' -d @'
+            - ' -d@'
             - '--data @'
+            - '--data@'
     selection_wget_upload:
         Image|endswith: '/wget'
         CommandLine|contains:

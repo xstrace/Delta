@@ -22,7 +22,7 @@ detection:
             - '/python3'
     selection_python_socket:
         CommandLine|contains|all:
-            - ' -c '
+            - ' -c'
             - 'socket'
     selection_python_shell:
         CommandLine|contains:
@@ -64,7 +64,7 @@ detection:
     selection_ruby_socket:
         CommandLine|contains|all:
             - 'TCPSocket'
-            - ' -e '
+            - ' -e'
     selection_ruby_shell:
         CommandLine|contains:
             - 'exec'

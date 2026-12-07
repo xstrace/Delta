@@ -1,10 +1,10 @@
-title: DNS Query to Public Tunneling or Reverse Proxy Services
+title: DNS Query to Public Tunneling, Reverse Proxy, or DevTunnel Services
 id: 01b1e5bf-7fa9-4da1-ba3c-c4fa62b90550
 status: experimental
-description: Detects DNS queries to public reverse-tunneling and port-forwarding services (ngrok, Cloudflare quick tunnels, serveo, cpolar, natapp, pinggy, bore) frequently abused to bypass egress firewalls regardless of binary renaming.
+description: Detects DNS queries to public reverse-tunneling, port-forwarding, and developer-tunnel services compiled from Maltrail, SigmaHQ, and domestic FRP catalogs (ngrok family, Cloudflare tunnels, Microsoft DevTunnels/VSCode tunnels, serveo, pinggy, bore, tunnelmole, cpolar, natapp, sakurafrp, openfrp, oray).
 references:
     - https://github.com/SigmaHQ/sigma
-    - https://attack.mitre.org/software/
+    - https://github.com/stamparm/maltrail
 author: XStrace
 date: 2026-12-07
 tags:
@@ -12,27 +12,74 @@ tags:
 logsource:
     category: dns
 detection:
-    selection_tunnel_domains:
+    selection_ngrok_cloudflare_ms:
         query|endswith:
             - '.ngrok.io'
             - '.ngrok-free.app'
+            - '.ngrok-free.dev'
             - '.ngrok.app'
+            - '.ngrok.dev'
+            - '.ngrok.pro'
+            - '.ngrok.pizza'
+            - '.ngrok.cc'
             - '.trycloudflare.com'
+            - '.v2.argotunnel.com'
             - '.argotunnel.com'
+            - '.devtunnels.ms'
+            - '.tunnels.api.visualstudio.com'
+    selection_public_tunnels_intl:
+        query|endswith:
             - '.serveo.net'
+            - '.serveousercontent.com'
             - '.localtunnel.me'
             - '.loca.lt'
             - '.localhost.run'
-            - '.natappfree.cc'
-            - '.natapp1.cc'
-            - '.cpolar.cn'
-            - '.cpolar.top'
+            - '.lhr.life'
             - '.pinggy.link'
             - '.pinggy.io'
             - '.bore.pub'
             - '.pagekite.me'
             - '.playit.gg'
-    condition: selection_tunnel_domains
+            - '.portmap.io'
+            - '.portmap.host'
+            - '.tunnelmole.net'
+            - '.tunnelmole.com'
+            - '.portbuddy.dev'
+            - '.zrok.io'
+            - '.expose.sh'
+            - '.sharedwithexpose.com'
+            - '.loophole.site'
+            - '.telebit.cloud'
+            - '.tunnel4.com'
+            - '.xtunnel.ru'
+            - '.gsocket.io'
+    selection_domestic_frp_tunnels:
+        query|endswith:
+            - '.natfrp.cloud'
+            - '.natfrp.org'
+            - '.sakurafrp.com'
+            - '.natappfree.cc'
+            - '.natapp1.cc'
+            - '.natapp.cn'
+            - '.cpolar.cn'
+            - '.cpolar.top'
+            - '.cpolar.io'
+            - '.free.idcfengye.com'
+            - '.openfrp.net'
+            - '.chmlfrp.cn'
+            - '.oray.net'
+            - '.eicp.net'
+            - '.oicp.net'
+            - '.vicp.net'
+            - '.gicp.net'
+            - '.imwork.net'
+    selection_tunnel_apex:
+        query:
+            - 'trycloudflare.com'
+            - 'bore.pub'
+            - 'serveo.net'
+            - 'localhost.run'
+    condition: selection_ngrok_cloudflare_ms or selection_public_tunnels_intl or selection_domestic_frp_tunnels or selection_tunnel_apex
 falsepositives:
-    - Developers exposing local staging services via ngrok or Cloudflare quick tunnels on non-production hosts
+    - Developers exposing local staging services via ngrok, Cloudflare quick tunnels, or VS Code DevTunnels on non-production workstations
 level: high

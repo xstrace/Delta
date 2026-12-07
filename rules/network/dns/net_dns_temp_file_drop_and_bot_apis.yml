@@ -1,10 +1,11 @@
 title: DNS Query to Public Temporary File Drop, Paste, or Bot API Services
 id: 4a45a485-add5-4989-b2d9-e802e0539556
 status: experimental
-description: Detects DNS queries from servers to public temporary file-hosting, anonymous paste sites, and messaging bot APIs frequently abused for payload staging, exfiltration, and lightweight C2.
+description: Detects DNS queries from servers to public temporary file-drop services, anonymous paste platforms, and bot APIs frequently abused for Linux payload staging, exfiltration, and lightweight C2.
 references:
     - https://github.com/SigmaHQ/sigma
     - https://github.com/elastic/detection-rules
+    - https://github.com/baidu/openrasp
 author: XStrace
 date: 2026-12-07
 tags:
@@ -20,21 +21,44 @@ detection:
             - '0x0.st'
             - 'bashupload.com'
             - 'temp.sh'
+            - 'tmpfiles.org'
+            - 'keep.sh'
+            - 'oshi.at'
+            - 'uguu.se'
+            - 'catbox.moe'
+            - 'litterbox.catbox.moe'
+            - 'gofile.io'
+            - 'pixeldrain.com'
+            - 'ufile.io'
+            - 'mega.nz'
+            - 'anonfiles.com'
+            - 'bayfiles.com'
             - 'pastebin.com'
             - 'paste.ee'
             - 'hastebin.com'
+            - 'dpaste.org'
+            - 'dpaste.com'
+            - 'rentry.co'
+            - 'rentry.org'
             - 'ix.io'
             - 'sprunge.us'
-            - 'gofile.io'
-            - 'catbox.moe'
+            - 'clbin.com'
+            - 'termbin.com'
+            - 'paste.rs'
+            - 'privatebin.net'
             - 'api.telegram.org'
     selection_drop_sub:
         query|endswith:
             - '.transfer.sh'
             - '.file.io'
+            - '.tmpfiles.org'
             - '.gofile.io'
             - '.catbox.moe'
+            - '.pixeldrain.com'
+            - '.ufile.io'
+            - '.mega.nz'
             - '.paste.ee'
+            - '.pastebin.com'
     condition: selection_drop_exact or selection_drop_sub
 falsepositives:
     - Authorized alerting or ChatOps servers legitimately querying api.telegram.org

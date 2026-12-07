@@ -25,6 +25,8 @@ detection:
             - '.xip.io'
             - '.xip.name'
             - '.vcap.me'
+            - '.traefik.me'
+            - '.backname.io'
             - '.localtest.me'
             - '.lvh.me'
     selection_webhook_inspectors_sub:

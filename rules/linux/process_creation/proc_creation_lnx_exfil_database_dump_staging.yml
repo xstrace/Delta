@@ -1,7 +1,7 @@
 title: Linux Database Dump Staged to Temporary or Web-Accessible Directory
 id: c69bc387-4077-4afb-b95c-977ee9ef7470
 status: experimental
-description: Detects database dump utilities (mysqldump, pg_dump, mongodump, redis-cli --rdb, sqlite3 .dump) staging snapshots into volatile temp paths or web-accessible directories for exfiltration.
+description: Detects database dump utilities staging snapshots into volatile temp paths or web-accessible directories across both real execve morphologies—direct dump-binary CLI output flags (-r/--result-file/-f/-o/--rdb) and shell-wrapped redirection (sh -c "mysqldump ... > /tmp/...").
 references:
     - https://github.com/elastic/detection-rules
     - https://book.hacktricks.wiki/
@@ -22,13 +22,42 @@ detection:
             - '/pg_dumpall'
             - '/mongodump'
             - '/mongoexport'
+    selection_db_output_flag:
+        CommandLine|contains:
+            - ' -r '
+            - ' -r/'
+            - '--result-file'
+            - ' -f '
+            - ' -f/'
+            - '--file'
+            - ' -o '
+            - ' -o/'
+            - '--out'
     selection_redis_sqlite_dump:
         Image|endswith:
             - '/redis-cli'
             - '/sqlite3'
         CommandLine|contains:
             - '--rdb'
-            - '.dump'
+            - '.output'
+            - '.backup'
+    selection_shell_wrapper:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+        CommandLine|contains:
+            - 'mysqldump'
+            - 'mariadb-dump'
+            - 'pg_dump'
+            - 'mongodump'
+            - 'mongoexport'
+            - 'sqlite3'
+        CommandLine|contains|all:
+            - '>'
     selection_susp_dest:
         CommandLine|contains:
             - '/tmp/'
@@ -47,7 +76,7 @@ detection:
             - 'backup'
             - 'postgres'
             - 'mysql'
-    condition: (selection_db_dump_img or selection_redis_sqlite_dump) and selection_susp_dest and not filter_main_backup_cron
+    condition: (((selection_db_dump_img and selection_db_output_flag) or selection_redis_sqlite_dump or selection_shell_wrapper) and selection_susp_dest) and not filter_main_backup_cron
 falsepositives:
     - Manual database migrations or ad-hoc troubleshooting dumps written temporarily into /tmp by DBAs
 level: high

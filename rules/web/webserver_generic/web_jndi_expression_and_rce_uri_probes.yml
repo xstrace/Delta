@@ -20,7 +20,15 @@ detection:
             - '${jndi:rmi://'
             - '${jndi:dns://'
             - '${jndi:iiop://'
+            - '${${lower:j}'
+            - '${${upper:j}'
+            - '${${::-j}'
+            - '${${env:'
             - '%24%7bjndi:'
+            - '%24%7Bjndi:'
+            - 'jndi%3aldap'
+            - 'jndi%3armi'
+            - 'jndi%3adns'
     selection_java_expr_rce:
         cs-uri|contains:
             - 'Runtime.getRuntime'
