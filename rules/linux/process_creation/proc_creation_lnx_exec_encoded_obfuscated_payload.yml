@@ -1,7 +1,7 @@
 title: Encoded or Obfuscated Shell and Interpreter Payload Execution
 id: 6c38b499-30d8-4160-9554-91782b381073
 status: experimental
-description: Detects parent-agnostic Linux command obfuscation patterns commonly used in RCE payloads, including Base64/hex decode piped to shells, inline interpreter decode-and-execute chains, $IFS space substitution, and rev-to-shell pipelines.
+description: Detects parent-agnostic Linux command obfuscation patterns commonly used in RCE payloads, including Base64/hex decode piped to shells, inline interpreter decode-and-execute chains, $IFS space substitution, and rev-to-shell pipelines, using pure string matching without regex.
 references:
     - https://github.com/SigmaHQ/sigma
     - https://github.com/elastic/detection-rules
@@ -24,7 +24,27 @@ detection:
             - 'openssl enc -d'
             - 'openssl base64 -d'
     selection_pipe_to_shell:
-        CommandLine|re: '\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b|\|\s*eval\b'
+        CommandLine|contains:
+            - '| sh'
+            - '|sh'
+            - '| bash'
+            - '|bash'
+            - '| dash'
+            - '|dash'
+            - '| zsh'
+            - '|zsh'
+            - '| ksh'
+            - '|ksh'
+            - '| ash'
+            - '|ash'
+            - '| /bin/sh'
+            - '|/bin/sh'
+            - '| /bin/bash'
+            - '|/bin/bash'
+            - '| /usr/bin/sh'
+            - '| /usr/bin/bash'
+            - '| eval'
+            - '|eval'
     selection_child_interpreters:
         Image|endswith:
             - '/python'
@@ -72,13 +92,30 @@ detection:
             - '/tmp/'
             - '/dev/tcp'
             - 'nc '
-    selection_rev_pipe:
-        CommandLine|re: '\brev\b[^|]*\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b'
+    selection_rev_cmd:
+        CommandLine|contains:
+            - '| rev '
+            - '|rev '
+            - '| rev|'
+            - '|rev|'
+            - 'rev <<<'
     filter_main_cloud_init:
         ParentImage|endswith:
             - '/cloud-init'
             - '/waagent'
-    condition: ((selection_decode_cmd and selection_pipe_to_shell) or (selection_child_interpreters and selection_inline_flags and selection_interp_decode and selection_interp_exec) or (selection_ifs_marker and selection_ifs_susp_cmd) or selection_rev_pipe) and not filter_main_cloud_init
+    filter_main_checksum_pipe:
+        CommandLine|contains:
+            - '| sha1sum'
+            - '| sha256sum'
+            - '| sha512sum'
+            - '| shasum'
+            - '| shuf'
+            - '|sha1sum'
+            - '|sha256sum'
+            - '|sha512sum'
+            - '|shasum'
+            - '|shuf'
+    condition: (((selection_decode_cmd or selection_rev_cmd) and selection_pipe_to_shell and not filter_main_checksum_pipe) or (selection_child_interpreters and selection_inline_flags and selection_interp_decode and selection_interp_exec) or (selection_ifs_marker and selection_ifs_susp_cmd)) and not filter_main_cloud_init
 falsepositives:
     - Provisioning or configuration management tools (e.g., cloud-init, Ansible, Kubernetes startup scripts) decoding base64 bootstrap scripts
 level: high

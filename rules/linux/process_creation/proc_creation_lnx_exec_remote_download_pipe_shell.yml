@@ -1,7 +1,7 @@
 title: Remote HTTP Download Piped Directly Into Shell or Interpreter
 id: fd95282d-b016-4fd9-a4d2-b8faf003ca13
 status: experimental
-description: Detects Linux command lines fetching remote HTTP or HTTPS payloads via curl, wget, fetch, lwp-download, or busybox and piping them directly into a shell or scripting interpreter, a primary staged RCE delivery pattern.
+description: Detects Linux command lines fetching remote HTTP or HTTPS payloads via curl, wget, fetch, lwp-download, or busybox and piping them directly into a shell or scripting interpreter, using fast string matching without regex.
 references:
     - https://github.com/SigmaHQ/sigma
     - https://github.com/elastic/detection-rules
@@ -28,12 +28,53 @@ detection:
             - 'http://'
             - 'https://'
     selection_pipe_shell:
-        CommandLine|re: '\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b|\|\s*(/[\w/.-]+/)?(python[23]?|perl|ruby|php|lua)\b'
+        CommandLine|contains:
+            - '| sh'
+            - '|sh'
+            - '| bash'
+            - '|bash'
+            - '| dash'
+            - '|dash'
+            - '| zsh'
+            - '|zsh'
+            - '| ksh'
+            - '|ksh'
+            - '| ash'
+            - '|ash'
+            - '| /bin/sh'
+            - '|/bin/sh'
+            - '| /bin/bash'
+            - '|/bin/bash'
+            - '| /usr/bin/sh'
+            - '| /usr/bin/bash'
+            - '| python'
+            - '|python'
+            - '| /usr/bin/python'
+            - '| perl'
+            - '|perl'
+            - '| ruby'
+            - '|ruby'
+            - '| php'
+            - '|php'
+            - '| lua'
+            - '|lua'
     filter_main_local_loopback:
         CommandLine|contains:
             - 'http://127.0.0.1'
             - 'http://localhost'
-    condition: selection_fetch and selection_url and selection_pipe_shell and not filter_main_local_loopback
+    filter_main_checksum_pipe:
+        CommandLine|contains:
+            - '| sha1sum'
+            - '| sha256sum'
+            - '| sha512sum'
+            - '| shasum'
+            - '| shuf'
+            - '|sha1sum'
+            - '|sha256sum'
+            - '|sha512sum'
+            - '|shasum'
+            - '|shuf'
+    condition: selection_fetch and selection_url and selection_pipe_shell and not filter_main_local_loopback and not filter_main_checksum_pipe
 falsepositives:
     - Developer workstations or CI/CD runners intentionally piping official software installer URLs into sh/bash
 level: high

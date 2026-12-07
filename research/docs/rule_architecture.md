@@ -11,6 +11,8 @@ To stay 100% compatible with standard Linux `auditd`, eBPF, and Sysmon for Linux
 - `CommandLine` (process command line / `argv`)
 - `User` (username / UID)
 
+**Allowed Modifiers (No Regex)**: For detection-engine performance, only fast string matchers (`exact`, `contains`, `contains|all`, `startswith`, `endswith`) are permitted. `|re` regex modifiers are explicitly forbidden and rejected by `scripts/validate_rules.py`.
+
 ## 2. Two-Layer Separation of Concerns
 
 | Layer | Responsibility | Design Principle |
