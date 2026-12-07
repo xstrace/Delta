@@ -1,0 +1,40 @@
+title: DNS Query to OAST, Blind RCE, or SSRF Callback Domains
+id: 2ae231ca-6de6-4835-810c-a85f588ebc03
+status: experimental
+description: Detects DNS lookups to public out-of-band application security testing (OAST) and callback domains commonly triggered during blind RCE, SSRF, and injection exploitation.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/projectdiscovery/interactsh
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.command-and-control
+logsource:
+    category: dns
+detection:
+    selection_oast_domains:
+        query|endswith:
+            - '.dnslog.cn'
+            - '.ceye.io'
+            - '.interact.sh'
+            - '.oast.pro'
+            - '.oast.live'
+            - '.oast.site'
+            - '.oast.online'
+            - '.oast.fun'
+            - '.oast.me'
+            - '.oastify.com'
+            - '.burpcollaborator.net'
+            - '.canarytokens.com'
+            - '.requestbin.net'
+            - '.webhook.site'
+            - '.pipedream.net'
+            - '.eyes.sh'
+            - '.requestrepo.com'
+            - '.dig.pm'
+            - '.bxss.me'
+    condition: selection_oast_domains
+falsepositives:
+    - Authorized penetration testing or vulnerability scanning targeting internal servers
+level: high

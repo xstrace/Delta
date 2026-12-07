@@ -1,0 +1,66 @@
+title: Linux SSH Authorized Keys or SSHD Configuration Persistence
+id: 43dd5284-82ed-40ed-9788-f2486d28c615
+status: experimental
+description: Detects Linux SSH persistence via CLI writes to authorized_keys, tampering with /etc/ssh/sshd_config authentication settings, or generating SSH keys under temporary directories or non-login service accounts.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.persistence
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_auth_keys_write:
+        CommandLine|contains:
+            - 'authorized_keys'
+        CommandLine|contains|all:
+            - 'ssh-'
+    selection_auth_keys_redir:
+        CommandLine|contains:
+            - '>> ~/.ssh/authorized_keys'
+            - '>> /root/.ssh/authorized_keys'
+            - 'authorized_keys'
+        Image|endswith:
+            - '/tee'
+            - '/sed'
+            - '/awk'
+            - '/sh'
+            - '/bash'
+    selection_sshd_config_mod:
+        CommandLine|contains: '/etc/ssh/sshd_config'
+        CommandLine|contains|all:
+            - 'PermitRootLogin'
+    selection_sshd_config_opts:
+        CommandLine|contains: '/etc/ssh/sshd_config'
+        Image|endswith:
+            - '/sed'
+            - '/tee'
+            - '/awk'
+    selection_keygen_susp:
+        Image|endswith: '/ssh-keygen'
+        CommandLine|contains:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+    filter_main_provisioning:
+        ParentImage|endswith:
+            - '/cloud-init'
+            - '/ansible'
+            - '/waagent'
+            - '/ssh-copy-id'
+    filter_main_read_only:
+        Image|endswith:
+            - '/cat'
+            - '/grep'
+            - '/less'
+            - '/head'
+            - '/tail'
+            - '/stat'
+    condition: (selection_auth_keys_write or selection_auth_keys_redir or selection_sshd_config_mod or selection_sshd_config_opts or selection_keygen_susp) and not filter_main_provisioning and not filter_main_read_only
+falsepositives:
+    - Administrators manually appending SSH public keys or editing sshd_config during server onboarding
+level: high

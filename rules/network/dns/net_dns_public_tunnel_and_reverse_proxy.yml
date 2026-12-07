@@ -1,0 +1,38 @@
+title: DNS Query to Public Tunneling or Reverse Proxy Services
+id: 01b1e5bf-7fa9-4da1-ba3c-c4fa62b90550
+status: experimental
+description: Detects DNS queries to public reverse-tunneling and port-forwarding services (ngrok, Cloudflare quick tunnels, serveo, cpolar, natapp, pinggy, bore) frequently abused to bypass egress firewalls regardless of binary renaming.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://attack.mitre.org/software/
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.command-and-control
+logsource:
+    category: dns
+detection:
+    selection_tunnel_domains:
+        query|endswith:
+            - '.ngrok.io'
+            - '.ngrok-free.app'
+            - '.ngrok.app'
+            - '.trycloudflare.com'
+            - '.argotunnel.com'
+            - '.serveo.net'
+            - '.localtunnel.me'
+            - '.loca.lt'
+            - '.localhost.run'
+            - '.natappfree.cc'
+            - '.natapp1.cc'
+            - '.cpolar.cn'
+            - '.cpolar.top'
+            - '.pinggy.link'
+            - '.pinggy.io'
+            - '.bore.pub'
+            - '.pagekite.me'
+            - '.playit.gg'
+    condition: selection_tunnel_domains
+falsepositives:
+    - Developers exposing local staging services via ngrok or Cloudflare quick tunnels on non-production hosts
+level: high

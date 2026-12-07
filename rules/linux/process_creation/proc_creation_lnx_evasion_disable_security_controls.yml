@@ -1,0 +1,75 @@
+title: Disabling Linux Auditd, SELinux, Firewall, or Security Monitoring Agents
+id: abb3df55-4cec-480c-8e34-f1c2c4a8c15b
+status: experimental
+description: Detects attempts to impair Linux host defenses by stopping or flushing auditd, disabling SELinux, flushing iptables/ufw/firewalld rules, or stopping/uninstalling EDR and cloud security agents.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.defense-evasion
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_auditd_impair:
+        CommandLine|contains:
+            - 'auditctl -D'
+            - 'auditctl -e 0'
+            - 'stop auditd'
+            - 'disable auditd'
+    selection_selinux_disable:
+        Image|endswith: '/setenforce'
+        CommandLine|contains:
+            - ' 0'
+            - 'Permissive'
+            - 'permissive'
+    selection_firewall_disable:
+        CommandLine|contains:
+            - 'iptables -F'
+            - 'iptables --flush'
+            - 'iptables -X'
+            - 'ip6tables -F'
+            - 'ufw disable'
+            - 'stop firewalld'
+            - 'disable firewalld'
+            - 'nft flush ruleset'
+    selection_agent_stop_cmd:
+        CommandLine|contains:
+            - 'stop '
+            - 'disable '
+            - 'kill '
+            - 'pkill '
+            - 'killall '
+            - 'uninstall'
+            - 'remove '
+            - 'purge '
+    selection_security_agents:
+        CommandLine|contains:
+            - 'falco'
+            - 'osqueryd'
+            - 'wazuh-agent'
+            - 'auditbeat'
+            - 'falcon-sensor'
+            - 'sentinelagent'
+            - 'mdatp'
+            - 'aegis'
+            - 'AliYunDun'
+            - 'YDService'
+            - 'yunjing'
+            - 'barad_agent'
+            - 'sysmon'
+    filter_main_pkg_upgrade:
+        ParentImage|endswith:
+            - '/dpkg'
+            - '/apt'
+            - '/apt-get'
+            - '/rpm'
+            - '/yum'
+            - '/dnf'
+    condition: (selection_auditd_impair or selection_selinux_disable or selection_firewall_disable or (selection_agent_stop_cmd and selection_security_agents)) and not filter_main_pkg_upgrade
+falsepositives:
+    - Authorized administrative firewall reconfiguration or security agent maintenance windows
+level: critical

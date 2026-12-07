@@ -1,0 +1,53 @@
+title: Linux Database Dump Staged to Temporary or Web-Accessible Directory
+id: c69bc387-4077-4afb-b95c-977ee9ef7470
+status: experimental
+description: Detects database dump utilities (mysqldump, pg_dump, mongodump, redis-cli --rdb, sqlite3 .dump) staging snapshots into volatile temp paths or web-accessible directories for exfiltration.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://book.hacktricks.wiki/
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.collection
+    - attack.exfiltration
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_db_dump_img:
+        Image|endswith:
+            - '/mysqldump'
+            - '/mariadb-dump'
+            - '/pg_dump'
+            - '/pg_dumpall'
+            - '/mongodump'
+            - '/mongoexport'
+    selection_redis_sqlite_dump:
+        Image|endswith:
+            - '/redis-cli'
+            - '/sqlite3'
+        CommandLine|contains:
+            - '--rdb'
+            - '.dump'
+    selection_susp_dest:
+        CommandLine|contains:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+            - '/var/www/'
+            - '/srv/www/'
+            - '/usr/share/nginx/'
+            - '/opt/tomcat/'
+            - '/public_html/'
+    filter_main_backup_cron:
+        ParentImage|endswith:
+            - '/cron'
+            - '/crond'
+        User:
+            - 'backup'
+            - 'postgres'
+            - 'mysql'
+    condition: (selection_db_dump_img or selection_redis_sqlite_dump) and selection_susp_dest and not filter_main_backup_cron
+falsepositives:
+    - Manual database migrations or ad-hoc troubleshooting dumps written temporarily into /tmp by DBAs
+level: high

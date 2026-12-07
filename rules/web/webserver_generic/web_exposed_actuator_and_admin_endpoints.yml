@@ -1,0 +1,41 @@
+title: External Access to High-Risk Actuator, Management, or Debug Endpoints
+id: 49155950-d454-4c78-aea9-5ed02cb7eda7
+status: experimental
+description: Detects external (non-RFC1918) HTTP requests targeting high-risk Java/middleware management and debugging endpoints (Spring Boot Actuator, Druid, WebLogic Console, JBoss JMX, Tomcat Manager, Nacos auth) commonly exploited for credential theft and RCE.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.credential-access
+logsource:
+    category: webserver
+detection:
+    selection_high_risk_uris:
+        cs-uri|contains:
+            - '/actuator/heapdump'
+            - '/actuator/env'
+            - '/actuator/jolokia'
+            - '/actuator/gateway/routes'
+            - '/actuator/mappings'
+            - '/druid/index.html'
+            - '/druid/websession.json'
+            - '/invoker/JMXInvokerServlet'
+            - '/invoker/EJBInvokerServlet'
+            - '/console/css/%252e%252e'
+            - '/manager/text/deploy'
+            - '/nacos/v1/auth/users'
+            - '/solr/admin/cores'
+            - '/geoserver/web/'
+    filter_main_internal_client:
+        c-ip|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '127.0.0.0/8'
+    condition: selection_high_risk_uris and not filter_main_internal_client
+falsepositives:
+    - Internet-wide opportunistic vulnerability scanners hitting hardened or 404 endpoints (correlate with HTTP 200 status if available)
+level: high

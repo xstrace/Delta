@@ -1,0 +1,33 @@
+title: DNS Query to Free Dynamic DNS (DDNS) Providers From Servers
+id: 22782070-ad4d-43f9-bee1-95eec1becc36
+status: experimental
+description: Detects DNS lookups to free dynamic DNS (DDNS) domains commonly leveraged by attackers to host rotating C2 infrastructure and staging servers.
+references:
+    - https://github.com/SigmaHQ/sigma
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.command-and-control
+logsource:
+    category: dns
+detection:
+    selection_ddns_domains:
+        query|endswith:
+            - '.duckdns.org'
+            - '.no-ip.org'
+            - '.no-ip.biz'
+            - '.no-ip.info'
+            - '.ddns.net'
+            - '.hopto.org'
+            - '.zapto.org'
+            - '.sytes.net'
+            - '.dynu.net'
+            - '.freeddns.org'
+            - '.f3322.net'
+            - '.3322.org'
+            - '.mooo.com'
+            - '.chickenkiller.com'
+    condition: selection_ddns_domains
+falsepositives:
+    - Small-office VPN peers or IoT/remote endpoints legitimately using free DDNS hostnames
+level: medium

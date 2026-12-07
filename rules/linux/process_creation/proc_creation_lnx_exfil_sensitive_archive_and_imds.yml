@@ -1,0 +1,88 @@
+title: Linux Sensitive Credential Archiving, Memory Scraping, or IMDS Theft
+id: 27e741b8-4e84-429c-921b-5f202ac4a04a
+status: experimental
+description: Detects staging or password-protected archiving of sensitive Linux secrets (.ssh, /etc/shadow, .aws, .kube, .env), /proc/*/environ scraping, host secret scanners (trufflehog/gitleaks), and CLI queries to cloud IMDS credential endpoints.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://github.com/falcosecurity/rules
+    - https://github.com/Azure/Azure-Sentinel
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.credential-access
+    - attack.collection
+    - attack.exfiltration
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_archive_img:
+        Image|endswith:
+            - '/tar'
+            - '/zip'
+            - '/7z'
+            - '/7za'
+            - '/rar'
+            - '/gzip'
+    selection_sensitive_paths:
+        CommandLine|contains:
+            - '/etc/shadow'
+            - '/.ssh'
+            - '/.aws'
+            - '/.kube'
+            - '/.docker/config.json'
+            - '/var/run/secrets/kubernetes.io'
+            - '.env'
+            - '/var/www'
+    selection_pwd_archive:
+        Image|endswith:
+            - '/zip'
+            - '/7z'
+            - '/7za'
+            - '/rar'
+        CommandLine|contains:
+            - ' -p'
+            - ' -P '
+            - ' -e '
+        CommandLine|contains|all:
+            - '/tmp/'
+    selection_proc_environ:
+        CommandLine|contains:
+            - '/proc/'
+        CommandLine|contains|all:
+            - '/environ'
+    selection_secret_scanners:
+        Image|endswith:
+            - '/trufflehog'
+            - '/gitleaks'
+            - '/noseyparker'
+            - '/gcore'
+    selection_imds_host:
+        CommandLine|contains:
+            - '169.254.169.254'
+            - '100.100.100.200'
+            - 'metadata.google.internal'
+            - 'metadata.tencentyun.com'
+    selection_imds_creds:
+        CommandLine|contains:
+            - 'iam/security-credentials'
+            - 'meta-data/ram'
+            - 'identity/oauth2/token'
+            - 'service-accounts'
+            - 'user-data'
+            - 'latest/api/token'
+    filter_main_cloud_agents:
+        ParentImage|endswith:
+            - '/cloud-init'
+            - '/waagent'
+            - '/amazon-ssm-agent'
+            - '/google_guest_agent'
+            - '/aliyun-service'
+            - '/ecs-init'
+    filter_main_backup_user:
+        User: 'backup'
+    condition: ((selection_archive_img and selection_sensitive_paths and not filter_main_backup_user) or selection_pwd_archive or selection_proc_environ or selection_secret_scanners) or (selection_imds_host and selection_imds_creds and not filter_main_cloud_agents)
+falsepositives:
+    - Authorized DevSecOps secret-scanning jobs running gitleaks or trufflehog on CI runners
+    - Scheduled host backup scripts archiving /var/www under non-backup accounts
+level: high

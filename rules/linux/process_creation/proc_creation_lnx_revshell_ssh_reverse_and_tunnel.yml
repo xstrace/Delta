@@ -1,0 +1,63 @@
+title: Linux Reverse SSH Tunnel or Encrypted Relay Shell Execution
+id: d392cf61-3f80-46ef-9b7b-241a67b587a1
+status: experimental
+description: Detects suspicious outbound reverse SSH tunnels (-R with non-interactive or host-key-bypass flags, or invoked by service accounts) as well as encrypted relay shell utilities such as gs-netcat, rustcat, and pwncat.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://github.com/hackerschoice/gsocket
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.command-and-control
+    - attack.lateral-movement
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_ssh_img:
+        Image|endswith:
+            - '/ssh'
+            - '/autossh'
+    selection_ssh_reverse:
+        CommandLine|contains:
+            - ' -R '
+            - ' -fNR '
+            - ' -NfR '
+            - ' -NR '
+    selection_ssh_evasive_flags:
+        CommandLine|contains:
+            - 'StrictHostKeyChecking=no'
+            - 'UserKnownHostsFile=/dev/null'
+            - ' -i /tmp/'
+            - ' -i /dev/shm/'
+            - ' -N '
+            - ' -f '
+    selection_service_user:
+        User:
+            - 'www-data'
+            - 'nginx'
+            - 'apache'
+            - 'httpd'
+            - 'tomcat'
+            - 'mysql'
+            - 'postgres'
+            - 'redis'
+            - 'nobody'
+    selection_gsocket:
+        CommandLine|contains|all:
+            - ' -s '
+            - ' -i'
+        CommandLine|contains:
+            - 'gs-netcat'
+            - ' -D'
+            - ' -l'
+    selection_alt_netcat:
+        Image|endswith:
+            - '/rcat'
+            - '/rustcat'
+            - '/pwncat'
+            - '/gs-netcat'
+    condition: (selection_ssh_img and selection_ssh_reverse and (selection_ssh_evasive_flags or selection_service_user)) or selection_gsocket or selection_alt_netcat
+falsepositives:
+    - Authorized jump-host or developer SSH reverse port-forwarding tunnels configured with -N or -f
+level: high

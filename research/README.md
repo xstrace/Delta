@@ -14,10 +14,11 @@ research/
 │       ├── linux_core_domains.md          # 7 Linux Host domains (RCE, RevShell, PrivEsc, Exfil, Persist, Evasion, Mining/Impact)
 │       └── network_detection_plan.md      # Network rules strategy (DNS, URL, 4-tuple Flow)
 ├── catalogs/                              # All structured tracking CSVs
-│   ├── hacktools/
+│   ├── rules_inventory.csv                # Master inventory of all 44 Sigma rules (Host + Network)
+│   ├── hacktools/                         # Archived reference catalogs
 │   │   ├── linux_hacktools_full.csv       # Full 2,504-tool deduplicated catalog
 │   │   └── linux_hacktools_priority.csv   # 359 P0/P1 high-signal work queue
-│   └── techniques/
+│   └── techniques/                        # Core domain technique tracking tables
 │       ├── app_exploitation.csv           # 38 App RCE techniques
 │       ├── reverse_shell.csv              # 30 Reverse shell & PTY techniques
 │       ├── privilege_escalation.csv       # 38 Privilege escalation & container escape techniques

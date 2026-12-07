@@ -1,0 +1,43 @@
+title: DNS Query to Known Cryptocurrency Mining Pool Domains
+id: d491a8aa-0656-4e6d-8a4b-e9afd8dd435b
+status: experimental
+description: Detects DNS resolution of public cryptocurrency mining pool domains from Linux servers, providing high-confidence cryptojacking detection even when miner binaries are heavily obfuscated.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.impact
+logsource:
+    category: dns
+detection:
+    selection_pool_suffix:
+        query|endswith:
+            - '.nanopool.org'
+            - '.supportxmr.com'
+            - '.minexmr.com'
+            - '.hashvault.pro'
+            - '.herominers.com'
+            - '.2miners.com'
+            - '.f2pool.com'
+            - '.nicehash.com'
+            - '.c3pool.com'
+            - '.moneroocean.stream'
+            - '.unmineable.com'
+            - '.minergate.com'
+            - '.antpool.com'
+            - '.poolin.com'
+            - '.viabtc.com'
+            - '.ethermine.org'
+            - '.dwarfpool.com'
+    selection_pool_prefix:
+        query|startswith:
+            - 'xmrpool.'
+            - 'stratum.'
+            - 'pool.minexmr.'
+            - 'gulf.moneroocean.'
+    condition: selection_pool_suffix or selection_pool_prefix
+falsepositives:
+    - Virtually none on enterprise production servers
+level: critical

@@ -1,0 +1,70 @@
+title: Linux System Log Clearing or Shell History Tampering
+id: 97af7a71-c60a-4e45-8688-5da55bb7c1d0
+status: experimental
+description: Detects anti-forensics activities on Linux including deleting, shredding, or truncating system/audit logs under /var/log/ and clearing or disabling interactive shell command history.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.defense-evasion
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_log_wipe_cmd:
+        Image|endswith:
+            - '/rm'
+            - '/shred'
+            - '/truncate'
+            - '/unlink'
+    selection_log_targets:
+        CommandLine|contains:
+            - '/var/log/auth.log'
+            - '/var/log/secure'
+            - '/var/log/wtmp'
+            - '/var/log/btmp'
+            - '/var/log/lastlog'
+            - '/var/log/audit/'
+            - '/var/log/syslog'
+            - '/var/log/messages'
+            - '/var/log/nginx/'
+            - '/var/log/apache2/'
+            - '/var/log/httpd/'
+    selection_log_truncate_redir:
+        CommandLine|contains:
+            - '> /var/log/'
+            - '>/var/log/'
+            - 'truncate -s 0 /var/log/'
+            - 'cat /dev/null > /var/log/'
+    selection_history_clear:
+        CommandLine|contains:
+            - 'history -c'
+            - 'history -w'
+            - 'unset HISTFILE'
+            - 'HISTSIZE=0'
+            - 'HISTFILESIZE=0'
+            - 'HISTFILE=/dev/null'
+            - 'ln -sf /dev/null ~/.bash_history'
+            - 'ln -sf /dev/null /root/.bash_history'
+    selection_history_file_rm:
+        Image|endswith:
+            - '/rm'
+            - '/shred'
+            - '/truncate'
+        CommandLine|contains:
+            - '.bash_history'
+            - '.zsh_history'
+            - '.sh_history'
+    filter_main_logrotate:
+        ParentImage|endswith:
+            - '/logrotate'
+            - '/cron'
+            - '/crond'
+            - '/systemd'
+    condition: ((selection_log_wipe_cmd and selection_log_targets) or selection_log_truncate_redir or selection_history_clear or selection_history_file_rm) and not filter_main_logrotate
+falsepositives:
+    - Manual disk-space recovery by system administrators truncating oversized web or system logs
+level: high

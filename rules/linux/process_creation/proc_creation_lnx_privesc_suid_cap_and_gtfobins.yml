@@ -1,0 +1,90 @@
+title: Linux SUID/Capability Tampering or GTFOBins Privilege Escalation
+id: c8fb480e-96a9-4c6b-9a38-544f4acbe2b1
+status: experimental
+description: Detects Linux privilege escalation via SUID/SGID bit assignment on shells or temp binaries, dangerous setcap capability grants, capsh UID 0 elevation, and high-signal GTFOBins shell-escape arguments.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://gtfobins.github.io/
+    - https://github.com/elastic/detection-rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.privilege-escalation
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_chmod_suid_flags:
+        Image|endswith: '/chmod'
+        CommandLine|contains:
+            - '+s'
+            - 'u+s'
+            - ' 4755 '
+            - ' 4777 '
+            - ' 6755 '
+            - ' 4750 '
+    selection_chmod_suid_targets:
+        CommandLine|contains:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/python'
+            - '/perl'
+            - '/find'
+            - '/vim'
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+    selection_setcap_dangerous:
+        Image|endswith: '/setcap'
+        CommandLine|contains:
+            - 'cap_setuid'
+            - 'cap_setgid'
+            - 'cap_sys_admin'
+            - 'cap_dac_override'
+            - 'cap_sys_ptrace'
+    selection_capsh_root:
+        Image|endswith: '/capsh'
+        CommandLine|contains:
+            - '--uid=0'
+            - '--gid=0'
+            - '--keep=1'
+    selection_gtfo_tar:
+        Image|endswith: '/tar'
+        CommandLine|contains: '--checkpoint-action=exec='
+    selection_gtfo_apt:
+        Image|endswith:
+            - '/apt'
+            - '/apt-get'
+        CommandLine|contains:
+            - 'APT::Update::Pre-Invoke'
+            - 'DPkg::Pre-Invoke'
+    selection_gtfo_find_shell:
+        Image|endswith: '/find'
+        CommandLine|contains:
+            - '-exec /bin/sh'
+            - '-exec /bin/bash'
+            - '-exec sh '
+            - '-exec bash '
+    selection_gtfo_vim_awk_zip:
+        CommandLine|contains:
+            - ':!sh'
+            - ':!/bin/'
+            - 'BEGIN {system("/bin/'
+            - 'BEGIN{system("/bin/'
+            - ' -TT '
+            - 'os.setuid(0)'
+            - 'POSIX::setuid(0)'
+            - 'Process::Sys.setuid(0)'
+    selection_gtfo_rsync_ssh:
+        CommandLine|contains:
+            - "rsync -e 'sh"
+            - 'rsync -e "sh'
+            - 'ProxyCommand=;sh'
+            - 'ProxyCommand=/bin/sh'
+    condition: (selection_chmod_suid_flags and selection_chmod_suid_targets) or selection_setcap_dangerous or selection_capsh_root or selection_gtfo_tar or selection_gtfo_apt or selection_gtfo_find_shell or selection_gtfo_vim_awk_zip or selection_gtfo_rsync_ssh
+falsepositives:
+    - Authorized packaging or container image builds setting capabilities via setcap on system binaries
+level: high

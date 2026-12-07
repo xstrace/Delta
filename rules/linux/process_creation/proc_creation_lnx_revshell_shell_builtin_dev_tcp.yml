@@ -1,0 +1,69 @@
+title: Linux Shell Built-In Reverse Shell via Network Device or Zsh TCP
+id: 9554eaa6-d883-4f47-9051-6608174a665d
+status: experimental
+description: Detects Linux reverse shells utilizing shell built-in /dev/tcp or /dev/udp socket redirection, custom file-descriptor exec loops, zsh/net/tcp modules, or non-login service accounts spawning interactive shells, excluding loopback health probes.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.execution
+    - attack.command-and-control
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_dev_net:
+        CommandLine|contains:
+            - '/dev/tcp/'
+            - '/dev/udp/'
+    selection_dev_net_redir:
+        CommandLine|contains:
+            - ' -i'
+            - '>&'
+            - '0>&1'
+            - '0<&'
+            - '<>'
+            - 'exec '
+    filter_main_loopback_probe:
+        CommandLine|contains:
+            - '/dev/tcp/127.0.0.1/'
+            - '/dev/tcp/localhost/'
+            - '/dev/udp/127.0.0.1/'
+            - '/dev/udp/localhost/'
+    selection_zsh_tcp:
+        Image|endswith: '/zsh'
+        CommandLine|contains|all:
+            - 'zsh/net/tcp'
+            - 'ztcp'
+    selection_nonlogin_user:
+        User:
+            - 'www-data'
+            - 'nginx'
+            - 'apache'
+            - 'httpd'
+            - 'tomcat'
+            - 'mysql'
+            - 'postgres'
+            - 'redis'
+            - 'nobody'
+    selection_interactive_shell:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+        CommandLine|contains:
+            - ' -i'
+            - ' -li'
+    filter_main_su_admin:
+        ParentImage|endswith:
+            - '/su'
+            - '/sudo'
+    condition: (selection_dev_net and selection_dev_net_redir and not filter_main_loopback_probe) or selection_zsh_tcp or (selection_nonlogin_user and selection_interactive_shell and not filter_main_su_admin)
+falsepositives:
+    - Custom shell readiness probes writing to non-loopback /dev/tcp endpoints with redirection operators
+level: critical

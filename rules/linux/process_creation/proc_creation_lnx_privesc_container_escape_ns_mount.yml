@@ -1,0 +1,74 @@
+title: Linux Container Escape via Nsenter, Host Mount, Debugfs, Cgroup, or LXD
+id: d5e3aee3-386c-4153-8f10-eafaaca38aff
+status: experimental
+description: Detects Linux container escape techniques including nsenter targeting host PID 1 namespaces, mounting host block devices with chroot, debugfs disk access, cgroup release_agent or core_pattern abuse, and LXD privileged root-filesystem mounts.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://github.com/falcosecurity/rules
+    - https://book.hacktricks.wiki/
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.privilege-escalation
+    - attack.defense-evasion
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_nsenter_pid1:
+        Image|endswith: '/nsenter'
+        CommandLine|contains:
+            - '-t 1 '
+            - '-t1 '
+            - '--target 1'
+            - '--target=1'
+            - '/proc/1/ns/'
+    selection_nsenter_ns_flags:
+        CommandLine|contains:
+            - ' -m'
+            - ' --mount'
+            - ' -p'
+            - ' --pid'
+            - ' -u'
+            - ' --uts'
+            - ' -n'
+            - ' --net'
+            - ' -a'
+            - ' --all'
+    selection_debugfs_disk:
+        Image|endswith: '/debugfs'
+        CommandLine|contains:
+            - '/dev/sd'
+            - '/dev/vd'
+            - '/dev/nvme'
+            - '/dev/xvd'
+            - '/dev/dm-'
+    selection_cgroup_core_escape:
+        CommandLine|contains:
+            - 'release_agent'
+            - '/proc/sys/kernel/core_pattern'
+            - 'notify_on_release'
+    selection_mount_host_chroot:
+        CommandLine|contains:
+            - 'mount /dev/sd'
+            - 'mount /dev/vd'
+            - 'mount /dev/nvme'
+            - 'mount /dev/xvd'
+        CommandLine|contains|all:
+            - 'chroot'
+    selection_lxd_priv_escape:
+        Image|endswith:
+            - '/lxc'
+            - '/lxd'
+        CommandLine|contains|all:
+            - 'security.privileged=true'
+            - 'source=/'
+    filter_main_systemd_maint:
+        ParentImage|endswith:
+            - '/systemd'
+            - '/kubelet'
+            - '/containerd'
+    condition: ((selection_nsenter_pid1 and selection_nsenter_ns_flags) or selection_debugfs_disk or selection_cgroup_core_escape or selection_mount_host_chroot or selection_lxd_priv_escape) and not filter_main_systemd_maint
+falsepositives:
+    - Authorized Kubernetes node debugging pods or host-level administrative troubleshooting using nsenter -t 1
+level: critical

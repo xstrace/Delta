@@ -1,0 +1,67 @@
+title: Linux Cron, Systemd Service, or Startup Script Persistence
+id: eece8b91-558e-4006-87d0-160449aabf32
+status: experimental
+description: Detects Linux persistence via suspicious cron entries containing downloaders or temp paths, enabling systemd units outside package managers, or modifying legacy startup files (/etc/rc.local, /etc/init.d/).
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.persistence
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_cron_target:
+        CommandLine|contains:
+            - 'crontab'
+            - '/etc/cron'
+            - '/var/spool/cron'
+    selection_cron_susp_payload:
+        CommandLine|contains:
+            - 'curl '
+            - 'wget '
+            - '/tmp/'
+            - '/dev/shm/'
+            - 'base64'
+            - '/dev/tcp/'
+            - 'nc '
+            - 'python'
+    selection_systemd_enable:
+        Image|endswith: '/systemctl'
+        CommandLine|contains:
+            - ' enable '
+            - ' daemon-reload'
+    selection_systemd_susp_unit:
+        CommandLine|contains:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+            - '/etc/systemd/system/'
+    selection_rc_local_mod:
+        CommandLine|contains:
+            - '/etc/rc.local'
+            - '/etc/init.d/'
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/tee'
+            - '/sed'
+            - '/cp'
+            - '/mv'
+    filter_main_pkg_mgr:
+        ParentImage|endswith:
+            - '/dpkg'
+            - '/apt'
+            - '/apt-get'
+            - '/rpm'
+            - '/yum'
+            - '/dnf'
+            - '/ansible'
+            - '/cloud-init'
+    condition: ((selection_cron_target and selection_cron_susp_payload) or (selection_systemd_enable and selection_systemd_susp_unit) or selection_rc_local_mod) and not filter_main_pkg_mgr
+falsepositives:
+    - Manual administrative deployment of custom systemd services or rc.local startup entries
+level: high
