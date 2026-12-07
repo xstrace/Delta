@@ -13,6 +13,8 @@ Delta/
 │   ├── sources.md                   # Authoritative tool data sources (integrated & backlog)
 │   ├── reference_projects.md        # High-value detection, telemetry & validation projects
 │   ├── methodology.md               # Repeatable catalog -> source analysis -> Sigma workflow
+│   ├── playbooks/                   # Practical domain-level detection research playbooks
+│   │   └── linux_core_domains.md    # Core 4 domains: App RCE, Reverse Shell, PrivEsc, Exfil
 │   ├── notes/                       # Per-tool CLI parser & evasion research notes
 │   │   └── chisel.md
 │   ├── linux_hacktools_catalog.csv  # Full deduplicated catalog (2,504 tools)
