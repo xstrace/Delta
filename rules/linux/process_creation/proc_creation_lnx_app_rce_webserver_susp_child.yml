@@ -1,0 +1,107 @@
+title: Web Server Spawning Suspicious Shell, Interpreter, or Recon Process
+id: 379966b0-0a14-4893-9a63-3133040195d2
+status: experimental
+description: Detects Linux web servers or web service accounts spawning shells, inline script interpreters, or reconnaissance utilities indicative of web application exploitation or webshell execution, while filtering common legitimate operations such as PHP mail() and certificate renewal.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_web_parent:
+        ParentImage|endswith:
+            - '/nginx'
+            - '/apache2'
+            - '/httpd'
+            - '/httpd-prefork'
+            - '/httpd-worker'
+            - '/httpd-event'
+            - '/lighttpd'
+            - '/caddy'
+            - '/openresty'
+            - '/php-cgi'
+            - '/lsphp'
+            - '/lswsctrl'
+            - '/cherokee'
+            - '/thttpd'
+    selection_web_parent_phpfpm:
+        ParentImage|contains: '/php-fpm'
+    selection_web_user:
+        User:
+            - 'www-data'
+            - 'nginx'
+            - 'apache'
+            - 'httpd'
+            - 'lighttpd'
+    selection_child_shell:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+            - '/rbash'
+            - '/busybox'
+    selection_child_recon_img:
+        Image|endswith:
+            - '/whoami'
+            - '/id'
+            - '/uname'
+            - '/hostname'
+            - '/ifconfig'
+            - '/ip'
+            - '/ss'
+            - '/netstat'
+    selection_child_recon_cmd:
+        CommandLine|contains:
+            - '/etc/passwd'
+            - '/etc/shadow'
+            - '/etc/issue'
+    selection_child_inline_interp:
+        Image|endswith:
+            - '/python'
+            - '/python2'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+            - '/lua'
+            - '/php'
+        CommandLine|contains:
+            - ' -c '
+            - ' -e '
+            - ' -r '
+    filter_main_php_mail:
+        CommandLine|contains:
+            - 'sendmail'
+            - '/msmtp'
+            - '/ssmtp'
+            - 'postfix'
+    filter_main_maintenance:
+        CommandLine|contains:
+            - 'logrotate'
+            - 'certbot'
+            - 'acme.sh'
+            - 'apachectl'
+            - 'nginx -t'
+            - 'nginx -s '
+            - '/etc/init.d/'
+    filter_main_cron_parent:
+        ParentImage|endswith:
+            - '/cron'
+            - '/crond'
+            - '/anacron'
+            - '/systemd'
+            - '/run-parts'
+    condition: ((selection_web_parent or selection_web_parent_phpfpm) and (selection_child_shell or selection_child_recon_img or selection_child_recon_cmd or selection_child_inline_interp) and not filter_main_php_mail and not filter_main_maintenance) or (selection_web_user and (selection_child_recon_img or selection_child_recon_cmd or selection_child_inline_interp) and not filter_main_cron_parent and not filter_main_php_mail and not filter_main_maintenance)
+falsepositives:
+    - Legitimate CGI scripts or legacy web applications intentionally executing OS commands via shells
+    - Custom web-triggered administrative webhooks or monitoring scripts running under web service accounts
+level: high

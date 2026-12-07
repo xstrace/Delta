@@ -1,0 +1,119 @@
+title: Java, Big Data, or ERP Server Spawning Suspicious Child Process
+id: 6d7c837f-51f6-4828-92e3-788d1d393927
+status: experimental
+description: Detects Java application servers, big-data engines, and ERP runtimes spawning shells, downloaders, or post-exploitation commands, using a two-tier design that excludes CI/build JVMs (Jenkins, Gradle, Maven) to minimize false positives.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_jvm_parent:
+        ParentImage|endswith:
+            - '/java'
+            - '/javaw'
+            - '/disp+work'
+            - '/sapstartsrv'
+    selection_server_cmdline:
+        ParentCommandLine|contains:
+            - 'catalina'
+            - 'tomcat'
+            - 'weblogic'
+            - 'jboss'
+            - 'wildfly'
+            - 'jetty'
+            - 'spring'
+            - 'struts'
+            - 'confluence'
+            - 'jira'
+            - 'solr'
+            - 'activemq'
+            - 'nexus'
+            - 'geoserver'
+            - 'spark'
+            - 'flink'
+            - 'hadoop'
+            - 'opensearch'
+            - 'elasticsearch'
+            - 'keycloak'
+            - 'metabase'
+            - 'nacos'
+            - 'xxl-job'
+            - 'netweaver'
+            - 'org.apache.'
+    selection_server_child:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+            - '/busybox'
+            - '/curl'
+            - '/wget'
+            - '/nc'
+            - '/ncat'
+            - '/netcat'
+            - '/socat'
+            - '/whoami'
+            - '/id'
+            - '/uname'
+            - '/ifconfig'
+            - '/ip'
+            - '/python'
+            - '/python2'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+            - '/php'
+    filter_main_ci_build:
+        ParentCommandLine|contains:
+            - 'jenkins'
+            - 'hudson'
+            - 'remoting.jar'
+            - 'gradle'
+            - 'maven'
+            - 'plexus-classworlds'
+            - 'sbt-launch'
+            - 'bazel'
+            - 'teamcity'
+            - 'bamboo'
+            - 'sonarqube'
+            - 'intellij'
+            - 'eclipse'
+    filter_main_jvm_ops:
+        CommandLine|contains:
+            - 'catalina.sh'
+            - 'shutdown.sh'
+            - 'startup.sh'
+            - 'jcmd'
+            - 'jstack'
+            - 'jmap'
+    selection_high_conf_cmd:
+        CommandLine|contains:
+            - '/dev/tcp/'
+            - '/dev/udp/'
+            - 'mkfifo'
+            - 'base64 -d'
+            - 'base64 --decode'
+            - 'cat /etc/passwd'
+            - 'cat /etc/shadow'
+            - 'nc -e'
+            - 'ncat -e'
+            - 'pty.spawn'
+            - 'bash -i'
+            - 'sh -i'
+    condition: selection_jvm_parent and ((selection_server_cmdline and selection_server_child and not 1 of filter_main_*) or selection_high_conf_cmd)
+falsepositives:
+    - Custom Java applications (e.g., job schedulers like XXL-JOB or Airflow/Spark tasks) explicitly configured to invoke shell commands
+    - JVM monitoring or health-check scripts executed by application server wrappers
+level: high

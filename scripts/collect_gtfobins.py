@@ -19,7 +19,7 @@ from typing import List, Set
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_CSV = ROOT / "research" / "techniques" / "gtfobins_linux_index.csv"
+OUT_CSV = ROOT / "research" / "catalogs" / "techniques" / "gtfobins_index.csv"
 TARBALL_URL = "https://github.com/GTFOBins/GTFOBins.github.io/archive/refs/heads/master.tar.gz"
 USER_AGENT = "Delta-Sigma-Catalog-Collector/1.0"
 

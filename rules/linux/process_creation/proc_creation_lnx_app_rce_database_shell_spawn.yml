@@ -1,0 +1,72 @@
+title: Database or Cache Server Spawning OS Shell or Network Utility
+id: f8551f2a-f498-47bb-a099-766555abcf65
+status: experimental
+description: Detects Linux database and in-memory cache daemons (MySQL, MariaDB, PostgreSQL, Redis, MongoDB, ClickHouse, Memcached, Elasticsearch) spawning OS shells, interpreters, or network utilities indicative of database RCE, while filtering legitimate WAL archiving and cluster SST backup helpers.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_db_parent:
+        ParentImage|endswith:
+            - '/mysqld'
+            - '/mariadbd'
+            - '/postgres'
+            - '/redis-server'
+            - '/mongod'
+            - '/clickhouse-server'
+            - '/memcached'
+            - '/elasticsearch'
+    selection_susp_child:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+            - '/busybox'
+            - '/curl'
+            - '/wget'
+            - '/nc'
+            - '/ncat'
+            - '/netcat'
+            - '/socat'
+            - '/tftp'
+            - '/python'
+            - '/python2'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+            - '/php'
+            - '/lua'
+            - '/whoami'
+            - '/id'
+            - '/uname'
+    filter_main_pg_wal:
+        CommandLine|contains:
+            - 'wal-g'
+            - 'wal-e'
+            - 'pgbackrest'
+            - 'barman'
+            - 'pg_wal/'
+            - 'pg_xlog/'
+    filter_main_mysql_ha:
+        CommandLine|contains:
+            - 'wsrep_sst_'
+            - 'mariabackup'
+            - 'xtrabackup'
+            - 'innobackupex'
+    condition: selection_db_parent and selection_susp_child and not 1 of filter_main_*
+falsepositives:
+    - Custom PostgreSQL archive_command or restore_command shell scripts using non-standard backup wrappers
+    - Authorized database clustering or replication hooks invoking shell helpers
+level: critical

@@ -28,8 +28,8 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-RESEARCH_DIR = ROOT / "research"
-FULL_CATALOG_CSV = RESEARCH_DIR / "linux_hacktools_catalog.csv"
+RESEARCH_DIR = ROOT / "research" / "catalogs" / "hacktools"
+FULL_CATALOG_CSV = RESEARCH_DIR / "linux_hacktools_full.csv"
 PRIORITY_CATALOG_CSV = RESEARCH_DIR / "linux_hacktools_priority.csv"
 
 USER_AGENT = "Delta-Sigma-Catalog-Collector/1.0"
