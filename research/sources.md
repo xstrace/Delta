@@ -1,14 +1,23 @@
 # Authoritative Data Sources for Linux Hacktools
 
-This project avoids ad-hoc brainstorming by sourcing Linux post-exploitation and intrusion tools from established public catalogs and threat intelligence directories:
+Tool collection is automated and reproducible via [collect_catalog.py](../scripts/collect_catalog.py), which pulls raw machine-readable datasets directly from 6 public sources, deduplicates by GitHub repository URL and canonical tool name, and ranks tools into `P0`–`P3` tiers by multi-source consensus.
 
-| Source | Focus | URL |
+| Source | Raw Endpoint | Coverage |
 | :--- | :--- | :--- |
-| **MITRE ATT&CK Software** | Adversary software and cross-platform/Linux frameworks observed in intrusions | https://attack.mitre.org/software/ |
-| **Kali Linux Tools** | Packaged post-exploitation, tunneling, password, and pivoting utilities (`kali-tools-post-exploitation`) | https://www.kali.org/tools/ |
-| **BlackArch Linux Tools** | Large catalog of Linux security tools (`blackarch-postexploitation`, `blackarch-backdoor`, `blackarch-tunnel`) | https://blackarch.org/tools.html |
-| **The C2 Matrix** | Structured matrix of open-source and commercial C2 frameworks supporting Linux implants | https://www.thec2matrix.com/ |
-| **Malpedia (Fraunhofer FKIE)** | Malware and post-exploitation implant encyclopedia (Linux ELF backdoors, rootkits, webshells) | https://malpedia.fraunhofer.de/ |
-| **HackTricks / PEASS-ng** | Widely referenced Linux privilege escalation, credential harvesting, and container escape tooling | https://book.hacktricks.wiki/ |
-| **Awesome Red Teaming** | Community-curated directory of red team tunneling, pivoting, and post-exploitation tools | https://github.com/0xMrNiko/Awesome-Red-Teaming |
-| **GTFOBins** | Curated reference of native Unix binaries abused for post-exploitation (context for LOLBin overlap) | https://gtfobins.github.io/ |
+| **MITRE ATT&CK Enterprise STIX** | `mitre-attack/attack-stix-data` (`enterprise-attack.json`) | Linux-platform `tool` and `malware` objects with ATT&CK IDs |
+| **BlackArch Linux** | `BlackArch/blackarch-site` (`data/tools`) | ~1,870+ Linux offensive packages across 20 intrusion/recon/tunnel/backdoor groups |
+| **Kali Linux** | `kalilinux/packages/kali-meta` (`debian/control`) | Official offensive metapackages (`kali-tools-top10`, `post-exploitation`, `passwords`, `web`, `vulnerability`, etc.) |
+| **Awesome-Redteam** | `Threekiii/Awesome-Redteam` (`README.md`) | Domestic & international red-team tools (`behinder`, `godzilla`, `fscan`, `nuclei`, `xray`, `suo5`, `stowaway`, `frp`, `nps`, etc.) |
+| **Red-Teaming-Toolkit** | `infosecn1nja/Red-Teaming-Toolkit` (`README.md`) | Curated C2, tunneling, credential access, evasion, and post-exploitation tools |
+| **Awesome-Pentest** | `enaqx/awesome-pentest` (`README.md`) | Classic pentesting scanners, exploit frameworks, and web/network utilities |
+
+## Generated Artifacts
+
+- `research/linux_hacktools_catalog.csv` — Full deduplicated master catalog (sorted by priority tier and cross-source count).
+- `research/linux_hacktools_priority.csv` — High-signal `P0` + `P1` work queue (multi-source consensus, Kali Top 10, MITRE ATT&CK Linux software, or Kali post-exploitation).
+
+Re-run at any time to refresh while preserving completed rule mappings:
+
+```bash
+python3 scripts/collect_catalog.py
+```
