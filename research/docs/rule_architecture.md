@@ -2,7 +2,16 @@
 
 To avoid rule drift, copy-paste inconsistencies, and duplicate alerts across domains, all Linux `process_creation` rules follow a **Two-Layer Orthogonal Architecture**.
 
-## 1. Two-Layer Separation of Concerns
+## 1. Strict Linux Telemetry Field Allowlist (Enforced by `scripts/validate_rules.py`)
+
+To stay 100% compatible with standard Linux `auditd`, eBPF, and Sysmon for Linux telemetry, rules may ONLY use these 5 fields (`ParentCommandLine` is explicitly forbidden):
+- `ParentImage` (parent executable path)
+- `CurrentDirectory` (process working directory / `cwd`)
+- `Image` (process executable path)
+- `CommandLine` (process command line / `argv`)
+- `User` (username / UID)
+
+## 2. Two-Layer Separation of Concerns
 
 | Layer | Responsibility | Design Principle |
 | :--- | :--- | :--- |
@@ -23,9 +32,9 @@ Every Layer-1 parent-child rule must use these exact canonical lists without ad-
 
 | Tier | Rule | Parent Scope | Child Baseline Applied |
 | :--- | :--- | :--- | :--- |
-| **Zero-Tolerance (`critical`)** | `proc_creation_lnx_rce_zero_tolerance_daemon_child.yml` | Databases, caches, mail, print, SMB/DNS/proxy, media/doc parsers | `SHELLS + NET_TOOLS + RECON_TOOLS + INTERPRETERS` |
+| **Zero-Tolerance (`critical`)** | `proc_creation_lnx_rce_zero_tolerance_daemon_child.yml` | Databases, caches, mail, print, SMB/DNS/proxy, media/doc parsers, SAP ERP (`disp+work`/`sapstartsrv`) | `SHELLS + NET_TOOLS + RECON_TOOLS + INTERPRETERS` |
 | **Web Servers (`high`)** | `proc_creation_lnx_rce_webserver_susp_child.yml` | Nginx, Apache/HTTPD, PHP-FPM/CGI, Caddy, OpenResty, Lighttpd, LiteSpeed | `SHELLS + NET_TOOLS + RECON_TOOLS + INTERPRETERS(inline)` |
-| **JVM & App Workers (`high`)** | `proc_creation_lnx_rce_app_jvm_runtime_child.yml` | JVM/Big-Data/ERP servers (excl. CI/build); Node/WSGI/ASGI/Ruby/.NET/Broker workers (excl. bundlers) | JVM servers: `SHELLS + NET_TOOLS + RECON_TOOLS + INTERPRETERS(inline)`<br>App workers: `NET_TOOLS + RECON_TOOLS + INTERPRETERS(inline)` (omits bare `SHELLS` to avoid workflow FP; malicious shells caught by Layer 2) |
+| **JVM & App Workers (`high`)** | `proc_creation_lnx_rce_app_jvm_runtime_child.yml` | Java/JVM & Node/WSGI/ASGI/Ruby/.NET/Broker workers (CI/build excluded via `User` + `CurrentDirectory`) | All runtimes: `NET_TOOLS + RECON_TOOLS + INTERPRETERS(inline)`; JVM servers (`User`/`CurrentDirectory` match): also `SHELLS` |
 | **Decoupled Web Context (`high`)** | `proc_creation_lnx_rce_web_cwd_and_service_user.yml` | Fallback when `ParentImage` is absent (`CurrentDirectory` in web root or web service `User`) | `SHELLS(-c/-i in web CWD) + NET_TOOLS + RECON_TOOLS + INTERPRETERS(inline)` |
 | **App & Supply-Chain Mechanics (`high`)** | `proc_creation_lnx_rce_supply_chain_and_app_abuse.yml` | `npm`/`pip`/`bun` hooks, `git` config injection, PHP ini injection, service-spawned OS pkgmgr/cron/DNS stagers, AI/MCP servers | Domain-specific high-signal invocations |
 

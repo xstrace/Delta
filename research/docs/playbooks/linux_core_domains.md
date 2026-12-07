@@ -21,7 +21,7 @@ Practical, field-driven detection design for Linux `process_creation` telemetryâ
    - Execution paths under `/proc/self/fd/`, `/memfd:`, or deleted binaries (`(deleted)`).
 
 ### False Positive Control
-- Whitelist legitimate CI/CD runners (Jenkins/GitLab Runner), monitoring agents, and known cron/deployment scripts by `ParentCommandLine` or exact `CommandLine` patterns.
+- Whitelist legitimate CI/CD runners (Jenkins/GitLab Runner), monitoring agents, and known cron/deployment scripts by `User`, `CurrentDirectory`, or exact `CommandLine` patterns (no `ParentCommandLine`).
 - Separate **high-severity** (DB/cache spawning any shell) from **medium-severity** (app server spawning shell with recon/network flags).
 
 ---
@@ -110,4 +110,4 @@ Practical, field-driven detection design for Linux `process_creation` telemetryâ
 | **2. Reverse Shell** | `/dev/tcp` interactive redirection; `mkfifo` + `nc`/`openssl` relay; `socat` `EXEC:`+`TCP:` bridge; inline `python`/`perl`/`php` socket + `pty.spawn`. |
 | **3. Privilege Escalation** | `nsenter -t 1` container escape; `curl --unix-socket` Docker socket abuse; `chmod +s` on shells/tmp; `unshare -r` from non-root; `linpeas`/`pspy` CLI flags. |
 | **4. Data Exfiltration** | DB dump (`mysqldump`/`pg_dump`) to `/tmp` or webroot; `curl` `-T`/`-F`/`-d @` sensitive file upload; `rclone` with temp config; archiving `.ssh`/`.env`/`/etc/shadow`. |
-| **5. Hacktools (Catalog)** | Rename-resistant CLI rules for `P0/P1` tools (`chisel` done; next: `frp`, `ligolo-ng`, `fscan`, `nuclei`, `sqlmap`, `linpeas`, `pspy`). |
+| **5. Hacktools (Archived Reference)** | Catalog archived in `research/catalogs/hacktools/`; deprioritized in favor of durable behavior-based rules across Pillars 1â€“4. |

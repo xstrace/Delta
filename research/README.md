@@ -23,10 +23,8 @@ research/
 │       ├── data_exfiltration.csv          # 27 Data staging & exfiltration techniques
 │       └── gtfobins_index.csv             # 458 GTFOBins Unix binary capability mappings
 └── notes/                                 # Deep-dive engineering & FP tuning notes
-    ├── domains/
-    │   └── app_exploitation.md
-    └── tools/
-        └── chisel.md
+    └── domains/
+        └── app_exploitation.md
 ```
 
 ## Refreshing Automated Catalogs

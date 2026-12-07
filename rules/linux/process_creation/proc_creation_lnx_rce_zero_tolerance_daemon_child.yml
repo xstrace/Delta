@@ -43,6 +43,8 @@ detection:
             - '/ffmpeg'
             - '/exiftool'
             - '/soffice.bin'
+            - '/disp+work'
+            - '/sapstartsrv'
     selection_child_shells:
         Image|endswith:
             - '/sh'

@@ -30,6 +30,9 @@ VALID_STATUSES = {"experimental", "test", "stable", "deprecated", "unsupported"}
 VALID_LEVELS = {"informational", "low", "medium", "high", "critical"}
 FILENAME_RE = re.compile(r"^[a-z0-9_]+\.yml$")
 
+# Strict Linux process_creation telemetry field allowlist (no ParentCommandLine)
+ALLOWED_FIELDS = {"ParentImage", "CurrentDirectory", "Image", "CommandLine", "User"}
+
 # Canonical child baselines enforced across Layer-1 rules (see research/docs/rule_architecture.md)
 CANONICAL_BASELINES = {
     "selection_child_shells": [
@@ -141,6 +144,12 @@ def lint_all_rules() -> Dict[str, Dict[str, Any]]:
             if k == "condition" or not isinstance(v, dict):
                 continue
             for fk, fv in v.items():
+                base_field = fk.split("|", 1)[0]
+                if base_field not in ALLOWED_FIELDS:
+                    errors.append(
+                        f"{path}::{k}: disallowed telemetry field '{base_field}' "
+                        f"(allowed: {sorted(ALLOWED_FIELDS)})"
+                    )
                 if fk.endswith("|re"):
                     pats = fv if isinstance(fv, list) else [fv]
                     for p in pats:
@@ -261,32 +270,25 @@ def run_fp_balance_tests(rules: Dict[str, Dict[str, Any]]) -> None:
     r3 = "proc_creation_lnx_rce_app_jvm_runtime_child.yml"
     r3_cond = lambda v: (
         (
-            v["selection_parent_jvm"]
-            and v["selection_jvm_server_cmdline"]
-            and (
-                v["selection_child_shells"]
-                or (v["selection_child_net_tools"] and not (v["filter_main_local_healthcheck"] and not v["filter_main_healthcheck_write"]))
-                or v["selection_child_recon_tools"]
-                or v["selection_child_interpreters_inline"]
-            )
-            and not v["filter_main_ci_build"]
-            and not v["filter_main_jvm_ops"]
-        )
-        or (
-            v["selection_parent_worker"]
+            (v["selection_parent_jvm"] or v["selection_parent_worker"])
             and (
                 (v["selection_child_net_tools"] and not (v["filter_main_local_healthcheck"] and not v["filter_main_healthcheck_write"]))
                 or v["selection_child_recon_tools"]
                 or v["selection_child_interpreters_inline"]
             )
-            and not v["filter_main_dev_bundlers"]
         )
-    )
-    check(r3, "TP: Tomcat spawns /bin/bash", {"ParentImage": "/usr/bin/java", "ParentCommandLine": "java -Dcatalina.base=/opt/tomcat org.apache.catalina.startup.Bootstrap", "Image": "/bin/bash", "CommandLine": "/bin/bash -c id"}, r3_cond, True)
-    check(r3, "FP: Jenkins build spawns /bin/sh", {"ParentImage": "/usr/bin/java", "ParentCommandLine": "java -jar /usr/share/jenkins/jenkins.war", "Image": "/bin/sh", "CommandLine": "/bin/sh -c make test"}, r3_cond, False)
-    check(r3, "TP: node server spawns whoami", {"ParentImage": "/usr/bin/node", "ParentCommandLine": "node /app/server.js", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}, r3_cond, True)
-    check(r3, "FP: webpack build invokes curl", {"ParentImage": "/usr/bin/node", "ParentCommandLine": "node /app/node_modules/.bin/webpack", "Image": "/usr/bin/curl", "CommandLine": "curl https://example.com"}, r3_cond, False)
-    check(r3, "FP: gunicorn loopback healthcheck", {"ParentImage": "/usr/bin/gunicorn", "ParentCommandLine": "gunicorn app:app", "Image": "/usr/bin/curl", "CommandLine": "curl http://127.0.0.1:8000/health"}, r3_cond, False)
+        or (
+            v["selection_parent_jvm"]
+            and (v["selection_jvm_server_cwd"] or v["selection_jvm_server_user"])
+            and v["selection_child_shells"]
+            and not v["filter_main_jvm_ops"]
+        )
+    ) and not v["filter_main_ci_user"] and not v["filter_main_ci_cwd"]
+    check(r3, "TP: Tomcat cwd java spawns /bin/bash", {"ParentImage": "/usr/bin/java", "CurrentDirectory": "/opt/tomcat/webapps", "User": "tomcat", "Image": "/bin/bash", "CommandLine": "/bin/bash -c id"}, r3_cond, True)
+    check(r3, "FP: Jenkins user java spawns /bin/sh", {"ParentImage": "/usr/bin/java", "CurrentDirectory": "/var/lib/jenkins/workspace", "User": "jenkins", "Image": "/bin/sh", "CommandLine": "/bin/sh -c make test"}, r3_cond, False)
+    check(r3, "TP: node server spawns whoami", {"ParentImage": "/usr/bin/node", "CurrentDirectory": "/app", "User": "app", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}, r3_cond, True)
+    check(r3, "FP: node_modules build cwd invokes curl", {"ParentImage": "/usr/bin/node", "CurrentDirectory": "/app/node_modules/pkg", "User": "dev", "Image": "/usr/bin/curl", "CommandLine": "curl https://example.com"}, r3_cond, False)
+    check(r3, "FP: gunicorn loopback healthcheck", {"ParentImage": "/usr/bin/gunicorn", "CurrentDirectory": "/app", "User": "app", "Image": "/usr/bin/curl", "CommandLine": "curl http://127.0.0.1:8000/health"}, r3_cond, False)
 
     # Rule 4: Decoupled web CWD and service user
     r4 = "proc_creation_lnx_rce_web_cwd_and_service_user.yml"
@@ -309,14 +311,15 @@ def run_fp_balance_tests(rules: Dict[str, Dict[str, Any]]) -> None:
         or (v["selection_git_img"] and v["selection_git_inject"] and v["selection_git_susp_target"])
         or (v["selection_php_img"] and v["selection_php_rce_flags"])
         or ((v["selection_service_parent"] or v["selection_service_parent_phpfpm"]) and (v["selection_os_pkgmgr"] or v["selection_cron_abuse"] or v["selection_cron_path_write"] or v["selection_dns_tls_stager"] or v["selection_openssl_client"]))
-        or (v["selection_ai_mcp_parent"] and (v["selection_child_recon_tools"] or (v["selection_child_net_tools"] and not v["filter_main_local_healthcheck"])))
+        or ((v["selection_ai_mcp_parent"] or v["selection_ai_mcp_cwd"]) and (v["selection_child_recon_tools"] or (v["selection_child_net_tools"] and not v["filter_main_local_healthcheck"])))
     )
     check(r5, "TP: npm postinstall curls external host", {"ParentImage": "/usr/bin/npm", "Image": "/usr/bin/curl", "CommandLine": "curl -s http://example.invalid/collect"}, r5_cond, True)
     check(r5, "FP: npm fetches registry.npmjs.org", {"ParentImage": "/usr/bin/npm", "Image": "/usr/bin/curl", "CommandLine": "curl -s https://registry.npmjs.org/pkg"}, r5_cond, False)
     check(r5, "TP: git core.sshCommand injection", {"Image": "/usr/bin/git", "CommandLine": "git -c core.sshCommand=sh -c id clone repo"}, r5_cond, True)
     check(r5, "TP: php-cgi allow_url_include RCE", {"Image": "/usr/bin/php-cgi", "CommandLine": "php-cgi -d allow_url_include=1 -d auto_prepend_file=php://input"}, r5_cond, True)
     check(r5, "TP: nginx spawns crontab", {"ParentImage": "/usr/sbin/nginx", "Image": "/usr/bin/crontab", "CommandLine": "crontab -e"}, r5_cond, True)
-    check(r5, "TP: litellm spawns whoami", {"ParentCommandLine": "python3 -m litellm --port 4000", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}, r5_cond, True)
+    check(r5, "TP: ollama binary spawns whoami", {"ParentImage": "/usr/local/bin/ollama", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}, r5_cond, True)
+    check(r5, "TP: litellm cwd spawns whoami", {"ParentImage": "/usr/bin/python3", "CurrentDirectory": "/opt/litellm", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}, r5_cond, True)
 
     # Rule 6: Remote download pipe to shell
     r6 = "proc_creation_lnx_exec_remote_download_pipe_shell.yml"

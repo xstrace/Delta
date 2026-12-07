@@ -65,7 +65,7 @@ P1,2,bingoo,Recon & Scanning,Awesome-Pentest; BlackArch,,https://github.com/hood
 P1,2,braa,Recon & Scanning,BlackArch; Kali Linux,,http://s-tech.elsat.net.pl/braa/,A mass snmp scanner.,todo,,
 P1,2,buster,Recon & Scanning,BlackArch; Red-Teaming-Toolkit,,https://github.com/sham00n/buster,Find emails of a person and return info associated with them.,todo,,
 P1,2,chameleon,C2 & RAT,BlackArch; Red-Teaming-Toolkit,,https://github.com/mdsecactivebreach/chameleon,A tool for evading Proxy categorisation.,todo,,
-P1,2,chisel,Tunneling & Proxy,BlackArch; Red-Teaming-Toolkit,,https://github.com/jpillora/chisel,A fast TCP tunnel over HTTP.,done,rules/linux/process_creation/proc_creation_lnx_pua_chisel_cli_flags.yml,Distinctive client/server subcommands with R:socks and --fingerprint flags
+P1,2,chisel,Tunneling & Proxy,BlackArch; Red-Teaming-Toolkit,,https://github.com/jpillora/chisel,A fast TCP tunnel over HTTP.,todo,,
 P1,2,cisco-auditing-tool,Credential Access,BlackArch; Kali Linux,,http://www.scrypt.net,"Perl script which scans cisco routers for common vulnerabilities. Checks for default passwords, easily guessable community names, and the IOS history bug. Includes support for plugins and scanning multiple hosts.",todo,,
 P1,2,cisco-global-exploiter,Recon & Scanning,BlackArch; Kali Linux,,https://www.blackangels.it/,Target multiple vulnerabilities in the Cisco Internetwork Operating System (IOS) and Catalyst products.,todo,,
 P1,2,cisco-ocs,Credential Access,BlackArch; Kali Linux,,http://www.question-defense.com/2013/01/11/ocs-version-2-release-ocs-cisco-router-default-password-scanner,Cisco Router Default Password Scanner.,todo,,

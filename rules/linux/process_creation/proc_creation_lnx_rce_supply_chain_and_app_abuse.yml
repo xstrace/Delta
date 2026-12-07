@@ -134,14 +134,20 @@ detection:
         Image|endswith: '/openssl'
         CommandLine|contains: 's_client'
     selection_ai_mcp_parent:
-        ParentCommandLine|contains:
-            - 'ollama'
-            - 'litellm'
-            - 'open-webui'
-            - 'fastmcp'
-            - 'mcp-server'
-            - 'langchain'
-            - 'vllm'
+        ParentImage|endswith:
+            - '/ollama'
+            - '/vllm'
+            - '/litellm'
+            - '/open-webui'
+            - '/fastmcp'
+            - '/mcp-server'
+            - '/llama-server'
+    selection_ai_mcp_cwd:
+        CurrentDirectory|contains:
+            - '/ollama'
+            - '/open-webui'
+            - '/litellm'
+            - '/mcp-server'
     filter_main_local_healthcheck:
         Image|endswith:
             - '/curl'
@@ -151,7 +157,7 @@ detection:
             - 'https://127.0.0.1'
             - 'http://localhost'
             - 'https://localhost'
-    condition: (selection_pkg_parent and ((selection_child_net_tools and not filter_main_pkg_legit_fetch) or selection_child_recon_tools)) or (selection_git_img and selection_git_inject and selection_git_susp_target) or (selection_php_img and selection_php_rce_flags) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_os_pkgmgr or selection_cron_abuse or selection_cron_path_write or selection_dns_tls_stager or selection_openssl_client)) or (selection_ai_mcp_parent and (selection_child_recon_tools or (selection_child_net_tools and not filter_main_local_healthcheck)))
+    condition: (selection_pkg_parent and ((selection_child_net_tools and not filter_main_pkg_legit_fetch) or selection_child_recon_tools)) or (selection_git_img and selection_git_inject and selection_git_susp_target) or (selection_php_img and selection_php_rce_flags) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_os_pkgmgr or selection_cron_abuse or selection_cron_path_write or selection_dns_tls_stager or selection_openssl_client)) or ((selection_ai_mcp_parent or selection_ai_mcp_cwd) and (selection_child_recon_tools or (selection_child_net_tools and not filter_main_local_healthcheck)))
 falsepositives:
     - Legitimate native-addon npm/pip builds downloading prebuilt binaries from third-party CDNs
     - AI coding assistants or autonomous sandboxes explicitly authorized to run curl or recon commands

@@ -1,7 +1,7 @@
-title: JVM, ERP, or Application Worker Spawning Suspicious Child Process
+title: JVM or Application Runtime Spawning Suspicious Child Process
 id: 0a2a69d7-e569-4dda-999a-5b494c059a38
 status: experimental
-description: Detects Java/Big-Data/ERP application servers and Node.js/WSGI/ASGI/Ruby/.NET/broker workers spawning network tools, reconnaissance commands, inline interpreters, or (for JVM servers) OS shells, while excluding CI/build JVMs, dev bundlers, and loopback health checks.
+description: Detects Java/JVM and Node.js/WSGI/ASGI/Ruby/.NET/broker runtimes spawning network transfer tools, reconnaissance commands, inline script interpreters, or (for identified JVM server directories/users) OS shells, using only ParentImage, CurrentDirectory, Image, CommandLine, and User fields while filtering CI/build environments and loopback health checks.
 references:
     - https://github.com/SigmaHQ/sigma
     - https://github.com/elastic/detection-rules
@@ -20,34 +20,6 @@ detection:
         ParentImage|endswith:
             - '/java'
             - '/javaw'
-            - '/disp+work'
-            - '/sapstartsrv'
-    selection_jvm_server_cmdline:
-        ParentCommandLine|contains:
-            - 'catalina'
-            - 'tomcat'
-            - 'weblogic'
-            - 'jboss'
-            - 'wildfly'
-            - 'jetty'
-            - 'spring'
-            - 'struts'
-            - 'confluence'
-            - 'jira'
-            - 'solr'
-            - 'activemq'
-            - 'nexus'
-            - 'geoserver'
-            - 'spark'
-            - 'flink'
-            - 'hadoop'
-            - 'opensearch'
-            - 'keycloak'
-            - 'metabase'
-            - 'nacos'
-            - 'xxl-job'
-            - 'netweaver'
-            - 'org.apache.'
     selection_parent_worker:
         ParentImage|endswith:
             - '/node'
@@ -63,6 +35,36 @@ detection:
             - '/dotnet'
             - '/beam.smp'
             - '/airflow'
+    selection_jvm_server_cwd:
+        CurrentDirectory|contains:
+            - '/tomcat'
+            - '/weblogic'
+            - '/jboss'
+            - '/wildfly'
+            - '/jetty'
+            - '/confluence'
+            - '/jira'
+            - '/solr'
+            - '/activemq'
+            - '/nexus'
+            - '/geoserver'
+            - '/nacos'
+            - '/spark'
+            - '/flink'
+            - '/hadoop'
+            - '/opensearch'
+            - '/keycloak'
+    selection_jvm_server_user:
+        User:
+            - 'tomcat'
+            - 'solr'
+            - 'confluence'
+            - 'jira'
+            - 'jboss'
+            - 'wildfly'
+            - 'weblogic'
+            - 'nexus'
+            - 'keycloak'
     selection_child_shells:
         Image|endswith:
             - '/sh'
@@ -108,21 +110,22 @@ detection:
             - ' -c '
             - ' -e '
             - ' -r '
-    filter_main_ci_build:
-        ParentCommandLine|contains:
+    filter_main_ci_user:
+        User:
             - 'jenkins'
-            - 'hudson'
-            - 'remoting.jar'
-            - 'gradle'
-            - 'maven'
-            - 'plexus-classworlds'
-            - 'sbt-launch'
-            - 'bazel'
+            - 'gitlab-runner'
+            - 'buildkite-agent'
             - 'teamcity'
             - 'bamboo'
-            - 'sonarqube'
-            - 'intellij'
-            - 'eclipse'
+    filter_main_ci_cwd:
+        CurrentDirectory|contains:
+            - '/jenkins'
+            - '/.gradle'
+            - '/.m2'
+            - '/gitlab-runner'
+            - '/buildkite'
+            - '/teamcity'
+            - '/node_modules'
     filter_main_jvm_ops:
         CommandLine|contains:
             - 'catalina.sh'
@@ -131,18 +134,6 @@ detection:
             - 'jcmd'
             - 'jstack'
             - 'jmap'
-    filter_main_dev_bundlers:
-        ParentCommandLine|contains:
-            - 'webpack'
-            - 'esbuild'
-            - 'vite'
-            - 'jest'
-            - 'eslint'
-            - 'prettier'
-            - 'pytest'
-            - 'node_modules/.bin/'
-            - 'npm-cli.js'
-            - 'yarn.js'
     filter_main_local_healthcheck:
         Image|endswith:
             - '/curl'
@@ -160,8 +151,8 @@ detection:
             - ' -O '
             - '--output'
             - '|'
-    condition: ((selection_parent_jvm and selection_jvm_server_cmdline and (selection_child_shells or (selection_child_net_tools and not (filter_main_local_healthcheck and not filter_main_healthcheck_write)) or selection_child_recon_tools or selection_child_interpreters_inline) and not filter_main_ci_build and not filter_main_jvm_ops) or (selection_parent_worker and ((selection_child_net_tools and not (filter_main_local_healthcheck and not filter_main_healthcheck_write)) or selection_child_recon_tools or selection_child_interpreters_inline) and not filter_main_dev_bundlers))
+    condition: (((selection_parent_jvm or selection_parent_worker) and ((selection_child_net_tools and not (filter_main_local_healthcheck and not filter_main_healthcheck_write)) or selection_child_recon_tools or selection_child_interpreters_inline)) or (selection_parent_jvm and (selection_jvm_server_cwd or selection_jvm_server_user) and selection_child_shells and not filter_main_jvm_ops)) and not filter_main_ci_user and not filter_main_ci_cwd
 falsepositives:
-    - Job schedulers (e.g., XXL-JOB, Airflow DAGs, Celery workers) explicitly invoking shell or curl/wget tasks
-    - Node.js or Python developer tooling running outside excluded bundler paths
+    - Job schedulers (e.g., Airflow DAGs, Celery workers) explicitly invoking external curl/wget or inline scripts
+    - Developer workstations running Node.js or Java build tools outside excluded CI user/directory paths
 level: high
