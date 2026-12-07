@@ -1,0 +1,50 @@
+title: Chisel Tunneling Utility Execution via CLI Flags
+id: 6e347d5d-10f9-42a9-9959-4bb95442aef2
+status: experimental
+description: Detects execution of the Chisel TCP/UDP tunneling utility on Linux by targeting distinctive client/server command-line arguments to maintain coverage even when the binary is renamed.
+references:
+    - https://github.com/jpillora/chisel
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.command-and-control
+    - attack.lateral-movement
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_img:
+        Image|endswith: '/chisel'
+        CommandLine|contains:
+            - 'client'
+            - 'server'
+    selection_client_subcmd:
+        CommandLine|contains: 'client'
+    selection_client_socks:
+        CommandLine|contains:
+            - 'R:socks'
+            - 'R:udpsocks'
+    selection_client_flags:
+        CommandLine|contains:
+            - '--fingerprint'
+            - '--max-retry-interval'
+            - '--max-retry-count'
+    selection_client_reverse_port:
+        CommandLine|re: 'R:(?:[\d\.]+:)?\d+:\S+:\d+'
+    selection_server_subcmd:
+        CommandLine|contains|all:
+            - 'server'
+            - '--reverse'
+    selection_server_flags:
+        CommandLine|contains:
+            - '-p '
+            - '--port'
+            - '--socks5'
+            - '--auth'
+            - '--keygen'
+            - '--keyfile'
+            - '--tls-'
+    condition: selection_img or (selection_client_subcmd and (selection_client_socks or selection_client_flags or selection_client_reverse_port)) or (selection_server_subcmd and selection_server_flags)
+falsepositives:
+    - Authorized administrative or developer use of Chisel for network tunneling
+level: high
