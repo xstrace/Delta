@@ -11,7 +11,8 @@ research/
 │   ├── sources.md                         # Integrated & backlog authoritative data sources
 │   ├── reference_projects.md              # Benchmark rulebases & telemetry projects
 │   └── playbooks/
-│       └── linux_core_domains.md          # Core 4 Linux domains (App RCE, RevShell, PrivEsc, Exfil)
+│       ├── linux_core_domains.md          # 7 Linux Host domains (RCE, RevShell, PrivEsc, Exfil, Persist, Evasion, Mining/Impact)
+│       └── network_detection_plan.md      # Network rules strategy (DNS, URL, 4-tuple Flow)
 ├── catalogs/                              # All structured tracking CSVs
 │   ├── hacktools/
 │   │   ├── linux_hacktools_full.csv       # Full 2,504-tool deduplicated catalog

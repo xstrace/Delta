@@ -102,12 +102,40 @@ Practical, field-driven detection design for Linux `process_creation` telemetryâ
 
 ---
 
-## Prioritized Rule Roadmap Across the 4+1 Pillars
+## Domain 5: Persistence (Planned)
 
-| Pillar | First-Wave High-Signal Rules to Build |
-| :--- | :--- |
-| **1. App Exploitation (RCE)** | Web/DB server spawning shells or downloaders; service account executing encoded `base64` shell pipe; execution from `/dev/shm` or `/memfd:`. |
-| **2. Reverse Shell** | `/dev/tcp` interactive redirection; `mkfifo` + `nc`/`openssl` relay; `socat` `EXEC:`+`TCP:` bridge; inline `python`/`perl`/`php` socket + `pty.spawn`. |
-| **3. Privilege Escalation** | `nsenter -t 1` container escape; `curl --unix-socket` Docker socket abuse; `chmod +s` on shells/tmp; `unshare -r` from non-root; `linpeas`/`pspy` CLI flags. |
-| **4. Data Exfiltration** | DB dump (`mysqldump`/`pg_dump`) to `/tmp` or webroot; `curl` `-T`/`-F`/`-d @` sensitive file upload; `rclone` with temp config; archiving `.ssh`/`.env`/`/etc/shadow`. |
-| **5. Hacktools (Archived Reference)** | Catalog archived in `research/catalogs/hacktools/`; deprioritized in favor of durable behavior-based rules across Pillars 1â€“4. |
+**Core Idea**: Attackers establish durable footholds after compromise via predictable Linux configuration and startup surfaces.
+- **SSH Persistence**: Appending keys to `~/.ssh/authorized_keys`, modifying `/etc/ssh/sshd_config` (`PermitRootLogin`, `PasswordAuthentication`), or generating rogue host/user keys.
+- **Scheduled Jobs & Services**: `crontab`/`/etc/cron*`, `at`, creating/enabling `systemd` services or timers (`systemctl enable`, `/etc/systemd/system/`), `/etc/rc.local`, `/etc/init.d/`.
+- **Shell Hooks, Accounts & Auth**: Modifying `~/.bashrc`/`/etc/profile`/`/etc/profile.d/`, adding UID 0 / privileged accounts (`useradd`/`usermod`/`chpasswd`), tampering with `/etc/pam.d/` or `/etc/ld.so.preload`.
+
+---
+
+## Domain 6: Defense Evasion & Anti-Forensics (Planned)
+
+**Core Idea**: Covering tracks or disabling security controls produces high-signal, low-FP process anomalies on production servers.
+- **Log & History Tampering**: Clearing/truncating `/var/log/` (`auth.log`, `secure`, `wtmp`, `btmp`, `lastlog`, `audit.log`) via `truncate -s 0`, `shred`, `rm`, or `> /var/log/...`; disabling shell history (`history -c`, `unset HISTFILE`, `HISTSIZE=0`).
+- **Disabling Controls**: Stopping/removing `auditd`, `setenforce 0` (SELinux), flushing firewall rules (`iptables -F`, `ufw disable`, `systemctl stop firewalld`), stopping/uninstalling EDR or cloud security agents.
+- **Hiding & Locking**: `chattr +i` locking backdoors, `touch -r`/`-t` timestomping, `mount -o hidepid` hiding processes, masquerading system daemon names via symlinks/copies in `/tmp`.
+
+---
+
+## Domain 7: Cryptomining & Ransomware / Impact (Planned)
+
+**Core Idea**: Highest-volume real-world monetization and destructive attacks on Linux servers, with strong rename-resistant CLI patterns.
+- **Cryptomining**: Mining pool protocols and solver flags (`stratum+tcp://`, `stratum+ssl://`, `--donate-level`, `--algo rx/0`, `--coin monero`, `-o pool.`), plus rival-miner killer patterns.
+- **Ransomware & Wiper Impact**: Bulk backup/snapshot deletion (`rm -rf` backup paths, LVM/ZFS/Docker volume destruction), ESXi/KVM VM shutdown/snapshot wipe (`esxcli`, `vim-cmd`), bulk file encryption (`openssl enc`, `gpg`) over data directories.
+
+---
+
+## Prioritized Rule Roadmap Across the 7 Linux Host Domains
+
+| Domain | Status | Core Focus |
+| :--- | :---: | :--- |
+| **1. App Exploitation (RCE)** | Done (8 rules) | 5 Layer-1 boundary rules + 3 Layer-2 generic RCE execution rules (`ParentImage`/`CurrentDirectory`/`Image`/`CommandLine`/`User`, zero regex). |
+| **2. Reverse Shell** | Next (5 rules) | `/dev/tcp`, `mkfifo`/`nc`/`socat`/`openssl`, inline interpreter sockets, PTY upgrade, `ssh -R` / tunnel shells. |
+| **3. Privilege Escalation** | Planned (6 rules) | Container escapes (`nsenter`, `docker.sock`, mount/cgroup), `sudo`/Polkit/`aa-exec`, SUID/Cap/GTFOBins, `unshare`/compile/LKM, account tampering. |
+| **4. Data Exfiltration** | Planned (5 rules) | DB dumps, sensitive archives + IMDS + secret scanners, HTTP/P2P upload, `rclone`/cloud/`kubectl cp`, split/encrypted/DNS/ICMP covert transfer. |
+| **5. Persistence** | Planned (3-4 rules) | SSH keys/config, cron/`systemd` service creation, shell RC hooks, privileged account/PAM tampering. |
+| **6. Defense Evasion** | Planned (3-4 rules) | Log/history wiping, disabling `auditd`/SELinux/firewall/EDR, `chattr +i`, timestomping, `hidepid`. |
+| **7. Cryptomining & Impact** | Planned (2-3 rules) | Rename-resistant mining pool/CLI flags, backup/snapshot destruction, bulk encryption & VM kill commands. |
