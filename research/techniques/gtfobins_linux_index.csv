@@ -1,0 +1,459 @@
+priority,binary_name,function_count,gtfobins_functions,mapped_domains,reference_url
+P0,bash,7,download; file-read; file-write; library-load; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/bash/
+P0,lua,7,bind-shell; download; file-read; file-write; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/lua/
+P0,node,7,bind-shell; download; file-read; file-write; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/node/
+P0,php,7,command; download; file-read; file-write; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/php/
+P0,python,7,download; file-read; file-write; library-load; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/python/
+P0,ruby,7,download; file-read; file-write; library-load; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ruby/
+P0,socat,7,bind-shell; download; file-read; file-write; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/socat/
+P0,zsh,7,download; file-read; file-write; inherit; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/zsh/
+P0,openssl,6,download; file-read; file-write; library-load; reverse-shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/openssl/
+P0,curl,5,download; file-read; file-write; library-load; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/curl/
+P0,gawk,5,bind-shell; file-read; file-write; reverse-shell; shell,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/gawk/
+P0,go,5,bind-shell; file-read; file-write; reverse-shell; shell,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/go/
+P0,jjs,5,download; file-read; file-write; reverse-shell; shell,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/jjs/
+P0,jrunscript,5,download; file-read; file-write; reverse-shell; shell,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/jrunscript/
+P0,julia,5,download; file-read; file-write; reverse-shell; shell,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/julia/
+P0,perl,5,download; file-read; reverse-shell; shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/perl/
+P0,tar,5,download; file-read; file-write; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tar/
+P0,wget,5,download; file-read; file-write; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/wget/
+P0,nc,4,bind-shell; download; reverse-shell; upload,Reverse Shell; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/nc/
+P0,ssh,4,download; file-read; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ssh/
+P0,sshfs,4,command; download; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/sshfs/
+P0,busybox,3,inherit; reverse-shell; upload,Reverse Shell; Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/busybox/
+P0,code,3,download; reverse-shell; upload,Reverse Shell; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/code/
+P0,cp,3,file-read; file-write; privilege-escalation,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/cp/
+P0,ftp,3,download; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ftp/
+P0,nginx,3,download; library-load; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/nginx/
+P0,restic,3,command; shell; upload,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/restic/
+P0,scp,3,download; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/scp/
+P0,sftp,3,download; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/sftp/
+P0,smbclient,3,download; shell; upload,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/smbclient/
+P0,tclsh,3,library-load; reverse-shell; shell,Reverse Shell; Privilege Escalation,https://gtfobins.github.io/gtfobins/tclsh/
+P0,ab,2,download; upload,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ab/
+P0,finger,2,download; upload,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/finger/
+P0,hping3,2,shell; upload,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/hping3/
+P0,kubectl,2,shell; upload,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/kubectl/
+P0,mv,2,file-write; privilege-escalation,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/mv/
+P0,mysql,2,library-load; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/mysql/
+P0,socket,2,bind-shell; reverse-shell,Reverse Shell,https://gtfobins.github.io/gtfobins/socket/
+P0,telnet,2,reverse-shell; shell,Reverse Shell; Privilege Escalation,https://gtfobins.github.io/gtfobins/telnet/
+P0,tftp,2,download; upload,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tftp/
+P0,whois,2,download; upload,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/whois/
+P0,cancel,1,upload,Data Exfiltration,https://gtfobins.github.io/gtfobins/cancel/
+P0,chattr,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/chattr/
+P0,chmod,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/chmod/
+P0,chown,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/chown/
+P0,ffmpeg,1,library-load,Privilege Escalation,https://gtfobins.github.io/gtfobins/ffmpeg/
+P0,getent,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/getent/
+P0,install,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/install/
+P0,ldconfig,1,library-load,Privilege Escalation,https://gtfobins.github.io/gtfobins/ldconfig/
+P0,ln,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/ln/
+P0,lp,1,upload,Data Exfiltration,https://gtfobins.github.io/gtfobins/lp/
+P0,mount,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/mount/
+P0,passwd,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/passwd/
+P0,rlogin,1,upload,Data Exfiltration,https://gtfobins.github.io/gtfobins/rlogin/
+P0,setcap,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/setcap/
+P0,setfacl,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/setfacl/
+P0,ssh-keygen,1,library-load,Privilege Escalation,https://gtfobins.github.io/gtfobins/ssh-keygen/
+P0,tailscale,1,upload,Data Exfiltration,https://gtfobins.github.io/gtfobins/tailscale/
+P0,unsquashfs,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/unsquashfs/
+P0,unzip,1,privilege-escalation,Privilege Escalation,https://gtfobins.github.io/gtfobins/unzip/
+P1,less,5,command; file-read; file-write; inherit; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/less/
+P1,git,4,file-read; file-write; inherit; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/git/
+P1,nmap,4,file-read; file-write; inherit; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/nmap/
+P1,aria2c,3,command; download; file-read,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/aria2c/
+P1,cpio,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/cpio/
+P1,csvtool,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/csvtool/
+P1,docker,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/docker/
+P1,ed,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ed/
+P1,elvish,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/elvish/
+P1,emacs,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/emacs/
+P1,fastfetch,3,command; file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/fastfetch/
+P1,find,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/find/
+P1,gcc,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/gcc/
+P1,gdb,3,file-write; inherit; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/gdb/
+P1,jshell,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/jshell/
+P1,latex,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/latex/
+P1,latexmk,3,file-read; inherit; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/latexmk/
+P1,logrotate,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/logrotate/
+P1,ltrace,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ltrace/
+P1,lwp-download,3,download; file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/lwp-download/
+P1,m4,3,command; file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/m4/
+P1,make,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/make/
+P1,man,3,file-read; inherit; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/man/
+P1,mawk,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/mawk/
+P1,nano,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/nano/
+P1,octave,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/octave/
+P1,pdflatex,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/pdflatex/
+P1,puppet,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/puppet/
+P1,rpm,3,command; inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rpm/
+P1,sed,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/sed/
+P1,split,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/split/
+P1,sqlite3,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/sqlite3/
+P1,vi,3,file-read; file-write; shell,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/vi/
+P1,yum,3,command; download; inherit,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/yum/
+P1,apt-get,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/apt-get/
+P1,ash,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ash/
+P1,at,2,command; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/at/
+P1,bconsole,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/bconsole/
+P1,bundle,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/bundle/
+P1,busctl,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/busctl/
+P1,cmake,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/cmake/
+P1,crash,2,command; inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/crash/
+P1,crontab,2,command; inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/crontab/
+P1,csh,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/csh/
+P1,dash,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/dash/
+P1,dotnet,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/dotnet/
+P1,dpkg,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/dpkg/
+P1,ex,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ex/
+P1,expect,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/expect/
+P1,fzf,2,command; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/fzf/
+P1,gem,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/gem/
+P1,gtester,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/gtester/
+P1,ip,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/ip/
+P1,more,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/more/
+P1,msgfilter,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/msgfilter/
+P1,neofetch,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/neofetch/
+P1,nohup,2,command; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/nohup/
+P1,nroff,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/nroff/
+P1,opencode,2,command; inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/opencode/
+P1,openvpn,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/openvpn/
+P1,pg,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/pg/
+P1,pic,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/pic/
+P1,pip,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/pip/
+P1,psql,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/psql/
+P1,pwsh,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/pwsh/
+P1,rlwrap,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/rlwrap/
+P1,rpmdb,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rpmdb/
+P1,rpmquery,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rpmquery/
+P1,rpmverify,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rpmverify/
+P1,rustup,2,command; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rustup/
+P1,screen,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/screen/
+P1,script,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/script/
+P1,strace,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/strace/
+P1,sysctl,2,command; file-read,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/sysctl/
+P1,systemctl,2,inherit; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/systemctl/
+P1,systemd-run,2,command; shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/systemd-run/
+P1,tcpdump,2,command; file-write,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tcpdump/
+P1,tcsh,2,file-write; shell,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tcsh/
+P1,tmux,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/tmux/
+P1,virsh,2,command; file-write,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/virsh/
+P1,xargs,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/xargs/
+P1,zip,2,file-read; shell,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/zip/
+P1,R,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/R/
+P1,aa-exec,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/aa-exec/
+P1,acr,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/acr/
+P1,agetty,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/agetty/
+P1,ansible-playbook,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ansible-playbook/
+P1,ansible-test,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ansible-test/
+P1,aoss,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/aoss/
+P1,arch-nspawn,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/arch-nspawn/
+P1,asterisk,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/asterisk/
+P1,autoconf,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/autoconf/
+P1,autoheader,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/autoheader/
+P1,autoreconf,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/autoreconf/
+P1,borg,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/borg/
+P1,bpftrace,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/bpftrace/
+P1,cabal,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/cabal/
+P1,capsh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/capsh/
+P1,cdist,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/cdist/
+P1,certbot,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/certbot/
+P1,check_by_ssh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/check_by_ssh/
+P1,check_ssl_cert,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/check_ssl_cert/
+P1,choom,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/choom/
+P1,chroot,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/chroot/
+P1,chrt,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/chrt/
+P1,clisp,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/clisp/
+P1,cobc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/cobc/
+P1,codex,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/codex/
+P1,composer,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/composer/
+P1,cpulimit,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/cpulimit/
+P1,ctr,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ctr/
+P1,dc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/dc/
+P1,debugfs,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/debugfs/
+P1,dhclient,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/dhclient/
+P1,distcc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/distcc/
+P1,dmsetup,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/dmsetup/
+P1,dnf,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/dnf/
+P1,dnsmasq,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/dnsmasq/
+P1,doas,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/doas/
+P1,dvips,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/dvips/
+P1,easyrsa,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/easyrsa/
+P1,enscript,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/enscript/
+P1,env,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/env/
+P1,fail2ban-client,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/fail2ban-client/
+P1,firejail,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/firejail/
+P1,fish,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/fish/
+P1,flock,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/flock/
+P1,forge,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/forge/
+P1,genie,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/genie/
+P1,ghc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ghc/
+P1,ghci,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ghci/
+P1,ginsh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ginsh/
+P1,gnuplot,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/gnuplot/
+P1,grc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/grc/
+P1,guile,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/guile/
+P1,hg,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/hg/
+P1,iftop,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/iftop/
+P1,ionice,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ionice/
+P1,ispell,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ispell/
+P1,java,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/java/
+P1,joe,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/joe/
+P1,jtag,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/jtag/
+P1,ksu,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ksu/
+P1,ld,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ld/
+P1,lftp,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/lftp/
+P1,loginctl,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/loginctl/
+P1,logsave,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/logsave/
+P1,lxd,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/lxd/
+P1,mail,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/mail/
+P1,minicom,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/minicom/
+P1,mosh-server,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/mosh-server/
+P1,multitime,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/multitime/
+P1,ncdu,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ncdu/
+P1,ncftp,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ncftp/
+P1,nice,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/nice/
+P1,npm,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/npm/
+P1,nsenter,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/nsenter/
+P1,openvt,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/openvt/
+P1,opkg,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/opkg/
+P1,pdftex,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/pdftex/
+P1,perf,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/perf/
+P1,perlbug,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/perlbug/
+P1,pexec,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/pexec/
+P1,pidstat,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/pidstat/
+P1,pkexec,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/pkexec/
+P1,pkg,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/pkg/
+P1,plymouth,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/plymouth/
+P1,podman,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/podman/
+P1,posh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/posh/
+P1,procmail,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/procmail/
+P1,psftp,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/psftp/
+P1,ranger,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ranger/
+P1,rc,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rc/
+P1,rsync,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rsync/
+P1,rsyslogd,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/rsyslogd/
+P1,rtorrent,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/rtorrent/
+P1,run-parts,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/run-parts/
+P1,runscript,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/runscript/
+P1,sash,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/sash/
+P1,scanmem,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/scanmem/
+P1,scrot,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/scrot/
+P1,service,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/service/
+P1,setarch,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/setarch/
+P1,setlock,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/setlock/
+P1,sg,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/sg/
+P1,slsh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/slsh/
+P1,snap,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/snap/
+P1,softlimit,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/softlimit/
+P1,ssh-agent,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/ssh-agent/
+P1,sshpass,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/sshpass/
+P1,sshuttle,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/sshuttle/
+P1,start-stop-daemon,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/start-stop-daemon/
+P1,stdbuf,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/stdbuf/
+P1,su,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/su/
+P1,sudo,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/sudo/
+P1,task,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/task/
+P1,taskset,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/taskset/
+P1,tasksh,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/tasksh/
+P1,tdbtool,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/tdbtool/
+P1,tex,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/tex/
+P1,time,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/time/
+P1,timeout,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/timeout/
+P1,tmate,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/tmate/
+P1,top,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/top/
+P1,torify,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/torify/
+P1,torsocks,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/torsocks/
+P1,unshare,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/unshare/
+P1,uv,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/uv/
+P1,valgrind,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/valgrind/
+P1,watch,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/watch/
+P1,wg-quick,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/wg-quick/
+P1,xdg-user-dir,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/xdg-user-dir/
+P1,xdotool,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/xdotool/
+P1,yarn,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/yarn/
+P1,yash,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/yash/
+P1,yt-dlp,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/yt-dlp/
+P1,zathura,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/zathura/
+P1,zic,1,command,Privilege Escalation,https://gtfobins.github.io/gtfobins/zic/
+P1,zypper,1,shell,Privilege Escalation,https://gtfobins.github.io/gtfobins/zypper/
+P2,exiftool,3,file-read; file-write; inherit,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/exiftool/
+P2,pandoc,3,file-read; file-write; inherit,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/pandoc/
+P2,rustc,3,file-read; file-write; inherit,Privilege Escalation; Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/rustc/
+P2,arj,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/arj/
+P2,aws,2,file-read; inherit,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/aws/
+P2,check_log,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/check_log/
+P2,csplit,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/csplit/
+P2,dd,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/dd/
+P2,dmesg,2,file-read; inherit,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/dmesg/
+P2,dos2unix,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/dos2unix/
+P2,dosbox,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/dosbox/
+P2,iconv,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/iconv/
+P2,mypy,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/mypy/
+P2,rake,2,file-read; inherit,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/rake/
+P2,rustdoc,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/rustdoc/
+P2,shuf,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/shuf/
+P2,sort,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/sort/
+P2,ssh-copy-id,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/ssh-copy-id/
+P2,tsc,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tsc/
+P2,vim,2,file-read; inherit,Privilege Escalation; Data Exfiltration,https://gtfobins.github.io/gtfobins/vim/
+P2,wireshark,2,file-write; inherit,Privilege Escalation; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/wireshark/
+P2,xxd,2,file-read; file-write,Data Exfiltration; App Exploitation / Staging,https://gtfobins.github.io/gtfobins/xxd/
+P2,7z,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/7z/
+P2,alpine,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/alpine/
+P2,apache2,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/apache2/
+P2,apache2ctl,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/apache2ctl/
+P2,apport-cli,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/apport-cli/
+P2,aptitude,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/aptitude/
+P2,ar,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ar/
+P2,arp,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/arp/
+P2,as,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/as/
+P2,ascii-xfr,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ascii-xfr/
+P2,ascii85,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ascii85/
+P2,aspell,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/aspell/
+P2,atobm,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/atobm/
+P2,base32,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/base32/
+P2,base58,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/base58/
+P2,base64,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/base64/
+P2,basenc,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/basenc/
+P2,basez,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/basez/
+P2,bashbug,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/bashbug/
+P2,batcat,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/batcat/
+P2,bbot,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/bbot/
+P2,bc,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/bc/
+P2,bee,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/bee/
+P2,bridge,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/bridge/
+P2,byebug,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/byebug/
+P2,bzip2,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/bzip2/
+P2,cargo,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/cargo/
+P2,cat,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/cat/
+P2,check_cups,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/check_cups/
+P2,check_memory,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/check_memory/
+P2,check_raid,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/check_raid/
+P2,check_statusfile,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/check_statusfile/
+P2,clamscan,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/clamscan/
+P2,cmp,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/cmp/
+P2,column,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/column/
+P2,comm,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/comm/
+P2,cowsay,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/cowsay/
+P2,cowthink,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/cowthink/
+P2,cpan,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/cpan/
+P2,cupsfilter,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/cupsfilter/
+P2,cut,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/cut/
+P2,date,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/date/
+P2,dialog,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/dialog/
+P2,diff,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/diff/
+P2,dig,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/dig/
+P2,dmidecode,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/dmidecode/
+P2,dstat,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/dstat/
+P2,easy_install,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/easy_install/
+P2,eb,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/eb/
+P2,efax,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/efax/
+P2,egrep,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/egrep/
+P2,eqn,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/eqn/
+P2,espeak,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/espeak/
+P2,expand,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/expand/
+P2,facter,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/facter/
+P2,fgrep,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/fgrep/
+P2,file,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/file/
+P2,fmt,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/fmt/
+P2,fold,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/fold/
+P2,fping,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/fping/
+P2,gcloud,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/gcloud/
+P2,gcore,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/gcore/
+P2,genisoimage,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/genisoimage/
+P2,gimp,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/gimp/
+P2,grep,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/grep/
+P2,gzip,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/gzip/
+P2,hashcat,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/hashcat/
+P2,head,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/head/
+P2,hexdump,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/hexdump/
+P2,highlight,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/highlight/
+P2,iptables-save,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/iptables-save/
+P2,irb,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/irb/
+P2,join,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/join/
+P2,journalctl,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/journalctl/
+P2,jq,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/jq/
+P2,knife,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/knife/
+P2,ksshell,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ksshell/
+P2,last,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/last/
+P2,links,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/links/
+P2,look,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/look/
+P2,lualatex,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/lualatex/
+P2,luatex,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/luatex/
+P2,lwp-request,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/lwp-request/
+P2,mosquitto,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/mosquitto/
+P2,msfconsole,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/msfconsole/
+P2,msgattrib,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/msgattrib/
+P2,msgcat,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/msgcat/
+P2,msgconv,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/msgconv/
+P2,msgmerge,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/msgmerge/
+P2,msguniq,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/msguniq/
+P2,mtr,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/mtr/
+P2,mutt,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/mutt/
+P2,nasm,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/nasm/
+P2,needrestart,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/needrestart/
+P2,nft,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/nft/
+P2,nl,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/nl/
+P2,nm,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/nm/
+P2,ntpdate,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ntpdate/
+P2,od,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/od/
+P2,paste,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/paste/
+P2,pax,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/pax/
+P2,pdb,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/pdb/
+P2,pipx,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/pipx/
+P2,poetry,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/poetry/
+P2,pr,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/pr/
+P2,pry,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/pry/
+P2,ptx,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ptx/
+P2,pygmentize,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/pygmentize/
+P2,pyright,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/pyright/
+P2,qpdf,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/qpdf/
+P2,readelf,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/readelf/
+P2,redcarpet,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/redcarpet/
+P2,redis,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/redis/
+P2,rev,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/rev/
+P2,run-mailcap,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/run-mailcap/
+P2,rustfmt,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/rustfmt/
+P2,shred,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/shred/
+P2,soelim,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/soelim/
+P2,sqlmap,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/sqlmap/
+P2,ss,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ss/
+P2,ssh-keyscan,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ssh-keyscan/
+P2,strings,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/strings/
+P2,systemd-resolve,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/systemd-resolve/
+P2,tac,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/tac/
+P2,tail,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/tail/
+P2,tbl,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/tbl/
+P2,tee,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/tee/
+P2,terraform,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/terraform/
+P2,tic,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/tic/
+P2,timedatectl,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/timedatectl/
+P2,troff,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/troff/
+P2,tshark,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/tshark/
+P2,ul,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/ul/
+P2,unexpand,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/unexpand/
+P2,uniq,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/uniq/
+P2,update-alternatives,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/update-alternatives/
+P2,urlget,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/urlget/
+P2,uuencode,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/uuencode/
+P2,vagrant,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/vagrant/
+P2,varnishncsa,1,file-write,App Exploitation / Staging,https://gtfobins.github.io/gtfobins/varnishncsa/
+P2,vigr,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/vigr/
+P2,vipw,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/vipw/
+P2,volatility,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/volatility/
+P2,w3m,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/w3m/
+P2,wall,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/wall/
+P2,wc,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/wc/
+P2,whiptail,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/whiptail/
+P2,wish,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/wish/
+P2,xmodmap,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/xmodmap/
+P2,xmore,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/xmore/
+P2,xpad,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/xpad/
+P2,xz,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/xz/
+P2,yelp,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/yelp/
+P2,zcat,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/zcat/
+P2,zgrep,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/zgrep/
+P2,zless,1,inherit,Privilege Escalation,https://gtfobins.github.io/gtfobins/zless/
+P2,zsoelim,1,file-read,Data Exfiltration,https://gtfobins.github.io/gtfobins/zsoelim/

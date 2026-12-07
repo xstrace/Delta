@@ -12,6 +12,8 @@ This document tracks both **integrated automated sources** and **high-value back
 | **Threekiii/Awesome-Redteam** | High | `Threekiii/Awesome-Redteam` (`README.md`) | Best coverage of domestic & APAC red-team tools (`fscan`, `behinder`, `godzilla`, `suo5`, `stowaway`, `nps`, `xray`, `afrog`, `cdk`). |
 | **infosecn1nja/Red-Teaming-Toolkit** | Medium-High | `infosecn1nja/Red-Teaming-Toolkit` (`README.md`) | Strong Western red-team C2, tunneling, and post-exploitation coverage. |
 | **enaqx/awesome-pentest** | Medium | `enaqx/awesome-pentest` (`README.md`) | Strong classic scanner/web/network tool baseline for cross-source consensus scoring. |
+| **GTFOBins** | High | `GTFOBins/GTFOBins.github.io` tarball (`scripts/collect_gtfobins.py`) | Extracts all ~458 Unix binaries with abuse capability tags (`shell`, `reverse-shell`, `upload`, `privilege-escalation`, `library-load`). |
+| **Elastic Detection Rules / SigmaHQ / RevShellGen** | High | GitHub API / raw metadata cross-check | Used to cross-validate the 120 real-world Linux techniques in `research/techniques/` across App RCE, Reverse Shell, PrivEsc, and Data Exfiltration. |
 
 ## 2. High-Value Backlog Sources (Planned for Future Integration)
 
@@ -19,7 +21,6 @@ This document tracks both **integrated automated sources** and **high-value back
 | :--- | :---: | :--- | :--- |
 | **The C2 Matrix** | High | Web / CSV (`thec2matrix.com`) | Dedicated matrix of C2 frameworks filtered by Linux implant support and transport protocols. |
 | **Malpedia (Fraunhofer FKIE)** | High | Public API / web (`malpedia.fraunhofer.de`) | Tracks real-world Linux ELF backdoors, rootkits, and implants beyond public pentest distros. |
-| **GTFOBins** | High | GitHub API (`GTFOBins/GTFOBins.github.io/_gtfobins`) | Canonical catalog of native Unix binaries abused post-compromise (critical for LOLBin rules). |
 | **GitHub Topic & Star Miner** | Medium-High | `gh api search/repositories` | Discovers newly trending Linux offensive/pivoting tools before Kali/BlackArch package them. |
 | **Arch Linux Official Repos** | Medium | Arch pkg API (`archlinux.org/packages/search/json/`) | Backfills mainstream CLI tools omitted by BlackArch (`nmap`, `socat`, `hashcat`, `john`, `rclone`, `proxychains-ng`). |
 | **CISA / Vendor IR Advisories** | Medium-High | Periodic manual / RSS review | Captures newly abused dual-use utilities (e.g., `cloudflared`, `ngrok`, `rclone`, `gsocket`) in active intrusions. |
