@@ -1,10 +1,13 @@
-title: DNS Query to OAST, Blind RCE, or SSRF Callback Domains
+title: DNS Query to Pure OAST, DNSLog, DAST, or Blind-XSS Callback Domains
 id: 2ae231ca-6de6-4835-810c-a85f588ebc03
 status: experimental
-description: Detects DNS lookups to public out-of-band application security testing (OAST) and callback domains commonly triggered during blind RCE, SSRF, and injection exploitation.
+description: Detects DNS lookups to pure out-of-band application security testing (OAST), public DNSLog, commercial DAST, and Blind-XSS callback domains compiled from offensive and defensive sources (Interactsh, Burp, SigmaHQ, Baidu OpenRASP, WGPSEC, Fastly, Maltrail). Excludes exact Burp polling hostnames without vulnerable substring matching.
 references:
-    - https://github.com/SigmaHQ/sigma
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/network/dns/net_dns_external_service_interaction_domains.yml
     - https://github.com/projectdiscovery/interactsh
+    - https://github.com/baidu/openrasp
+    - https://github.com/wgpsec/AboutSecurity
+    - https://github.com/fastly/xcelerate-threat-hunt
 author: XStrace
 date: 2026-12-07
 tags:
@@ -13,28 +16,72 @@ tags:
 logsource:
     category: dns
 detection:
-    selection_oast_domains:
+    selection_interactsh:
         query|endswith:
-            - '.dnslog.cn'
-            - '.ceye.io'
             - '.interact.sh'
+            - '.interactsh.com'
             - '.oast.pro'
             - '.oast.live'
             - '.oast.site'
             - '.oast.online'
             - '.oast.fun'
             - '.oast.me'
-            - '.oastify.com'
+    selection_burp_dast_bxss:
+        query|endswith:
             - '.burpcollaborator.net'
-            - '.canarytokens.com'
-            - '.requestbin.net'
-            - '.webhook.site'
-            - '.pipedream.net'
-            - '.eyes.sh'
-            - '.requestrepo.com'
-            - '.dig.pm'
+            - '.oastify.com'
+            - '.r87.me'
             - '.bxss.me'
-    condition: selection_oast_domains
+            - '.bxss.in'
+            - '.ptst.io'
+            - '.xss.ht'
+            - '.xss.report'
+            - '.2xss.cc'
+            - '.canarytokens.com'
+            - '.canarytokens.org'
+            - '.gobygo.net'
+            - '.0kee.360.cn'
+            - '.dnshook.site'
+            - '.requestrepo.com'
+            - '.instances.httpworkbench.com'
+            - '.pingb.in'
+            - '.odiss.eu'
+            - '.c5.rs'
+    selection_domestic_dnslog:
+        query|endswith:
+            - '.dnslog.cn'
+            - '.ceye.io'
+            - '.exeye.io'
+            - '.eyes.sh'
+            - '.tu4.org'
+            - '.hyuga.co'
+            - '.vuleye.pw'
+            - '.dnslog.pw'
+            - '.godns.vip'
+            - '.xn--9tr.com'
+            - '.dig.pm'
+            - '.ddns.1443.eu.org'
+            - '.ddns.bypass.eu.org'
+            - '.ddns.xn--gg8h.eu.org'
+            - '.dnslog.org'
+            - '.log.dnslog.pp.ua'
+            - '.log.dnslog.qzz.io'
+            - '.log.dnslogs.dpdns.org'
+            - '.log.nat.cloudns.ph'
+            - '.dnslog.ink'
+            - '.digimg.store'
+            - '.log.javaweb.org'
+            - '.dns.su18.org'
+            - '.p8.lol'
+    selection_apex_callbacks:
+        query:
+            - 'requestrepo.com'
+            - 'pingb.in'
+    filter_main_exact_polling:
+        query:
+            - 'polling.oastify.com'
+            - 'polling.burpcollaborator.net'
+    condition: (selection_interactsh or selection_burp_dast_bxss or selection_domestic_dnslog or selection_apex_callbacks) and not filter_main_exact_polling
 falsepositives:
-    - Authorized penetration testing or vulnerability scanning targeting internal servers
+    - Authorized penetration testing or DAST security scanners probing internal applications
 level: high

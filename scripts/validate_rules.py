@@ -320,8 +320,19 @@ def run_fp_balance_tests(rules: Dict[str, Dict[str, Any]]) -> None:
 
     # --- Network: DNS, Web/URL, Firewall ---
     dns1 = "net_dns_oast_blind_rce_callback_domains.yml"
-    check(dns1, "TP dnslog callback", {"query": "abc123.dnslog.cn"}, lambda v: v["selection_oast_domains"], True)
-    check(dns1, "FP normal domain", {"query": "api.github.com"}, lambda v: v["selection_oast_domains"], False)
+    dns1_c = lambda v: (v["selection_interactsh"] or v["selection_burp_dast_bxss"] or v["selection_domestic_dnslog"] or v["selection_apex_callbacks"]) and not v["filter_main_exact_polling"]
+    check(dns1, "TP dnslog.cn callback", {"query": "abc123.dnslog.cn"}, dns1_c, True)
+    check(dns1, "TP dig.pm real backend domain", {"query": "x1y2.ddns.1443.eu.org"}, dns1_c, True)
+    check(dns1, "TP Invicti r87.me callback", {"query": "tok123.r87.me"}, dns1_c, True)
+    check(dns1, "FP exact Burp polling host", {"query": "polling.oastify.com"}, dns1_c, False)
+    check(dns1, "TP polling-prefix bypass attempt", {"query": "payload.polling.oastify.com"}, dns1_c, True)
+    check(dns1, "FP normal domain", {"query": "api.github.com"}, dns1_c, False)
+
+    dns_ssrf = "net_dns_ssrf_rebinding_and_webhook_inspectors.yml"
+    dns_ssrf_c = lambda v: v["selection_dns_rebinding"] or v["selection_wildcard_ip_ssrf"] or v["selection_webhook_inspectors_sub"] or v["selection_webhook_inspectors_apex"]
+    check(dns_ssrf, "TP rbndr.us DNS rebinding", {"query": "7f000001.a9fea9fe.rbndr.us"}, dns_ssrf_c, True)
+    check(dns_ssrf, "TP webhook.site apex", {"query": "webhook.site"}, dns_ssrf_c, True)
+    check(dns_ssrf, "FP normal domain", {"query": "registry.npmjs.org"}, dns_ssrf_c, False)
 
     web3 = "web_exposed_actuator_and_admin_endpoints.yml"
     web3_c = lambda v: v["selection_high_risk_uris"] and not v["filter_main_internal_client"]

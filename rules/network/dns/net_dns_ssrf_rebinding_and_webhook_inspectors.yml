@@ -1,0 +1,56 @@
+title: DNS Query to DNS-Rebinding, Wildcard-IP SSRF Bypass, or Webhook Inspector
+id: c97eb71b-7b6e-451c-8248-f9761c76de8d
+status: experimental
+description: Detects DNS lookups to DNS-rebinding attack domains (rbndr.us, 1u.ms), wildcard-IP SSRF filter-bypass domains (nip.io, sslip.io, xip.io, vcap.me), and public HTTP webhook/request inspection platforms (webhook.site, pipedream.net, requestbin) separated from pure OAST due to higher developer-host false positives.
+references:
+    - https://github.com/baidu/openrasp
+    - https://github.com/PostHog/posthog
+    - https://github.com/wgpsec/AboutSecurity
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.exfiltration
+logsource:
+    category: dns
+detection:
+    selection_dns_rebinding:
+        query|endswith:
+            - '.rbndr.us'
+            - '.1u.ms'
+    selection_wildcard_ip_ssrf:
+        query|endswith:
+            - '.nip.io'
+            - '.sslip.io'
+            - '.xip.io'
+            - '.xip.name'
+            - '.vcap.me'
+            - '.localtest.me'
+            - '.lvh.me'
+    selection_webhook_inspectors_sub:
+        query|endswith:
+            - '.webhook.site'
+            - '.requestbin.net'
+            - '.requestbin.com'
+            - '.pipedream.net'
+            - '.requestcatcher.com'
+            - '.hookbin.com'
+            - '.beeceptor.com'
+            - '.smee.io'
+            - '.postb.in'
+            - '.typedwebhook.tools'
+            - '.webhook-test.com'
+    selection_webhook_inspectors_apex:
+        query:
+            - 'webhook.site'
+            - 'requestb.in'
+            - 'requestbin.net'
+            - 'requestbin.com'
+            - 'hookbin.com'
+            - 'smee.io'
+            - 'postb.in'
+    condition: selection_dns_rebinding or selection_wildcard_ip_ssrf or selection_webhook_inspectors_sub or selection_webhook_inspectors_apex
+falsepositives:
+    - Kubernetes/ingress development clusters legitimately using nip.io or sslip.io for wildcard DNS routing
+    - Developers testing outbound webhooks against webhook.site, pipedream.net, or smee.io on staging hosts
+level: medium
