@@ -13,7 +13,7 @@ This document tracks both **integrated automated sources** and **high-value back
 | **infosecn1nja/Red-Teaming-Toolkit** | Medium-High | `infosecn1nja/Red-Teaming-Toolkit` (`README.md`) | Strong Western red-team C2, tunneling, and post-exploitation coverage. |
 | **enaqx/awesome-pentest** | Medium | `enaqx/awesome-pentest` (`README.md`) | Strong classic scanner/web/network tool baseline for cross-source consensus scoring. |
 | **GTFOBins** | High | `GTFOBins/GTFOBins.github.io` tarball (`scripts/collect_gtfobins.py`) | Extracts all ~458 Unix binaries with abuse capability tags (`shell`, `reverse-shell`, `upload`, `privilege-escalation`, `library-load`). |
-| **Elastic Detection Rules / SigmaHQ / RevShellGen** | High | GitHub API / raw metadata cross-check | Used to cross-validate the 120 real-world Linux techniques in `research/techniques/` across App RCE, Reverse Shell, PrivEsc, and Data Exfiltration. |
+| **Elastic / Splunk / Falco / Azure Sentinel / SigmaHQ Emerging Threats / RevShellGen** | High | GitHub API / raw rule metadata cross-check | Cross-validated 133 real-world Linux techniques in `research/techniques/` across App RCE, Reverse Shell, PrivEsc, and Data Exfiltration. |
 
 ## 2. High-Value Backlog Sources (Planned for Future Integration)
 
