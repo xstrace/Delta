@@ -1,0 +1,39 @@
+title: Remote HTTP Download Piped Directly Into Shell or Interpreter
+id: fd95282d-b016-4fd9-a4d2-b8faf003ca13
+status: experimental
+description: Detects Linux command lines fetching remote HTTP or HTTPS payloads via curl, wget, fetch, lwp-download, or busybox and piping them directly into a shell or scripting interpreter, a primary staged RCE delivery pattern.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_fetch:
+        CommandLine|contains:
+            - 'curl '
+            - 'wget '
+            - 'fetch '
+            - 'lwp-download '
+            - 'busybox wget'
+    selection_url:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+    selection_pipe_shell:
+        CommandLine|re: '\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b|\|\s*(/[\w/.-]+/)?(python[23]?|perl|ruby|php|lua)\b'
+    filter_main_local_loopback:
+        CommandLine|contains:
+            - 'http://127.0.0.1'
+            - 'http://localhost'
+    condition: selection_fetch and selection_url and selection_pipe_shell and not filter_main_local_loopback
+falsepositives:
+    - Developer workstations or CI/CD runners intentionally piping official software installer URLs into sh/bash
+level: high

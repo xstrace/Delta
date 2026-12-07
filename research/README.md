@@ -6,6 +6,7 @@ Structured workspace for long-term intrusion detection research, authoritative c
 research/
 ├── README.md                              # This index
 ├── docs/                                  # Knowledge base & methodology
+│   ├── rule_architecture.md               # Two-layer architecture & canonical child baselines
 │   ├── methodology.md                     # Catalog -> source/CLI analysis -> Sigma workflow
 │   ├── sources.md                         # Integrated & backlog authoritative data sources
 │   ├── reference_projects.md              # Benchmark rulebases & telemetry projects

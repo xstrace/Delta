@@ -1,7 +1,7 @@
-title: Fileless Memory Execution or Service Staging in Volatile Directories
-id: a216bb94-cb53-472d-aca2-d2c51ddb139a
+title: Fileless Memory Execution, Volatile Staging, or Ad-Hoc HTTP Server
+id: 9eeea471-7e99-4e11-b0ef-aba4aaa392ad
 status: experimental
-description: Detects Linux fileless execution from memfd or deleted descriptors, as well as web/application/database services dropping, making executable, executing binaries in /tmp or /dev/shm, or detaching background processes.
+description: Detects Linux fileless execution via memfd or deleted descriptors, service processes staging or detaching binaries in /tmp or /dev/shm, and exposed ad-hoc HTTP staging servers launched via Python, PHP, Ruby, or BusyBox.
 references:
     - https://github.com/elastic/detection-rules
     - https://github.com/SigmaHQ/sigma
@@ -80,8 +80,34 @@ detection:
             - 'jna'
             - 'snappy'
             - 'sqlite-jdbc'
-    condition: ((selection_memfd_exec or selection_deleted_exec) and not filter_main_benign_memfd) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_temp_exec or (selection_temp_chmod and selection_temp_path_arg) or selection_detach) and not filter_main_java_jni)
+    selection_python_http:
+        Image|endswith:
+            - '/python'
+            - '/python2'
+            - '/python3'
+        CommandLine|contains:
+            - 'http.server'
+            - 'SimpleHTTPServer'
+            - 'CGIHTTPServer'
+    selection_php_http:
+        Image|endswith: '/php'
+        CommandLine|contains: ' -S '
+    selection_ruby_http:
+        Image|endswith: '/ruby'
+        CommandLine|contains:
+            - '-run -e httpd'
+            - 'WEBrick::HTTPServer'
+    selection_busybox_http:
+        Image|endswith: '/busybox'
+        CommandLine|contains: 'httpd'
+    filter_main_loopback_http:
+        CommandLine|contains:
+            - '--bind 127.0.0.1'
+            - '-b 127.0.0.1'
+            - '-S 127.0.0.1:'
+            - '-S localhost:'
+    condition: ((selection_memfd_exec or selection_deleted_exec) and not filter_main_benign_memfd) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_temp_exec or (selection_temp_chmod and selection_temp_path_arg) or selection_detach) and not filter_main_java_jni) or ((selection_python_http or selection_php_http or selection_ruby_http or selection_busybox_http) and not filter_main_loopback_http)
 falsepositives:
     - Package upgrades restarting long-running daemons whose on-disk binaries were briefly unlinked (deleted)
-    - Java or Node applications unpacking native helper binaries into /tmp during startup
+    - Developers starting temporary local HTTP servers bound to 0.0.0.0 on non-production machines
 level: high

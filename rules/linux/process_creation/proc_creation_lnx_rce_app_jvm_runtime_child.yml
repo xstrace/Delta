@@ -1,0 +1,167 @@
+title: JVM, ERP, or Application Worker Spawning Suspicious Child Process
+id: 0a2a69d7-e569-4dda-999a-5b494c059a38
+status: experimental
+description: Detects Java/Big-Data/ERP application servers and Node.js/WSGI/ASGI/Ruby/.NET/broker workers spawning network tools, reconnaissance commands, inline interpreters, or (for JVM servers) OS shells, while excluding CI/build JVMs, dev bundlers, and loopback health checks.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_parent_jvm:
+        ParentImage|endswith:
+            - '/java'
+            - '/javaw'
+            - '/disp+work'
+            - '/sapstartsrv'
+    selection_jvm_server_cmdline:
+        ParentCommandLine|contains:
+            - 'catalina'
+            - 'tomcat'
+            - 'weblogic'
+            - 'jboss'
+            - 'wildfly'
+            - 'jetty'
+            - 'spring'
+            - 'struts'
+            - 'confluence'
+            - 'jira'
+            - 'solr'
+            - 'activemq'
+            - 'nexus'
+            - 'geoserver'
+            - 'spark'
+            - 'flink'
+            - 'hadoop'
+            - 'opensearch'
+            - 'keycloak'
+            - 'metabase'
+            - 'nacos'
+            - 'xxl-job'
+            - 'netweaver'
+            - 'org.apache.'
+    selection_parent_worker:
+        ParentImage|endswith:
+            - '/node'
+            - '/nodejs'
+            - '/bun'
+            - '/deno'
+            - '/uwsgi'
+            - '/gunicorn'
+            - '/celery'
+            - '/ruby'
+            - '/puma'
+            - '/sidekiq'
+            - '/dotnet'
+            - '/beam.smp'
+            - '/airflow'
+    selection_child_shells:
+        Image|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/ash'
+            - '/rbash'
+            - '/busybox'
+    selection_child_net_tools:
+        Image|endswith:
+            - '/curl'
+            - '/wget'
+            - '/fetch'
+            - '/lwp-download'
+            - '/tftp'
+            - '/ftp'
+            - '/nc'
+            - '/ncat'
+            - '/netcat'
+            - '/socat'
+    selection_child_recon_tools:
+        Image|endswith:
+            - '/whoami'
+            - '/id'
+            - '/uname'
+            - '/hostname'
+            - '/ifconfig'
+            - '/ip'
+            - '/ss'
+            - '/netstat'
+    selection_child_interpreters_inline:
+        Image|endswith:
+            - '/python'
+            - '/python2'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+            - '/php'
+            - '/lua'
+        CommandLine|contains:
+            - ' -c '
+            - ' -e '
+            - ' -r '
+    filter_main_ci_build:
+        ParentCommandLine|contains:
+            - 'jenkins'
+            - 'hudson'
+            - 'remoting.jar'
+            - 'gradle'
+            - 'maven'
+            - 'plexus-classworlds'
+            - 'sbt-launch'
+            - 'bazel'
+            - 'teamcity'
+            - 'bamboo'
+            - 'sonarqube'
+            - 'intellij'
+            - 'eclipse'
+    filter_main_jvm_ops:
+        CommandLine|contains:
+            - 'catalina.sh'
+            - 'shutdown.sh'
+            - 'startup.sh'
+            - 'jcmd'
+            - 'jstack'
+            - 'jmap'
+    filter_main_dev_bundlers:
+        ParentCommandLine|contains:
+            - 'webpack'
+            - 'esbuild'
+            - 'vite'
+            - 'jest'
+            - 'eslint'
+            - 'prettier'
+            - 'pytest'
+            - 'node_modules/.bin/'
+            - 'npm-cli.js'
+            - 'yarn.js'
+    filter_main_local_healthcheck:
+        Image|endswith:
+            - '/curl'
+            - '/wget'
+        CommandLine|contains:
+            - 'http://127.0.0.1'
+            - 'https://127.0.0.1'
+            - 'http://localhost'
+            - 'https://localhost'
+            - 'http://[::1]'
+            - 'http://0.0.0.0'
+    filter_main_healthcheck_write:
+        CommandLine|contains:
+            - ' -o '
+            - ' -O '
+            - '--output'
+            - '|'
+    condition: ((selection_parent_jvm and selection_jvm_server_cmdline and (selection_child_shells or (selection_child_net_tools and not (filter_main_local_healthcheck and not filter_main_healthcheck_write)) or selection_child_recon_tools or selection_child_interpreters_inline) and not filter_main_ci_build and not filter_main_jvm_ops) or (selection_parent_worker and ((selection_child_net_tools and not (filter_main_local_healthcheck and not filter_main_healthcheck_write)) or selection_child_recon_tools or selection_child_interpreters_inline) and not filter_main_dev_bundlers))
+falsepositives:
+    - Job schedulers (e.g., XXL-JOB, Airflow DAGs, Celery workers) explicitly invoking shell or curl/wget tasks
+    - Node.js or Python developer tooling running outside excluded bundler paths
+level: high
