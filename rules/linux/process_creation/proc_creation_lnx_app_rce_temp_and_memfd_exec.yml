@@ -1,0 +1,87 @@
+title: Fileless Memory Execution or Service Staging in Volatile Directories
+id: a216bb94-cb53-472d-aca2-d2c51ddb139a
+status: experimental
+description: Detects Linux fileless execution from memfd or deleted descriptors, as well as web/application/database services dropping, making executable, executing binaries in /tmp or /dev/shm, or detaching background processes.
+references:
+    - https://github.com/elastic/detection-rules
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/falcosecurity/rules
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.execution
+    - attack.defense-evasion
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_memfd_exec:
+        Image|contains:
+            - '/memfd:'
+            - '/proc/self/fd/'
+            - '/proc/thread-self/fd/'
+    selection_deleted_exec:
+        Image|endswith: ' (deleted)'
+    filter_main_benign_memfd:
+        Image|contains:
+            - 'runc'
+            - 'flatpak'
+            - 'snap'
+            - 'firefox'
+            - 'chrome'
+            - 'chromium'
+            - 'electron'
+            - '/usr/lib/'
+    selection_service_parent:
+        ParentImage|endswith:
+            - '/nginx'
+            - '/apache2'
+            - '/httpd'
+            - '/lighttpd'
+            - '/caddy'
+            - '/openresty'
+            - '/php-cgi'
+            - '/java'
+            - '/node'
+            - '/uwsgi'
+            - '/gunicorn'
+            - '/mysqld'
+            - '/mariadbd'
+            - '/postgres'
+            - '/redis-server'
+            - '/mongod'
+    selection_service_parent_phpfpm:
+        ParentImage|contains: '/php-fpm'
+    selection_temp_exec:
+        Image|startswith:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+    selection_temp_chmod:
+        Image|endswith: '/chmod'
+        CommandLine|contains:
+            - '+x'
+            - '777'
+            - '755'
+            - '700'
+    selection_temp_path_arg:
+        CommandLine|contains:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+    selection_detach:
+        Image|endswith:
+            - '/nohup'
+            - '/setsid'
+    filter_main_java_jni:
+        ParentImage|endswith: '/java'
+        CommandLine|contains:
+            - 'jffi'
+            - 'jna'
+            - 'snappy'
+            - 'sqlite-jdbc'
+    condition: ((selection_memfd_exec or selection_deleted_exec) and not filter_main_benign_memfd) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_temp_exec or (selection_temp_chmod and selection_temp_path_arg) or selection_detach) and not filter_main_java_jni)
+falsepositives:
+    - Package upgrades restarting long-running daemons whose on-disk binaries were briefly unlinked (deleted)
+    - Java or Node applications unpacking native helper binaries into /tmp during startup
+level: high

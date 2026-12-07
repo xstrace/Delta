@@ -1,0 +1,83 @@
+title: Encoded or Obfuscated Shell and Interpreter Payload Execution
+id: b5196cc1-0e4a-437e-aca4-32bbf7733e31
+status: experimental
+description: Detects Base64 or hex decoded command pipelines piped into shells, inline interpreter decode-and-execute chains, and $IFS or string-reversal command obfuscation commonly used in Linux application RCE exploits.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.execution
+    - attack.defense-evasion
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_decode_cmd:
+        CommandLine|contains:
+            - 'base64 -d'
+            - 'base64 --decode'
+            - 'base64 -D'
+            - 'xxd -r'
+            - 'openssl enc -d'
+            - 'openssl base64 -d'
+    selection_pipe_to_shell:
+        CommandLine|re: '\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b|\|\s*eval\b'
+    selection_interp_img:
+        Image|endswith:
+            - '/python'
+            - '/python2'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+            - '/php'
+    selection_interp_inline:
+        CommandLine|contains:
+            - ' -c '
+            - ' -e '
+            - ' -r '
+    selection_interp_decode:
+        CommandLine|contains:
+            - 'b64decode'
+            - 'decode_base64'
+            - 'base64_decode'
+            - 'Base64.decode64'
+            - 'zlib.decompress'
+            - 'marshal.loads'
+    selection_interp_exec:
+        CommandLine|contains:
+            - 'exec('
+            - 'eval('
+            - 'system('
+            - 'popen('
+            - 'subprocess'
+            - 'passthru('
+            - 'shell_exec('
+    selection_ifs_marker:
+        CommandLine|contains:
+            - '${IFS}'
+            - '$IFS'
+    selection_ifs_susp_cmd:
+        CommandLine|contains:
+            - 'curl'
+            - 'wget'
+            - 'bash'
+            - '/bin/sh'
+            - 'python'
+            - 'base64'
+            - 'chmod'
+            - '/tmp/'
+            - '/dev/tcp'
+            - 'nc '
+    selection_rev_pipe:
+        CommandLine|re: '\brev\b[^|]*\|\s*(/[\w/.-]+/)?(ba|da|z|k|a)?sh\b'
+    filter_main_cloud_init:
+        ParentImage|endswith:
+            - '/cloud-init'
+            - '/waagent'
+    condition: ((selection_decode_cmd and selection_pipe_to_shell) or (selection_interp_img and selection_interp_inline and selection_interp_decode and selection_interp_exec) or (selection_ifs_marker and selection_ifs_susp_cmd) or selection_rev_pipe) and not filter_main_cloud_init
+falsepositives:
+    - Provisioning or configuration management tools (e.g., cloud-init, Ansible, Kubernetes startup wrappers) executing base64-encoded bootstrap scripts
+level: high

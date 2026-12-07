@@ -1,0 +1,102 @@
+title: Cloud IMDS Credential Query, Web-to-Cron, AI/MCP Abuse, or DNS Stager
+id: 1b6ad98f-3cf1-4879-82dc-834ed5aa70b3
+status: experimental
+description: Detects Linux application post-exploitation behaviors including CLI queries to cloud instance metadata credential endpoints, web/database daemons modifying cron jobs or invoking DNS/TLS stagers, and AI/MCP backend servers spawning sensitive commands.
+references:
+    - https://github.com/falcosecurity/rules
+    - https://github.com/splunk/security_content
+    - https://github.com/elastic/detection-rules
+    - https://github.com/SigmaHQ/sigma
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.credential-access
+    - attack.persistence
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_imds_host:
+        CommandLine|contains:
+            - '169.254.169.254'
+            - '100.100.100.200'
+            - 'metadata.google.internal'
+            - 'metadata.tencentyun.com'
+    selection_imds_sensitive_path:
+        CommandLine|contains:
+            - 'iam/security-credentials'
+            - 'meta-data/ram'
+            - 'identity/oauth2/token'
+            - 'service-accounts'
+            - 'user-data'
+            - 'latest/api/token'
+    filter_main_cloud_agents:
+        ParentImage|endswith:
+            - '/cloud-init'
+            - '/waagent'
+            - '/amazon-ssm-agent'
+            - '/google_guest_agent'
+            - '/aliyun-service'
+            - '/ecs-init'
+    selection_service_parent:
+        ParentImage|endswith:
+            - '/nginx'
+            - '/apache2'
+            - '/httpd'
+            - '/lighttpd'
+            - '/caddy'
+            - '/openresty'
+            - '/php-cgi'
+            - '/java'
+            - '/node'
+            - '/uwsgi'
+            - '/gunicorn'
+            - '/mysqld'
+            - '/mariadbd'
+            - '/postgres'
+            - '/redis-server'
+    selection_service_parent_phpfpm:
+        ParentImage|contains: '/php-fpm'
+    selection_cron_abuse:
+        Image|endswith:
+            - '/crontab'
+            - '/at'
+    selection_cron_path_write:
+        CommandLine|contains:
+            - '/etc/cron'
+            - '/var/spool/cron'
+    selection_dns_tls_stager:
+        Image|endswith:
+            - '/dig'
+            - '/nslookup'
+            - '/host'
+    selection_openssl_client:
+        Image|endswith: '/openssl'
+        CommandLine|contains: 's_client'
+    selection_ai_mcp_parent:
+        ParentCommandLine|contains:
+            - 'ollama'
+            - 'litellm'
+            - 'open-webui'
+            - 'fastmcp'
+            - 'mcp-server'
+            - 'langchain'
+            - 'vllm'
+    selection_ai_susp_cmd:
+        CommandLine|contains:
+            - '/etc/shadow'
+            - '/etc/passwd'
+            - '.ssh/id_'
+            - '.aws/credentials'
+            - '/dev/tcp/'
+            - 'base64 -d'
+            - 'nc -e'
+            - 'curl '
+            - 'wget '
+            - 'whoami'
+    condition: (selection_imds_host and selection_imds_sensitive_path and not filter_main_cloud_agents) or ((selection_service_parent or selection_service_parent_phpfpm) and (selection_cron_abuse or selection_cron_path_write or selection_dns_tls_stager or selection_openssl_client)) or (selection_ai_mcp_parent and selection_ai_susp_cmd)
+falsepositives:
+    - Authorized cloud monitoring or deployment scripts querying instance metadata credentials via curl instead of SDKs
+    - AI coding assistants or autonomous agent sandboxes explicitly permitted to run curl or shell tools
+level: high

@@ -1,0 +1,59 @@
+title: PHP Argument Injection RCE or Temporary HTTP Staging Server
+id: ee528784-8354-48f7-9017-377e98252812
+status: experimental
+description: Detects PHP CGI/CLI exploitation via unsafe ini-override flags (allow_url_include or auto_prepend_file) and ad-hoc HTTP staging servers launched via Python, PHP, Ruby, or BusyBox on Linux servers.
+references:
+    - https://github.com/SigmaHQ/sigma
+    - https://github.com/elastic/detection-rules
+    - https://github.com/splunk/security_content
+author: XStrace
+date: 2026-12-07
+tags:
+    - attack.initial-access
+    - attack.execution
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_php_img:
+        Image|endswith:
+            - '/php'
+            - '/php-cgi'
+            - '/php-fpm'
+    selection_php_rce_flags:
+        CommandLine|contains:
+            - 'allow_url_include'
+            - 'auto_prepend_file=php://'
+            - 'auto_prepend_file=data://'
+            - 'auto_prepend_file=/tmp/'
+            - 'suhosin.simulation=on'
+    selection_python_http:
+        Image|endswith:
+            - '/python'
+            - '/python2'
+            - '/python3'
+        CommandLine|contains:
+            - 'http.server'
+            - 'SimpleHTTPServer'
+            - 'CGIHTTPServer'
+    selection_php_http:
+        Image|endswith: '/php'
+        CommandLine|contains: ' -S '
+    selection_ruby_http:
+        Image|endswith: '/ruby'
+        CommandLine|contains:
+            - '-run -e httpd'
+            - 'WEBrick::HTTPServer'
+    selection_busybox_http:
+        Image|endswith: '/busybox'
+        CommandLine|contains: 'httpd'
+    filter_main_loopback_dev:
+        CommandLine|contains:
+            - '--bind 127.0.0.1'
+            - '-b 127.0.0.1'
+            - '-S 127.0.0.1:'
+            - '-S localhost:'
+    condition: (selection_php_img and selection_php_rce_flags) or ((selection_python_http or selection_php_http or selection_ruby_http or selection_busybox_http) and not filter_main_loopback_dev)
+falsepositives:
+    - Developers running temporary Python or PHP local development servers bound to all interfaces on non-production machines
+level: medium
