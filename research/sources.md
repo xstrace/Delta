@@ -1,22 +1,32 @@
 # Authoritative Data Sources for Linux Hacktools
 
-Tool collection is automated and reproducible via [collect_catalog.py](../scripts/collect_catalog.py), which pulls raw machine-readable datasets directly from 6 public sources, deduplicates by GitHub repository URL and canonical tool name, and ranks tools into `P0`–`P3` tiers by multi-source consensus.
+This document tracks both **integrated automated sources** and **high-value backlog sources** for continuous research.
 
-| Source | Raw Endpoint | Coverage |
-| :--- | :--- | :--- |
-| **MITRE ATT&CK Enterprise STIX** | `mitre-attack/attack-stix-data` (`enterprise-attack.json`) | Linux-platform `tool` and `malware` objects with ATT&CK IDs |
-| **BlackArch Linux** | `BlackArch/blackarch-site` (`data/tools`) | ~1,870+ Linux offensive packages across 20 intrusion/recon/tunnel/backdoor groups |
-| **Kali Linux** | `kalilinux/packages/kali-meta` (`debian/control`) | Official offensive metapackages (`kali-tools-top10`, `post-exploitation`, `passwords`, `web`, `vulnerability`, etc.) |
-| **Awesome-Redteam** | `Threekiii/Awesome-Redteam` (`README.md`) | Domestic & international red-team tools (`behinder`, `godzilla`, `fscan`, `nuclei`, `xray`, `suo5`, `stowaway`, `frp`, `nps`, etc.) |
-| **Red-Teaming-Toolkit** | `infosecn1nja/Red-Teaming-Toolkit` (`README.md`) | Curated C2, tunneling, credential access, evasion, and post-exploitation tools |
-| **Awesome-Pentest** | `enaqx/awesome-pentest` (`README.md`) | Classic pentesting scanners, exploit frameworks, and web/network utilities |
+## 1. Integrated Automated Sources (`scripts/collect_catalog.py`)
 
-## Generated Artifacts
+| Source | Value | Raw Endpoint / Access | Strengths & Limitations |
+| :--- | :---: | :--- | :--- |
+| **MITRE ATT&CK STIX** | High | `mitre-attack/attack-stix-data` (`enterprise-attack.json`) | Grounded in real-world intrusion reports; clean Linux platform tags; slower to add niche/domestic tools. |
+| **BlackArch Linux** | High | `BlackArch/blackarch-site` (`data/tools`, pipe-delimited) | Broadest machine-readable Linux offensive tool index (~2,870 total, ~1,870 Linux offensive); omits tools already in Arch `core/extra` (e.g., `nmap`, `sqlmap`, `hydra`, `socat`). |
+| **Kali Linux (`kali-meta`)** | High | `kalilinux/packages/kali-meta` (`debian/control`) | Curated mainstream tools & `kali-tools-top10` signal; covers core tools BlackArch skips; package names occasionally differ from upstream repo names. |
+| **Threekiii/Awesome-Redteam** | High | `Threekiii/Awesome-Redteam` (`README.md`) | Best coverage of domestic & APAC red-team tools (`fscan`, `behinder`, `godzilla`, `suo5`, `stowaway`, `nps`, `xray`, `afrog`, `cdk`). |
+| **infosecn1nja/Red-Teaming-Toolkit** | Medium-High | `infosecn1nja/Red-Teaming-Toolkit` (`README.md`) | Strong Western red-team C2, tunneling, and post-exploitation coverage. |
+| **enaqx/awesome-pentest** | Medium | `enaqx/awesome-pentest` (`README.md`) | Strong classic scanner/web/network tool baseline for cross-source consensus scoring. |
 
-- `research/linux_hacktools_catalog.csv` — Full deduplicated master catalog (sorted by priority tier and cross-source count).
-- `research/linux_hacktools_priority.csv` — High-signal `P0` + `P1` work queue (multi-source consensus, Kali Top 10, MITRE ATT&CK Linux software, or Kali post-exploitation).
+## 2. High-Value Backlog Sources (Planned for Future Integration)
 
-Re-run at any time to refresh while preserving completed rule mappings:
+| Source | Value | Access Method | Why It Matters |
+| :--- | :---: | :--- | :--- |
+| **The C2 Matrix** | High | Web / CSV (`thec2matrix.com`) | Dedicated matrix of C2 frameworks filtered by Linux implant support and transport protocols. |
+| **Malpedia (Fraunhofer FKIE)** | High | Public API / web (`malpedia.fraunhofer.de`) | Tracks real-world Linux ELF backdoors, rootkits, and implants beyond public pentest distros. |
+| **GTFOBins** | High | GitHub API (`GTFOBins/GTFOBins.github.io/_gtfobins`) | Canonical catalog of native Unix binaries abused post-compromise (critical for LOLBin rules). |
+| **GitHub Topic & Star Miner** | Medium-High | `gh api search/repositories` | Discovers newly trending Linux offensive/pivoting tools before Kali/BlackArch package them. |
+| **Arch Linux Official Repos** | Medium | Arch pkg API (`archlinux.org/packages/search/json/`) | Backfills mainstream CLI tools omitted by BlackArch (`nmap`, `socat`, `hashcat`, `john`, `rclone`, `proxychains-ng`). |
+| **CISA / Vendor IR Advisories** | Medium-High | Periodic manual / RSS review | Captures newly abused dual-use utilities (e.g., `cloudflared`, `ngrok`, `rclone`, `gsocket`) in active intrusions. |
+
+## 3. Refresh Command
+
+Re-run at any time to pull upstream updates while preserving existing `rule_status`, `rule_path`, and `notes`:
 
 ```bash
 python3 scripts/collect_catalog.py
