@@ -1,0 +1,6 @@
+`comment("Derived from Elastic Detection Rules (Elastic License 2.0): discovery_ping_sweep_detected.toml; converted for internal use.")`
+`comment("Rule: Potential Network Scan Executed From Host | Type: threshold | Profile: splunk_linux_5field")`
+`comment("DIAGNOSTICS (review/AI-rewrite): UNMAPPED_FIELDS:process.parent.entity_id")`
+index=linux_execve process_name IN ("ping", "nping", "hping", "hping2", "hping3", "nc", "ncat", "netcat", "socat")
+| stats count as event_count dc(cmdline) as card_1 by host, UNMAPPED_process_parent_entity_id, exe
+| where event_count >= 1 AND card_1 >= 100

@@ -1,0 +1,100 @@
+# Target SIEM field mapping profiles for the Delta Elastic -> IR transpiler.
+# Fields mapped to `null` are dropped as platform boilerplate (e.g., host.os.type).
+# Fields absent from `fields` are flagged in IR diagnostics as unmapped/needing adaptation.
+
+profiles:
+  splunk_linux_5field:
+    description: "Splunk SPL targeting Linux 5-field process telemetry (parent_exe, cwd, exe, cmdline, uid) + basic network fields"
+    index_by_event:
+      process: "index=linux_execve"
+      file: "index=linux_auditd"
+      network: "index=linux_net"
+      any: "index=linux_*"
+    drop_boilerplate_fields:
+      - "host.os.type"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "data_stream.dataset"
+    fields:
+      process.executable: "exe"
+      process.name: "process_name"
+      process.command_line: "cmdline"
+      process.args: "cmdline"
+      process.working_directory: "cwd"
+      process.parent.executable: "parent_exe"
+      process.parent.name: "parent_name"
+      user.name: "user"
+      user.id: "uid"
+      host.id: "host"
+      host.name: "host"
+      destination.ip: "dst_ip"
+      destination.port: "dst_port"
+      source.ip: "src_ip"
+      source.port: "src_port"
+      dns.question.name: "query"
+      url.original: "url"
+      file.path: "file_path"
+      file.name: "file_name"
+    array_to_string_fields:
+      - "process.args"
+
+  splunk_cim:
+    description: "Splunk CIM Endpoint.Processes / Network_Traffic field schema"
+    index_by_event:
+      process: "index=linux sourcetype=sysmon:linux"
+      file: "index=linux sourcetype=sysmon:linux"
+      network: "index=linux sourcetype=sysmon:linux"
+      any: "index=linux"
+    drop_boilerplate_fields:
+      - "host.os.type"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "data_stream.dataset"
+    fields:
+      process.executable: "process_path"
+      process.name: "process_name"
+      process.command_line: "process"
+      process.args: "process"
+      process.working_directory: "process_current_directory"
+      process.parent.executable: "parent_process_path"
+      process.parent.name: "parent_process_name"
+      process.parent.command_line: "parent_process"
+      process.parent.args: "parent_process"
+      process.entity_id: "process_guid"
+      process.parent.entity_id: "parent_process_guid"
+      user.name: "user"
+      user.id: "user_id"
+      host.id: "dest"
+      host.name: "dest"
+      destination.ip: "dest_ip"
+      destination.port: "dest_port"
+      source.ip: "src_ip"
+      source.port: "src_port"
+      file.path: "file_path"
+      file.name: "file_name"
+    array_to_string_fields:
+      - "process.args"
+      - "process.parent.args"
+
+  sigma_linux_5field:
+    description: "Delta 5-field Linux process_creation Sigma schema (zero regex, no ParentCommandLine)"
+    drop_boilerplate_fields:
+      - "host.os.type"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "data_stream.dataset"
+    fields:
+      process.executable: "Image"
+      process.name: "Image|endswith"
+      process.command_line: "CommandLine"
+      process.args: "CommandLine"
+      process.working_directory: "CurrentDirectory"
+      process.parent.executable: "ParentImage"
+      process.parent.name: "ParentImage|endswith"
+      user.name: "User"
+      user.id: "User"
+    array_to_string_fields:
+      - "process.args"

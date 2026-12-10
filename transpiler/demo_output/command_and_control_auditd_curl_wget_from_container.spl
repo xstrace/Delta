@@ -1,0 +1,4 @@
+`comment("Derived from Elastic Detection Rules (Elastic License 2.0): command_and_control_auditd_curl_wget_from_container.toml; converted for internal use.")`
+`comment("Rule: Curl or Wget Execution from Container Context | Type: single | Profile: splunk_linux_5field")`
+`comment("DIAGNOSTICS (review/AI-rewrite): ARGS_ARRAY_TO_STRING_RISK:process.args->cmdline; UNMAPPED_FIELDS:process.title")`
+index=linux_execve UNMAPPED_process_title="runc init" (process_name IN ("curl", "wget") OR (cmdline="* curl*" OR cmdline="*/bin/curl*" OR cmdline="*wget*")) NOT (cmdline="*127.0.0.1*" OR cmdline="*localhost*" OR cmdline="wget --no-verbose --tries=1 --spider --no-check-certificate http://${WEB_HOST}:${WEB_PORT}/api/ping || exit 1")

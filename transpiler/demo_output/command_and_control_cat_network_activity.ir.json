@@ -1,0 +1,181 @@
+{
+  "rule_id": "afd04601-12fc-4149-9b78-9c3f8fe45d39",
+  "name": "Network Activity Detected via cat",
+  "severity": "medium",
+  "description": "This rule monitors for the execution of the cat command, followed by a connection attempt by the same process. Cat is\ncapable of transfering data via tcp/udp channels by redirecting its read output to a /dev/tcp or /dev/udp channel. This\nactivity is highly suspicious, and should be investigated. Attackers may leverage this capability to transfer tools or\nfiles to another host in the network or exfiltrate data while attempting to evade detection in the process.",
+  "source_file": "command_and_control_cat_network_activity.toml",
+  "source_type": "eql",
+  "source_language": "eql",
+  "source_license": "Elastic License 2.0",
+  "kind": "sequence",
+  "stages": [
+    {
+      "event_type": "process",
+      "expr": {
+        "op": "and",
+        "children": [
+          {
+            "field": "host.os.type",
+            "op": "eq",
+            "value": "linux",
+            "node_type": "compare"
+          },
+          {
+            "field": "event.type",
+            "op": "eq",
+            "value": "start",
+            "node_type": "compare"
+          },
+          {
+            "field": "event.action",
+            "op": "eq",
+            "value": "exec",
+            "node_type": "compare"
+          },
+          {
+            "field": "process.name",
+            "op": "eq",
+            "value": "cat",
+            "node_type": "compare"
+          },
+          {
+            "field": "process.parent.name",
+            "op": "in",
+            "value": [
+              "bash",
+              "dash",
+              "sh",
+              "tcsh",
+              "csh",
+              "zsh",
+              "ksh",
+              "fish"
+            ],
+            "node_type": "compare"
+          }
+        ],
+        "node_type": "bool"
+      },
+      "max_matches": null
+    },
+    {
+      "event_type": "network",
+      "expr": {
+        "op": "and",
+        "children": [
+          {
+            "field": "host.os.type",
+            "op": "eq",
+            "value": "linux",
+            "node_type": "compare"
+          },
+          {
+            "field": "event.action",
+            "op": "in",
+            "value": [
+              "connection_attempted",
+              "disconnect_received"
+            ],
+            "node_type": "compare"
+          },
+          {
+            "field": "process.name",
+            "op": "eq",
+            "value": "cat",
+            "node_type": "compare"
+          },
+          {
+            "child": {
+              "op": "or",
+              "children": [
+                {
+                  "field": "destination.ip",
+                  "op": "eq",
+                  "value": null,
+                  "node_type": "compare"
+                },
+                {
+                  "field": "destination.ip",
+                  "op": "eq",
+                  "value": "0.0.0.0",
+                  "node_type": "compare"
+                },
+                {
+                  "name": "cidrmatch",
+                  "args": [
+                    {
+                      "ref": "destination.ip"
+                    },
+                    "10.0.0.0/8",
+                    "127.0.0.0/8",
+                    "169.254.0.0/16",
+                    "172.16.0.0/12",
+                    "192.0.0.0/24",
+                    "192.0.0.0/29",
+                    "192.0.0.8/32",
+                    "192.0.0.9/32",
+                    "192.0.0.10/32",
+                    "192.0.0.170/32",
+                    "192.0.0.171/32",
+                    "192.0.2.0/24",
+                    "192.31.196.0/24",
+                    "192.52.193.0/24",
+                    "192.168.0.0/16",
+                    "192.88.99.0/24",
+                    "224.0.0.0/4",
+                    "100.64.0.0/10",
+                    "192.175.48.0/24",
+                    "198.18.0.0/15",
+                    "198.51.100.0/24",
+                    "203.0.113.0/24",
+                    "240.0.0.0/4",
+                    "::1",
+                    "FE80::/10",
+                    "FF00::/8"
+                  ],
+                  "node_type": "func"
+                }
+              ],
+              "node_type": "bool"
+            },
+            "node_type": "not"
+          }
+        ],
+        "node_type": "bool"
+      },
+      "max_matches": null
+    }
+  ],
+  "correlation": {
+    "by_fields": [
+      "host.id",
+      "process.entity_id"
+    ],
+    "maxspan_seconds": 3,
+    "maxspan_raw": "3s",
+    "threshold_value": null,
+    "cardinality": [],
+    "new_terms_fields": [],
+    "until_stage": null
+  },
+  "diagnostics": {
+    "referenced_fields": [
+      "destination.ip",
+      "event.action",
+      "event.type",
+      "host.id",
+      "host.os.type",
+      "process.entity_id",
+      "process.name",
+      "process.parent.name"
+    ],
+    "unmapped_fields": [
+      "process.entity_id"
+    ],
+    "warnings": [
+      "SEQUENCE_COMPILED_TO_STATS_CORRELATION",
+      "UNMAPPED_FIELDS:process.entity_id"
+    ],
+    "needs_ai_rewrite": true
+  }
+}

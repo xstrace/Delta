@@ -1,0 +1,36 @@
+# Derived from Elastic Detection Rules (Elastic License 2.0): command_and_control_auditd_curl_wget_from_container.toml
+# Modified/converted for internal use. Diagnostics: ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine, DROPPED_UNMAPPED_FIELD:process.title
+title: Curl or Wget Execution from Container Context
+id: db82ad8a-1a92-50a7-b052-229f9a7ce87e
+status: experimental
+description: "Derived from Elastic Detection Rules (Elastic License 2.0): command_and_control_auditd_curl_wget_from_container.toml;\
+  \ auto-converted for internal use. Detects execution of curl or wget from processes whose title aligns with **`runc init`**,\
+  \ a common fingerprint \nfor workloads running inside **OCI/runc-backed containers** on Linux"
+references:
+- https://github.com/elastic/detection-rules/blob/main/rules/linux/command_and_control_auditd_curl_wget_from_container.toml
+author: Elastic (converted internally by Delta Transpiler MVP)
+date: '2026-12-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_1:
+    Image|endswith:
+    - /curl
+    - /wget
+  selection_2:
+    CommandLine|contains:
+    - ' curl'
+    - /bin/curl
+    - wget
+  filter_main_1:
+    CommandLine|contains:
+    - 127.0.0.1
+    - localhost
+  filter_main_2:
+    CommandLine: wget --no-verbose --tries=1 --spider --no-check-certificate http://${WEB_HOST}:${WEB_PORT}/api/ping || exit
+      1
+  condition: (selection_1 or selection_2) and not (filter_main_1 or filter_main_2)
+falsepositives:
+- Review auto-converted exclusions and process.args mappings
+level: medium

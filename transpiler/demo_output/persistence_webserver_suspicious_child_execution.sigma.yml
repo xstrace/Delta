@@ -1,0 +1,194 @@
+# Derived from Elastic Detection Rules (Elastic License 2.0): persistence_webserver_suspicious_child_execution.toml
+# Modified/converted for internal use. Diagnostics: DROPPED_UNMAPPED_FIELD:process.parent.args, DROPPED_UNMAPPED_FIELD:process.parent.command_line
+title: Suspicious Child Execution via Web Server
+id: 714945b9-02a3-58b2-99d3-b508dafb62bd
+status: experimental
+description: 'Derived from Elastic Detection Rules (Elastic License 2.0): persistence_webserver_suspicious_child_execution.toml;
+  auto-converted for internal use. Identifies suspicious child processes executed via a web server, which may suggest a vulnerability
+  and remote shell access.
+
+  Attackers may exploit a vulnerability in a web applicati'
+references:
+- https://github.com/elastic/detection-rules/blob/main/rules/linux/persistence_webserver_suspicious_child_execution.toml
+author: Elastic (converted internally by Delta Transpiler MVP)
+date: '2026-12-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_1:
+    ParentImage|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /caddy
+    - /mongrel_rails
+    - /uwsgi
+    - /daphne
+    - /httpd.worker
+    - /flask
+    - /php-cgi
+    - /php-fcgi
+    - /php-cgi.cagefs
+    - /lswsctrl
+    - /varnishd
+    - /uvicorn
+    - /waitress-serve
+    - /starman
+    - /frankenphp
+    - /zabbix_server
+    - /asterisk
+    - /sw-engine-fpm
+  selection_2:
+    ParentImage|contains:
+    - /php-fpm
+    - /lsphp
+    - /gunicorn
+  selection_3:
+    ParentImage|endswith:
+    - /.cgi
+    - /.fcgi
+  selection_4:
+    ParentImage|contains: /ruby
+  selection_5:
+    ParentImage|contains: /python
+  selection_6:
+    ParentImage|contains: /perl
+  selection_7:
+    ParentImage|endswith: /java
+  selection_8:
+    CurrentDirectory|startswith: /u0?/
+  selection_9:
+    Image|startswith:
+    - /tmp/
+    - /var/tmp/
+    - /dev/shm/
+    - ./
+    - /run/
+    - /var/run/
+    - /boot/
+    - /sys/
+    - /lost+found/
+    - /proc/
+    - /var/mail/
+    - /var/www/
+    - /home/*/
+    - /root/
+  selection_10:
+    Image|contains:
+    - /.
+    - .lua
+    - .php
+  selection_11:
+    Image|endswith:
+    - /.elf
+    - /.sh
+    - /.py
+    - /.rb
+    - /.pl
+    - /.js
+    - /.bin
+    - /.jar
+    - /.mjs
+    - /nc
+    - /netcat
+    - /ncat
+    - /telnet
+    - /socat
+    - /openssl
+    - /nc.openbsd
+    - /ngrok
+    - /nc.traditional
+    - /az
+    - /gcloud
+    - /aws
+    - /kubectl
+    - /helm
+    - /docker
+    - /ctr
+    - /crictl
+    - /whoami
+    - /ifconfig
+    - /ip
+    - /ss
+    - /top
+    - /htop
+    - /du
+    - /lsblk
+    - /lsof
+    - /tcpdump
+    - /strace
+    - /ltrace
+    - /curl
+    - /wget
+    - /dig
+    - /nslookup
+    - /host
+    - /nmap
+    - /arp
+    - /traceroute
+    - /cat
+    - /touch
+    - /mv
+    - /rm
+    - /mkdir
+    - /ln
+    - /chmod
+    - /sudo
+    - /xxd
+    - /base64
+    - /basez
+    - /base64plain
+    - /base64url
+    - /base64mime
+    - /base64pem
+    - /basenc
+    - /base32
+    - /base16
+    - /chpasswd
+    - /passwd
+  filter_main_1:
+    ParentImage|endswith: /java
+  filter_main_2:
+    Image|startswith: /tmp/CVU_*/exectask
+  filter_main_3:
+    Image:
+    - /u01/app/*/bin/crsctl.bin
+    - /u01/app/*/bin/olsnodes.bin
+  filter_main_4:
+    CurrentDirectory:
+    - /u01/*/sysman/emd
+    - /run/systemd/mount-rootfs
+  filter_main_5:
+    ParentImage: /opt/morpheus/embedded/java/jre/bin/java
+  filter_main_6:
+    CommandLine|startswith:
+    - chmod -R g+w /var/opt/morpheus/morpheus-local/repo/git/
+    - sudo -S -u morpheus-local
+  filter_main_7:
+    Image|endswith: /cat
+  filter_main_8:
+    ParentImage|endswith: /asterisk
+  filter_main_9:
+    Image:
+    - /var/www/html/dialapplet-web/agi/*.php
+    - /var/lib/asterisk/bin/faxnotify.php
+  filter_main_10:
+    ParentImage: /usr/lib/jvm/java-21-openjdk/bin/java
+  filter_main_11:
+    Image|endswith: /ln
+  filter_main_12:
+    ParentImage|endswith: /java
+  filter_main_13:
+    Image|endswith: /chmod
+  filter_main_14:
+    CommandLine|startswith: chmod 00660 /etc/pki/
+  filter_main_15:
+    CommandLine|contains: /u01/app/
+  condition: (selection_1 or (selection_2 or selection_3) or selection_4 or selection_5 or selection_6 or (selection_7 and
+    selection_8)) and (selection_9 or (selection_10 or selection_11)) and not ((filter_main_1 and (filter_main_2 or filter_main_3))
+    or filter_main_4 or (filter_main_5 and filter_main_6) or filter_main_7 or (filter_main_8 and filter_main_9) or (filter_main_10
+    and filter_main_11) or (filter_main_12 and filter_main_13 and (filter_main_14 or filter_main_15)))
+falsepositives:
+- Review auto-converted exclusions and process.args mappings
+level: medium

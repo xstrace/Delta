@@ -1,0 +1,11 @@
+`comment("Derived from Elastic Detection Rules (Elastic License 2.0): command_and_control_cat_network_activity.toml; converted for internal use.")`
+`comment("Rule: Network Activity Detected via cat | Type: sequence | Profile: splunk_linux_5field")`
+`comment("DIAGNOSTICS (review/AI-rewrite): SEQUENCE_COMPILED_TO_STATS_CORRELATION; UNMAPPED_FIELDS:process.entity_id")`
+(index=linux_execve OR index=linux_net)
+| eval _stage=case(
+    (process_name=="cat" AND parent_name IN ("bash", "dash", "sh", "tcsh", "csh", "zsh", "ksh", "fish")), 1,
+    (process_name=="cat" AND NOT (isnull(dst_ip) OR dst_ip=="0.0.0.0" OR (cidrmatch("10.0.0.0/8", dst_ip) OR cidrmatch("127.0.0.0/8", dst_ip) OR cidrmatch("169.254.0.0/16", dst_ip) OR cidrmatch("172.16.0.0/12", dst_ip) OR cidrmatch("192.0.0.0/24", dst_ip) OR cidrmatch("192.0.0.0/29", dst_ip) OR cidrmatch("192.0.0.8/32", dst_ip) OR cidrmatch("192.0.0.9/32", dst_ip) OR cidrmatch("192.0.0.10/32", dst_ip) OR cidrmatch("192.0.0.170/32", dst_ip) OR cidrmatch("192.0.0.171/32", dst_ip) OR cidrmatch("192.0.2.0/24", dst_ip) OR cidrmatch("192.31.196.0/24", dst_ip) OR cidrmatch("192.52.193.0/24", dst_ip) OR cidrmatch("192.168.0.0/16", dst_ip) OR cidrmatch("192.88.99.0/24", dst_ip) OR cidrmatch("224.0.0.0/4", dst_ip) OR cidrmatch("100.64.0.0/10", dst_ip) OR cidrmatch("192.175.48.0/24", dst_ip) OR cidrmatch("198.18.0.0/15", dst_ip) OR cidrmatch("198.51.100.0/24", dst_ip) OR cidrmatch("203.0.113.0/24", dst_ip) OR cidrmatch("240.0.0.0/4", dst_ip) OR cidrmatch("::1", dst_ip) OR cidrmatch("FE80::/10", dst_ip) OR cidrmatch("FF00::/8", dst_ip)))), 2
+  )
+| where isnotnull(_stage)
+| stats earliest(_time) as first_ts latest(_time) as last_ts values(_stage) as stages by host, UNMAPPED_process_entity_id
+| where mvfind(stages, "1") >= 0 AND mvfind(stages, "2") >= 0 AND (last_ts - first_ts) <= 3
