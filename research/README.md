@@ -8,6 +8,7 @@ research/
 ├── docs/                                  # Knowledge base & methodology
 │   ├── rule_architecture.md               # Two-layer architecture & canonical child baselines
 │   ├── elastic_conversion_feasibility.md  # Elastic Linux -> Sigma / Splunk SPL feasibility report
+│   ├── elastic_sigma_splunk_overlap.md    # 3-way Linux overlap benchmark (Elastic vs SigmaHQ vs Splunk)
 │   ├── methodology.md                     # Catalog -> source/CLI analysis -> Sigma workflow
 │   ├── sources.md                         # Integrated & backlog authoritative data sources
 │   ├── reference_projects.md              # Benchmark rulebases & telemetry projects
