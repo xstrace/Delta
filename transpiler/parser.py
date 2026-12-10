@@ -56,7 +56,7 @@ EQL_TOKEN_SPEC = [
     ("RAW_STR", r'\?\'[^\']*\'|\?"[^"]*"'),
     ("STRING", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
     ("OP2", r"==|!=|<=|>=|like~|regex"),
-    ("OP1", r"[:<>~]"),
+    ("OP1", r"[:<>~+-]"),
     ("LPAREN", r"\("),
     ("RPAREN", r"\)"),
     ("LBRACK", r"\["),
@@ -145,7 +145,7 @@ class EQLParser:
         return False
 
     def parse_query(self) -> Tuple[str, List[EventStage], Optional[CorrelationSpec]]:
-        if self.match_kw("sequence") or self.match_kw("join"):
+        if self.match_kw("sequence") or self.match_kw("join") or self.match_kw("sample"):
             return self.parse_sequence()
         stage = self.parse_event_query()
         return "single", [stage], None
@@ -304,8 +304,15 @@ class EQLParser:
 
     def parse_term(self) -> Any:
         t = self.peek()
-        if t.kind in {"IDENT", "KW"} and self.peek(1).kind == "LPAREN":
+        is_fn = t.kind in {"IDENT", "KW"} and (
+            self.peek(1).kind == "LPAREN"
+            or (self.peek(1).value == "~" and self.peek(2).kind == "LPAREN")
+        )
+        if is_fn:
             fn_name = self.eat().value
+            if self.peek().value == "~":
+                self.eat()
+                fn_name += "~"
             self.eat("LPAREN")
             args: List[Any] = []
             if self.peek().kind != "RPAREN":
@@ -320,10 +327,26 @@ class EQLParser:
         return self.parse_scalar()
 
     def parse_func_arg(self) -> Any:
+        lhs = self.parse_func_primary()
+        while self.peek().kind == "OP1" and self.peek().value in {"+", "-"}:
+            op = self.eat("OP1").value
+            rhs = self.parse_func_primary()
+            lhs = FuncCall(name=f"arith_{op}", args=[lhs, rhs])
+        return lhs
+
+    def parse_func_primary(self) -> Any:
         t = self.peek()
+        if t.kind == "LPAREN":
+            self.eat("LPAREN")
+            inner = self.parse_func_arg()
+            self.eat("RPAREN")
+            return inner
+        if t.kind in {"IDENT", "KW"} and (
+            self.peek(1).kind == "LPAREN"
+            or (self.peek(1).value == "~" and self.peek(2).kind == "LPAREN")
+        ):
+            return self.parse_term()
         if t.kind == "IDENT":
-            if self.peek(1).kind == "LPAREN":
-                return self.parse_term()
             return {"ref": self.eat("IDENT").value}
         return self.parse_scalar()
 
@@ -342,6 +365,10 @@ class EQLParser:
 
     def parse_scalar(self) -> Any:
         t = self.peek()
+        if t.kind == "OP1" and t.value == "-" and self.peek(1).kind == "NUMBER":
+            self.eat("OP1")
+            raw = self.eat("NUMBER").value
+            return -(float(raw) if "." in raw else int(raw))
         if t.kind == "STRING":
             return self.eat("STRING").value
         if t.kind == "NUMBER":
@@ -367,9 +394,13 @@ KQL_TOKEN_SPEC = [
     ("RPAREN", r"\)"),
     ("COLON", r":"),
     ("COMP", r"<=|>=|<|>"),
-    ("WORD", r'[^\s():"<>]+'),
+    ("WORD", r'(?:\\.|[^\s():"<>])+'),
 ]
 KQL_MASTER_RE = re.compile("|".join(f"(?P<{k}>{v})" for k, v in KQL_TOKEN_SPEC))
+
+
+def unescape_kql_word(raw: str) -> str:
+    return re.sub(r'\\([:()"\s\\])', r"\1", raw)
 
 
 def tokenize_kql(text: str) -> List[Token]:
@@ -389,6 +420,8 @@ def tokenize_kql(text: str) -> List[Token]:
             tokens.append(Token("STRING", val[1:-1].replace('\\"', '"').replace("\\\\", "\\"), m.start()))
         elif kind == "WORD" and val.lower() in {"and", "or", "not"}:
             tokens.append(Token("KW", val.lower(), m.start()))
+        elif kind == "WORD":
+            tokens.append(Token("WORD", unescape_kql_word(val), m.start()))
         else:
             tokens.append(Token(kind, val, m.start()))
     tokens.append(Token("EOF", "", n))
@@ -528,7 +561,19 @@ def parse_elastic_toml(toml_path: Path) -> RuleIR:
         kind, stages, corr = EQLParser(tokenize_eql(query)).parse_query()
     elif lang == "kuery" or rtype in {"query", "threshold", "new_terms"}:
         expr = KQLParser(tokenize_kql(query)).parse()
-        ev_type = "process" if "event.category:process" in query.lower() or "process." in query.lower() else "any"
+        ql = query.lower()
+        if "powershell." in ql:
+            ev_type = "powershell"
+        elif "event.category:process" in ql or "process." in ql:
+            ev_type = "process"
+        elif "dns." in ql:
+            ev_type = "dns"
+        elif "url." in ql or "http." in ql:
+            ev_type = "http"
+        elif "destination.ip" in ql or "source.ip" in ql or "network." in ql:
+            ev_type = "network"
+        else:
+            ev_type = "any"
         stages = [EventStage(event_type=ev_type, expr=expr)]
         if rtype == "threshold":
             kind = "threshold"
@@ -540,8 +585,11 @@ def parse_elastic_toml(toml_path: Path) -> RuleIR:
             )
         elif rtype == "new_terms":
             kind = "new_terms"
+            nt_fields = list(rule.get("new_terms_fields") or [])
+            if not nt_fields and isinstance(rule.get("new_terms"), dict):
+                nt_fields = list(rule["new_terms"].get("value") or [])
             corr = CorrelationSpec(
-                new_terms_fields=list(rule.get("new_terms_fields") or []),
+                new_terms_fields=nt_fields,
             )
     else:
         raise ParseError(f"Unsupported Elastic rule type/language: {rtype}/{lang}")
@@ -562,6 +610,7 @@ def parse_elastic_toml(toml_path: Path) -> RuleIR:
         severity=rule.get("severity", "medium"),
         description=(rule.get("description") or "").strip(),
         source_file=toml_path.name,
+        source_domain=toml_path.parent.name,
         source_type=rtype,
         source_language=lang,
         source_license="Elastic License 2.0",

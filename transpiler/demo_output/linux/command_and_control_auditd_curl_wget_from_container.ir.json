@@ -4,6 +4,7 @@
   "severity": "medium",
   "description": "Detects execution of curl or wget from processes whose title aligns with **`runc init`**, a common fingerprint \nfor workloads running inside **OCI/runc-backed containers** on Linux hosts instrumented with Auditd Manager. \nAfter breaking out of an application container or abusing a privileged workload, attackers often pull ingress tooling\n(stagers, scripts, implants) or stage exfiltration with minimal HTTP clients. Those utilities are also used\nbenignly in images, so context matters; the `runc init` anchor narrows the signal to the container runtime boundary\nwhere unexpected download clients are more worthy of review than the same binaries on a bare-metal admin shell.",
   "source_file": "command_and_control_auditd_curl_wget_from_container.toml",
+  "source_domain": "linux",
   "source_type": "query",
   "source_language": "kuery",
   "source_license": "Elastic License 2.0",

@@ -4,6 +4,7 @@
   "severity": "medium",
   "description": "Identifies suspicious child processes executed via a web server, which may suggest a vulnerability and remote shell access.\nAttackers may exploit a vulnerability in a web application to execute commands via a web server, or place a backdoor\nfile that can be abused to gain code execution as a mechanism for persistence.",
   "source_file": "persistence_webserver_suspicious_child_execution.toml",
+  "source_domain": "linux",
   "source_type": "eql",
   "source_language": "eql",
   "source_license": "Elastic License 2.0",
@@ -486,6 +487,7 @@
       "process.parent.command_line"
     ],
     "warnings": [
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.working_directory='/u0?/*'",
       "UNMAPPED_FIELDS:process.parent.args,process.parent.command_line"
     ],
     "needs_ai_rewrite": true

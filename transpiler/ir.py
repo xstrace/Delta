@@ -74,6 +74,7 @@ class RuleIR:
     severity: str
     description: str
     source_file: str
+    source_domain: str  # network, linux, windows, etc.
     source_type: str  # eql, query, threshold, new_terms, esql
     source_language: str
     source_license: str

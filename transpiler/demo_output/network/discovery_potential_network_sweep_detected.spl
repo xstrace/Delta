@@ -1,0 +1,7 @@
+`comment("Derived from Elastic Detection Rules (Elastic License 2.0): network/discovery_potential_network_sweep_detected.toml; converted for internal use.")`
+`comment("Rule: Potential Network Sweep Detected | Type: threshold | Profile: splunk_network_6field")`
+`comment("DIAGNOSTICS (review/AI-rewrite): UNMAPPED_FIELDS:panw.panos.type,type")`
+index=net_flow (UNMAPPED_type="flow" OR UNMAPPED_panw_panos_type="TRAFFIC") dst_port IN ("21", "22", "23", "25", "139", "445", "3389", "5985", "5986")
+| where (cidrmatch("10.0.0.0/8", src_ip) OR cidrmatch("172.16.0.0/12", src_ip) OR cidrmatch("192.168.0.0/16", src_ip))
+| stats count as event_count dc(dst_ip) as card_1 by src_ip
+| where event_count >= 1 AND card_1 >= 100

@@ -1,7 +1,8 @@
-"""Unified IR -> Sigma YAML emitter (single-event rules, zero regex, ELv2 notice)."""
+"""Unified IR -> Sigma YAML emitter (single-event rules, zero regex, multi-platform)."""
 
 from __future__ import annotations
 
+import ipaddress
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -10,16 +11,27 @@ import yaml
 from .ir import BoolOp, Compare, ExprNode, FuncCall, NotOp, RuleIR
 
 
-def _wildcard_to_sigma_key(base_field: str, val: str) -> Tuple[str, str]:
+def _is_cidr(val: str) -> bool:
+    if "/" not in val:
+        return False
+    try:
+        ipaddress.ip_network(val.strip(), strict=False)
+        return True
+    except ValueError:
+        return False
+
+
+def _wildcard_to_sigma_key(base_field: str, val: str, path_sep: str = "/") -> Tuple[str, str]:
     """Convert `*foo*`, `foo*`, `*foo`, `foo` into fast Sigma string modifiers (zero regex)."""
     if "|" in base_field:
         # e.g. Image|endswith already specified
         clean = val.strip("*")
+        prefix = path_sep if base_field.startswith(("Image", "ParentImage")) else ""
         if val.startswith("*") and val.endswith("*"):
             return base_field.split("|")[0] + "|contains", clean
         if val.endswith("*"):
-            return base_field.split("|")[0] + "|contains", "/" + clean if base_field.startswith(("Image", "ParentImage")) else clean
-        return base_field, "/" + clean if base_field.startswith(("Image", "ParentImage")) and not clean.startswith("/") else clean
+            return base_field.split("|")[0] + "|contains", (prefix + clean) if prefix and not clean.startswith(prefix) else clean
+        return base_field, (prefix + clean) if prefix and not clean.startswith(prefix) else clean
 
     if val.startswith("*") and val.endswith("*"):
         return f"{base_field}|contains", val.strip("*")
@@ -28,6 +40,32 @@ def _wildcard_to_sigma_key(base_field: str, val: str) -> Tuple[str, str]:
     if val.endswith("*"):
         return f"{base_field}|startswith", val.rstrip("*")
     return base_field, val
+
+
+def _infer_logsource(ir: RuleIR, event_type: str) -> Dict[str, str]:
+    dom = ir.source_domain
+    fields = set(ir.diagnostics.referenced_fields)
+    if dom == "network":
+        if any(f.startswith("dns.") for f in fields) or event_type == "dns":
+            return {"category": "dns"}
+        if any(f.startswith(("url.", "http.")) for f in fields) or event_type == "http":
+            return {"category": "proxy"}
+        return {"category": "firewall"}
+    if dom == "windows":
+        if any(f.startswith("powershell.") for f in fields) or event_type == "powershell":
+            return {"category": "ps_script", "product": "windows"}
+        cat_map = {
+            "process": "process_creation",
+            "file": "file_event",
+            "registry": "registry_event",
+            "network": "network_connection",
+            "library": "image_load",
+        }
+        return {"category": cat_map.get(event_type, event_type), "product": "windows"}
+    return {
+        "category": "process_creation" if event_type == "process" else event_type,
+        "product": "linux",
+    }
 
 
 def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict[str, Any]]:
@@ -46,6 +84,8 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
     fmap = profile.get("fields", {})
     drop_fields = set(profile.get("drop_boilerplate_fields", []))
     arr_fields = set(profile.get("array_to_string_fields", []))
+    ft_fields = set(profile.get("fulltext_substring_fields", []))
+    path_sep = profile.get("path_sep", "/")
 
     detection: Dict[str, Any] = {}
     sel_counter = 0
@@ -83,6 +123,16 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
             return f"not {inner}" if inner.startswith("(") else f"not ({inner})"
 
         if isinstance(node, FuncCall):
+            fn = node.name.lower().rstrip("~")
+            if fn == "cidrmatch" and len(node.args) >= 2:
+                f_arg = node.args[0]
+                ecs_f = f_arg["ref"] if isinstance(f_arg, dict) and "ref" in f_arg else str(f_arg)
+                if ecs_f in fmap:
+                    tf = fmap[ecs_f]
+                    cidrs = [a for a in node.args[1:] if isinstance(a, str)]
+                    sname = next_sel("filter" if neg_ctx else "selection")
+                    detection[sname] = {f"{tf}|cidr": cidrs[0] if len(cidrs) == 1 else cidrs}
+                    return sname
             warnings.add(f"SIGMA_UNSUPPORTED_FUNC:{node.name}")
             return None
 
@@ -99,42 +149,54 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
             if node.op == "regex":
                 warnings.add(f"REGEX_FORBIDDEN_SKIPPED:{node.field}")
                 return None
+            if node.op == "exists":
+                return None
 
             tf = fmap[node.field]
             is_arr = node.field in arr_fields
+            is_ft = node.field in ft_fields
             if is_arr:
                 warnings.add(f"ARGS_ARRAY_TO_STRING_RISK:{node.field}->{tf}")
 
             vals = node.value if isinstance(node.value, list) else [node.value]
-            grouped: Dict[str, List[str]] = {}
+            grouped: Dict[str, List[Any]] = {}
             for v in vals:
                 if v is None:
                     continue
                 sv = str(v)
-                if is_arr and node.op in {"eq", "in"}:
-                    if len(sv) <= 3 or sv.startswith("-"):
+                if "?" in sv and node.op in {"like", "ilike", "eq", "in"}:
+                    warnings.add(f"SINGLE_CHAR_WILDCARD_QMARK_RISK:{node.field}={sv!r}")
+                if _is_cidr(sv):
+                    k, val_out = f"{tf}|cidr", sv
+                elif (is_arr or is_ft) and node.op in {"eq", "in", "like", "ilike"}:
+                    if is_arr and (len(sv) <= 3 or sv.startswith("-")):
                         warnings.add(f"SHORT_FLAG_SUBSTRING_FP_RISK:{node.field}={sv!r}")
-                    k, val_out = f"{tf}|contains", sv
+                    k, val_out = f"{tf}|contains", sv.strip("*")
+                elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                    k, val_out = tf, v
                 else:
-                    k, val_out = _wildcard_to_sigma_key(tf, sv)
+                    k, val_out = _wildcard_to_sigma_key(tf, sv, path_sep=path_sep)
                 grouped.setdefault(k, []).append(val_out)
 
             if not grouped:
                 return None
 
+            is_neq = node.op == "neq"
+            bucket_prefix = "filter" if (neg_ctx or is_neq) else "selection"
+
             if len(grouped) == 1:
-                sname = next_sel("filter" if neg_ctx else "selection")
+                sname = next_sel(bucket_prefix)
                 k, vs = next(iter(grouped.items()))
                 detection[sname] = {k: vs[0] if len(vs) == 1 else vs}
-                return sname
+                return f"not {sname}" if is_neq else sname
 
-            # Multiple modifier buckets -> OR sub-selections
             sub_refs = []
             for k, vs in grouped.items():
-                sname = next_sel("filter" if neg_ctx else "selection")
+                sname = next_sel(bucket_prefix)
                 detection[sname] = {k: vs[0] if len(vs) == 1 else vs}
                 sub_refs.append(sname)
-            return "(" + " or ".join(sub_refs) + ")"
+            joined = "(" + " or ".join(sub_refs) + ")"
+            return f"not {joined}" if is_neq else joined
 
         return None
 
@@ -147,7 +209,6 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
             "needs_ai_rewrite": True,
         }
 
-    # Strip redundant outer parens
     if cond.startswith("(") and cond.endswith(")"):
         cond = cond[1:-1]
     detection["condition"] = cond
@@ -157,20 +218,17 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
         "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"delta-elastic-mvp:{ir.rule_id}")),
         "status": "experimental",
         "description": (
-            f"Derived from Elastic Detection Rules ({ir.source_license}): {ir.source_file}; "
+            f"Derived from Elastic Detection Rules ({ir.source_license}): {ir.source_domain}/{ir.source_file}; "
             f"auto-converted for internal use. {ir.description[:180]}"
         ).strip(),
         "references": [
-            f"https://github.com/elastic/detection-rules/blob/main/rules/linux/{ir.source_file}"
+            f"https://github.com/elastic/detection-rules/blob/main/rules/{ir.source_domain}/{ir.source_file}"
         ],
         "author": "Elastic (converted internally by Delta Transpiler MVP)",
         "date": "2026-12-10",
-        "logsource": {
-            "category": "process_creation" if st.event_type == "process" else st.event_type,
-            "product": "linux",
-        },
+        "logsource": _infer_logsource(ir, st.event_type),
         "detection": detection,
-        "falsepositives": ["Review auto-converted exclusions and process.args mappings"],
+        "falsepositives": ["Review auto-converted exclusions and field mappings"],
         "level": ir.severity if ir.severity in {"low", "medium", "high", "critical"} else "medium",
     }
 
@@ -180,7 +238,7 @@ def emit_sigma(ir: RuleIR, profile: Dict[str, Any]) -> Tuple[Optional[str], Dict
         "needs_ai_rewrite": bool(unmapped or warnings),
     }
     header = (
-        f"# Derived from Elastic Detection Rules ({ir.source_license}): {ir.source_file}\n"
+        f"# Derived from Elastic Detection Rules ({ir.source_license}): {ir.source_domain}/{ir.source_file}\n"
         f"# Modified/converted for internal use. Diagnostics: {', '.join(diag['warnings']) or 'CLEAN'}\n"
     )
     yml_text = header + yaml.safe_dump(sigma_doc, sort_keys=False, allow_unicode=True, width=120)

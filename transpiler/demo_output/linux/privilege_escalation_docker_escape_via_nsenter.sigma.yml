@@ -1,9 +1,9 @@
-# Derived from Elastic Detection Rules (Elastic License 2.0): privilege_escalation_docker_escape_via_nsenter.toml
+# Derived from Elastic Detection Rules (Elastic License 2.0): linux/privilege_escalation_docker_escape_via_nsenter.toml
 # Modified/converted for internal use. Diagnostics: ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine, DROPPED_UNMAPPED_FIELD:process.args_count, DROPPED_UNMAPPED_FIELD:process.entry_leader.entry_meta.type, DROPPED_UNMAPPED_FIELD:process.parent.args, SHORT_FLAG_SUBSTRING_FP_RISK:process.args='--target', SHORT_FLAG_SUBSTRING_FP_RISK:process.args='-t'
 title: Potential Docker Escape via Nsenter
 id: 9b8fd79c-0566-5972-bc79-0b07cef7a171
 status: experimental
-description: 'Derived from Elastic Detection Rules (Elastic License 2.0): privilege_escalation_docker_escape_via_nsenter.toml;
+description: 'Derived from Elastic Detection Rules (Elastic License 2.0): linux/privilege_escalation_docker_escape_via_nsenter.toml;
   auto-converted for internal use. This rule identifies a UID change event via "nsenter". The "nsenter" command is used to
   enter a namespace, which is a
 
@@ -24,5 +24,5 @@ detection:
     - --target
   condition: selection_1 and selection_2
 falsepositives:
-- Review auto-converted exclusions and process.args mappings
+- Review auto-converted exclusions and field mappings
 level: medium

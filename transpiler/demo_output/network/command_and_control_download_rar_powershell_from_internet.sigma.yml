@@ -1,0 +1,59 @@
+# Derived from Elastic Detection Rules (Elastic License 2.0): network/command_and_control_download_rar_powershell_from_internet.toml
+# Modified/converted for internal use. Diagnostics: DROPPED_UNMAPPED_FIELD:network.application, DROPPED_UNMAPPED_FIELD:network.protocol, DROPPED_UNMAPPED_FIELD:url.extension
+title: Roshal Archive (RAR) or PowerShell File Downloaded from the Internet
+id: d1ac787d-b0de-54a1-8b1c-30d1851fce55
+status: experimental
+description: 'Derived from Elastic Detection Rules (Elastic License 2.0): network/command_and_control_download_rar_powershell_from_internet.toml;
+  auto-converted for internal use. Detects a Roshal Archive (RAR) file or PowerShell script downloaded from the internet by
+  an internal host. Gaining
+
+  initial access to a system and then downloading encoded or encryp'
+references:
+- https://github.com/elastic/detection-rules/blob/main/rules/network/command_and_control_download_rar_powershell_from_internet.toml
+author: Elastic (converted internally by Delta Transpiler MVP)
+date: '2026-12-10'
+logsource:
+  category: proxy
+detection:
+  selection_1:
+    c-uri|endswith:
+    - .ps1
+    - .rar
+  filter_main_1:
+    dst_ip|cidr:
+    - 10.0.0.0/8
+    - 127.0.0.0/8
+    - 169.254.0.0/16
+    - 172.16.0.0/12
+    - 192.0.0.0/24
+    - 192.0.0.0/29
+    - 192.0.0.8/32
+    - 192.0.0.9/32
+    - 192.0.0.10/32
+    - 192.0.0.170/32
+    - 192.0.0.171/32
+    - 192.0.2.0/24
+    - 192.31.196.0/24
+    - 192.52.193.0/24
+    - 192.168.0.0/16
+    - 192.88.99.0/24
+    - 224.0.0.0/4
+    - 100.64.0.0/10
+    - 192.175.48.0/24
+    - 198.18.0.0/15
+    - 198.51.100.0/24
+    - 203.0.113.0/24
+    - 240.0.0.0/4
+    - FE80::/10
+    - FF00::/8
+  filter_main_2:
+    dst_ip: ::1
+  selection_2:
+    src_ip|cidr:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+  condition: selection_1 and not (filter_main_1 or filter_main_2) and selection_2
+falsepositives:
+- Review auto-converted exclusions and field mappings
+level: medium

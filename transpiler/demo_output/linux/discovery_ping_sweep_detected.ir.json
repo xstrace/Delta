@@ -4,6 +4,7 @@
   "severity": "medium",
   "description": "This threshold rule monitors for the rapid execution of unix utilities that are capable of conducting network scans.\nAdversaries may leverage built-in tools such as ping, netcat or socat to execute ping sweeps across the network while\nattempting to evade detection or due to the lack of network mapping tools available on the compromised host.",
   "source_file": "discovery_ping_sweep_detected.toml",
+  "source_domain": "linux",
   "source_type": "threshold",
   "source_language": "kuery",
   "source_license": "Elastic License 2.0",
@@ -97,12 +98,8 @@
       "process.name",
       "process.parent.entity_id"
     ],
-    "unmapped_fields": [
-      "process.parent.entity_id"
-    ],
-    "warnings": [
-      "UNMAPPED_FIELDS:process.parent.entity_id"
-    ],
-    "needs_ai_rewrite": true
+    "unmapped_fields": [],
+    "warnings": [],
+    "needs_ai_rewrite": false
   }
 }

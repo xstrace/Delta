@@ -1,0 +1,306 @@
+[
+  {
+    "domain": "network",
+    "file": "command_and_control_first_seen_rmm_network_domain.toml",
+    "name": "First Time Seen RMM Service Hostname from Network DNS",
+    "src_type": "new_terms",
+    "ir_kind": "new_terms",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "NEW_TERMS_REQUIRES_BASELINE_LOOKUP",
+      "UNMAPPED_FIELDS:dns.question.registered_domain"
+    ],
+    "spl_unmapped": [
+      "dns.question.registered_domain"
+    ],
+    "sigma_status": "SKIPPED",
+    "sigma_warnings": [
+      "SIGMA_UNSUPPORTED_KIND:new_terms_requires_correlation_or_splunk"
+    ]
+  },
+  {
+    "domain": "network",
+    "file": "command_and_control_download_rar_powershell_from_internet.toml",
+    "name": "Roshal Archive (RAR) or PowerShell File Downloaded from the Internet",
+    "src_type": "query",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "UNMAPPED_FIELDS:network.application,network.protocol,url.extension"
+    ],
+    "spl_unmapped": [
+      "network.application",
+      "network.protocol",
+      "url.extension"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "DROPPED_UNMAPPED_FIELD:network.application",
+      "DROPPED_UNMAPPED_FIELD:network.protocol",
+      "DROPPED_UNMAPPED_FIELD:url.extension"
+    ]
+  },
+  {
+    "domain": "network",
+    "file": "credential_access_cloud_imds_credential_http_request.toml",
+    "name": "Cloud Instance Metadata Credential Path HTTP Request",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.executable='?:\\\\ProgramData\\\\*'",
+      "UNMAPPED_FIELDS:http.request.method,process.executable,process.name,user_agent.original"
+    ],
+    "spl_unmapped": [
+      "http.request.method",
+      "process.executable",
+      "process.name",
+      "user_agent.original"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "DROPPED_UNMAPPED_FIELD:http.request.method",
+      "DROPPED_UNMAPPED_FIELD:process.executable",
+      "DROPPED_UNMAPPED_FIELD:process.name",
+      "DROPPED_UNMAPPED_FIELD:user_agent.original"
+    ]
+  },
+  {
+    "domain": "network",
+    "file": "discovery_potential_network_sweep_detected.toml",
+    "name": "Potential Network Sweep Detected",
+    "src_type": "threshold",
+    "ir_kind": "threshold",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "UNMAPPED_FIELDS:panw.panos.type,type"
+    ],
+    "spl_unmapped": [
+      "panw.panos.type",
+      "type"
+    ],
+    "sigma_status": "SKIPPED",
+    "sigma_warnings": [
+      "SIGMA_UNSUPPORTED_KIND:threshold_requires_correlation_or_splunk"
+    ]
+  },
+  {
+    "domain": "network",
+    "file": "command_and_control_rdp_remote_desktop_protocol_from_the_internet.toml",
+    "name": "RDP (Remote Desktop Protocol) from the Internet",
+    "src_type": "query",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "UNMAPPED_FIELDS:network.application,network.transport"
+    ],
+    "spl_unmapped": [
+      "network.application",
+      "network.transport"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "DROPPED_UNMAPPED_FIELD:network.application",
+      "DROPPED_UNMAPPED_FIELD:network.transport"
+    ]
+  },
+  {
+    "domain": "linux",
+    "file": "privilege_escalation_docker_escape_via_nsenter.toml",
+    "name": "Potential Docker Escape via Nsenter",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->cmdline",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='--target'",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='-t'",
+      "UNMAPPED_FIELDS:process.args_count,process.entry_leader.entry_meta.type,process.parent.args"
+    ],
+    "spl_unmapped": [
+      "process.args_count",
+      "process.entry_leader.entry_meta.type",
+      "process.parent.args"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "DROPPED_UNMAPPED_FIELD:process.args_count",
+      "DROPPED_UNMAPPED_FIELD:process.entry_leader.entry_meta.type",
+      "DROPPED_UNMAPPED_FIELD:process.parent.args",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='--target'",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='-t'"
+    ]
+  },
+  {
+    "domain": "linux",
+    "file": "privilege_escalation_docker_mount_chroot_container_escape.toml",
+    "name": "Potential Chroot Container Escape via Mount",
+    "src_type": "eql",
+    "ir_kind": "sequence",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->cmdline",
+      "SEQUENCE_COMPILED_TO_STATS_CORRELATION",
+      "UNMAPPED_FIELDS:process.args_count"
+    ],
+    "spl_unmapped": [
+      "process.args_count"
+    ],
+    "sigma_status": "SKIPPED",
+    "sigma_warnings": [
+      "SIGMA_UNSUPPORTED_KIND:sequence_requires_correlation_or_splunk"
+    ]
+  },
+  {
+    "domain": "linux",
+    "file": "persistence_webserver_suspicious_child_execution.toml",
+    "name": "Suspicious Child Execution via Web Server",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.working_directory='/u0?/*'",
+      "UNMAPPED_FIELDS:process.parent.args,process.parent.command_line"
+    ],
+    "spl_unmapped": [
+      "process.parent.args",
+      "process.parent.command_line"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "DROPPED_UNMAPPED_FIELD:process.parent.args",
+      "DROPPED_UNMAPPED_FIELD:process.parent.command_line",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.working_directory='/u0?/*'"
+    ]
+  },
+  {
+    "domain": "linux",
+    "file": "command_and_control_auditd_curl_wget_from_container.toml",
+    "name": "Curl or Wget Execution from Container Context",
+    "src_type": "query",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->cmdline",
+      "UNMAPPED_FIELDS:process.title"
+    ],
+    "spl_unmapped": [
+      "process.title"
+    ],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "DROPPED_UNMAPPED_FIELD:process.title"
+    ]
+  },
+  {
+    "domain": "linux",
+    "file": "discovery_ping_sweep_detected.toml",
+    "name": "Potential Network Scan Executed From Host",
+    "src_type": "threshold",
+    "ir_kind": "threshold",
+    "spl_status": "CLEAN",
+    "spl_warnings": [],
+    "spl_unmapped": [],
+    "sigma_status": "SKIPPED",
+    "sigma_warnings": [
+      "SIGMA_UNSUPPORTED_KIND:threshold_requires_correlation_or_splunk"
+    ]
+  },
+  {
+    "domain": "windows",
+    "file": "defense_evasion_suspicious_certutil_commands.toml",
+    "name": "Suspicious CertUtil Commands",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?exportPFX'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?urlcache'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?verifyctl'"
+    ],
+    "spl_unmapped": [],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?exportPFX'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?urlcache'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?verifyctl'"
+    ]
+  },
+  {
+    "domain": "windows",
+    "file": "impact_volume_shadow_copy_deletion_or_resized_via_vssadmin.toml",
+    "name": "Volume Shadow Copy Deleted or Resized via VssAdmin",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "CLEAN",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine"
+    ],
+    "spl_unmapped": [],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine"
+    ]
+  },
+  {
+    "domain": "windows",
+    "file": "credential_access_copy_ntds_sam_volshadowcp_cmdline.toml",
+    "name": "NTDS or SAM Database File Copied",
+    "src_type": "eql",
+    "ir_kind": "single",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='cp'",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='mv'"
+    ],
+    "spl_unmapped": [],
+    "sigma_status": "NEEDS_AI",
+    "sigma_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='cp'",
+      "SHORT_FLAG_SUBSTRING_FP_RISK:process.args='mv'"
+    ]
+  },
+  {
+    "domain": "windows",
+    "file": "defense_evasion_mshta_beacon.toml",
+    "name": "Mshta Making Network Connections",
+    "src_type": "eql",
+    "ir_kind": "sequence",
+    "spl_status": "NEEDS_AI",
+    "spl_warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SEQUENCE_COMPILED_TO_STATS_CORRELATION"
+    ],
+    "spl_unmapped": [],
+    "sigma_status": "SKIPPED",
+    "sigma_warnings": [
+      "SIGMA_UNSUPPORTED_KIND:sequence_requires_correlation_or_splunk"
+    ]
+  },
+  {
+    "domain": "windows",
+    "file": "credential_access_mimikatz_powershell_module.toml",
+    "name": "Potential Invoke-Mimikatz PowerShell Script",
+    "src_type": "query",
+    "ir_kind": "single",
+    "spl_status": "CLEAN",
+    "spl_warnings": [],
+    "spl_unmapped": [],
+    "sigma_status": "CLEAN",
+    "sigma_warnings": []
+  }
+]

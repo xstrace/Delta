@@ -4,6 +4,7 @@
   "severity": "medium",
   "description": "This rule identifies a UID change event via \"nsenter\". The \"nsenter\" command is used to enter a namespace, which is a\nway to isolate processes and resources. Attackers can use \"nsenter\" to escape from a container to the host, which can\nlead to privilege escalation and lateral movement.",
   "source_file": "privilege_escalation_docker_escape_via_nsenter.toml",
+  "source_domain": "linux",
   "source_type": "eql",
   "source_language": "eql",
   "source_license": "Elastic License 2.0",

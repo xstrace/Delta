@@ -1,9 +1,9 @@
-# Derived from Elastic Detection Rules (Elastic License 2.0): persistence_webserver_suspicious_child_execution.toml
-# Modified/converted for internal use. Diagnostics: DROPPED_UNMAPPED_FIELD:process.parent.args, DROPPED_UNMAPPED_FIELD:process.parent.command_line
+# Derived from Elastic Detection Rules (Elastic License 2.0): linux/persistence_webserver_suspicious_child_execution.toml
+# Modified/converted for internal use. Diagnostics: DROPPED_UNMAPPED_FIELD:process.parent.args, DROPPED_UNMAPPED_FIELD:process.parent.command_line, SINGLE_CHAR_WILDCARD_QMARK_RISK:process.working_directory='/u0?/*'
 title: Suspicious Child Execution via Web Server
 id: 714945b9-02a3-58b2-99d3-b508dafb62bd
 status: experimental
-description: 'Derived from Elastic Detection Rules (Elastic License 2.0): persistence_webserver_suspicious_child_execution.toml;
+description: 'Derived from Elastic Detection Rules (Elastic License 2.0): linux/persistence_webserver_suspicious_child_execution.toml;
   auto-converted for internal use. Identifies suspicious child processes executed via a web server, which may suggest a vulnerability
   and remote shell access.
 
@@ -190,5 +190,5 @@ detection:
     or filter_main_4 or (filter_main_5 and filter_main_6) or filter_main_7 or (filter_main_8 and filter_main_9) or (filter_main_10
     and filter_main_11) or (filter_main_12 and filter_main_13 and (filter_main_14 or filter_main_15)))
 falsepositives:
-- Review auto-converted exclusions and process.args mappings
+- Review auto-converted exclusions and field mappings
 level: medium

@@ -1,0 +1,35 @@
+# Derived from Elastic Detection Rules (Elastic License 2.0): windows/defense_evasion_suspicious_certutil_commands.toml
+# Modified/converted for internal use. Diagnostics: ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine, SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decode', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decodehex', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encode', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encodehex', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?exportPFX', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?urlcache', SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?verifyctl'
+title: Suspicious CertUtil Commands
+id: e866761b-4939-5ca0-9bf6-e0b976189a26
+status: experimental
+description: 'Derived from Elastic Detection Rules (Elastic License 2.0): windows/defense_evasion_suspicious_certutil_commands.toml;
+  auto-converted for internal use. Identifies suspicious commands being used with certutil.exe. CertUtil is a native Windows
+  component which is part of
+
+  Certificate Services. CertUtil is often abused by attackers to'
+references:
+- https://github.com/elastic/detection-rules/blob/main/rules/windows/defense_evasion_suspicious_certutil_commands.toml
+author: Elastic (converted internally by Delta Transpiler MVP)
+date: '2026-12-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_1:
+    Image|endswith: \certutil.exe
+  selection_2:
+    OriginalFileName: CertUtil.exe
+  selection_3:
+    CommandLine|contains:
+    - ?decode
+    - ?encode
+    - ?urlcache
+    - ?verifyctl
+    - ?encodehex
+    - ?decodehex
+    - ?exportPFX
+  condition: (selection_1 or selection_2) and selection_3
+falsepositives:
+- Review auto-converted exclusions and field mappings
+level: medium

@@ -1,0 +1,90 @@
+{
+  "rule_id": "fd70c98a-c410-42dc-a2e3-761c71848acf",
+  "name": "Suspicious CertUtil Commands",
+  "severity": "medium",
+  "description": "Identifies suspicious commands being used with certutil.exe. CertUtil is a native Windows component which is part of\nCertificate Services. CertUtil is often abused by attackers to live off the land for stealthier command and control or\ndata exfiltration.",
+  "source_file": "defense_evasion_suspicious_certutil_commands.toml",
+  "source_domain": "windows",
+  "source_type": "eql",
+  "source_language": "eql",
+  "source_license": "Elastic License 2.0",
+  "kind": "single",
+  "stages": [
+    {
+      "event_type": "process",
+      "expr": {
+        "op": "and",
+        "children": [
+          {
+            "field": "host.os.type",
+            "op": "eq",
+            "value": "windows",
+            "node_type": "compare"
+          },
+          {
+            "field": "event.type",
+            "op": "eq",
+            "value": "start",
+            "node_type": "compare"
+          },
+          {
+            "op": "or",
+            "children": [
+              {
+                "field": "process.name",
+                "op": "ilike",
+                "value": "certutil.exe",
+                "node_type": "compare"
+              },
+              {
+                "field": "process.pe.original_file_name",
+                "op": "eq",
+                "value": "CertUtil.exe",
+                "node_type": "compare"
+              }
+            ],
+            "node_type": "bool"
+          },
+          {
+            "field": "process.args",
+            "op": "ilike",
+            "value": [
+              "?decode",
+              "?encode",
+              "?urlcache",
+              "?verifyctl",
+              "?encodehex",
+              "?decodehex",
+              "?exportPFX"
+            ],
+            "node_type": "compare"
+          }
+        ],
+        "node_type": "bool"
+      },
+      "max_matches": null
+    }
+  ],
+  "correlation": null,
+  "diagnostics": {
+    "referenced_fields": [
+      "event.type",
+      "host.os.type",
+      "process.args",
+      "process.name",
+      "process.pe.original_file_name"
+    ],
+    "unmapped_fields": [],
+    "warnings": [
+      "ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?decodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encode'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?encodehex'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?exportPFX'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?urlcache'",
+      "SINGLE_CHAR_WILDCARD_QMARK_RISK:process.args='?verifyctl'"
+    ],
+    "needs_ai_rewrite": true
+  }
+}

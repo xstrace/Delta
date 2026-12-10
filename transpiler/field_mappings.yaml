@@ -1,21 +1,31 @@
 # Target SIEM field mapping profiles for the Delta Elastic -> IR transpiler.
-# Fields mapped to `null` are dropped as platform boilerplate (e.g., host.os.type).
-# Fields absent from `fields` are flagged in IR diagnostics as unmapped/needing adaptation.
+# Boilerplate platform/integration fields in `drop_boilerplate_fields` are stripped.
+# Fields absent from `fields` are preserved as `UNMAPPED_*` and flagged in IR diagnostics.
 
 profiles:
+  # ---------------------------------------------------------------------------
+  # LINUX (Delta real execve telemetry: host, pid, ppid, parent_exe, cwd, exe, cmdline, uid)
+  # ---------------------------------------------------------------------------
   splunk_linux_5field:
-    description: "Splunk SPL targeting Linux 5-field process telemetry (parent_exe, cwd, exe, cmdline, uid) + basic network fields"
+    description: "Splunk SPL for Linux execve telemetry (host, pid, ppid, parent_exe, cwd, exe, cmdline, uid; no file events)"
+    domain: "linux"
     index_by_event:
       process: "index=linux_execve"
-      file: "index=linux_auditd"
-      network: "index=linux_net"
-      any: "index=linux_*"
+      file: "index=linux_file_UNAVAILABLE"
+      network: "index=net_flow"
+      any: "index=linux_execve"
+    stage_eval_filter:
+      process: 'index=="linux_execve"'
+      network: 'index=="net_flow"'
+      file: 'index=="linux_file_UNAVAILABLE"'
     drop_boilerplate_fields:
       - "host.os.type"
       - "event.category"
       - "event.type"
       - "event.action"
       - "data_stream.dataset"
+      - "event.dataset"
+      - "event.module"
     fields:
       process.executable: "exe"
       process.name: "process_name"
@@ -24,6 +34,10 @@ profiles:
       process.working_directory: "cwd"
       process.parent.executable: "parent_exe"
       process.parent.name: "parent_name"
+      process.pid: "pid"
+      process.parent.pid: "ppid"
+      process.entity_id: "pid"
+      process.parent.entity_id: "ppid"
       user.name: "user"
       user.id: "uid"
       host.id: "host"
@@ -32,15 +46,16 @@ profiles:
       destination.port: "dst_port"
       source.ip: "src_ip"
       source.port: "src_port"
-      dns.question.name: "query"
+      dns.question.name: "dns_query_domain"
       url.original: "url"
-      file.path: "file_path"
-      file.name: "file_name"
+      url.path: "url"
     array_to_string_fields:
       - "process.args"
+    fulltext_substring_fields: []
 
   splunk_cim:
     description: "Splunk CIM Endpoint.Processes / Network_Traffic field schema"
+    domain: "linux"
     index_by_event:
       process: "index=linux sourcetype=sysmon:linux"
       file: "index=linux sourcetype=sysmon:linux"
@@ -52,6 +67,8 @@ profiles:
       - "event.type"
       - "event.action"
       - "data_stream.dataset"
+      - "event.dataset"
+      - "event.module"
     fields:
       process.executable: "process_path"
       process.name: "process_name"
@@ -64,6 +81,8 @@ profiles:
       process.parent.args: "parent_process"
       process.entity_id: "process_guid"
       process.parent.entity_id: "parent_process_guid"
+      process.pid: "process_id"
+      process.parent.pid: "parent_process_id"
       user.name: "user"
       user.id: "user_id"
       host.id: "dest"
@@ -77,15 +96,20 @@ profiles:
     array_to_string_fields:
       - "process.args"
       - "process.parent.args"
+    fulltext_substring_fields: []
 
   sigma_linux_5field:
-    description: "Delta 5-field Linux process_creation Sigma schema (zero regex, no ParentCommandLine)"
+    description: "Delta Linux execve Sigma schema (zero regex, no ParentCommandLine)"
+    domain: "linux"
+    path_sep: "/"
     drop_boilerplate_fields:
       - "host.os.type"
       - "event.category"
       - "event.type"
       - "event.action"
       - "data_stream.dataset"
+      - "event.dataset"
+      - "event.module"
     fields:
       process.executable: "Image"
       process.name: "Image|endswith"
@@ -98,3 +122,165 @@ profiles:
       user.id: "User"
     array_to_string_fields:
       - "process.args"
+    fulltext_substring_fields: []
+
+  # ---------------------------------------------------------------------------
+  # NETWORK (Delta 6-field network telemetry: src_ip, src_port, dst_ip, dst_port, url, dns_query_domain)
+  # ---------------------------------------------------------------------------
+  splunk_network_6field:
+    description: "Splunk SPL for 6-field network telemetry (src_ip, src_port, dst_ip, dst_port, url, dns_query_domain)"
+    domain: "network"
+    index_by_event:
+      dns: "index=net_dns"
+      http: "index=net_http"
+      network: "index=net_flow"
+      any: "index=net_*"
+    drop_boilerplate_fields:
+      - "data_stream.dataset"
+      - "event.dataset"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "event.module"
+      - "host.os.type"
+    fields:
+      source.ip: "src_ip"
+      source.port: "src_port"
+      destination.ip: "dst_ip"
+      destination.port: "dst_port"
+      url.original: "url"
+      url.path: "url"
+      url.full: "url"
+      dns.question.name: "dns_query_domain"
+    array_to_string_fields: []
+    fulltext_substring_fields: []
+
+  sigma_network:
+    description: "Delta Network Sigma schema (dns / proxy / firewall)"
+    domain: "network"
+    path_sep: "/"
+    drop_boilerplate_fields:
+      - "data_stream.dataset"
+      - "event.dataset"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "event.module"
+      - "host.os.type"
+    fields:
+      source.ip: "src_ip"
+      source.port: "src_port"
+      destination.ip: "dst_ip"
+      destination.port: "dst_port"
+      url.original: "c-uri"
+      url.path: "c-uri"
+      url.full: "c-uri"
+      dns.question.name: "query"
+    array_to_string_fields: []
+    fulltext_substring_fields: []
+
+  # ---------------------------------------------------------------------------
+  # WINDOWS (Enterprise Sysmon + PowerShell 4104 + Security logs)
+  # ---------------------------------------------------------------------------
+  splunk_windows_sysmon:
+    description: "Splunk SPL targeting Windows Sysmon + PowerShell 4104 + Security telemetry"
+    domain: "windows"
+    index_by_event:
+      process: "index=win_sysmon EventCode=1"
+      network: "index=win_sysmon EventCode=3"
+      file: "index=win_sysmon EventCode=11"
+      registry: "index=win_sysmon EventCode IN (12, 13, 14)"
+      library: "index=win_sysmon EventCode=7"
+      powershell: "index=win_powershell EventCode=4104"
+      authentication: "index=win_security"
+      any: "index=win_*"
+    stage_eval_filter:
+      process: "EventCode==1"
+      network: "EventCode==3"
+      file: "EventCode==11"
+      registry: "in(EventCode, 12, 13, 14)"
+      library: "EventCode==7"
+      powershell: "EventCode==4104"
+    drop_boilerplate_fields:
+      - "host.os.type"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "data_stream.dataset"
+      - "event.dataset"
+      - "event.module"
+    fields:
+      process.executable: "Image"
+      process.name: "process_name"
+      process.command_line: "CommandLine"
+      process.args: "CommandLine"
+      process.working_directory: "CurrentDirectory"
+      process.pe.original_file_name: "OriginalFileName"
+      process.parent.executable: "ParentImage"
+      process.parent.name: "parent_process_name"
+      process.parent.command_line: "ParentCommandLine"
+      process.parent.args: "ParentCommandLine"
+      process.entity_id: "ProcessGuid"
+      process.parent.entity_id: "ParentProcessGuid"
+      process.pid: "ProcessId"
+      process.parent.pid: "ParentProcessId"
+      user.name: "User"
+      user.id: "UserId"
+      host.id: "host"
+      host.name: "host"
+      event.code: "EventCode"
+      file.path: "TargetFilename"
+      file.name: "file_name"
+      registry.path: "TargetObject"
+      registry.data.strings: "Details"
+      destination.ip: "DestinationIp"
+      destination.port: "DestinationPort"
+      source.ip: "SourceIp"
+      source.port: "SourcePort"
+      dns.question.name: "QueryName"
+      powershell.file.script_block_text: "ScriptBlockText"
+    array_to_string_fields:
+      - "process.args"
+      - "process.parent.args"
+    fulltext_substring_fields:
+      - "powershell.file.script_block_text"
+
+  sigma_windows:
+    description: "Delta Windows Sysmon / PowerShell Sigma schema (zero regex)"
+    domain: "windows"
+    path_sep: "\\"
+    drop_boilerplate_fields:
+      - "host.os.type"
+      - "event.category"
+      - "event.type"
+      - "event.action"
+      - "data_stream.dataset"
+      - "event.dataset"
+      - "event.module"
+    fields:
+      process.executable: "Image"
+      process.name: "Image|endswith"
+      process.command_line: "CommandLine"
+      process.args: "CommandLine"
+      process.working_directory: "CurrentDirectory"
+      process.pe.original_file_name: "OriginalFileName"
+      process.parent.executable: "ParentImage"
+      process.parent.name: "ParentImage|endswith"
+      process.parent.command_line: "ParentCommandLine"
+      process.parent.args: "ParentCommandLine"
+      user.name: "User"
+      event.code: "EventID"
+      file.path: "TargetFilename"
+      registry.path: "TargetObject"
+      registry.data.strings: "Details"
+      destination.ip: "DestinationIp"
+      destination.port: "DestinationPort"
+      source.ip: "SourceIp"
+      source.port: "SourcePort"
+      dns.question.name: "QueryName"
+      powershell.file.script_block_text: "ScriptBlockText"
+    array_to_string_fields:
+      - "process.args"
+      - "process.parent.args"
+    fulltext_substring_fields:
+      - "powershell.file.script_block_text"
