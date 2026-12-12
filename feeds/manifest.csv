@@ -31,13 +31,13 @@ feeds/process/rmm.csv,process,rmm,30,curated_kb,2026-12-12,ok,15131aa84283
 feeds/process/scanners.csv,process,scanner,44,curated_kb,2026-12-12,ok,e42f81f454a9
 feeds/process/tunnels.csv,process,tunnel,15,curated_kb,2026-12-12,ok,aa20b045a216
 feeds/process/all.csv,process,all,176,compiled_rollup,2026-12-12,ok,e1dbd9c05674
-feeds/cmdline/cloud_tools.csv,cmdline,cloud_attack,3,curated_kb,2026-12-12,ok,52ed000d82fc
+feeds/cmdline/cloud_tools.csv,cmdline,cloud_attack,3,curated_kb,2026-12-12,ok,ff7ebfcebf4f
 feeds/cmdline/credentials.csv,cmdline,credential,24,curated_kb,2026-12-12,ok,c56597725898
 feeds/cmdline/exploits.csv,cmdline,exploit,6,curated_kb,2026-12-12,ok,040c4c171887
 feeds/cmdline/lateral.csv,cmdline,lateral,9,curated_kb,2026-12-12,ok,1b73e9263c4e
 feeds/cmdline/scanners.csv,cmdline,scanner,8,curated_kb,2026-12-12,ok,edefcc8d68ef
 feeds/cmdline/webshells.csv,cmdline,webshell,3,curated_kb,2026-12-12,ok,42c898ea1ee8
-feeds/cmdline/all.csv,cmdline,all,53,compiled_rollup,2026-12-12,ok,6bfafe02b3c4
+feeds/cmdline/all.csv,cmdline,all,53,compiled_rollup,2026-12-12,ok,1256f5dc1c3b
 feeds/driver/byovd.csv,driver,exploit,14,curated_kb,2026-12-12,ok,4077ad5858ce
 feeds/driver/all.csv,driver,all,14,compiled_rollup,2026-12-12,ok,4077ad5858ce
-feeds/all.csv,all,all,974,master_rollup,2026-12-12,ok,a468fc7eee75
+feeds/all.csv,all,all,974,master_rollup,2026-12-12,ok,008298be82bc

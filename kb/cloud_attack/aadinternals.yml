@@ -22,15 +22,15 @@ indicators:
   - value: '*invoke-aadint*'
     platform: windows|linux|macos
     evidence_type: source_code
-    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L135
-    evidence_ref: AADInternals.psd1:L135
-    evidence_quote: '# ADFS.ps1'
+    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L330
+    evidence_ref: AADInternals.psd1:L330
+    evidence_quote: RootModule = 'AADInternals.psm1' + "Invoke-AzureVMScript"
   - value: '*get-aadint*'
     platform: windows|linux|macos
     evidence_type: source_code
-    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L135
-    evidence_ref: AADInternals.psd1:L135
-    evidence_quote: '# ADFS.ps1'
+    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L140
+    evidence_ref: AADInternals.psd1:L140
+    evidence_quote: RootModule = 'AADInternals.psm1' + "Get-AccessPackageAdmins"
 tests:
   positive_cmdlines:
   - powershell -c Invoke-AADIntReconAsOutsider -DomainName corp.com
