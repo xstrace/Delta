@@ -1,0 +1,17 @@
+tool,repo_or_docs,verified_location,reason_excluded,verified_date
+afrog,https://github.com/zan8in/afrog,pkg/utils/rand.go:L95-L99,Rotates standard Chrome/Firefox browser User-Agents by default,2026-12-12
+crawl4ai,https://github.com/unclecode/crawl4ai,crawl4ai/user_agent_generator.py:L14,Generates standard Chrome/Firefox browser User-Agents by default,2026-12-12
+dirhunt,https://github.com/Nekmo/dirhunt,dirhunt/sessions.py:L87,Calls get_random_user_agent() returning standard browser UAs,2026-12-12
+dirmap,https://github.com/H4ckForJob/dirmap,dirmap.conf:L65,Hardcoded Chrome/69 desktop browser User-Agent by default,2026-12-12
+dirsearch,https://github.com/maurosoria/dirsearch,lib/core/settings.py:L139,Hardcoded Chrome/87 desktop browser User-Agent by default,2026-12-12
+dotdotpwn,https://github.com/wireghoul/dotdotpwn,DotDotPwn/HTTP.pm:L24,Loads browser User-Agents from DotDotPwn/User-Agents.txt,2026-12-12
+ehole,https://github.com/EdgeSecurityTeam/EHole,module/finger/http.go:L28-L29,Rotates YaBrowser/Firefox browser User-Agents by default,2026-12-12
+gospider,https://github.com/jaeles-project/gospider,core/crawler.go:L198-L200,Uses RandomUserAgent() / RandomMobileUserAgent() browser UAs,2026-12-12
+jina_reader,https://github.com/jina-ai/reader,src/services/curl.ts:L37,Uses macOS Chrome/Safari desktop browser User-Agent by default,2026-12-12
+joomscan,https://github.com/OWASP/joomscan,core/main.pl:L57,Hardcoded Firefox/1.5 browser User-Agent by default (never sends JoomScan),2026-12-12
+oneforall,https://github.com/shmilylty/OneForAll,common/utils.py:L27-L30,Rotates desktop Chrome/Safari browser User-Agents by default,2026-12-12
+smuggler,https://github.com/defparam/smuggler,smuggler.py:L101,Hardcoded Chrome/78 desktop browser User-Agent,2026-12-12
+sslyze,https://github.com/nabla-c0d3/sslyze,sslyze/connection_helpers/http_request_generator.py:L9-L10,Uses generic Windows Chrome User-Agent by default,2026-12-12
+wapiti,https://github.com/wapiti-scanner/wapiti,wapitiCore/net/classes.py:L30,Modern v3+ defaults to Firefox/128 browser User-Agent,2026-12-12
+wpprobe,https://github.com/Chocapikk/wpprobe,internal/http/http.go:L94,Calls uarand.GetRandom() browser User-Agent by default,2026-12-12
+xsstrike,https://github.com/s0md3v/XSStrike,core/requester.py:L28,Uses random.choice(user_agents) browser UAs by default,2026-12-12

@@ -9,16 +9,19 @@
 ```text
 Delta/
 ├── kb/                      # Single Source of Truth: 1 entity (tool/service) = 1 YAML profile
-│   └── attack_tools/        # 100% primary-verified security tool profiles (28 entities, 31 indicators)
+│   ├── attack_tools/        # 100% primary-verified security tool profiles (29 entities, 34 indicators)
+│   ├── ai_agents/           # 100% primary-verified AI agents, fetchers & crawlers (11 entities, 22 indicators)
+│   └── excluded_tools.csv   # Audit log of 16 checked tools intentionally excluded (spoof Chrome/Firefox)
 ├── src/                     # Validation & compilation engine (zero heavy dependencies)
-│   ├── allowlists/          # 14,325 real benign browser/app UAs (uap-core) + OWASP CRS v4 reference
+│   ├── allowlists/          # 14,323 real benign browser/app UAs (uap-core) + OWASP CRS v4 reference
 │   ├── models.py            # Unified 9-column schema & wildcard matching helpers
 │   ├── validator.py         # Automated quality & strict primary-provenance gates
 │   └── build.py             # Validates kb/ and compiles deterministic CSVs into feeds/
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     └── useragent/
-        ├── attack_tools.csv # Security & attack tool User-Agents
+        ├── attack_tools.csv # Security & attack tool User-Agents (100% exact/prefix*, 0 leading wildcards)
+        ├── ai_agents.csv    # AI agents, LLM fetchers, coding agents & AI crawlers
         └── all.csv          # Rollup of all User-Agent feeds
 ```
 

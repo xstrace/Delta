@@ -1,4 +1,26 @@
 indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
+Aider/*,ai_agent,aider_coding_agent,official,tag_only,source_code,https://github.com/Aider-AI/aider/blob/main/aider/scrape.py#L11,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/*",ai_agent,amazon_ai_bot,official,tag_only,official_docs,https://developer.amazon.com/docs/amazonbot/amazonbot,2026-12-12,2026-12-12
+*Claude-SearchBot/*,ai_agent,anthropic_claude,official,tag_only,official_docs,https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler,2026-12-12,2026-12-12
+*Claude-User/*,ai_agent,anthropic_claude,official,tag_only,official_docs,https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler,2026-12-12,2026-12-12
+*ClaudeBot/*,ai_agent,anthropic_claude,official,tag_only,official_docs,https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler,2026-12-12,2026-12-12
+CCBot/*,ai_agent,commoncrawl_ccbot,official,tag_only,official_docs,https://commoncrawl.org/ccbot,2026-12-12,2026-12-12
+DuckAssistBot/*,ai_agent,duckassist_bot,official,tag_only,official_docs,https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot,2026-12-12,2026-12-12
+*compatible; Google-Agent;*,ai_agent,google_ai_agents,official,tag_only,official_docs,https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers,2026-12-12,2026-12-12
+*compatible; Google-GeminiNotebook;*,ai_agent,google_ai_agents,official,tag_only,official_docs,https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers,2026-12-12,2026-12-12
+*Google-CloudVertexBot*,ai_agent,google_ai_agents,official,tag_only,official_docs,https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers,2026-12-12,2026-12-12
+meta-externalagent/*,ai_agent,meta_ai_agents,official,tag_only,official_docs,https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers,2026-12-12,2026-12-12
+meta-externalfetcher/*,ai_agent,meta_ai_agents,official,tag_only,official_docs,https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers,2026-12-12,2026-12-12
+meta-webindexer/*,ai_agent,meta_ai_agents,official,tag_only,official_docs,https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/*",ai_agent,mistral_ai,official,tag_only,official_docs,https://docs.mistral.ai/robots,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/*",ai_agent,mistral_ai,official,tag_only,official_docs,https://docs.mistral.ai/robots,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/*",ai_agent,mistral_ai,official,tag_only,official_docs,https://docs.mistral.ai/robots,2026-12-12,2026-12-12
+*; compatible; OAI-SearchBot/*,ai_agent,openai_agents,official,tag_only,official_docs,https://developers.openai.com/api/docs/bots,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/*",ai_agent,openai_agents,official,tag_only,official_docs,https://developers.openai.com/api/docs/bots,2026-12-12,2026-12-12
+"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/*",ai_agent,openai_agents,official,tag_only,official_docs,https://developers.openai.com/api/docs/bots,2026-12-12,2026-12-12
+Agents/Python *,ai_agent,openai_agents_sdk,official,tag_only,source_code,https://github.com/openai/openai-agents-python/blob/main/src/agents/models/openai_responses.py#L117,2026-12-12,2026-12-12
+Mozilla/5.0 (compatible; Perplexity-User/*,ai_agent,perplexity_ai,official,tag_only,official_docs,https://docs.perplexity.ai/docs/resources/perplexity-crawlers,2026-12-12,2026-12-12
+Mozilla/5.0 (compatible; PerplexityBot/*,ai_agent,perplexity_ai,official,tag_only,official_docs,https://docs.perplexity.ai/docs/resources/perplexity-crawlers,2026-12-12,2026-12-12
 Mozilla/5.0 (Gecko) Arachni/*,attack_tool,arachni,official,block_candidate,source_code,https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254,2026-12-12,2026-12-12
 BFAC *,attack_tool,bfac,official,block_candidate,source_code,https://github.com/mazen160/bfac/blob/master/bfac#L258,2026-12-12,2026-12-12
 cadaver/*,attack_tool,cadaver,official,alert_inbound,source_code,https://github.com/notroj/cadaver/blob/master/src/cadaver.c#L363,2026-12-12,2026-12-12
@@ -10,6 +32,7 @@ gobuster/*,attack_tool,gobuster,official,block_candidate,source_code,https://git
 graphql-cop/*,attack_tool,graphql_cop,official,block_candidate,source_code,https://github.com/dolevf/graphql-cop/blob/main/config.py#L5,2026-12-12,2026-12-12
 ivre-masscan/*,attack_tool,masscan,official,block_candidate,source_code,https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391,2026-12-12,2026-12-12
 masscan/*,attack_tool,masscan,official,block_candidate,source_code,https://github.com/robertdavidgraham/masscan/blob/1.3.2/src/proto-http.c#L123,2026-12-12,2026-12-12
+Mozilla/1.22 (compatible; MSIE 10.0; Windows 3.1),attack_tool,medusa,official,block_candidate,source_code,https://github.com/jmk-foofus/medusa/blob/master/src/modsrc/http.c#L321,2026-12-12,2026-12-12
 Nettacker *,attack_tool,nettacker,official,block_candidate,source_code,https://github.com/OWASP/Nettacker/blob/master/nettacker/config.py#L188,2026-12-12,2026-12-12
 Mozilla/5.00 (Nikto/*,attack_tool,nikto,official,block_candidate,source_code,https://github.com/sullo/nikto/blob/2.5.0/program/nikto.conf.default#L18,2026-12-12,2026-12-12
 Nikto/*,attack_tool,nikto,official,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788,2026-12-12,2026-12-12

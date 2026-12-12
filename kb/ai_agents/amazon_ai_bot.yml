@@ -1,0 +1,26 @@
+id: amazon_ai_bot
+name: Amazonbot
+category: ai_agent
+summary: Official Amazon web crawler used for Alexa answers and Amazon AI model training.
+homepage: https://developer.amazon.com/docs/amazonbot/amazonbot
+repo: ''
+tags:
+- llm_provider
+- ai_crawler
+confidence: official
+action: tag_only
+indicators:
+  user_agents:
+  - value: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/*
+    evidence_type: official_docs
+    source: https://developer.amazon.com/docs/amazonbot/amazonbot
+    evidence_ref: 'Amazon Developer Docs: Amazonbot'
+    evidence_quote: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1) Chrome/W.X.Y.Z Safari/537.36
+    notes: Prefix-friendly official Amazonbot UA format.
+tests:
+  positive_ua:
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1) Chrome/120.0.0.0 Safari/537.36
+  negative_ua:
+  - ELB-HealthChecker/2.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

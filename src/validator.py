@@ -224,7 +224,7 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
                     )
 
             if HARDCODED_PATCH_VER_RE.search(core) and not any(
-                allowed in core_low for allowed in ("mozilla/4.0", "mozilla/5.0", "zgrab/0.")
+                allowed in core_low for allowed in ("mozilla/1.22", "mozilla/4.0", "mozilla/5.0", "applewebkit/537.36", "zgrab/0.")
             ):
                 errors.append(
                     f"[HYGIENE] {ent.file_path}: hardcoded version in {ua.value!r}; generalize to prefix/delimiter"

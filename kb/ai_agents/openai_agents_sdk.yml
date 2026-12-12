@@ -1,0 +1,26 @@
+id: openai_agents_sdk
+name: OpenAI Agents SDK (Python)
+category: ai_agent
+summary: Official OpenAI Python framework for building autonomous multi-agent workflows.
+homepage: https://openai.github.io/openai-agents-python/
+repo: https://github.com/openai/openai-agents-python
+tags:
+- agent_sdk
+- oss_ai_agent
+confidence: official
+action: tag_only
+indicators:
+  user_agents:
+  - value: Agents/Python *
+    evidence_type: source_code
+    source: https://github.com/openai/openai-agents-python/blob/main/src/agents/models/openai_responses.py#L117
+    evidence_ref: src/agents/models/openai_responses.py:L117
+    evidence_quote: _USER_AGENT = f"Agents/Python {__version__}"
+    notes: Default User-Agent header sent by OpenAI Agents SDK model/API HTTP calls.
+tests:
+  positive_ua:
+  - Agents/Python 0.0.15
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

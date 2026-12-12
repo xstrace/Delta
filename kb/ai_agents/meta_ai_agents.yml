@@ -1,0 +1,41 @@
+id: meta_ai_agents
+name: Meta AI External Agent & Fetcher
+category: ai_agent
+summary: Official Meta AI crawlers and agentic user-triggered web fetchers (meta-externalagent, meta-externalfetcher, meta-webindexer).
+homepage: https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+repo: ''
+tags:
+- llm_provider
+- ai_crawler
+- ai_user_agent
+confidence: official
+action: tag_only
+indicators:
+  user_agents:
+  - value: meta-externalagent/*
+    evidence_type: official_docs
+    source: https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+    evidence_ref: 'Meta Web Crawlers Docs: meta-externalagent'
+    evidence_quote: meta-externalagent/1.1 (+/documentation/sharing/webmasters/web-crawlers)
+    notes: Meta AI training and product indexing crawler; prefix-friendly.
+  - value: meta-externalfetcher/*
+    evidence_type: official_docs
+    source: https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+    evidence_ref: 'Meta Web Crawlers Docs: meta-externalfetcher'
+    evidence_quote: meta-externalfetcher/1.1 (+/documentation/sharing/webmasters/web-crawlers)
+    notes: User-initiated Meta AI link fetcher (may bypass robots.txt); prefix-friendly.
+  - value: meta-webindexer/*
+    evidence_type: official_docs
+    source: https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+    evidence_ref: 'Meta Web Crawlers Docs: meta-webindexer'
+    evidence_quote: meta-webindexer/1.1 (+/documentation/sharing/webmasters/web-crawlers)
+    notes: Meta AI search indexing bot; prefix-friendly.
+tests:
+  positive_ua:
+  - meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)
+  - meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)
+  - meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

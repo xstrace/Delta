@@ -173,8 +173,6 @@ BuyGet/1.0 Agent-Admin/webmaster@kfda.go.kr
 ByWebSite Search Engine Spider
 ByWebSite-Search-Spider,gzip(gfe),gzip(gfe)
 CC Metadata Scaper http://wiki.creativecommons.org/Metadata_Scraper
-CCBot/1.0 ( http://www.commoncrawl.org/bot.html)
-CCBot/2.0 (http://commoncrawl.org/faq/)
 CDM-8900
 CFG_SPIDER_USER_AGENT
 CFNetwork, iPhone OS 5.1.1, iPhone4,1

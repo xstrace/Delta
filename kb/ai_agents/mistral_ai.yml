@@ -1,0 +1,42 @@
+id: mistral_ai
+name: Mistral AI Agents & Crawlers
+category: ai_agent
+summary: Official Mistral AI user-action fetcher (MistralAI-User), search indexer (MistralAI-Index), and training crawler
+  (MistralAI-Training).
+homepage: https://docs.mistral.ai/robots
+repo: ''
+tags:
+- llm_provider
+- ai_crawler
+- ai_user_agent
+confidence: official
+action: tag_only
+indicators:
+  user_agents:
+  - value: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/*
+    evidence_type: official_docs
+    source: https://docs.mistral.ai/robots
+    evidence_ref: 'Mistral Docs: MistralAI-User'
+    evidence_quote: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)
+    notes: User-triggered assistant/Vibe web fetch; prefix-friendly.
+  - value: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/*
+    evidence_type: official_docs
+    source: https://docs.mistral.ai/robots
+    evidence_ref: 'Mistral Docs: MistralAI-Index'
+    evidence_quote: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/1.0; +https://docs.mistral.ai/robots)
+    notes: Search indexing crawler; prefix-friendly.
+  - value: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/*
+    evidence_type: official_docs
+    source: https://docs.mistral.ai/robots
+    evidence_ref: 'Mistral Docs: MistralAI-Training'
+    evidence_quote: Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)
+    notes: Model training crawler; prefix-friendly.
+tests:
+  positive_ua:
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/1.0; +https://docs.mistral.ai/robots)
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

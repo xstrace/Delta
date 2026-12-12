@@ -1,0 +1,41 @@
+id: anthropic_claude
+name: Anthropic Claude Bots & User Fetcher
+category: ai_agent
+summary: Official Anthropic training crawler (ClaudeBot), search indexer (Claude-SearchBot), and user-triggered fetcher (Claude-User).
+homepage: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+repo: ''
+tags:
+- llm_provider
+- ai_crawler
+- ai_user_agent
+confidence: official
+action: tag_only
+indicators:
+  user_agents:
+  - value: '*ClaudeBot/*'
+    evidence_type: official_docs
+    source: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+    evidence_ref: 'Anthropic Help Center: ClaudeBot'
+    evidence_quote: ClaudeBot — Anthropic's web crawler for model training
+    notes: Observed with Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com).
+  - value: '*Claude-User/*'
+    evidence_type: official_docs
+    source: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+    evidence_ref: 'Anthropic Help Center: Claude-User'
+    evidence_quote: Claude-User — fetches pages when a user asks Claude to visit a URL
+    notes: Real-time user-initiated agent web fetch.
+  - value: '*Claude-SearchBot/*'
+    evidence_type: official_docs
+    source: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+    evidence_ref: 'Anthropic Help Center: Claude-SearchBot'
+    evidence_quote: Claude-SearchBot — indexes web content for Claude search results
+    notes: Search indexing bot distinct from ClaudeBot training crawler.
+tests:
+  positive_ua:
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)
+  - Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +searchbot@anthropic.com)
+  negative_ua:
+  - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
