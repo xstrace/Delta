@@ -19,7 +19,7 @@ last_verified: '2026-12-12'
 indicators:
   process_names:
   - value: secretsdump.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/secretsdump.py#L65
     evidence_ref: examples/secretsdump.py:L65
@@ -31,7 +31,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: wmiexec.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/wmiexec.py#L49
     evidence_ref: examples/wmiexec.py:L49
@@ -43,7 +43,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: smbexec.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/smbexec.py#L310
     evidence_ref: examples/smbexec.py:L310
@@ -55,7 +55,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: atexec.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/atexec.py#L89
     evidence_ref: examples/atexec.py:L89
@@ -67,7 +67,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: dcomexec.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/dcomexec.py#L64
     evidence_ref: examples/dcomexec.py:L64
@@ -79,7 +79,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: ntlmrelayx.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/ntlmrelayx.py#L67
     evidence_ref: examples/ntlmrelayx.py:L67
@@ -91,7 +91,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: getuserspns.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/GetUserSPNs.py#L55
     evidence_ref: examples/GetUserSPNs.py:L55
@@ -103,7 +103,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: getnpusers.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/GetNPUsers.py#L373
     evidence_ref: examples/GetNPUsers.py:L373
@@ -115,7 +115,7 @@ indicators:
     evidence_ref: setup.py:L71
     evidence_quote: scripts=glob.glob(os.path.join('examples', '*.py')),
   - value: ticketer.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/fortra/impacket/blob/master/examples/ticketer.py#L90
     evidence_ref: examples/ticketer.py:L90
@@ -169,6 +169,24 @@ indicators:
     source: https://github.com/fortra/impacket/blob/master/examples/GetNPUsers.py#L373
     evidence_ref: examples/GetNPUsers.py:L373
     evidence_quote: print("\n\tGetNPUsers.py contoso.com/john.doe -no-pass")
+  - value: '*atexec.py*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fortra/impacket/blob/master/examples/atexec.py#L89
+    evidence_ref: examples/atexec.py:L89
+    evidence_quote: and then execute atexec.py
+  - value: '*dcomexec.py*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fortra/impacket/blob/master/examples/dcomexec.py#L64
+    evidence_ref: examples/dcomexec.py:L64
+    evidence_quote: 'class DCOMEXEC:'
+  - value: '*ticketer.py*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fortra/impacket/blob/master/examples/ticketer.py#L90
+    evidence_ref: examples/ticketer.py:L90
+    evidence_quote: 'class TICKETER:'
 tests:
   positive_process_names:
   - /usr/bin/impacket-secretsdump

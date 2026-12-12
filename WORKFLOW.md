@@ -1,0 +1,131 @@
+# Delta 标准化更新与维护流程 (SOP)
+
+本仓库遵循 **Single Source of Truth（单一事实源）** 原则：所有手工维护都在 `kb/`，所有自动化动态情报在 `src/collectors/`，所有 `feeds/**/*.csv` 均由编译器 `src/build.py` 确定性生成，**严禁手工编辑 `feeds/` 下的任何 CSV**。
+
+---
+
+## 一、四条不可违背的红线（由 `src/validator.py` 强制执行）
+
+1. **严格一手溯源**：每条指标必须具备真实可验证的一手证据：
+   - `source_code`：上游源码精确文件链接 + `#L<行号>` 锚点 + `evidence_ref` (`path:Lxx`) + 源码原文 `evidence_quote`
+   - `official_docs`：官方具体文档/API 页面（禁用裸首页）+ 章节定位 + 原文摘录
+   - `research_article`：原始安全研究/分析文章链接 + 原文摘录
+   - **硬禁用二手列表**：`coreruleset`、`SigmaHQ`、`awesome-lists`、`firehol` 等聚合清单会被校验器直接拒收。
+2. **零正则、无 `match_type`、单表达式**：
+   - 通配符直接写在 `indicator` 上（`*`），不使用正则，不支持 `&&`/`||` 多参数组合；
+   - `useragent` 优先前缀（`foo*`）或精确匹配；`domain` 仅允许 `*.base.tld` / `base.tld` / `*.tld` (`risky_tld`)；`process_name` 仅允许小写可执行文件名（禁止路径、禁止前导 `*`，`.exe` 必须 `platform=windows`，`.py/.sh/.pl` 禁止含 `windows`）。
+3. **四重零误报白名单门禁**：
+   - 任何新增指标不得与以下白名单碰撞：
+     - `src/allowlists/benign_user_agents.txt`（14,323 条正常 UA）
+     - `src/allowlists/benign_domains.txt`（49,935 个 Tranco 正常域名）
+     - `src/allowlists/benign_processes.txt`（2,003 个标准 OS/运维二进制）
+     - `src/allowlists/benign_cmdlines.txt`（60 条典型运维/开发命令行）
+4. **语义策略一致**：
+   - 网络层指标（`useragent`/`domain`/`url`）必须 `platform: any`，不可使用 `alert_host`；
+   - 主机层指标（`process_name`/`cmdline`）必须指定明确 OS（如 `windows`、`linux|macos`、`windows|linux|macos`），不可使用 `alert_inbound`/`alert_outbound`。
+
+---
+
+## 二、标准更新场景与操作步骤
+
+### 场景 A：新增 / 修改手工 KB 实体（按需 / PR 驱动）
+
+1. **查重与预审**：先检查 `kb/` 是否已有同名实体（1 个工具/服务 = 1 个 YAML，多类型特征合并写在同一文件内），以及 `kb/excluded_tools.csv` / `kb/excluded_domains.csv` 是否曾排查排除。
+2. **核验一手证据**：
+   - 开源工具：定位上游代码仓库具体行号（如 UA 常量、CLI `flag`/`argparse`、Makefile/csproj 二进制名）；
+   - 域名/服务：确认官方文档 + 线上 DNS 存活（未过期、未停放、未被劫持）。
+3. **编辑 YAML 档案**：在对应目录 `kb/<category_dir>/<entity_id>.yml` 新增或修改（模板见下文），务必填写 `first_seen`、`last_verified`、清晰的 `summary` 以及对应的 `tests.positive_*` 和 `tests.negative_*` 边界样本。
+4. **记录排除项（如有）**：若调研发现某工具默认伪装浏览器 UA、某域名已停放/高误报，**不要静默跳过**，必须追加到 `kb/excluded_tools.csv`（标明 `excluded_indicator_type`）或 `kb/excluded_domains.csv`，防止后续重复踩坑。
+5. **本地编译与校验**：
+   ```bash
+   make build        # 运行全部质量门禁并重编 feeds/ 与 feeds/all.csv
+   make verify-dns   # 若涉及域名变更，必须验证 100% 线上 DNS/IANA 存活
+   make check        # 验证 feeds/ 与 kb/ 字节级一致（CI 同款检查）
+   ```
+6. **提交与合并**：同时提交 `kb/` 与编译后的 `feeds/`，CI 工作流（模板见 `docs/workflows/ci.yml`）自动执行 `python3 src/build.py --check`。
+
+### 场景 B：动态采集器刷新（每周自动 / 手动触发）
+
+适用于需要在线指纹探测的大规模动态情报（如 `src/collectors/oast_selfhosted.py`，及未来 `feeds/ip/` 采集器）：
+
+```bash
+make collect-oast   # 1. 在线 SOA / HTTP Banner 指纹复核 -> 2. 自动去重与白名单过滤 -> 3. 重编 all.csv 与 manifest.csv
+make check          # 确认校验无误差
+```
+
+> 定时工作流模板位于 `docs/workflows/scheduled-refresh.yml`，启用至 `.github/workflows/` 后每周一自动执行并在有变更时创建 PR。
+
+### 场景 C：存量域名健康巡检与下线（每月一次）
+
+```bash
+make verify-dns
+```
+
+- 只要出现 `DEAD`（NXDOMAIN/无解析）或 `PARKED`（停放页/被接管）域名：
+  1. 立即从 `kb/<dir>/<entity>.yml` 移除该域名（若整个实体已死则删除 YAML）；
+  2. 将该域名与原因、核验日期写入 `kb/excluded_domains.csv`；
+  3. 运行 `make build && make check` 并提交。
+
+### 场景 D：线上误报响应（FP Triage — 永不重犯）
+
+当生产 SIEM/EDR 反馈某条指标产生真实误报时：
+1. **先加回归样本**：把触发误报的真实合法 UA / 域名 / 进程名 / 命令行加入 `src/allowlists/benign_*.txt`；
+2. **复现失败**：运行 `make build`，确认 Gate 2 精确拦截到该碰撞；
+3. **收敛或下线**：收窄匹配模式、调低 `office_action`（如改为 `hunt`/`tag_only`）或删除该指标并记入 `kb/excluded_*.csv`；
+4. **验证归零**：重新运行 `make build && make check` 通过后发布。
+
+---
+
+## 三、维护节奏总览
+
+| 周期 | 任务 | 执行方式 | 验收标准 |
+| --- | --- | --- | --- |
+| **每次 PR / Push** | Schema、一手溯源、四重零误报、漂移检测 | GitHub Actions (`ci.yml`) | `make check` 退出码 0 |
+| **每周** | 自建 OAST（及后续 IP/恶意包）在线指纹采集 | GitHub Actions (`scheduled-refresh.yml`) | 存活指纹更新 + `make check` 0 报错 |
+| **每月** | 存量手工域名 DNS / 停放巡检 + 退役清理 | `make verify-dns` | `0 dead/parked`，失效域迁移至 `excluded_domains.csv` |
+| **每季度** | 刷新 Tranco Top 50k / uap-core / OS 白名单基线 | 更新 `src/allowlists/` + `make build` | 全量指标 0 碰撞 |
+
+---
+
+## 四、标准 KB Entity YAML 模板
+
+```yaml
+id: example_tool
+name: Example Tool
+category: hacktool            # attack_tool | hacktool | offensive_ai_agent | oast | tunnel | temp_drop | rmm | exfil_webhook | free_ddns | risky_tld | wildcard_dns
+platform: windows|linux|macos # 网络层填 any；主机层填 windows / linux / macos 组合
+summary: One-sentence description of what this tool/service is and its security impact.
+severity: critical            # critical | high | medium | low | info
+confidence: official          # official | high | medium
+action: alert_host            # block_candidate | alert_inbound | alert_outbound | alert_host | hunt | tag_only
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/org/example
+tags: [credential-access, lateral-movement]
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+    - value: example.exe
+      platform: windows
+      evidence_type: source_code
+      source: https://github.com/org/example/blob/main/Makefile#L12
+      evidence_ref: Makefile:L12
+      evidence_quote: 'TARGET = example.exe'
+  cmdlines:
+    - value: '*--unique-exploit-flag*'
+      platform: windows|linux|macos
+      evidence_type: source_code
+      source: https://github.com/org/example/blob/main/cli.go#L42
+      evidence_ref: cli.go:L42
+      evidence_quote: 'flag.BoolVar(&exploit, "unique-exploit-flag", false, "...")'
+tests:
+  positive_process_names:
+    - 'C:\Temp\example.exe'
+  negative_process_names:
+    - 'svchost.exe'
+  positive_cmdlines:
+    - 'renamed.exe --unique-exploit-flag -t 10.0.0.1'
+  negative_cmdlines:
+    - 'git status --short'
+```

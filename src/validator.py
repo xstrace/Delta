@@ -195,6 +195,17 @@ def _parse_indicators(
         if eff_off not in VALID_ACTIONS:
             errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid office_action '{eff_off}'")
 
+        if is_host_kind:
+            for fld_name, act_val in (("dc_action", eff_dc), ("office_action", eff_off)):
+                if act_val in ("alert_inbound", "alert_outbound"):
+                    errors.append(f"[POLICY] {rel}: {kind}[{idx}] host indicator cannot use network action {fld_name}={act_val!r}")
+        else:
+            if norm_plat != "any":
+                errors.append(f"[POLICY] {rel}: {kind}[{idx}] network indicator must use platform='any', got {norm_plat!r}")
+            for fld_name, act_val in (("dc_action", eff_dc), ("office_action", eff_off)):
+                if act_val == "alert_host":
+                    errors.append(f"[POLICY] {rel}: {kind}[{idx}] network indicator cannot use host action {fld_name}={act_val!r}")
+
         parsed.append(
             cls(
                 value=val,
@@ -441,8 +452,11 @@ def _validate_process_name_hygiene(file_path: str, ind: ProcessNameIndicator, er
         errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must specify explicit OS platform (not 'any')")
     if val.endswith(".exe") and ind.platform != "windows":
         errors.append(f"[PROC_HYGIENE] {file_path}: Windows .exe process_name {val!r} must use platform='windows', got {ind.platform!r}")
-    if val.endswith(".sh") and "windows" in ind.platform:
-        errors.append(f"[PROC_HYGIENE] {file_path}: shell script process_name {val!r} must not include 'windows' platform")
+    if val.endswith((".sh", ".py", ".pl")) and "windows" in ind.platform:
+        errors.append(
+            f"[PROC_HYGIENE] {file_path}: script process_name {val!r} must not include 'windows' "
+            f"(Windows reports interpreter Image like python.exe; put '*{val}*' in cmdlines for Windows)"
+        )
 
 
 def _validate_cmdline_hygiene(file_path: str, ind: CmdlineIndicator, errors: List[str]) -> None:

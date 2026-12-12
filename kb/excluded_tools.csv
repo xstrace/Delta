@@ -1,26 +1,27 @@
-tool,repo_or_docs,verified_location,reason_excluded,verified_date
-afrog,https://github.com/zan8in/afrog,pkg/utils/rand.go:L95-L99,Rotates standard Chrome/Firefox browser User-Agents by default,2026-12-12
-crawl4ai,https://github.com/unclecode/crawl4ai,crawl4ai/user_agent_generator.py:L14,Generates standard Chrome/Firefox browser User-Agents by default,2026-12-12
-dirhunt,https://github.com/Nekmo/dirhunt,dirhunt/sessions.py:L87,Calls get_random_user_agent() returning standard browser UAs,2026-12-12
-dirmap,https://github.com/H4ckForJob/dirmap,dirmap.conf:L65,Hardcoded Chrome/69 desktop browser User-Agent by default,2026-12-12
-dirsearch,https://github.com/maurosoria/dirsearch,lib/core/settings.py:L139,Hardcoded Chrome/87 desktop browser User-Agent by default,2026-12-12
-dotdotpwn,https://github.com/wireghoul/dotdotpwn,DotDotPwn/HTTP.pm:L24,Loads browser User-Agents from DotDotPwn/User-Agents.txt,2026-12-12
-ehole,https://github.com/EdgeSecurityTeam/EHole,module/finger/http.go:L28-L29,Rotates YaBrowser/Firefox browser User-Agents by default,2026-12-12
-gospider,https://github.com/jaeles-project/gospider,core/crawler.go:L198-L200,Uses RandomUserAgent() / RandomMobileUserAgent() browser UAs,2026-12-12
-jina_reader,https://github.com/jina-ai/reader,src/services/curl.ts:L37,Uses macOS Chrome/Safari desktop browser User-Agent by default,2026-12-12
-joomscan,https://github.com/OWASP/joomscan,core/main.pl:L57,Hardcoded Firefox/1.5 browser User-Agent by default (never sends JoomScan),2026-12-12
-oneforall,https://github.com/shmilylty/OneForAll,common/utils.py:L27-L30,Rotates desktop Chrome/Safari browser User-Agents by default,2026-12-12
-smuggler,https://github.com/defparam/smuggler,smuggler.py:L101,Hardcoded Chrome/78 desktop browser User-Agent,2026-12-12
-sslyze,https://github.com/nabla-c0d3/sslyze,sslyze/connection_helpers/http_request_generator.py:L9-L10,Uses generic Windows Chrome User-Agent by default,2026-12-12
-wapiti,https://github.com/wapiti-scanner/wapiti,wapitiCore/net/classes.py:L30,Modern v3+ defaults to Firefox/128 browser User-Agent,2026-12-12
-wpprobe,https://github.com/Chocapikk/wpprobe,internal/http/http.go:L94,Calls uarand.GetRandom() browser User-Agent by default,2026-12-12
-xsstrike,https://github.com/s0md3v/XSStrike,core/requester.py:L28,Uses random.choice(user_agents) browser UAs by default,2026-12-12
-cai,https://github.com/aliasrobotics/cai,src/cai/tools/web/fetch_url.py:L224-L233,Web fetch tool mimics standard Linux Chrome/124 browser UA; delegates scans to external CLI tools,2026-12-12
-pentagi,https://github.com/vxcontrol/pentagi,backend/pkg/tools/,Delegates web/network exploitation to standard Kali CLI tools inside Docker sandboxes (no distinctive framework UA),2026-12-12
-strix,https://github.com/usestrix/strix,sandbox/,Executes standard CLI tools and Playwright browser inside container without custom framework UA,2026-12-12
-chisel,https://github.com/jpillora/chisel,share/version.go:L12 & client/client.go:L191,"No distinctive HTTP User-Agent; detect via WebSocket Sec-WebSocket-Protocol: chisel-v3 and SSH banner SSH-chisel-v3-client/server",2026-12-12
-ligolo-ng,https://github.com/nicocha30/ligolo-ng,cmd/agent/main.go:L63,"Defaults to Windows Chrome/103 browser UA over WebSocket; detect via outbound TLS to TCP/11601 and self-signed cert/TUN behavior",2026-12-12
-suo5,https://github.com/zema1/suo5,suo5/config.go:L185,"Calls RandUserAgent() with browser header spoofing; detect via long-lived HTTP/1.1 Transfer-Encoding: chunked full-duplex POST streams",2026-12-12
-neo-regeorg,https://github.com/L-codes/Neo-reGeorg,neoreg.py:L717-L720,"Rotates legacy Safari/Chrome/Firefox 38 browser UAs (collides with uap-core); detect via repetitive POST tunneling to single webshell script",2026-12-12
-frp,https://github.com/fatedier/frp,client/service.go & pkg/util/vhost/http.go:L60,"Custom multiplexed TCP/KCP/QUIC control protocol (default port 7000) passing through client X-Forwarded-For without custom frp UA",2026-12-12
-bore,https://github.com/ekzhang/bore,README.md:L15,"Raw TCP JSON control protocol on port 7835 (no HTTP User-Agent); public relay domain bore.pub is tracked in kb/tunnels/bore.yml",2026-12-12
+tool,excluded_indicator_type,repo_or_docs,verified_location,reason_excluded,verified_date
+afrog,useragent,https://github.com/zan8in/afrog,pkg/utils/rand.go:L95-L99,Rotates standard Chrome/Firefox browser User-Agents by default,2026-12-12
+crawl4ai,useragent,https://github.com/unclecode/crawl4ai,crawl4ai/user_agent_generator.py:L14,Generates standard Chrome/Firefox browser User-Agents by default,2026-12-12
+dirhunt,useragent,https://github.com/Nekmo/dirhunt,dirhunt/sessions.py:L87,Calls get_random_user_agent() returning standard browser UAs,2026-12-12
+dirmap,useragent,https://github.com/H4ckForJob/dirmap,dirmap.conf:L65,Hardcoded Chrome/69 desktop browser User-Agent by default,2026-12-12
+dirsearch,useragent,https://github.com/maurosoria/dirsearch,lib/core/settings.py:L139,Hardcoded Chrome/87 desktop browser User-Agent by default,2026-12-12
+dotdotpwn,useragent,https://github.com/wireghoul/dotdotpwn,DotDotPwn/HTTP.pm:L24,Loads browser User-Agents from DotDotPwn/User-Agents.txt,2026-12-12
+ehole,useragent,https://github.com/EdgeSecurityTeam/EHole,module/finger/http.go:L28-L29,Rotates YaBrowser/Firefox browser User-Agents by default,2026-12-12
+gospider,useragent,https://github.com/jaeles-project/gospider,core/crawler.go:L198-L200,Uses RandomUserAgent() / RandomMobileUserAgent() browser UAs,2026-12-12
+jina_reader,useragent,https://github.com/jina-ai/reader,src/services/curl.ts:L37,Uses macOS Chrome/Safari desktop browser User-Agent by default,2026-12-12
+joomscan,useragent,https://github.com/OWASP/joomscan,core/main.pl:L57,Hardcoded Firefox/1.5 browser User-Agent by default (never sends JoomScan),2026-12-12
+oneforall,useragent,https://github.com/shmilylty/OneForAll,common/utils.py:L27-L30,Rotates desktop Chrome/Safari browser User-Agents by default,2026-12-12
+smuggler,useragent,https://github.com/defparam/smuggler,smuggler.py:L101,Hardcoded Chrome/78 desktop browser User-Agent,2026-12-12
+sslyze,useragent,https://github.com/nabla-c0d3/sslyze,sslyze/connection_helpers/http_request_generator.py:L9-L10,Uses generic Windows Chrome User-Agent by default,2026-12-12
+wapiti,useragent,https://github.com/wapiti-scanner/wapiti,wapitiCore/net/classes.py:L30,Modern v3+ defaults to Firefox/128 browser User-Agent,2026-12-12
+wpprobe,useragent,https://github.com/Chocapikk/wpprobe,internal/http/http.go:L94,Calls uarand.GetRandom() browser User-Agent by default,2026-12-12
+xsstrike,useragent,https://github.com/s0md3v/XSStrike,core/requester.py:L28,Uses random.choice(user_agents) browser UAs by default,2026-12-12
+cai,useragent,https://github.com/aliasrobotics/cai,src/cai/tools/web/fetch_url.py:L224-L233,Web fetch tool mimics standard Linux Chrome/124 browser UA; delegates scans to external CLI tools,2026-12-12
+pentagi,useragent,https://github.com/vxcontrol/pentagi,backend/pkg/tools/,Delegates web/network exploitation to standard Kali CLI tools inside Docker sandboxes (no distinctive framework UA),2026-12-12
+strix,useragent,https://github.com/usestrix/strix,sandbox/,Executes standard CLI tools and Playwright browser inside container without custom framework UA,2026-12-12
+chisel,useragent,https://github.com/jpillora/chisel,share/version.go:L12 & client/client.go:L191,No distinctive HTTP User-Agent; detect via WebSocket Sec-WebSocket-Protocol: chisel-v3 and SSH banner SSH-chisel-v3-client/server,2026-12-12
+ligolo-ng,useragent,https://github.com/nicocha30/ligolo-ng,cmd/agent/main.go:L63,Defaults to Windows Chrome/103 browser UA over WebSocket; detect via outbound TLS to TCP/11601 and self-signed cert/TUN behavior,2026-12-12
+suo5,useragent,https://github.com/zema1/suo5,suo5/config.go:L185,Calls RandUserAgent() with browser header spoofing; detect via long-lived HTTP/1.1 Transfer-Encoding: chunked full-duplex POST streams,2026-12-12
+neo-regeorg,useragent,https://github.com/L-codes/Neo-reGeorg,neoreg.py:L717-L720,Rotates legacy Safari/Chrome/Firefox 38 browser UAs (collides with uap-core); detect via repetitive POST tunneling to single webshell script,2026-12-12
+frp,useragent,https://github.com/fatedier/frp,client/service.go & pkg/util/vhost/http.go:L60,Custom multiplexed TCP/KCP/QUIC control protocol (default port 7000) passing through client X-Forwarded-For without custom frp UA,2026-12-12
+bore,useragent,https://github.com/ekzhang/bore,README.md:L15,Raw TCP JSON control protocol on port 7835 (no HTTP User-Agent); public relay domain bore.pub is tracked in kb/tunnels/bore.yml,2026-12-12
+ligolo-ng,process_name,https://github.com/nicocha30/ligolo-ng,cmd/agent/main.go & cmd/proxy/main.go,"Default compiled binaries are named 'agent' and 'proxy', which are far too generic for zero-FP process_name matching",2026-12-12

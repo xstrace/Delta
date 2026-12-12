@@ -29,7 +29,7 @@ indicators:
     evidence_ref: commix.py:L5
     evidence_quote: This file is part of Commix Project (https://commixproject.com).
   - value: commix.py
-    platform: windows|linux|macos
+    platform: linux|macos
     severity: high
     dc_action: alert_host
     office_action: hunt
@@ -37,6 +37,16 @@ indicators:
     source: https://github.com/commixproject/commix/blob/master/commix.py#L5
     evidence_ref: commix.py:L5
     evidence_quote: This file is part of Commix Project (https://commixproject.com).
+  cmdlines:
+  - value: '*commix.py*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/commixproject/commix/blob/master/commix.py#L5
+    evidence_ref: commix.py:L5
+    evidence_quote: This file is part of Commix Project (https://commixproject.com).
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
 tests:
   positive_ua:
   - commix/v4.0-dev (https://commixproject.com)
@@ -47,5 +57,9 @@ tests:
   - /opt/commix/commix.py
   negative_process_names:
   - python3
+  positive_cmdlines:
+  - python3 /opt/commix/commix.py -u http://target/vuln.php
+  negative_cmdlines:
+  - python3 -m pytest tests/unit
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

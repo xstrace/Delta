@@ -24,7 +24,7 @@ indicators:
     evidence_ref: Windows/laZagne.py:L82
     evidence_quote: 'def runLaZagne(category_selected=''all'', subcategories={}, password=None):'
   - value: lazagne.py
-    platform: windows|linux|macos
+    platform: linux|macos
     evidence_type: source_code
     source: https://github.com/AlessandroZ/LaZagne/blob/master/Windows/laZagne.py#L242
     evidence_ref: Windows/laZagne.py:L242

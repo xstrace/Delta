@@ -9,8 +9,8 @@
 ```text
 Delta/
 ├── kb/                      # Single Source of Truth: 1 entity (tool/service) = 1 YAML profile (163 entities)
-│   ├── attack_tools/        # 29 primary-verified security scanners & exploit tools (34 UA + 3 URL + 26 Process + 3 Cmdline)
-│   ├── hacktools/           # 23 primary-verified post-exploit / cred / AD / PrivEsc / C2 tools (64 Process + 35 Cmdline)
+│   ├── attack_tools/        # 29 primary-verified security scanners & exploit tools (34 UA + 3 URL + 26 Process + 5 Cmdline)
+│   ├── hacktools/           # 23 primary-verified post-exploit / cred / AD / PrivEsc / C2 tools (64 Process + 38 Cmdline)
 │   ├── offensive_ai_agents/ # 14 primary-verified offensive AI pentest agents (25 UA indicators)
 │   ├── oast/                # 17 live-DNS & primary-verified public/commercial OAST platforms (28 Domain + 8 URL)
 │   ├── tunnels/             # 17 primary-verified reverse-tunneling services & clients (29 Domain + 3 UA + 14 Process)
@@ -20,7 +20,7 @@ Delta/
 │   ├── exfil_webhooks/      # 9 supply-chain / stealer exfiltration webhook & catcher services (8 Domain + 5 URL)
 │   ├── free_ddns/           # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars (29 Domain)
 │   ├── risky_tlds/          # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLD, tag_only; excludes .top/.xyz/.icu)
-│   ├── excluded_tools.csv   # Audit log of 25 checked tools (incl. chisel/frp/ligolo-ng/suo5/neo-regeorg protocol notes)
+│   ├── excluded_tools.csv   # Audit log of 26 excluded tool indicators (by indicator_type: UA/process_name)
 │   └── excluded_domains.csv # Audit log of 46 audited domains excluded (hijacked/parked/dead/high-FP/non-OAST)
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
 │   ├── allowlists/          # 14,323 benign UAs + 49,935 Tranco domains + 2,003 OS binaries + 60 admin/dev cmdlines
@@ -30,7 +30,7 @@ Delta/
 │   ├── build.py             # Validates kb/ and compiles deterministic CSVs into feeds/ + master feeds/all.csv
 │   └── verify_dns.py        # Live DNS NS/A/wildcard/IANA-TLD & domain-parking liveness verifier
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
-    ├── all.csv              # MASTER ROLLUP across all 5 indicator types (855 indicators, severity-sorted)
+    ├── all.csv              # MASTER ROLLUP across all 5 indicator types (860 indicators, severity-sorted)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     ├── useragent/
     │   ├── attack_tools.csv        # Security & attack tool UAs (34 indicators, 0 leading wildcards)
@@ -60,9 +60,9 @@ Delta/
     │   ├── tunnels.csv             # Reverse-tunneling client/server binaries: chisel, frpc/frps, ngrok, cloudflared, bore, cpolar (14 indicators)
     │   └── all.csv                 # Rollup of all Process Name feeds (104 indicators; 97 exact, 7 prefix*)
     └── cmdline/
-        ├── hacktools.csv           # Single-token high-signal command lines: Mimikatz, Rubeus, SharpHound, fscan, Impacket, NanoDump... (35 indicators)
-        ├── attack_tools.csv        # Single-token high-signal scanner flags: sqlmap --os-shell / --sql-shell / --tamper= (3 indicators)
-        └── all.csv                 # Rollup of all single-token Cmdline feeds (38 indicators, zero regex)
+        ├── hacktools.csv           # Single-token high-signal command lines: Mimikatz, Rubeus, SharpHound, fscan, Impacket, NanoDump... (38 indicators)
+        ├── attack_tools.csv        # Single-token high-signal scanner flags: sqlmap & commix (5 indicators)
+        └── all.csv                 # Rollup of all single-token Cmdline feeds (43 indicators, zero regex)
 ```
 
 ## Unified CSV Schema (14 Columns — Multi-Type, OS-Aware, Self-Describing)
@@ -101,18 +101,19 @@ indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,
 | `free_ddns` | `medium` | `alert_outbound` | `tag_only` | `domain` |
 | `wildcard_dns` / `risky_tld` | `low` | `tag_only` | `tag_only` | `domain` |
 
-## Usage
+## Usage & Standardized Update Workflow
+
+See **[WORKFLOW.md](WORKFLOW.md)** for the full SOP (adding KB entities, weekly collector refresh, monthly DNS health audit, FP triage, and YAML templates).
 
 ```bash
-# 1. Refresh live-fingerprinted self-hosted Interactsh & Burp Collaborator OAST fleet
-python3 src/collectors/oast_selfhosted.py
-
-# 2. Run all quality, zero-FP & provenance gates and rebuild feeds/ + feeds/all.csv
-python3 src/build.py
-
-# 3. Verify live DNS status of all curated domain indicators in kb/
-python3 src/verify_dns.py
+make build        # Run all quality, provenance & zero-FP gates and rebuild feeds/ + feeds/all.csv
+make check        # CI verification mode: fail if any gate fails or feeds/ drifts from kb/
+make verify-dns   # Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit
+make collect-oast # Refresh live-fingerprinted self-hosted OAST fleet and recompile
+make stats        # Print feeds/manifest.csv summary
 ```
+
+Ready-to-enable GitHub Actions templates live in `docs/workflows/ci.yml` (PR/push drift & gate check) and `docs/workflows/scheduled-refresh.yml` (weekly Monday 03:00 UTC refresh); copy them into `.github/workflows/` with a token that has `workflow` scope to activate.
 
 ---
 

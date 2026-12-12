@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
+import io
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -31,14 +33,30 @@ SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 TYPE_ORDER = {"useragent": 0, "domain": 1, "url": 2, "process_name": 3, "cmdline": 4}
 
 
-def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
+def _render_csv_bytes(headers: List[str], rows: List[List[str]]) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(headers)
+    writer.writerows(rows)
+    return buf.getvalue().encode("utf-8")
+
+
+def write_csv(path: Path, headers: List[str], rows: List[List[str]], check_only: bool = False, drift: List[str] = None) -> str:
+    payload = _render_csv_bytes(headers, rows)
+    digest = hashlib.sha256(payload).hexdigest()[:12]
+    if check_only:
+        if not path.exists() or path.read_bytes() != payload:
+            if drift is not None:
+                drift.append(str(path.relative_to(ROOT)))
+        return digest
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(headers)
-        writer.writerows(rows)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    path.write_bytes(payload)
     return digest
+
+
+def _latest_date(rows: List[List[str]]) -> str:
+    dates = [r[-1] for r in rows if r and r[-1]]
+    return max(dates) if dates else TODAY
 
 
 def _sort_key_all(row: List[str]):
@@ -67,11 +85,10 @@ IMPACT_HINTS = {
 
 def _resolve_description(ent: EntityProfile, ind, indicator_type: str) -> str:
     if ind.description:
-        return " ".join(ind.description.split())
-    base = " ".join(ent.summary.split()).rstrip(".")
+        return " ".join(ind.description.replace("`", "").split())
+    base = " ".join(ent.summary.replace("`", "").split()).rstrip(".")
     if not base:
         return f"{ent.name} ({ent.category})"
-    # Append concise SOC impact hint when entity summary is brief (<110 chars) and lacks an explicit impact clause
     hint = IMPACT_HINTS.get((indicator_type, ent.category))
     if hint and len(base) < 110 and ";" not in base:
         return f"{base}. {hint}"
@@ -84,6 +101,9 @@ def _compile_group(
     indicator_type: str,
     cat_to_file: Dict[str, str],
     attr_name: str,
+    check_only: bool = False,
+    drift: List[str] = None,
+    collector_errors: List[str] = None,
 ) -> Tuple[List[List[str]], List[List[str]]]:
     group_dir = FEEDS_DIR / group_name
     by_cat: Dict[str, List[List[str]]] = defaultdict(list)
@@ -121,14 +141,14 @@ def _compile_group(
         if not rows:
             continue
         out_path = group_dir / filename
-        sha = write_csv(out_path, CSV_HEADERS, rows)
+        sha = write_csv(out_path, CSV_HEADERS, rows, check_only=check_only, drift=drift)
         manifest_rows.append([
             str(out_path.relative_to(ROOT)),
             group_name,
             cat,
             str(len(rows)),
             "curated_kb",
-            TODAY,
+            _latest_date(rows),
             "ok",
             sha,
         ])
@@ -139,31 +159,48 @@ def _compile_group(
         if sh_path.exists():
             with sh_path.open("r", encoding="utf-8", newline="") as f:
                 reader = csv.reader(f)
-                next(reader, None)
-                sh_rows = [r for r in reader if len(r) == len(CSV_HEADERS)]
-            if sh_rows:
+                sh_hdr = next(reader, [])
+                sh_rows = list(reader)
+            if sh_hdr != CSV_HEADERS and collector_errors is not None:
+                collector_errors.append(f"[COLLECTOR_SCHEMA] {sh_path.relative_to(ROOT)} header mismatch")
+            curated_dom_set = {r[0].lower() for r in all_rows}
+            valid_sh_rows: List[List[str]] = []
+            seen_sh = set()
+            for idx, r in enumerate(sh_rows, 2):
+                if len(r) != len(CSV_HEADERS) or not r[9].strip():
+                    if collector_errors is not None:
+                        collector_errors.append(f"[COLLECTOR_ROW] {sh_path.relative_to(ROOT)}:{idx} invalid column count or empty description")
+                    continue
+                low = r[0].lower()
+                if low in seen_sh or low in curated_dom_set:
+                    if collector_errors is not None:
+                        collector_errors.append(f"[COLLECTOR_DUP] {sh_path.relative_to(ROOT)}:{idx} duplicate/overlap with curated kb: {r[0]!r}")
+                    continue
+                seen_sh.add(low)
+                valid_sh_rows.append(r)
+            if valid_sh_rows:
                 sh_sha = hashlib.sha256(sh_path.read_bytes()).hexdigest()[:12]
                 manifest_rows.append([
                     str(sh_path.relative_to(ROOT)),
                     group_name,
                     "oast_selfhosted",
-                    str(len(sh_rows)),
+                    str(len(valid_sh_rows)),
                     "live_collector",
-                    TODAY,
+                    _latest_date(valid_sh_rows),
                     "ok",
                     sh_sha,
                 ])
-                all_rows_sorted = sorted(all_rows_sorted + sh_rows, key=_sort_key_all)
+                all_rows_sorted = sorted(all_rows_sorted + valid_sh_rows, key=_sort_key_all)
 
     all_path = group_dir / "all.csv"
-    all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted)
+    all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted, check_only=check_only, drift=drift)
     manifest_rows.append([
         str(all_path.relative_to(ROOT)),
         group_name,
         "all",
         str(len(all_rows_sorted)),
         "compiled_rollup",
-        TODAY,
+        _latest_date(all_rows_sorted),
         "ok",
         all_sha,
     ])
@@ -171,6 +208,13 @@ def _compile_group(
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate Delta KB and compile CSV feeds.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="CI verification mode: run all gates and verify feeds/ on disk match compiled kb/ without writing files.",
+    )
+    args = parser.parse_args()
     ok, entities, summary = run_all_gates()
     ua_vals = [ua.value for e in entities for ua in e.user_agents]
     n_lead = sum(1 for v in ua_vals if v.startswith("*"))
@@ -229,6 +273,8 @@ def main() -> int:
 
     manifest_rows: List[List[str]] = []
     master_rows: List[List[str]] = []
+    drift: List[str] = []
+    collector_errors: List[str] = []
 
     for group_name, ind_type, cat_map, attr in [
         ("useragent", "useragent", UA_CATEGORY_TO_FILE, "user_agents"),
@@ -237,20 +283,29 @@ def main() -> int:
         ("process", "process_name", PROCESS_CATEGORY_TO_FILE, "process_names"),
         ("cmdline", "cmdline", CMDLINE_CATEGORY_TO_FILE, "cmdlines"),
     ]:
-        m_rows, g_rows = _compile_group(entities, group_name, ind_type, cat_map, attr)
+        m_rows, g_rows = _compile_group(
+            entities, group_name, ind_type, cat_map, attr,
+            check_only=args.check, drift=drift, collector_errors=collector_errors,
+        )
         manifest_rows.extend(m_rows)
         master_rows.extend(g_rows)
 
+    if collector_errors:
+        print(f"\n[FAIL] {len(collector_errors)} live-collector feed error(s) detected:")
+        for err in collector_errors:
+            print(f"  - {err}")
+        return 1
+
     master_sorted = sorted(master_rows, key=_sort_key_all)
     master_path = FEEDS_DIR / "all.csv"
-    master_sha = write_csv(master_path, CSV_HEADERS, master_sorted)
+    master_sha = write_csv(master_path, CSV_HEADERS, master_sorted, check_only=args.check, drift=drift)
     manifest_rows.append([
         str(master_path.relative_to(ROOT)),
         "all",
         "all",
         str(len(master_sorted)),
         "master_rollup",
-        TODAY,
+        _latest_date(master_sorted),
         "ok",
         master_sha,
     ])
@@ -260,7 +315,19 @@ def main() -> int:
         manifest_path,
         ["feed_path", "indicator_group", "category", "row_count", "update_mode", "last_updated", "status", "sha256_12"],
         manifest_rows,
+        check_only=args.check,
+        drift=drift,
     )
+
+    if args.check:
+        if drift:
+            print(f"\n[FAIL] {len(drift)} compiled feed file(s) are out of sync with kb/ (run `python3 src/build.py`):")
+            for d in drift:
+                print(f"  - {d}")
+            return 1
+        print("\n[PASS] --check verified all compiled feeds/ match kb/ byte-for-byte!")
+        return 0
+
     print("\n=== Compiled CSV Feeds ===")
     for r in manifest_rows:
         print(f"  {r[0]:38s} | rows={r[3]:>4s} | sha256={r[7]} | {r[6]}")

@@ -28,7 +28,7 @@ indicators:
     evidence_ref: lib/parse/cmdline.py:L631
     evidence_quote: takeover.add_argument("--os-shell", dest="osShell", action="store_true",
   - value: sqlmap.py
-    platform: windows|linux|macos
+    platform: linux|macos
     severity: high
     dc_action: alert_host
     office_action: hunt
@@ -64,6 +64,15 @@ indicators:
     source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/parse/cmdline.py#L391
     evidence_ref: lib/parse/cmdline.py:L391
     evidence_quote: injection.add_argument("--tamper", dest="tamper",
+  - value: '*sqlmap.py*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/parse/cmdline.py#L631
+    evidence_ref: lib/parse/cmdline.py:L631
+    evidence_quote: takeover.add_argument("--os-shell", dest="osShell", action="store_true",
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
 tests:
   positive_ua:
   - sqlmap/1.8.4#stable (https://sqlmap.org)

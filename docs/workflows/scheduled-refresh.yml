@@ -1,0 +1,44 @@
+name: Delta Weekly Refresh & DNS Health Audit
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Every Monday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dig & PyYAML
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq dnsutils
+          python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Refresh live-fingerprinted self-hosted OAST fleet
+        run: python3 src/collectors/oast_selfhosted.py
+
+      - name: Rebuild and validate all feeds
+        run: python3 src/build.py && python3 src/build.py --check
+
+      - name: Live DNS & IANA TLD health check on curated domains
+        run: python3 src/verify_dns.py
+
+      - name: Open PR if feeds changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/weekly-feed-refresh
+          commit-message: "chore(feeds): weekly live-fingerprinted collector refresh"
+          title: "chore(feeds): weekly live-fingerprinted collector refresh"
+          body: |
+            Automated weekly refresh:
+            - Re-fingerprinted live self-hosted Interactsh & Burp Collaborator OAST fleet (`src/collectors/oast_selfhosted.py`)
+            - Passed all Delta quality, provenance, and zero-FP gates (`src/build.py --check`)
+            - Verified 100% live DNS/IANA status for curated domains (`src/verify_dns.py`)
+          delete-branch: true
