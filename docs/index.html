@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta — Open Context &amp; Threat Infrastructure Intelligence</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #243047;
+      --text: #e5edf8;
+      --muted: #8ea0bc;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --crit: #f87171;
+      --crit-bg: rgba(248, 113, 113, 0.15);
+      --high: #fb923c;
+      --high-bg: rgba(251, 146, 60, 0.15);
+      --med: #facc15;
+      --med-bg: rgba(250, 204, 21, 0.14);
+      --low: #60a5fa;
+      --low-bg: rgba(96, 165, 250, 0.15);
+      --info: #94a3b8;
+      --info-bg: rgba(148, 163, 184, 0.15);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.15);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #d8e1ee;
+      --text: #0f172a;
+      --muted: #52627a;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --crit: #dc2626;
+      --crit-bg: rgba(220, 38, 38, 0.1);
+      --high: #ea580c;
+      --high-bg: rgba(234, 88, 12, 0.1);
+      --med: #a16207;
+      --med-bg: rgba(202, 138, 4, 0.13);
+      --low: #2563eb;
+      --low-bg: rgba(37, 99, 235, 0.1);
+      --info: #475569;
+      --info-bg: rgba(71, 85, 105, 0.1);
+      --ok: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1460px; margin: 0 auto; padding: 18px 20px 48px; }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 20px; color: #fff;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-meta {
+      font-size: 12px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 8px;
+    }
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--surface-2); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #07131e; border-color: transparent; font-weight: 600; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); color: #07131e; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .kpi:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .kpi.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--surface-2); }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Filters */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-bar input[type="text"],
+    .filter-bar select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .filter-bar input[type="text"]:focus,
+    .filter-bar select:focus { border-color: var(--accent); }
+    .search-input { flex: 1 1 260px; min-width: 210px; }
+
+    .toolbar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+    thead th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+    .ind-cell {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      word-break: break-all;
+      max-width: 280px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .ind-cell:hover { color: var(--accent); }
+    .desc-cell { color: var(--muted); font-size: 12.5px; max-width: 380px; line-height: 1.45; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .sev-critical { color: var(--crit); background: var(--crit-bg); }
+    .sev-high { color: var(--high); background: var(--high-bg); }
+    .sev-medium { color: var(--med); background: var(--med-bg); }
+    .sev-low { color: var(--low); background: var(--low-bg); }
+    .sev-info { color: var(--info); background: var(--info-bg); }
+    .type-badge { color: var(--accent); background: var(--accent-soft); }
+    .plat-badge { color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
+    .act-alert { color: var(--crit); background: var(--crit-bg); }
+    .act-hunt { color: var(--med); background: var(--med-bg); }
+    .act-tag { color: var(--muted); background: var(--info-bg); }
+
+    /* Pagination */
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pager-btns { display: flex; gap: 6px; align-items: center; }
+
+    /* Entities Grid */
+    .entity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 12px;
+    }
+    .entity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .entity-card:hover { border-color: var(--accent); }
+    .entity-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .entity-title { font-weight: 700; font-size: 15px; }
+    .entity-id { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .entity-summary { font-size: 12.5px; color: var(--muted); flex: 1; }
+    .entity-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    /* Live Matcher */
+    .matcher-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .matcher-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .matcher-row input {
+      flex: 1 1 360px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .matcher-row select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+    .chip {
+      font-family: var(--mono); font-size: 11.5px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 3px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .match-ok { color: var(--ok); background: var(--ok-bg); padding: 10px 14px; border-radius: 8px; font-weight: 500; }
+    .match-hit-banner { color: var(--crit); background: var(--crit-bg); padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 10px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .modal-header h2 { margin: 0; font-family: var(--mono); font-size: 17px; word-break: break-all; }
+    .kv-grid { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+    .kv-k { color: var(--muted); font-weight: 600; }
+    .kv-v { word-break: break-word; }
+    pre.code-snip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 6px 0 0;
+    }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px;
+      background: var(--accent); color: #07131e;
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">Δ</div>
+        <div>
+          <h1>Delta Threat Intelligence</h1>
+          <p>High-signal, primary-source-verified, zero-regex context &amp; threat infrastructure feeds</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill-meta" id="meta-updated">Updated: —</span>
+        <span class="pill-meta" id="meta-fp">Zero-FP Gate: —</span>
+        <button class="btn" id="btn-theme" title="切换深色/浅色主题">🌓 主题</button>
+        <a class="btn" href="https://github.com/xstrace/Delta" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="indicators">指标浏览 (Indicators)</button>
+      <button class="tab" data-tab="entities">实体知识库 (Entities)</button>
+      <button class="tab" data-tab="matcher">在线匹配测试 (Live Matcher)</button>
+      <button class="tab" data-tab="feeds">CSV 订阅清单 (Feeds)</button>
+    </nav>
+
+    <!-- Tab 1: Indicators -->
+    <section class="panel active" id="panel-indicators">
+      <div class="filter-bar">
+        <input type="text" id="f-q" class="search-input" placeholder="搜索 indicator / entity / 描述 / 来源 (如 mimikatz, oast, fscan, .it.com)..." />
+        <select id="f-type">
+          <option value="">全部类型 (Type)</option>
+          <option value="useragent">useragent</option>
+          <option value="domain">domain</option>
+          <option value="url">url</option>
+          <option value="process_name">process_name</option>
+          <option value="cmdline">cmdline</option>
+        </select>
+        <select id="f-cat"><option value="">全部分类 (Category)</option></select>
+        <select id="f-plat">
+          <option value="">全部平台 (Platform)</option>
+          <option value="any">any (平台无关)</option>
+          <option value="windows">windows</option>
+          <option value="linux">linux</option>
+          <option value="macos">macos</option>
+        </select>
+        <select id="f-sev">
+          <option value="">全部级别 (Severity)</option>
+          <option value="critical">critical</option>
+          <option value="high">high</option>
+          <option value="medium">medium</option>
+          <option value="low">low</option>
+          <option value="info">info</option>
+        </select>
+        <select id="f-env">
+          <option value="">策略视图: 全部</option>
+          <option value="dc_alert">IDC / 生产告警 (dc != tag_only)</option>
+          <option value="office_alert">办公网告警 (office != tag_only)</option>
+          <option value="dc_strict">仅高危阻断/告警 (block/alert)</option>
+        </select>
+        <button class="btn" id="btn-reset">重置</button>
+        <button class="btn btn-primary" id="btn-export">⬇ 导出筛选 CSV</button>
+      </div>
+      <div class="toolbar-meta">
+        <span id="result-count">加载中...</span>
+        <span>提示：点击 <b>indicator</b> 快速复制，点击行右侧 <b>详情</b> 查看一手源码溯源与 SIEM 查询模板</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Indicator</th>
+              <th>Type</th>
+              <th>Category</th>
+              <th>Entity</th>
+              <th>Platform</th>
+              <th>Severity</th>
+              <th>DC / Office Action</th>
+              <th>Description</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="ind-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pager-info"></span>
+        <div class="pager-btns">
+          <button class="btn" id="pg-prev">上一页</button>
+          <button class="btn" id="pg-next">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Entities -->
+    <section class="panel" id="panel-entities">
+      <div class="filter-bar">
+        <input type="text" id="e-q" class="search-input" placeholder="搜索实体名称 / ID / 标签 / 简介..." />
+        <select id="e-cat"><option value="">全部分类 (Category)</option></select>
+      </div>
+      <div class="toolbar-meta"><span id="ent-count"></span></div>
+      <div class="entity-grid" id="ent-grid"></div>
+    </section>
+
+    <!-- Tab 3: Live Matcher -->
+    <section class="panel" id="panel-matcher">
+      <div class="matcher-box">
+        <div class="matcher-row">
+          <select id="m-type">
+            <option value="auto">自动识别 (Auto)</option>
+            <option value="useragent">User-Agent</option>
+            <option value="domain">Domain</option>
+            <option value="url">URL</option>
+            <option value="process_name">Process Name / Path</option>
+            <option value="cmdline">Command Line</option>
+          </select>
+          <input type="text" id="m-input" placeholder="粘贴任意 UA / 域名 / URL / 进程路径 / 命令行进行零正则实时匹配测试..." />
+          <button class="btn btn-primary" id="m-run">执行匹配</button>
+        </div>
+        <div class="preset-chips">
+          <span>快速示例:</span>
+          <button class="chip" data-t="domain" data-v="abc123.bc.scanscanscan.net">OAST 自建域名</button>
+          <button class="chip" data-t="useragent" data-v="Mozilla/5.0 (ARTEX)">ARTEX AI Agent</button>
+          <button class="chip" data-t="url" data-v="https://discord.com/api/webhooks/123456/token">Discord Webhook</button>
+          <button class="chip" data-t="process_name" data-v="C:\Users\Public\fscan64.exe">fscan64.exe</button>
+          <button class="chip" data-t="cmdline" data-v='svchost.exe "privilege::debug" "sekurlsa::logonpasswords"'>改名 Mimikatz</button>
+          <button class="chip" data-t="domain" data-v="evil-c2.it.com">free_ddns (.it.com)</button>
+        </div>
+      </div>
+      <div id="m-result"></div>
+    </section>
+
+    <!-- Tab 4: Feeds Manifest -->
+    <section class="panel" id="panel-feeds">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feed Path</th>
+              <th>Group</th>
+              <th>Category</th>
+              <th>Rows</th>
+              <th>Update Mode</th>
+              <th>Last Updated</th>
+              <th>SHA256 (12)</th>
+              <th>GitHub Link</th>
+            </tr>
+          </thead>
+          <tbody id="feeds-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="modal-bg">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button class="btn" id="modal-close">✕ 关闭</button>
+      </div>
+      <div class="kv-grid" id="modal-kv"></div>
+      <div style="margin-top:10px;">
+        <div class="kv-k" style="margin-bottom:4px;">SIEM / 匹配示例 (Zero-Regex)</div>
+        <pre class="code-snip" id="modal-snip"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.DELTA_DATA;
+      if (!DATA) {
+        document.body.innerHTML = "<div style='padding:40px;font-family:sans-serif'><h2>Missing docs/data.js</h2><p>Run <code>python3 src/build.py</code> to generate <code>docs/data.js</code>.</p></div>";
+        return;
+      }
+
+      // Column indices for 14-column schema
+      const C = {
+        IND: 0, TYPE: 1, CAT: 2, ENT: 3, PLAT: 4, SEV: 5, CONF: 6,
+        DC: 7, OFF: 8, DESC: 9, ETYPE: 10, SRC: 11, FIRST: 12, VER: 13
+      };
+      const ROWS = DATA.rows;
+      const ENTITIES = DATA.entities;
+      const PAGE_SIZE = 60;
+      let filtered = ROWS;
+      let page = 1;
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+      // Theme
+      const savedTheme = localStorage.getItem("delta-theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      $("btn-theme").onclick = () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("delta-theme", next);
+      };
+
+      // Toast
+      let toastTimer;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      }
+
+      // Header metadata
+      $("meta-updated").textContent = `Updated: ${DATA.last_updated}`;
+      const bc = DATA.stats.benign_corpora || {};
+      const totalBenign = (bc.useragent || 0) + (bc.domain || 0) + (bc.process_name || 0) + (bc.cmdline || 0);
+      $("meta-fp").textContent = `Zero-FP Gate: ${totalBenign.toLocaleString()} benign samples (0 hits)`;
+
+      // KPI Strip
+      const typeCounts = {};
+      for (const r of ROWS) typeCounts[r[C.TYPE]] = (typeCounts[r[C.TYPE]] || 0) + 1;
+      const kpis = [
+        { key: "", label: "Total Indicators", val: ROWS.length, sub: `${ENTITIES.length} KB entities` },
+        { key: "useragent", label: "User-Agent", val: typeCounts.useragent || 0, sub: "0 leading wildcards" },
+        { key: "domain", label: "Domain & TLD", val: typeCounts.domain || 0, sub: "DNS dot-boundary" },
+        { key: "url", label: "URL Patterns", val: typeCounts.url || 0, sub: "Scheme-agnostic" },
+        { key: "process_name", label: "Process Name", val: typeCounts.process_name || 0, sub: "OS basename match" },
+        { key: "cmdline", label: "Cmdline", val: typeCounts.cmdline || 0, sub: "Single-token, 0 regex" },
+      ];
+      function renderKPIs() {
+        const activeType = $("f-type").value;
+        $("kpi-grid").innerHTML = kpis.map((k) => `
+          <div class="kpi ${activeType === k.key ? "active" : ""}" data-kpi="${k.key}">
+            <div class="kpi-label">${k.label}</div>
+            <div class="kpi-val">${k.val.toLocaleString()}</div>
+            <div class="kpi-sub">${k.sub}</div>
+          </div>
+        `).join("");
+        document.querySelectorAll(".kpi").forEach((el) => {
+          el.onclick = () => {
+            switchTab("indicators");
+            $("f-type").value = el.dataset.kpi;
+            applyFilters();
+          };
+        });
+      }
+
+      // Populate category dropdowns
+      const cats = [...new Set(ROWS.map((r) => r[C.CAT]))].sort();
+      const catOpts = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      $("f-cat").insertAdjacentHTML("beforeend", catOpts);
+      const entCats = [...new Set(ENTITIES.map((e) => e.category))].sort();
+      $("e-cat").insertAdjacentHTML("beforeend", entCats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
+
+      // Tabs
+      function switchTab(name) {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${name}`));
+      }
+      document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => switchTab(t.dataset.tab)));
+
+      function actionBadge(act) {
+        const cls = act === "tag_only" ? "act-tag" : act === "hunt" ? "act-hunt" : "act-alert";
+        return `<span class="badge ${cls}">${esc(act)}</span>`;
+      }
+
+      // Filtering
+      function applyFilters() {
+        const q = $("f-q").value.trim().toLowerCase();
+        const fType = $("f-type").value;
+        const fCat = $("f-cat").value;
+        const fPlat = $("f-plat").value;
+        const fSev = $("f-sev").value;
+        const fEnv = $("f-env").value;
+
+        filtered = ROWS.filter((r) => {
+          if (fType && r[C.TYPE] !== fType) return false;
+          if (fCat && r[C.CAT] !== fCat) return false;
+          if (fSev && r[C.SEV] !== fSev) return false;
+          if (fPlat) {
+            const plats = r[C.PLAT].split("|");
+            if (!plats.includes(fPlat)) return false;
+          }
+          if (fEnv === "dc_alert" && r[C.DC] === "tag_only") return false;
+          if (fEnv === "office_alert" && r[C.OFF] === "tag_only") return false;
+          if (fEnv === "dc_strict" && (r[C.DC] === "tag_only" || r[C.DC] === "hunt")) return false;
+          if (q) {
+            const hay = `${r[C.IND]} ${r[C.ENT]} ${r[C.CAT]} ${r[C.DESC]} ${r[C.SRC]}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        page = 1;
+        renderKPIs();
+        renderTable();
+      }
+
+      function renderTable() {
+        const total = filtered.length;
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (page > pages) page = pages;
+        const start = (page - 1) * PAGE_SIZE;
+        const slice = filtered.slice(start, start + PAGE_SIZE);
+
+        $("result-count").textContent = `匹配 ${total.toLocaleString()} / ${ROWS.length.toLocaleString()} 条指标`;
+        $("pager-info").textContent = `第 ${page} / ${pages} 页（每页 ${PAGE_SIZE} 条）`;
+        $("pg-prev").disabled = page <= 1;
+        $("pg-next").disabled = page >= pages;
+
+        $("ind-tbody").innerHTML = slice.map((r, idx) => {
+          const gIdx = start + idx;
+          return `
+            <tr>
+              <td class="ind-cell" data-copy="${esc(r[C.IND])}" title="点击复制">${esc(r[C.IND])}</td>
+              <td><span class="badge type-badge">${esc(r[C.TYPE])}</span></td>
+              <td>${esc(r[C.CAT])}</td>
+              <td><code style="font-family:var(--mono);font-size:12px">${esc(r[C.ENT])}</code></td>
+              <td><span class="badge plat-badge">${esc(r[C.PLAT])}</span></td>
+              <td><span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span></td>
+              <td style="white-space:nowrap">${actionBadge(r[C.DC])} <span style="color:var(--muted)">/</span> ${actionBadge(r[C.OFF])}</td>
+              <td class="desc-cell">${esc(r[C.DESC])}</td>
+              <td style="white-space:nowrap">
+                <a href="${esc(r[C.SRC])}" target="_blank" rel="noopener">证据</a>
+                · <a href="#" class="detail-link" data-idx="${gIdx}">详情</a>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".ind-cell").forEach((el) => {
+          el.onclick = () => {
+            navigator.clipboard?.writeText(el.dataset.copy);
+            showToast(`已复制: ${el.dataset.copy}`);
+          };
+        });
+        document.querySelectorAll(".detail-link").forEach((el) => {
+          el.onclick = (ev) => {
+            ev.preventDefault();
+            openModal(filtered[Number(el.dataset.idx)]);
+          };
+        });
+      }
+
+      // Detail Modal
+      function openModal(r) {
+        $("modal-title").textContent = r[C.IND];
+        const items = [
+          ["Indicator Type", `<span class="badge type-badge">${esc(r[C.TYPE])}</span>`],
+          ["Category / Entity", `${esc(r[C.CAT])} / <code>${esc(r[C.ENT])}</code>`],
+          ["Platform", `<span class="badge plat-badge">${esc(r[C.PLAT])}</span>`],
+          ["Severity / Conf", `<span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span> · ${esc(r[C.CONF])}`],
+          ["IDC Action", actionBadge(r[C.DC])],
+          ["Office Action", actionBadge(r[C.OFF])],
+          ["Description", esc(r[C.DESC])],
+          ["Evidence Type", esc(r[C.ETYPE])],
+          ["Primary Source", `<a href="${esc(r[C.SRC])}" target="_blank" rel="noopener">${esc(r[C.SRC])}</a>`],
+          ["Dates", `first_seen: ${esc(r[C.FIRST])} | last_verified: ${esc(r[C.VER])}`],
+        ];
+        $("modal-kv").innerHTML = items.map(([k, v]) => `<div class="kv-k">${k}</div><div class="kv-v">${v}</div>`).join("");
+
+        let snip = "";
+        if (r[C.TYPE] === "domain") {
+          snip = `Splunk SPL:  index=dns | lookup delta_domain indicator AS query OUTPUT severity dc_action description\nExact/Glob:  query LIKE "${r[C.IND]}"`;
+        } else if (r[C.TYPE] === "useragent") {
+          snip = `Splunk SPL:  index=web | lookup delta_ua indicator AS http_user_agent OUTPUT severity dc_action description\nPattern:     ${r[C.IND]}`;
+        } else if (r[C.TYPE] === "url") {
+          snip = `Scheme-less: normalize(url) MATCH "${r[C.IND]}"`;
+        } else if (r[C.TYPE] === "process_name") {
+          snip = `EDR / Audit: basename(process.executable) == "${r[C.IND]}"  (platform: ${r[C.PLAT]})`;
+        } else {
+          snip = `EDR / Audit: lower(process.command_line) MATCH "${r[C.IND]}"  (platform: ${r[C.PLAT]})`;
+        }
+        $("modal-snip").textContent = snip;
+        $("modal-bg").classList.add("open");
+      }
+      $("modal-close").onclick = () => $("modal-bg").classList.remove("open");
+      $("modal-bg").onclick = (ev) => { if (ev.target === $("modal-bg")) $("modal-bg").classList.remove("open"); };
+
+      // Export filtered CSV
+      function csvCell(v) {
+        const s = String(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      $("btn-export").onclick = () => {
+        const lines = [DATA.schema.map(csvCell).join(",")];
+        for (const r of filtered) lines.push(r.map(csvCell).join(","));
+        const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `delta_filtered_${filtered.length}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`已导出 ${filtered.length} 条记录`);
+      };
+
+      // Filter bindings
+      ["f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).onchange = applyFilters));
+      $("f-q").oninput = applyFilters;
+      $("btn-reset").onclick = () => {
+        ["f-q", "f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).value = ""));
+        applyFilters();
+      };
+      $("pg-prev").onclick = () => { if (page > 1) { page--; renderTable(); window.scrollTo(0, 0); } };
+      $("pg-next").onclick = () => { page++; renderTable(); window.scrollTo(0, 0); };
+
+      // Entities tab
+      function renderEntities() {
+        const q = $("e-q").value.trim().toLowerCase();
+        const cat = $("e-cat").value;
+        const list = ENTITIES.filter((e) => {
+          if (cat && e.category !== cat) return false;
+          if (q) {
+            const hay = `${e.id} ${e.name} ${e.summary} ${(e.tags || []).join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        $("ent-count").textContent = `共 ${list.length} / ${ENTITIES.length} 个实体验证档案`;
+        $("ent-grid").innerHTML = list.map((e) => {
+          const pills = Object.entries(e.counts).filter(([, n]) => n > 0)
+            .map(([k, n]) => `<span class="badge type-badge">${k}:${n}</span>`).join(" ");
+          const link = e.repo || e.homepage;
+          return `
+            <div class="entity-card">
+              <div class="entity-head">
+                <div>
+                  <div class="entity-title">${esc(e.name)}</div>
+                  <div class="entity-id">${esc(e.id)} · ${esc(e.category)}</div>
+                </div>
+                <span class="badge sev-${esc(e.severity)}">${esc(e.severity)}</span>
+              </div>
+              <div class="entity-summary">${esc(e.summary)}</div>
+              <div class="tags">${pills} <span class="badge plat-badge">${esc(e.platform)}</span></div>
+              <div class="entity-foot">
+                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">上游主页/源码 ↗</a>` : `<span style="color:var(--muted)">verified ${esc(e.last_verified)}</span>`}</span>
+                <button class="btn view-ent" data-ent="${esc(e.id)}">查看指标 →</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        document.querySelectorAll(".view-ent").forEach((btn) => {
+          btn.onclick = () => {
+            ["f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).value = ""));
+            $("f-q").value = btn.dataset.ent;
+            switchTab("indicators");
+            applyFilters();
+          };
+        });
+      }
+      $("e-q").oninput = renderEntities;
+      $("e-cat").onchange = renderEntities;
+
+      // Live Matcher (Zero-Regex — identical semantics to src/models.py)
+      function globMatch(candidate, pattern) {
+        const c = candidate.toLowerCase();
+        const p = pattern.toLowerCase();
+        const parts = p.split("*");
+        if (parts.length === 1) return c === p;
+        let pos = 0;
+        if (!p.startsWith("*")) {
+          if (!c.startsWith(parts[0])) return false;
+          pos = parts[0].length;
+        }
+        const last = parts[parts.length - 1];
+        for (let i = 1; i < parts.length - 1; i++) {
+          if (!parts[i]) continue;
+          const idx = c.indexOf(parts[i], pos);
+          if (idx === -1) return false;
+          pos = idx + parts[i].length;
+        }
+        if (!p.endsWith("*")) {
+          return c.endsWith(last) && c.length - last.length >= pos;
+        }
+        return true;
+      }
+      function matchDomain(cand, pat) {
+        const c = cand.toLowerCase().trim().replace(/\.+$/, "");
+        const p = pat.toLowerCase().trim().replace(/\.+$/, "");
+        if (!c || !p) return false;
+        if (p.startsWith("*.")) {
+          const suf = p.slice(1);
+          return c.endsWith(suf) && c.length > suf.length;
+        }
+        return c === p;
+      }
+      function matchUrl(cand, pat) {
+        const c = cand.trim().toLowerCase().replace(/^https?:\/\//, "");
+        return globMatch(c, pat.trim().toLowerCase());
+      }
+      function matchProc(cand, pat) {
+        const base = cand.trim().replace(/^["']|["']$/g, "").replace(/\\/g, "/").split("/").pop().toLowerCase();
+        const p = pat.trim().toLowerCase();
+        if (!base || !p) return false;
+        if (p.endsWith("*") && !p.slice(0, -1).includes("*")) return base.startsWith(p.slice(0, -1));
+        return base === p;
+      }
+      function runMatcher() {
+        const raw = $("m-input").value.trim();
+        const sel = $("m-type").value;
+        if (!raw) { $("m-result").innerHTML = ""; return; }
+        const hits = [];
+        for (const r of ROWS) {
+          const t = r[C.TYPE];
+          if (sel !== "auto" && t !== sel) continue;
+          let ok = false;
+          if (t === "useragent") ok = globMatch(raw, r[C.IND]);
+          else if (t === "domain") ok = matchDomain(raw, r[C.IND]);
+          else if (t === "url") ok = matchUrl(raw, r[C.IND]);
+          else if (t === "process_name") ok = matchProc(raw, r[C.IND]);
+          else if (t === "cmdline") ok = globMatch(raw, r[C.IND]);
+          if (ok) hits.push(r);
+        }
+        if (!hits.length) {
+          $("m-result").innerHTML = `<div class="match-ok">✓ 未命中任何 Delta 威胁指标（零误报安全通过）。</div>`;
+          return;
+        }
+        $("m-result").innerHTML = `
+          <div class="match-hit-banner">⚠ 命中 ${hits.length} 条 Delta 指标</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Matched Pattern</th><th>Type</th><th>Category</th><th>Entity</th><th>Platform</th><th>Severity</th><th>DC / Office</th><th>Description</th></tr></thead>
+              <tbody>
+                ${hits.map((r) => `
+                  <tr>
+                    <td class="ind-cell">${esc(r[C.IND])}</td>
+                    <td><span class="badge type-badge">${esc(r[C.TYPE])}</span></td>
+                    <td>${esc(r[C.CAT])}</td>
+                    <td><code>${esc(r[C.ENT])}</code></td>
+                    <td><span class="badge plat-badge">${esc(r[C.PLAT])}</span></td>
+                    <td><span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span></td>
+                    <td>${actionBadge(r[C.DC])} / ${actionBadge(r[C.OFF])}</td>
+                    <td class="desc-cell">${esc(r[C.DESC])}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      $("m-run").onclick = runMatcher;
+      $("m-input").onkeydown = (e) => { if (e.key === "Enter") runMatcher(); };
+      document.querySelectorAll(".chip").forEach((c) => {
+        c.onclick = () => {
+          $("m-type").value = c.dataset.t;
+          $("m-input").value = c.dataset.v;
+          runMatcher();
+        };
+      });
+
+      // Feeds Manifest tab
+      $("feeds-tbody").innerHTML = DATA.feeds.map((f) => `
+        <tr>
+          <td class="ind-cell">${esc(f.path)}</td>
+          <td><span class="badge type-badge">${esc(f.group)}</span></td>
+          <td>${esc(f.category)}</td>
+          <td style="font-variant-numeric:tabular-nums;font-weight:600">${f.rows.toLocaleString()}</td>
+          <td>${esc(f.mode)}</td>
+          <td>${esc(f.updated)}</td>
+          <td><code style="font-family:var(--mono);font-size:12px">${esc(f.sha256)}</code></td>
+          <td><a href="https://github.com/xstrace/Delta/blob/main/${esc(f.path)}" target="_blank" rel="noopener">查看 CSV ↗</a></td>
+        </tr>
+      `).join("");
+
+      // Initial render
+      applyFilters();
+      renderEntities();
+    })();
+  </script>
+</body>
+</html>

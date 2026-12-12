@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -28,6 +29,7 @@ from src.models import (
 from src.validator import run_all_gates
 
 FEEDS_DIR = ROOT / "feeds"
+DOCS_DIR = ROOT / "docs"
 TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 TYPE_ORDER = {"useragent": 0, "domain": 1, "url": 2, "process_name": 3, "cmdline": 4}
@@ -41,8 +43,7 @@ def _render_csv_bytes(headers: List[str], rows: List[List[str]]) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def write_csv(path: Path, headers: List[str], rows: List[List[str]], check_only: bool = False, drift: List[str] = None) -> str:
-    payload = _render_csv_bytes(headers, rows)
+def _write_bytes(path: Path, payload: bytes, check_only: bool = False, drift: List[str] = None) -> str:
     digest = hashlib.sha256(payload).hexdigest()[:12]
     if check_only:
         if not path.exists() or path.read_bytes() != payload:
@@ -52,6 +53,76 @@ def write_csv(path: Path, headers: List[str], rows: List[List[str]], check_only:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(payload)
     return digest
+
+
+def write_csv(path: Path, headers: List[str], rows: List[List[str]], check_only: bool = False, drift: List[str] = None) -> str:
+    payload = _render_csv_bytes(headers, rows)
+    return _write_bytes(path, payload, check_only=check_only, drift=drift)
+
+
+def write_pages_data(
+    entities: List[EntityProfile],
+    master_rows: List[List[str]],
+    manifest_rows: List[List[str]],
+    summary: Dict[str, object],
+    check_only: bool = False,
+    drift: List[str] = None,
+) -> str:
+    """Compile deterministic docs/data.js for zero-backend GitHub Pages explorer."""
+    entity_cards = []
+    for e in sorted(entities, key=lambda x: (x.category, x.id)):
+        entity_cards.append({
+            "id": e.id,
+            "name": e.name,
+            "category": e.category,
+            "platform": e.platform,
+            "severity": e.severity,
+            "dc_action": e.dc_action,
+            "office_action": e.office_action,
+            "summary": " ".join(e.summary.replace("`", "").split()),
+            "repo": e.repo,
+            "homepage": e.homepage,
+            "tags": e.tags,
+            "last_verified": e.last_verified,
+            "counts": {
+                "useragent": len(e.user_agents),
+                "domain": len(e.domains),
+                "url": len(e.urls),
+                "process_name": len(e.process_names),
+                "cmdline": len(e.cmdlines),
+            },
+        })
+
+    payload_obj = {
+        "schema": CSV_HEADERS,
+        "last_updated": _latest_date(master_rows),
+        "stats": {
+            "total_indicators": len(master_rows),
+            "total_entities": len(entities),
+            "benign_corpora": {
+                "useragent": summary.get("benign_ua_corpus_size", 0),
+                "domain": summary.get("benign_domain_corpus_size", 0),
+                "process_name": summary.get("benign_process_corpus_size", 0),
+                "cmdline": summary.get("benign_cmdline_corpus_size", 0),
+            },
+        },
+        "feeds": [
+            {
+                "path": r[0],
+                "group": r[1],
+                "category": r[2],
+                "rows": int(r[3]),
+                "mode": r[4],
+                "updated": r[5],
+                "sha256": r[7],
+            }
+            for r in manifest_rows
+        ],
+        "entities": entity_cards,
+        "rows": master_rows,
+    }
+    js = "window.DELTA_DATA = " + json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    return _write_bytes(DOCS_DIR / "data.js", js.encode("utf-8"), check_only=check_only, drift=drift)
 
 
 def _latest_date(rows: List[List[str]]) -> str:
@@ -319,18 +390,23 @@ def main() -> int:
         drift=drift,
     )
 
+    pages_sha = write_pages_data(
+        entities, master_sorted, manifest_rows, summary, check_only=args.check, drift=drift
+    )
+
     if args.check:
         if drift:
-            print(f"\n[FAIL] {len(drift)} compiled feed file(s) are out of sync with kb/ (run `python3 src/build.py`):")
+            print(f"\n[FAIL] {len(drift)} compiled artifact(s) are out of sync with kb/ (run `python3 src/build.py`):")
             for d in drift:
                 print(f"  - {d}")
             return 1
-        print("\n[PASS] --check verified all compiled feeds/ match kb/ byte-for-byte!")
+        print("\n[PASS] --check verified all compiled feeds/ and docs/data.js match kb/ byte-for-byte!")
         return 0
 
     print("\n=== Compiled CSV Feeds ===")
     for r in manifest_rows:
         print(f"  {r[0]:38s} | rows={r[3]:>4s} | sha256={r[7]} | {r[6]}")
+    print(f"  {'docs/data.js':38s} | rows={len(master_sorted):>4d} | sha256={pages_sha} | ok")
     return 0
 
 
