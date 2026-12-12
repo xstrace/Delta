@@ -1,0 +1,28 @@
+id: bore
+name: bore TCP Tunnel
+category: tunnel
+summary: Minimal single-binary Rust TCP reverse tunnel (`bore local <port> --to bore.pub`) exposing local TCP ports directly on the public bore.pub relay server without authentication.
+homepage: https://github.com/ekzhang/bore
+repo: https://github.com/ekzhang/bore
+confidence: official
+action: alert_outbound
+tags: [tunnel, tcp_tunnel, bore]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "bore.pub"
+      evidence_type: source_code
+      source: https://github.com/ekzhang/bore/blob/main/README.md#L15
+      evidence_ref: README.md:L15
+      evidence_quote: "bore local 8000 --to bore.pub"
+      notes: Official public bore TCP relay server (live A 159.223.110.159 verified; control port TCP/7835).
+
+tests:
+  positive_domains:
+    - "bore.pub"
+  negative_domains:
+    - "mybore.pub"
+    - "bore.pub.example.com"
+    - "sub.bore.pub"

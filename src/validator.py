@@ -271,12 +271,12 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
     wildcard_bases: List[Tuple[str, str, str]] = []  # (base, full_val, file_path)
 
     for ent in entities:
-        is_ua_cat = ent.category in UA_CATEGORY_TO_FILE
-        is_dom_cat = ent.category in DOMAIN_CATEGORY_TO_FILE
+        is_ua_only = ent.category in UA_CATEGORY_TO_FILE and ent.category not in DOMAIN_CATEGORY_TO_FILE
+        is_dom_only = ent.category in DOMAIN_CATEGORY_TO_FILE and ent.category not in UA_CATEGORY_TO_FILE
 
-        if is_ua_cat and not ent.user_agents:
+        if is_ua_only and not ent.user_agents:
             errors.append(f"[HYGIENE] {ent.file_path}: UA category '{ent.category}' entity has no user_agents indicators")
-        if is_dom_cat and not ent.domains:
+        if is_dom_only and not ent.domains:
             errors.append(f"[HYGIENE] {ent.file_path}: Domain category '{ent.category}' entity has no domains indicators")
         if not ent.user_agents and not ent.domains:
             errors.append(f"[HYGIENE] {ent.file_path}: entity has no indicators")

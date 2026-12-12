@@ -81,6 +81,28 @@ def _compile_group(
         ])
 
     all_rows_sorted = sorted(all_rows, key=lambda r: (r[1], r[2], r[0].lower()))
+    # Include any live-collector generated feeds in the same group (e.g. feeds/domain/oast_selfhosted.csv)
+    if group_name == "domain":
+        sh_path = group_dir / "oast_selfhosted.csv"
+        if sh_path.exists():
+            with sh_path.open("r", encoding="utf-8", newline="") as f:
+                reader = csv.reader(f)
+                next(reader, None)
+                sh_rows = [r for r in reader if len(r) == len(CSV_HEADERS)]
+            if sh_rows:
+                sh_sha = hashlib.sha256(sh_path.read_bytes()).hexdigest()[:12]
+                manifest_rows.append([
+                    str(sh_path.relative_to(ROOT)),
+                    group_name,
+                    "oast_selfhosted",
+                    str(len(sh_rows)),
+                    "live_collector",
+                    TODAY,
+                    "ok",
+                    sh_sha,
+                ])
+                all_rows_sorted = sorted(all_rows_sorted + sh_rows, key=lambda r: (r[1], r[2], r[0].lower()))
+
     all_path = group_dir / "all.csv"
     all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted)
     manifest_rows.append([

@@ -2071,7 +2071,6 @@ adswizz.com
 iubenda.com
 npmjs.com
 loopia.se
-argotunnel.com
 tendawifi.com
 iqiyi.com
 tenda.com.cn
@@ -3354,7 +3353,6 @@ listdl.com
 merkle.io
 instabug.com
 fastclick.net
-ts.net
 brightcloud.com
 zscloud.net
 hereapi.com
@@ -7432,7 +7430,6 @@ apptimize.com
 boxofficemojo.com
 otenet.gr
 24ur.com
-trycloudflare.com
 magicbricks.com
 attheraces.com
 sejda.com
@@ -9311,7 +9308,6 @@ rtb-stack.com
 oaed.gr
 roshy.tv
 libbyapp.com
-ngrok.io
 mollie.com
 scba.gov.ar
 wri.org
@@ -10151,7 +10147,6 @@ msn.cn
 optimonk.com
 bill.com
 keralalotterytoday.com
-ngrok-agent.com
 storytv.co.in
 mydpboss.com
 harrahs.org
@@ -13485,7 +13480,6 @@ tracxn.com
 providence.org
 tokopediax.com
 grofers.com
-ngrok-free.app
 g2afse.com
 ktla.com
 ggwhitehawk.com
@@ -18531,7 +18525,6 @@ thethao247.vn
 assetlayer.top
 pew.org
 newschool.edu
-ngrok-free.dev
 format.com
 infopanel.jp
 cgi.com
@@ -18999,7 +18992,6 @@ meczyki.pl
 ezodn.com
 soundgasm.net
 kas-dns-server.de
-1u.ms
 adups.com
 dochub.com
 simplilearn.com
@@ -43955,7 +43947,6 @@ auto-data.net
 landingi.com
 tverreg.ru
 misk.com
-ngrok.app
 ovationtix.com
 custom-cursor.com
 jcyixcah.cc

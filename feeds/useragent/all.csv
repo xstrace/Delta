@@ -35,6 +35,8 @@ WPScan v*,attack_tool,wpscan,official,block_candidate,source_code,https://github
 Mozilla/5.0 zgrab/*,attack_tool,zgrab,official,alert_inbound,source_code,https://github.com/zmap/zgrab2/blob/master/modules/http/scanner.go#L61,2026-12-12,2026-12-12
 agentic-bug-hunter/*,offensive_ai_agent,agentic_bug_hunter,official,block_candidate,source_code,https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/verifiers/base.py#L31,2026-12-12,2026-12-12
 artex-*,offensive_ai_agent,artex,high,block_candidate,research_article,https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/,2026-12-12,2026-12-12
+Mozilla/5.0 (ARTEX),offensive_ai_agent,artex,high,block_candidate,research_article,https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/,2026-12-12,2026-12-12
+Mozilla/5.0 (compatible; ArtExVerify/*,offensive_ai_agent,artex,high,block_candidate,research_article,https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/,2026-12-12,2026-12-12
 Mozilla/5.0 ARTeX*,offensive_ai_agent,artex,high,block_candidate,research_article,https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/,2026-12-12,2026-12-12
 clearwing (aiohttp openai fallback),offensive_ai_agent,clearwing,official,alert_inbound,source_code,https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/llm/native.py#L1421,2026-12-12,2026-12-12
 clearwing-asm/*,offensive_ai_agent,clearwing,official,alert_inbound,source_code,https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/asm/threatintel.py#L35,2026-12-12,2026-12-12
@@ -56,3 +58,6 @@ RAPTOR Security Scanner*,offensive_ai_agent,raptor_ai,official,alert_inbound,sou
 raptor-sca/*,offensive_ai_agent,raptor_ai,official,alert_inbound,source_code,https://github.com/gadievron/raptor/blob/ac734352c8d00c40678ff74b58d18cff4e8a37a1/packages/sca/__init__.py#L40,2026-12-12,2026-12-12
 raptor/*,offensive_ai_agent,raptor_ai,official,alert_inbound,source_code,https://github.com/gadievron/raptor/blob/ac734352c8d00c40678ff74b58d18cff4e8a37a1/core/http/__init__.py#L59,2026-12-12,2026-12-12
 0security-audit-sink,offensive_ai_agent,zerosecurity,official,alert_inbound,source_code,https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/storage/audit-sink.ts#L126,2026-12-12,2026-12-12
+cloudflared/*,tunnel,cloudflare_tunnel,official,alert_outbound,source_code,https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/cliutil/build_info.go#L57,2026-12-12,2026-12-12
+Dev-Tunnels-Service-CSharp-SDK/*,tunnel,ms_devtunnels,official,alert_outbound,source_code,https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102,2026-12-12,2026-12-12
+Dev-Tunnels-Service-Go-SDK/*,tunnel,ms_devtunnels,official,alert_outbound,source_code,https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64,2026-12-12,2026-12-12

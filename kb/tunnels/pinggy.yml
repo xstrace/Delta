@@ -1,0 +1,35 @@
+id: pinggy
+name: Pinggy
+category: tunnel
+summary: Clientless SSH and CLI reverse tunneling service (ssh -p 443 -R0:localhost:<port> a.pinggy.io) exposing internal HTTP/TCP services over port 443 to public *.pinggy.link URLs.
+homepage: https://pinggy.io/docs/http_tunnels/
+confidence: official
+action: alert_outbound
+tags: [tunnel, ssh_tunnel, reverse_proxy, pinggy]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.pinggy.link"
+      evidence_type: official_docs
+      source: https://pinggy.io/docs/http_tunnels/
+      evidence_ref: Pinggy Docs — HTTP Tunnels
+      evidence_quote: "https://fakqxzqrohxxx.a.pinggy.link"
+      notes: Public Pinggy tunnel URL wildcard zone covering *.a.pinggy.link and *.free.pinggy.link (authoritative dns1/dns2.pinggy.io verified).
+    - value: "a.pinggy.io"
+      evidence_type: official_docs
+      source: https://pinggy.io/docs/http_tunnels/
+      evidence_ref: Pinggy Docs — HTTP Tunnels
+      evidence_quote: "ssh -p 443 -R0:localhost:8000 a.pinggy.io"
+      notes: Outbound SSH-over-443 tunnel ingress host queried by client hosts establishing Pinggy tunnels (live DNS verified).
+
+tests:
+  positive_domains:
+    - "fakqxzqrohxxx.a.pinggy.link"
+    - "a.pinggy.io"
+  negative_domains:
+    - "pinggy.link"
+    - "pinggy.io"
+    - "mypinggy.link"
+    - "pinggy.link.example.com"

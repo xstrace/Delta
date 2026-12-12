@@ -1,0 +1,4 @@
+indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
+cloudflared/*,tunnel,cloudflare_tunnel,official,alert_outbound,source_code,https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/cliutil/build_info.go#L57,2026-12-12,2026-12-12
+Dev-Tunnels-Service-CSharp-SDK/*,tunnel,ms_devtunnels,official,alert_outbound,source_code,https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102,2026-12-12,2026-12-12
+Dev-Tunnels-Service-Go-SDK/*,tunnel,ms_devtunnels,official,alert_outbound,source_code,https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64,2026-12-12,2026-12-12

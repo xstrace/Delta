@@ -1,6 +1,9 @@
 feed_path,indicator_group,category,row_count,update_mode,last_updated,status,sha256_12
 feeds/useragent/attack_tools.csv,useragent,attack_tool,34,curated_kb,2026-12-12,ok,a619f26622b2
-feeds/useragent/offensive_ai_agents.csv,useragent,offensive_ai_agent,23,curated_kb,2026-12-12,ok,652b657b14cc
-feeds/useragent/all.csv,useragent,all,57,compiled_rollup,2026-12-12,ok,4fa3c0438a82
-feeds/domain/oast.csv,domain,oast,27,curated_kb,2026-12-12,ok,32eb074a8963
-feeds/domain/all.csv,domain,all,27,compiled_rollup,2026-12-12,ok,32eb074a8963
+feeds/useragent/offensive_ai_agents.csv,useragent,offensive_ai_agent,25,curated_kb,2026-12-12,ok,412102896ce4
+feeds/useragent/tunnel_tools.csv,useragent,tunnel,3,curated_kb,2026-12-12,ok,c746099d2285
+feeds/useragent/all.csv,useragent,all,62,compiled_rollup,2026-12-12,ok,212b53fc5638
+feeds/domain/oast.csv,domain,oast,28,curated_kb,2026-12-12,ok,baf6366bf309
+feeds/domain/tunnels.csv,domain,tunnel,29,curated_kb,2026-12-12,ok,8d23ded147d3
+feeds/domain/oast_selfhosted.csv,domain,oast_selfhosted,446,live_collector,2026-12-12,ok,4e38f1856799
+feeds/domain/all.csv,domain,all,503,compiled_rollup,2026-12-12,ok,4b577c914f31

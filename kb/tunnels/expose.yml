@@ -1,0 +1,29 @@
+id: expose
+name: BeyondCode Expose
+category: tunnel
+summary: Open-source PHP reverse tunneling client and server exposing local web services via public *.sharedwithexpose.com URLs.
+homepage: https://github.com/beyondcode/expose
+repo: https://github.com/beyondcode/expose
+confidence: official
+action: alert_outbound
+tags: [tunnel, reverse_proxy, expose]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.sharedwithexpose.com"
+      evidence_type: source_code
+      source: https://github.com/beyondcode/expose/blob/master/config/expose.php#L17
+      evidence_ref: config/expose.php:L17
+      evidence_quote: "'host' => 'sharedwithexpose.com',"
+      notes: Default public Expose server wildcard domain (live wildcard DNS verified on 167.71.40.82).
+
+tests:
+  positive_domains:
+    - "myapp.sharedwithexpose.com"
+    - "a1b2c3.sharedwithexpose.com"
+  negative_domains:
+    - "sharedwithexpose.com"
+    - "mysharedwithexpose.com"
+    - "sharedwithexpose.com.example.com"

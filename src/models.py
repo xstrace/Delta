@@ -31,6 +31,7 @@ VALID_CATEGORIES = {
     "cloud_egress",
     # domain
     "oast",
+    "oast_selfhosted",
     "tunnel",
     "temp_drop",
     "free_ddns",
@@ -41,12 +42,14 @@ VALID_CATEGORIES = {
 UA_CATEGORY_TO_FILE = {
     "attack_tool": "attack_tools.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
+    "tunnel": "tunnel_tools.csv",
     "scanner_crawler": "scanners_crawlers.csv",
     "script_client": "script_clients.csv",
 }
 
 DOMAIN_CATEGORY_TO_FILE = {
     "oast": "oast.csv",
+    "oast_selfhosted": "oast_selfhosted.csv",
     "tunnel": "tunnels.csv",
     "temp_drop": "temp_drops.csv",
     "free_ddns": "free_ddns.csv",

@@ -1,0 +1,54 @@
+id: ms_devtunnels
+name: Microsoft Dev Tunnels
+category: tunnel
+summary: Microsoft Visual Studio / VS Code Dev Tunnels service allowing ad-hoc port forwarding over HTTPS without firewall changes; documented in living-off-the-land C2 and unauthorized remote access intrusions.
+homepage: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+repo: https://github.com/microsoft/dev-tunnels
+confidence: official
+action: alert_outbound
+tags: [tunnel, reverse_proxy, devtunnels, lolbins, vscode]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.devtunnels.ms"
+      evidence_type: official_docs
+      source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+      evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
+      evidence_quote: "*.[clusterId].devtunnels.ms"
+      notes: Public endpoint wildcard zone for forwarded Dev Tunnels ports (live wildcard DNS verified).
+    - value: "*.tunnels.api.visualstudio.com"
+      evidence_type: official_docs
+      source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+      evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
+      evidence_quote: "[clusterId].rel.tunnels.api.visualstudio.com [clusterId]-data.rel.tunnels.api.visualstudio.com"
+      notes: Dev Tunnels control-plane and relay endpoints (global/regional *.rel.tunnels.api.visualstudio.com).
+  user_agents:
+    - value: "Dev-Tunnels-Service-Go-SDK/*"
+      evidence_type: source_code
+      source: https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64
+      evidence_ref: go/tunnels/manager.go:L64
+      evidence_quote: 'goUserAgent = "Dev-Tunnels-Service-Go-SDK/" + PackageVersion'
+      notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels Go SDK/CLI clients.
+    - value: "Dev-Tunnels-Service-CSharp-SDK/*"
+      evidence_type: source_code
+      source: https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102
+      evidence_ref: cs/src/Management/TunnelManagementClient.cs:L102
+      evidence_quote: 'TunnelUserAgent.GetUserAgent(typeof(TunnelManagementClient).Assembly, "Dev-Tunnels-Service-CSharp-SDK")!;'
+      notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels .NET/C# CLI (`devtunnel`) clients.
+
+tests:
+  positive_domains:
+    - "abc12345-8080.usw2.devtunnels.ms"
+    - "global.rel.tunnels.api.visualstudio.com"
+  negative_domains:
+    - "devtunnels.ms"
+    - "visualstudio.com"
+    - "mydevtunnels.ms"
+    - "devtunnels.ms.example.com"
+  positive_ua:
+    - "Dev-Tunnels-Service-Go-SDK/0.1.0"
+    - "Dev-Tunnels-Service-CSharp-SDK/1.0.1234"
+  negative_ua:
+    - "Visual Studio Code/1.95.0"

@@ -18,3 +18,9 @@ xsstrike,https://github.com/s0md3v/XSStrike,core/requester.py:L28,Uses random.ch
 cai,https://github.com/aliasrobotics/cai,src/cai/tools/web/fetch_url.py:L224-L233,Web fetch tool mimics standard Linux Chrome/124 browser UA; delegates scans to external CLI tools,2026-12-12
 pentagi,https://github.com/vxcontrol/pentagi,backend/pkg/tools/,Delegates web/network exploitation to standard Kali CLI tools inside Docker sandboxes (no distinctive framework UA),2026-12-12
 strix,https://github.com/usestrix/strix,sandbox/,Executes standard CLI tools and Playwright browser inside container without custom framework UA,2026-12-12
+chisel,https://github.com/jpillora/chisel,share/version.go:L12 & client/client.go:L191,"No distinctive HTTP User-Agent; detect via WebSocket Sec-WebSocket-Protocol: chisel-v3 and SSH banner SSH-chisel-v3-client/server",2026-12-12
+ligolo-ng,https://github.com/nicocha30/ligolo-ng,cmd/agent/main.go:L63,"Defaults to Windows Chrome/103 browser UA over WebSocket; detect via outbound TLS to TCP/11601 and self-signed cert/TUN behavior",2026-12-12
+suo5,https://github.com/zema1/suo5,suo5/config.go:L185,"Calls RandUserAgent() with browser header spoofing; detect via long-lived HTTP/1.1 Transfer-Encoding: chunked full-duplex POST streams",2026-12-12
+neo-regeorg,https://github.com/L-codes/Neo-reGeorg,neoreg.py:L717-L720,"Rotates legacy Safari/Chrome/Firefox 38 browser UAs (collides with uap-core); detect via repetitive POST tunneling to single webshell script",2026-12-12
+frp,https://github.com/fatedier/frp,client/service.go & pkg/util/vhost/http.go:L60,"Custom multiplexed TCP/KCP/QUIC control protocol (default port 7000) passing through client X-Forwarded-For without custom frp UA",2026-12-12
+bore,https://github.com/ekzhang/bore,README.md:L15,"Raw TCP JSON control protocol on port 7835 (no HTTP User-Agent); public relay domain bore.pub is tracked in kb/tunnels/bore.yml",2026-12-12

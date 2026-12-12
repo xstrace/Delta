@@ -1,0 +1,70 @@
+id: ngrok
+name: ngrok Reverse Tunnel
+category: tunnel
+summary: Widely used reverse-tunneling and ingress-as-a-service platform exposing local HTTP/TCP/TLS ports to public ngrok-managed domains; frequently abused for C2 staging, phishing, and unauthorized intranet exposure.
+homepage: https://ngrok.com/docs/gateway/domains
+confidence: official
+action: alert_outbound
+tags: [tunnel, reverse_proxy, intranet_penetration, ngrok]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.ngrok.io"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Domains (HSTS preload)
+      evidence_quote: "create them with hostnames that aren’t on the HSTS Global Preload like ngrok.io and ngrok.pizza."
+      notes: Classic ngrok tunnel endpoint wildcard domain (live wildcard DNS verified).
+    - value: "*.ngrok-free.app"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Managed Domains Table
+      evidence_quote: "ngrok-free.app | Used by free accounts"
+      notes: Free-tier ngrok managed tunnel domain (live wildcard DNS verified).
+    - value: "*.ngrok-free.dev"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Domains
+      evidence_quote: "Every ngrok account, including free accounts, comes with a dev domain, such as your-assigned-name.ngrok-free.dev."
+      notes: Free-tier static dev ngrok tunnel domain (live wildcard DNS verified).
+    - value: "*.ngrok.app"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Managed Domains Table
+      evidence_quote: "ngrok.app | Available to paying accounts"
+      notes: Paid ngrok managed tunnel domain (live wildcard DNS verified).
+    - value: "*.ngrok.dev"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Managed Domains Table
+      evidence_quote: "ngrok.dev | Available to paying accounts"
+      notes: Paid ngrok dev tunnel domain (live wildcard DNS verified).
+    - value: "*.ngrok.pizza"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/domains
+      evidence_ref: ngrok Docs — ngrok Managed Domains Table
+      evidence_quote: "ngrok.pizza | Available to paying accounts | No"
+      notes: Non-HSTS ngrok managed tunnel domain allowing plaintext HTTP endpoints (live wildcard DNS verified).
+    - value: "*.ngrok-agent.com"
+      evidence_type: official_docs
+      source: https://ngrok.com/docs/gateway/agent/connect-url
+      evidence_ref: ngrok Docs — Agent Connect URL
+      evidence_quote: "By default, agents use connect.ngrok-agent.com"
+      notes: Outbound ngrok agent control-plane ingress domain (connect.ngrok-agent.com); high-signal host egress indicator.
+
+tests:
+  positive_domains:
+    - "a1b2-203-0-113-10.ngrok-free.app"
+    - "demo.ngrok-free.dev"
+    - "myapp.ngrok.io"
+    - "stage.ngrok.app"
+    - "api.ngrok.dev"
+    - "plain.ngrok.pizza"
+    - "connect.ngrok-agent.com"
+  negative_domains:
+    - "ngrok.com"
+    - "ngrok.io"
+    - "myngrok.io"
+    - "ngrok-free.app.example.com"

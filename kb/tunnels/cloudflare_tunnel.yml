@@ -1,0 +1,48 @@
+id: cloudflare_tunnel
+name: Cloudflare Tunnel (cloudflared)
+category: tunnel
+summary: Cloudflare's official reverse-tunnel daemon (cloudflared) supporting ephemeral zero-account Quick Tunnels (*.trycloudflare.com) and persistent Argo tunnels (*.argotunnel.com); heavily abused for unauthorized internal access and C2 egress.
+homepage: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+repo: https://github.com/cloudflare/cloudflared
+confidence: official
+action: alert_outbound
+tags: [tunnel, reverse_proxy, cloudflared, trycloudflare]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.trycloudflare.com"
+      evidence_type: source_code
+      source: https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/tunnel/quick_tunnel.go#L119
+      evidence_ref: cmd/cloudflared/tunnel/quick_tunnel.go:L119
+      evidence_quote: 'sc.log.Info().Msg("Requesting new quick Tunnel on trycloudflare.com...")'
+      notes: Accountless ephemeral Quick Tunnel public endpoint zone (high-signal C2 / shadow-IT indicator).
+    - value: "*.argotunnel.com"
+      evidence_type: source_code
+      source: https://github.com/cloudflare/cloudflared/blob/master/edgediscovery/allregions/discovery.go#L20
+      evidence_ref: edgediscovery/allregions/discovery.go:L20
+      evidence_quote: 'srvName = "argotunnel.com"'
+      notes: Outbound cloudflared tunnel edge discovery and control-plane zone (region1/region2.v2.argotunnel.com, _origintunneld._tcp.argotunnel.com).
+  user_agents:
+    - value: "cloudflared/*"
+      evidence_type: source_code
+      source: https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/cliutil/build_info.go#L57
+      evidence_ref: cmd/cloudflared/cliutil/build_info.go:L57
+      evidence_quote: 'return fmt.Sprintf("cloudflared/%s", bi.CloudflaredVersion)'
+      notes: Default HTTP User-Agent emitted by cloudflared daemon during Quick Tunnel provisioning and API requests.
+
+tests:
+  positive_domains:
+    - "random-words-here.trycloudflare.com"
+    - "region1.v2.argotunnel.com"
+  negative_domains:
+    - "trycloudflare.com"
+    - "cloudflare.com"
+    - "mytrycloudflare.com"
+    - "argotunnel.com.example.com"
+  positive_ua:
+    - "cloudflared/2025.2.0"
+    - "cloudflared/2024.11.1"
+  negative_ua:
+    - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"

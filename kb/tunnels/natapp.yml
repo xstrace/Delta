@@ -1,0 +1,29 @@
+id: natapp
+name: NATAPP Intranet Tunnel
+category: tunnel
+summary: Widely used APAC/China ngrok-derived intranet penetration service issuing ephemeral free tunnels under *.natappfree.cc.
+homepage: https://natapp.cn/article/natapp_newbie
+confidence: official
+action: alert_outbound
+tags: [tunnel, reverse_proxy, natapp, apac]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.natappfree.cc"
+      evidence_type: official_docs
+      source: https://natapp.cn/article/natapp_newbie
+      evidence_ref: NATAPP Official Newbie Guide
+      evidence_quote: "该网址 http://ywy9n8.natappfree.cc"
+      notes: Official NATAPP free-tier public reverse-tunnel wildcard domain (live wildcard DNS verified).
+
+tests:
+  positive_domains:
+    - "ywy9n8.natappfree.cc"
+    - "a1b2c3.natappfree.cc"
+  negative_domains:
+    - "natapp.cn"
+    - "natappfree.cc"
+    - "mynatappfree.cc"
+    - "natappfree.cc.example.com"

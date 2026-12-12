@@ -23,6 +23,7 @@ bxss.me,oast,acunetix_acumonitor,official,alert_outbound,official_docs,https://w
 *.oast.pro,oast,interactsh,official,alert_outbound,source_code,https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111,2026-12-12,2026-12-12
 *.oast.site,oast,interactsh,official,alert_outbound,source_code,https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111,2026-12-12,2026-12-12
 *.r87.me,oast,invicti_hawk,official,alert_outbound,official_docs,https://docs.invicti.com/ie-is/hawk-vulnerabilities,2026-12-12,2026-12-12
+*.1u.ms,oast,one_u_ms,official,alert_outbound,source_code,https://github.com/neex/1u.ms/blob/master/README.md#L7,2026-12-12,2026-12-12
 *.requestrepo.com,oast,requestrepo,official,alert_outbound,source_code,https://github.com/adrgs/requestrepo/blob/master/README.md#L80,2026-12-12,2026-12-12
 xss.report,oast,xss_report,high,alert_outbound,research_article,https://github.com/fastly/xcelerate-threat-hunt/blob/main/oob-domains.ipynb#L175,2026-12-12,2026-12-12
 *.xss.ht,oast,xsshunter,official,alert_outbound,official_docs,https://trufflesecurity.com/blog/xsshunter,2026-12-12,2026-12-12
