@@ -1,0 +1,58 @@
+id: earthworm
+name: EarthWorm (ew)
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Classic cross-platform multi-hop SOCKS5 and port-forwarding tunnel tool frequently deployed in APAC intranet intrusions (rcsocks/rssocks/lcx modes).
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/rootkiter/EarthWorm
+tags:
+- tunnel
+- pivoting
+- socks5
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: ew_for_linux*
+    platform: linux
+    evidence_type: official_docs
+    source: https://github.com/rootkiter/EarthWorm/blob/master/index.html#L98
+    evidence_ref: EarthWorm Official Documentation (index.html:L98)
+    evidence_quote: 该工具共有 6 种命令格式（ssocksd、rcsocks、rssocks、lcx_slave、lcx_listen、lcx_tran）
+    notes: Matches default release binary names (ew_for_linux64, ew_for_linux32); 2-char 'ew' is excluded to prevent false positives.
+  - value: ew_for_win*
+    platform: windows
+    evidence_type: official_docs
+    source: https://github.com/rootkiter/EarthWorm/blob/master/index.html#L98
+    evidence_ref: EarthWorm Official Documentation (index.html:L98)
+    evidence_quote: 该工具共有 6 种命令格式（ssocksd、rcsocks、rssocks、lcx_slave、lcx_listen、lcx_tran）
+  cmdlines:
+  - value: '*-s rcsocks*'
+    platform: windows|linux|macos
+    evidence_type: official_docs
+    source: https://github.com/rootkiter/EarthWorm/blob/master/index.html#L107
+    evidence_ref: EarthWorm Official Documentation (index.html:L107)
+    evidence_quote: $ ./ew -s rcsocks -l 1080 -e 8888
+  - value: '*-s rssocks*'
+    platform: windows|linux|macos
+    evidence_type: official_docs
+    source: https://github.com/rootkiter/EarthWorm/blob/master/index.html#L109
+    evidence_ref: EarthWorm Official Documentation (index.html:L109)
+    evidence_quote: $ ./ew -s rssocks -d 1.1.1.1 -e 8888
+tests:
+  positive_process_names:
+  - /tmp/ew_for_linux64
+  - C:\Temp\ew_for_Win.exe
+  negative_process_names:
+  - newfs
+  positive_cmdlines:
+  - ./svc -s rssocks -d 198.51.100.10 -e 8888
+  - C:\Temp\a.exe -s rcsocks -l 1080 -e 8888
+  negative_cmdlines:
+  - ssh -D 1080 user@host

@@ -23,6 +23,23 @@ indicators:
       evidence_ref: Zoho Assist Help — Firewall Configuration
       evidence_quote: "Firewall configuration to allow Zoho Assist (assist.zoho.com, join.zoho.com)"
       notes: Zoho Assist session join portal (CNAME to assist.zoho.com, live DNS verified).
+  process_names:
+    - value: "za_connect.exe"
+      platform: windows
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: official_docs
+      source: https://help.zoho.com/portal/en/kb/assist/user-guide/firewall-configuration/articles/firewall-configuration-to-allow-zoho-assist
+      evidence_ref: Zoho Assist Help — Antivirus and Firewall Allowlisting (ZA_Connect.exe / ZAService.exe)
+      evidence_quote: "Whitelist ZA_Connect.exe and ZAService.exe digitally signed by ZOHO Corporation"
+    - value: "zaservice.exe"
+      platform: windows
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: official_docs
+      source: https://help.zoho.com/portal/en/kb/assist/user-guide/firewall-configuration/articles/firewall-configuration-to-allow-zoho-assist
+      evidence_ref: Zoho Assist Help — Antivirus and Firewall Allowlisting (ZA_Connect.exe / ZAService.exe)
+      evidence_quote: "Whitelist ZA_Connect.exe and ZAService.exe digitally signed by ZOHO Corporation"
 
 tests:
   positive_domains:
@@ -32,3 +49,8 @@ tests:
     - "zoho.com"
     - "mail.zoho.com"
     - "assist.zoho.com.example.com"
+  positive_process_names:
+    - 'C:\Program Files (x86)\ZohoMeeting\ZA_Connect.exe'
+    - 'C:\Program Files (x86)\Zoho Assist\ZAService.exe'
+  negative_process_names:
+    - "mstsc.exe"

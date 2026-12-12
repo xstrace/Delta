@@ -46,3 +46,7 @@ termbin.com,temp_drop,dead_service,"HTTP connection refused",2026-12-12
 uguu.se,temp_drop,dead_nxdomain,"DNS lookup failure",2026-12-12
 ttm.sh,temp_drop,dead_service,"Network unreachable",2026-12-12
 traffmonetizer.com,proxyware,DEAD: NXDOMAIN / no NS or A records returned during live DNS verification,2026-12-12
+raylink.com,rmm,expired_domain_parked,"DoH NS points to Afternic parking; official RayLink service domain is raylink.live",2026-12-12
+o3.cn,rmm,expired_domain_parked,"DoH NS points to domainparking-dnspod.cn; official Jiedianxiaobao service domains are iepose.cn and iepose.com",2026-12-12
+gameviewer.163.com,rmm,dead_nxdomain,"Legacy NetEase GameViewer subdomain now NXDOMAIN; replaced by uuyc.163.com",2026-12-12
+koalastorage.com,temp_drop,expired_domain_parked,"DoH NS points to Afternic parking; excluded from exfiltration storage feeds",2026-12-12

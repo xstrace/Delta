@@ -1,0 +1,36 @@
+id: transfer_zip
+name: transfer.zip
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: Modern browser/CLI ephemeral peer-to-peer and relay file-transfer service used as a transfer.sh replacement for quick payload hosting and post-compromise data exfiltration.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: hunt
+homepage: https://transfer.zip/
+repo: https://github.com/robinkarlberg/transfer.zip-web
+tags:
+- exfiltration
+- temp-drop
+- payload-hosting
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: transfer.zip
+    platform: any
+    dc_action: alert_outbound
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/robinkarlberg/transfer.zip-web/blob/main/README.md#L5
+    evidence_ref: README.md:L5
+    evidence_quote: This is the GitHub repository for [Transfer.zip](https://transfer.zip/) - a beautiful and open-source file transfer
+    notes: Verified live via DoH (A=5.75.188.193, Cloudflare NS).
+tests:
+  positive_domains:
+  - transfer.zip
+  negative_domains:
+  - transfer.zip.example.com
+  - example.zip

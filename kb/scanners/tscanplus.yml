@@ -1,0 +1,32 @@
+id: tscanplus
+name: TscanPlus
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: Comprehensive China/APAC intranet asset discovery, service fingerprinting, weak-password brute-forcing, and vulnerability exploitation suite by TideSec.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/TideSec/TscanPlus
+tags:
+- intranet-scanner
+- vulnerability-scanner
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: tscanplus*
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/TideSec/TscanPlus/blob/main/README.md#L9
+    evidence_ref: README.md:L9
+    evidence_quote: '## 无影(TscanPlus)'
+tests:
+  positive_process_names:
+  - /tmp/TscanPlus_Linux_Amd64
+  - C:\Temp\TscanPlus.exe
+  negative_process_names:
+  - scanimage

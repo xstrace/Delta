@@ -1,0 +1,48 @@
+id: jiedianxiaobao
+name: Jiedianxiaobao (iepose)
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: China/APAC P2P intranet penetration, remote desktop, and remote NAS/host access tool (iepose.cn / iepose.com) that creates outbound-initiated remote access tunnels bypassing perimeter firewalls.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.iepose.cn/download
+tags:
+- rmm
+- remote_access
+- tunnel
+- t1219
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.iepose.cn'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.iepose.cn/download
+    evidence_ref: Jiedianxiaobao Official Download & Portal (iepose.cn/download)
+    evidence_quote: Official Jiedianxiaobao remote access and P2P relay domain (iepose.cn; parked o3.cn excluded)
+    notes: Verified live via DoH; legacy short domain o3.cn is DNSPod-parked and intentionally excluded.
+  - value: '*.iepose.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.iepose.cn/download
+    evidence_ref: Jiedianxiaobao Official Download & Portal (iepose.com / iepose.cn)
+    evidence_quote: Official Jiedianxiaobao service domain iepose.com (resolves to identical infrastructure as iepose.cn)
+    notes: Verified live via DoH (A=39.100.110.114, AliDNS).
+tests:
+  positive_domains:
+  - api.iepose.cn
+  - www.iepose.com
+  negative_domains:
+  - iepose.cn
+  - iepose.com
+  - iepose.cn.example.com

@@ -1,0 +1,43 @@
+id: filezilla
+name: FileZilla
+category: exfil_tool
+stage: exfiltration
+platform: windows
+summary: Open-source FTP/FTPS/SFTP client consistently ranked among the top three legitimate utilities abused by ransomware groups to stage and exfiltrate bulk archives directly to attacker-controlled servers.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+homepage: https://filezilla-project.org/
+tags:
+- exfiltration
+- ransomware-ttp
+- sftp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: filezilla.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://wiki.filezilla-project.org/Command-line_arguments_(Client)
+    evidence_ref: FileZilla Official Wiki — Command-line arguments (Client)
+    evidence_quote: filezilla.exe [--site=<string>] [--logontype=ask|interactive]
+  - value: fzputtygen.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://wiki.filezilla-project.org/Howto
+    evidence_ref: FileZilla Official Wiki — SFTP Key Support (fzputtygen.exe)
+    evidence_quote: FileZilla SFTP SSH key helper binary fzputtygen.exe bundled with FileZilla Client
+tests:
+  positive_process_names:
+  - C:\Program Files\FileZilla FTP Client\filezilla.exe
+  - C:\Temp\FileZilla\fzputtygen.exe
+  negative_process_names:
+  - ftp.exe

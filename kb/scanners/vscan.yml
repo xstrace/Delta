@@ -1,0 +1,38 @@
+id: vscan
+name: vscan
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: Lightweight open-source Go port scanner, web fingerprinter, weak-credential checker, and PoC scanner frequently dropped during APAC intranet lateral movement.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/veo/vscan
+tags:
+- intranet-scanner
+- port-scanner
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: vscan
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/veo/vscan/blob/main/go.mod#L1
+    evidence_ref: go.mod:L1
+    evidence_quote: module github.com/veo/vscan
+  - value: vscan.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/veo/vscan/blob/main/go.mod#L1
+    evidence_ref: go.mod:L1
+    evidence_quote: module github.com/veo/vscan
+tests:
+  positive_process_names:
+  - /tmp/vscan
+  - C:\Temp\vscan.exe
+  negative_process_names:
+  - clamscan

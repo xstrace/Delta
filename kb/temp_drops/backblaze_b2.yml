@@ -1,0 +1,39 @@
+id: backblaze_b2
+name: Backblaze B2 Cloud Storage
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: S3-compatible object storage service (backblazeb2.com) ranked as a top ransomware Rclone exfiltration destination alongside MEGA; corporate servers rarely upload directly to Backblaze B2 unless explicitly authorized.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.backblaze.com/docs/cloud-storage-b2-native-api
+tags:
+- exfiltration
+- cloud-storage
+- ransomware-ttp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.backblazeb2.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.backblaze.com/docs/cloud-storage-b2-native-api
+    evidence_ref: Backblaze B2 Official Cloud Storage API Documentation
+    evidence_quote: Backblaze B2 API and S3-compatible storage endpoints (api.backblazeb2.com, s3.<region>.backblazeb2.com, f*.backblazeb2.com)
+    notes: Distinct from marketing website backblaze.com; covers B2 API and S3 upload endpoints (live DoH verified).
+tests:
+  positive_domains:
+  - api.backblazeb2.com
+  - s3.us-west-004.backblazeb2.com
+  - f004.backblazeb2.com
+  negative_domains:
+  - backblaze.com
+  - backblazeb2.com
+  - backblazeb2.com.example.com

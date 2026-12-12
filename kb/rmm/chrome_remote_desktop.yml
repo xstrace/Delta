@@ -30,6 +30,23 @@ indicators:
       evidence_ref: remoting/base/service_urls.cc:L21
       evidence_quote: 'constexpr char kRemotingCloudPublicEndpoint[] = "remotingcloud.googleapis.com";'
       notes: Chrome Remote Desktop Cloud host registration/provisioning endpoint.
+  process_names:
+    - value: "remoting_host.exe"
+      platform: windows
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: source_code
+      source: https://github.com/chromium/chromium/blob/main/remoting/host/BUILD.gn#L112
+      evidence_ref: remoting/host/BUILD.gn:L112
+      evidence_quote: '"//remoting/host/win:remoting_me2me_host",'
+    - value: "remoting_me2me_host"
+      platform: linux|macos
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: source_code
+      source: https://github.com/chromium/chromium/blob/main/remoting/host/BUILD.gn#L28
+      evidence_ref: remoting/host/BUILD.gn:L28
+      evidence_quote: 'deps += [ "//remoting/host:remoting_me2me_host" ]'
 
 tests:
   positive_domains:
@@ -40,3 +57,8 @@ tests:
     - "google.com"
     - "googleapis.com"
     - "remotedesktop.google.com.example.com"
+  positive_process_names:
+    - 'C:\Program Files (x86)\Google\Chrome Remote Desktop\128.0\remoting_host.exe'
+    - '/opt/google/chrome-remote-desktop/remoting_me2me_host'
+  negative_process_names:
+    - "chrome.exe"

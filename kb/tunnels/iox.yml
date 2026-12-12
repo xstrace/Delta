@@ -1,0 +1,34 @@
+id: iox
+name: iox
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: High-performance Go port-forwarding and encrypted SOCKS5 intranet proxy (modern lcx/ew successor) widely used in APAC post-exploitation pivoting.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/EddieIvan01/iox
+tags:
+- tunnel
+- port-forwarding
+- socks5
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: iox.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/EddieIvan01/iox/blob/master/main.go#L16
+    evidence_ref: main.go:L16
+    evidence_quote: 'Usage: iox fwd/proxy [-l [*][HOST:]PORT] [-r [*]HOST:PORT] [-k HEX] [-t TIMEOUT] [-u] [-h] [-v]'
+    notes: Scoped to Windows iox.exe only; bare 3-char 'iox' on Linux/macOS is intentionally omitted to prevent short-name collisions.
+tests:
+  positive_process_names:
+  - C:\Temp\iox.exe
+  negative_process_names:
+  - iostat
+  - iox

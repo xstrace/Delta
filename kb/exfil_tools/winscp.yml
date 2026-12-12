@@ -1,0 +1,44 @@
+id: winscp
+name: WinSCP
+category: exfil_tool
+stage: exfiltration
+platform: windows
+summary: Open-source Windows SFTP/SCP/WebDAV/S3 file transfer client frequently dropped by ransomware affiliates (LockBit, BlackCat, Akira, BianLian) for scripted data exfiltration from compromised servers.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+homepage: https://winscp.net/
+repo: https://github.com/winscp/winscp
+tags:
+- exfiltration
+- ransomware-ttp
+- sftp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: winscp.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/winscp/winscp/blob/master/source/WinSCP.cbproj#L83
+    evidence_ref: source/WinSCP.cbproj:L83
+    evidence_quote: <SanitizedProjectName>WinSCP</SanitizedProjectName>
+  - value: winscp.com
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/winscp/winscp/blob/master/source/Console.cbproj#L96
+    evidence_ref: source/Console.cbproj:L96
+    evidence_quote: copy /y "$(FinalOutputDir)\Console.com" "$(FinalOutputDir)\WinSCP.com"
+tests:
+  positive_process_names:
+  - C:\Users\Public\WinSCP.exe
+  - C:\Temp\WinSCP.com
+  negative_process_names:
+  - scp.exe

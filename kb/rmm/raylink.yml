@@ -1,0 +1,60 @@
+id: raylink
+name: RayLink
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Popular China/APAC low-latency remote desktop and unattended control software (raylink.live) increasingly observed as a living-off-trusted-RMM persistence channel on compromised Windows hosts.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.raylink.live/
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.raylink.live'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.raylink.live/download
+    evidence_ref: RayLink Official Site & Client Portal (raylink.live)
+    evidence_quote: RayLink remote desktop official service domain (raylink.live; note raylink.com is parked and excluded)
+    notes: Verified live via DoH (AliDNS); parked domain raylink.com is intentionally excluded.
+  process_names:
+  - value: raylink.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.raylink.live/download
+    evidence_ref: RayLink Official Help Center — GPU/Display Troubleshooting (RayLink.exe / RayLinkCapturer.exe)
+    evidence_quote: RayLink main client executable RayLink.exe and screen capture component RayLinkCapturer.exe
+  - value: raylinkcapturer.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.raylink.live/download
+    evidence_ref: RayLink Official Help Center — GPU/Display Troubleshooting (RayLink.exe / RayLinkCapturer.exe)
+    evidence_quote: RayLink main client executable RayLink.exe and screen capture component RayLinkCapturer.exe
+tests:
+  positive_domains:
+  - api.raylink.live
+  - relay.raylink.live
+  negative_domains:
+  - raylink.live
+  - raylink.com
+  - raylink.live.example.com
+  positive_process_names:
+  - C:\Program Files\RayLink\RayLink.exe
+  - C:\Program Files\RayLink\RayLinkCapturer.exe
+  negative_process_names:
+  - mstsc.exe

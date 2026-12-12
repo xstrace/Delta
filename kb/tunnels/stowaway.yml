@@ -1,0 +1,87 @@
+id: stowaway
+name: Stowaway
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Multi-hop intranet proxy and pivoting tool written in Go, widely deployed in China/APAC post-compromise intrusions to build chained SOCKS5/port-forwarding tunnels.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/ph4ntonn/Stowaway
+tags:
+- tunnel
+- pivoting
+- multi-hop
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: linux_x64_agent
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L21
+    evidence_ref: Makefile:L21
+    evidence_quote: GOOS=linux GOARCH=amd64 go build ${OPTIONS} -o release/linux_x64_agent agent/agent.go
+  - value: linux_arm64_agent
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L22
+    evidence_ref: Makefile:L22
+    evidence_quote: GOOS=linux GOARCH=arm64 go build ${OPTIONS} -o release/linux_arm64_agent agent/agent.go
+  - value: linux_x86_agent
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L20
+    evidence_ref: Makefile:L20
+    evidence_quote: GOOS=linux GOARCH=386 go build ${OPTIONS} -o release/linux_x86_agent agent/agent.go
+  - value: windows_x64_agent.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L23
+    evidence_ref: Makefile:L23
+    evidence_quote: GOOS=windows GOARCH=amd64 go build ${OPTIONS} -o release/windows_x64_agent.exe agent/agent.go
+  - value: windows_x86_agent.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L24
+    evidence_ref: Makefile:L24
+    evidence_quote: GOOS=windows GOARCH=386 go build ${OPTIONS} -o release/windows_x86_agent.exe agent/agent.go
+  - value: linux_x64_admin
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L10
+    evidence_ref: Makefile:L10
+    evidence_quote: GOOS=linux GOARCH=amd64 go build ${OPTIONS} -o release/linux_x64_admin admin/admin.go
+  - value: windows_x64_admin.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/Makefile#L12
+    evidence_ref: Makefile:L12
+    evidence_quote: GOOS=windows GOARCH=amd64 go build ${OPTIONS} -o release/windows_x64_admin.exe admin/admin_win.go
+  cmdlines:
+  - value: '*-socks5-proxyu*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/agent/initial/parser.go#L55
+    evidence_ref: agent/initial/parser.go:L55
+    evidence_quote: flag.StringVar(&args.Socks5ProxyU, "socks5-proxyu", "", "")
+  - value: '*-socks5-proxyp*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/ph4ntonn/Stowaway/blob/master/agent/initial/parser.go#L56
+    evidence_ref: agent/initial/parser.go:L56
+    evidence_quote: flag.StringVar(&args.Socks5ProxyP, "socks5-proxyp", "", "")
+tests:
+  positive_process_names:
+  - /tmp/linux_x64_agent
+  - C:\Users\Public\windows_x64_agent.exe
+  negative_process_names:
+  - agent
+  - zabbix_agentd
+  positive_cmdlines:
+  - ./svc -c 10.0.0.5:9999 -s pass -socks5-proxy 127.0.0.1:1080 -socks5-proxyu user -socks5-proxyp pass
+  negative_cmdlines:
+  - curl --socks5 127.0.0.1:1080 https://example.com

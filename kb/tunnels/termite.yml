@@ -1,0 +1,21 @@
+id: termite
+name: Termite
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: EarthWorm successor providing encrypted multi-hop intranet agent/admin pivoting and shell forwarding across segmented networks.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/rootkiter/Termite
+tags:
+- tunnel
+- pivoting
+- multi-hop
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+no_ioc_reason: Default release binaries use generic names (agent/admin variants) and short single-letter CLI flags (-l/-c/-p) that cannot produce zero-FP static indicators without behavioral correlation.
+indicators: {}

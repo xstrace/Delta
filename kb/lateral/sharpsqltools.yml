@@ -1,0 +1,33 @@
+id: sharpsqltools
+name: SharpSQLTools
+category: lateral
+stage: lateral_movement
+platform: windows
+summary: C# Microsoft SQL Server post-exploitation utility (xp_cmdshell, sp_oacreate, CLR assembly execution, file upload/download) widely used in APAC Windows intrusions.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/uknowsec/SharpSQLTools
+tags:
+- lateral-movement
+- mssql
+- csharp
+- apac
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: sharpsqltools.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/uknowsec/SharpSQLTools/blob/master/SharpSQLTools/SharpSQLTools.csproj#L11
+    evidence_ref: SharpSQLTools/SharpSQLTools.csproj:L11
+    evidence_quote: <AssemblyName>SharpSQLTools</AssemblyName>
+tests:
+  positive_process_names:
+  - C:\Temp\SharpSQLTools.exe
+  negative_process_names:
+  - sqlcmd.exe

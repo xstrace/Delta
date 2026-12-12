@@ -1,0 +1,69 @@
+id: zerotier
+name: ZeroTier
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Virtual Ethernet / SD-WAN mesh VPN frequently abused post-compromise on servers to establish persistent encrypted backdoor network access bypassing perimeter firewalls.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.zerotier.com/
+repo: https://github.com/zerotier/ZeroTierOne
+tags:
+- tunnel
+- mesh-vpn
+- persistence
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: my.zerotier.com
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.zerotier.com/central/api/
+    evidence_ref: ZeroTier Official Documentation — ZeroTier Central
+    evidence_quote: ZeroTier Central network controller management portal (my.zerotier.com)
+    notes: Scoped to ZeroTier Central control portal my.zerotier.com (live DoH verified) to avoid matching marketing website visits.
+  process_names:
+  - value: zerotier-one
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L374
+    evidence_ref: make-linux.mk:L374
+    evidence_quote: 'one: otel zerotier-one zerotier-idtool zerotier-cli'
+  - value: zerotier-one.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L374
+    evidence_ref: make-linux.mk:L374
+    evidence_quote: 'one: otel zerotier-one zerotier-idtool zerotier-cli'
+  - value: zerotier-cli
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L378
+    evidence_ref: make-linux.mk:L378
+    evidence_quote: ln -sf zerotier-one zerotier-cli
+tests:
+  positive_domains:
+  - my.zerotier.com
+  negative_domains:
+  - zerotier.com
+  - my.zerotier.com.example.com
+  positive_process_names:
+  - /usr/sbin/zerotier-one
+  - C:\ProgramData\ZeroTier\One\zerotier-one.exe
+  - /usr/bin/zerotier-cli
+  negative_process_names:
+  - openvpn
+  - wg

@@ -1,0 +1,43 @@
+id: naabu
+name: ProjectDiscovery naabu
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: Fast Go SYN/CONNECT port scanner by ProjectDiscovery widely used in automated external reconnaissance and post-compromise internal network discovery.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/projectdiscovery/naabu
+tags:
+- port-scanner
+- projectdiscovery
+- reconnaissance
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: naabu
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/naabu/blob/main/cmd/naabu/main.go#L13
+    evidence_ref: cmd/naabu/main.go:L13
+    evidence_quote: '"github.com/projectdiscovery/naabu/v2/internal/pdcp"'
+  - value: naabu.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/naabu/blob/main/cmd/naabu/main.go#L13
+    evidence_ref: cmd/naabu/main.go:L13
+    evidence_quote: '"github.com/projectdiscovery/naabu/v2/internal/pdcp"'
+tests:
+  positive_process_names:
+  - /tmp/naabu
+  - C:\Temp\naabu.exe
+  negative_process_names:
+  - nc
+  - netstat

@@ -2529,7 +2529,6 @@ wpsdns.com
 upwork.com
 scmp.com
 slate.com
-wetransfer.com
 tesla.services
 giex.ru
 bigcartel.com
@@ -4182,7 +4181,6 @@ gtld.biz
 krillion.io
 softbank.jp
 vseinstrumenti.ru
-backblazeb2.com
 cyberark.com
 linksynergy.com
 registry.in
@@ -5299,7 +5297,6 @@ wallpapers.com
 startribune.com
 thenationalnews.com
 kotaku.com
-gotoresolve.com
 swarovski.com
 swiftycdn.net
 gamer.com.tw
@@ -5449,7 +5446,6 @@ jpmorgan.com
 europepmc.org
 cdnhwctnm107.com
 warwick.ac.uk
-we.tl
 e5.sk
 clara.net
 substackcdn.com
@@ -7692,7 +7688,6 @@ bingx.com
 impactradius-event.com
 worldwildlife.org
 pocketcasts.com
-wetransfer.net
 amazon.sg
 ridibooks.com
 adda247.com
@@ -24888,7 +24883,6 @@ codesandbox.io
 aoglonass.ru
 gpm-ssp.ru
 mobil123.com
-easytier.cn
 yasisland.com
 wright.edu
 swift.org

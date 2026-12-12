@@ -1,0 +1,68 @@
+id: uu_remote
+name: NetEase UU Remote (GameViewer)
+category: rmm
+stage: rmm
+platform: windows|macos
+summary: NetEase high-frame-rate remote desktop and unattended control client (uuyc.163.com, formerly GameViewer) observed as an unauthorized remote access channel on APAC endpoints and servers.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://uuyc.163.com/
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: uuyc.163.com
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://uuyc.163.com/download/
+    evidence_ref: NetEase UU Remote Official Portal (uuyc.163.com)
+    evidence_quote: NetEase UU Remote official service portal uuyc.163.com (supersedes defunct gameviewer.163.com)
+    notes: Scoped strictly to uuyc.163.com (not *.163.com) to avoid colliding with NetEase web/mail services; legacy gameviewer.163.com is NXDOMAIN and excluded.
+  process_names:
+  - value: uuremote.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://uuyc.163.com/download/
+    evidence_ref: NetEase UU Remote Windows Client & CLI Documentation
+    evidence_quote: NetEase UU Remote Windows client binaries (UURemote.exe, uuyc-cli.exe, legacy GameViewer.exe)
+  - value: uuyc-cli.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://uuyc.163.com/download/
+    evidence_ref: NetEase UU Remote CLI Control Utility (bin\uuyc-cli.exe)
+    evidence_quote: NetEase UU Remote CLI utility bin\uuyc-cli.exe
+  - value: gameviewer.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://uuyc.163.com/download/
+    evidence_ref: NetEase GameViewer / UU Remote Windows Client Installation Path
+    evidence_quote: C:\Program Files\Netease\GameViewer\GameViewer.exe
+tests:
+  positive_domains:
+  - uuyc.163.com
+  negative_domains:
+  - 163.com
+  - mail.163.com
+  - uuyc.163.com.example.com
+  positive_process_names:
+  - C:\Program Files\Netease\UURemote\UURemote.exe
+  - C:\Program Files\Netease\UURemote\bin\uuyc-cli.exe
+  - C:\Program Files\Netease\GameViewer\GameViewer.exe
+  negative_process_names:
+  - mstsc.exe

@@ -1,0 +1,57 @@
+id: wetransfer
+name: WeTransfer
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: High-capacity web file-sharing service (wetransfer.com / wetransfer.net / we.tl) frequently abused for ad-hoc post-compromise data exfiltration and malware staging without requiring corporate accounts.
+severity: medium
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://wetransfer.com/
+tags:
+- exfiltration
+- temp-drop
+- file-sharing
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.wetransfer.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
+    evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings
+    evidence_quote: Allowlist wetransfer.com, wetransfer.net, and we.tl over TCP/UDP 443
+    notes: Verified live via DoH; DC outbound connections to WeTransfer are anomalous while Office traffic is tag_only.
+  - value: '*.wetransfer.net'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
+    evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings
+    evidence_quote: Allowlist storm.wetransfer.net, bsp-proxy.wetransfer.net, and *.wetransfer.net
+    notes: WeTransfer transfer backend and API relay domain (live DoH verified).
+  - value: we.tl
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
+    evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings
+    evidence_quote: Allowlist WeTransfer short-link download domain we.tl
+    notes: WeTransfer short-link payload/exfil download domain (live DoH verified).
+tests:
+  positive_domains:
+  - www.wetransfer.com
+  - storm.wetransfer.net
+  - we.tl
+  negative_domains:
+  - wetransfer.com
+  - wetransfer.net
+  - we.tl.example.com

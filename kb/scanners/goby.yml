@@ -1,0 +1,53 @@
+id: goby
+name: Goby
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: Attack-surface mapping, network asset discovery, and vulnerability exploitation framework widely used in China/APAC security operations and red-team engagements.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+homepage: https://gobies.org/
+repo: https://github.com/gobysec/Goby
+tags:
+- attack-surface
+- vulnerability-scanner
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: goby-cmd
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/gobysec/Goby/blob/master/README.md#L12
+    evidence_ref: README.md:L12
+    evidence_quote: Goby currently uses Golang development, uses Electron and VUE as the front-end framework
+  - value: goby-cmd.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/gobysec/Goby/blob/master/README.md#L12
+    evidence_ref: README.md:L12
+    evidence_quote: Goby currently uses Golang development, uses Electron and VUE as the front-end framework
+  - value: goby.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/gobysec/Goby/blob/master/README.md#L2
+    evidence_ref: README.md:L2
+    evidence_quote: Goby is a new generation network security assessment tool.
+tests:
+  positive_process_names:
+  - /opt/goby/golib/goby-cmd
+  - C:\Tools\goby\golib\goby-cmd.exe
+  - C:\Tools\goby\Goby.exe
+  negative_process_names:
+  - go
+  - godoc

@@ -1,0 +1,33 @@
+id: sharpwmi
+name: SharpWMI
+category: lateral
+stage: lateral_movement
+platform: windows
+summary: GhostPack C# implementation of WMI remote command execution, file upload, and local/remote enumeration used during Windows domain lateral movement.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/GhostPack/SharpWMI
+tags:
+- lateral-movement
+- wmi
+- ghostpack
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: sharpwmi.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/GhostPack/SharpWMI/blob/master/SharpWMI/SharpWMI.csproj#L11
+    evidence_ref: SharpWMI/SharpWMI.csproj:L11
+    evidence_quote: <AssemblyName>SharpWMI</AssemblyName>
+tests:
+  positive_process_names:
+  - C:\Temp\SharpWMI.exe
+  negative_process_names:
+  - wmic.exe
+  - wmiprvse.exe

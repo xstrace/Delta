@@ -1,0 +1,48 @@
+id: dropbox_api
+name: Dropbox API (Exfiltration Endpoints)
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: Programmatic Dropbox v2 content-upload and RPC API endpoints (content.dropboxapi.com, api.dropboxapi.com) frequently abused by Rclone, PowerShell scripts, and custom C2/exfil implants from compromised servers.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.dropbox.com/developers/documentation/http/documentation
+tags:
+- exfiltration
+- cloud-storage
+- api-abuse
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: content.dropboxapi.com
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.dropbox.com/developers/documentation/http/documentation
+    evidence_ref: Dropbox HTTP API v2 Documentation — Content-Upload Endpoints
+    evidence_quote: https://content.dropboxapi.com/2/files/upload
+    notes: Scoped strictly to programmatic upload/download API host content.dropboxapi.com (live DoH verified); excludes consumer web domain dropbox.com.
+  - value: api.dropboxapi.com
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.dropbox.com/developers/documentation/http/documentation
+    evidence_ref: Dropbox HTTP API v2 Documentation — RPC Endpoints
+    evidence_quote: https://api.dropboxapi.com/2/users/get_current_account
+    notes: Scoped strictly to programmatic RPC host api.dropboxapi.com (live DoH verified).
+tests:
+  positive_domains:
+  - content.dropboxapi.com
+  - api.dropboxapi.com
+  negative_domains:
+  - dropbox.com
+  - www.dropbox.com
+  - dropboxapi.com
+  - content.dropboxapi.com.example.com
