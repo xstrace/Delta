@@ -1,0 +1,39 @@
+id: aadinternals
+name: AADInternals
+category: cloud_attack
+stage: cloud_k8s
+platform: windows|linux|macos
+summary: PowerShell toolkit for Microsoft Entra ID (Azure AD) and M365 reconnaissance, Golden SAML forging, and ADFS/AADConnect credential extraction.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/Gerenios/AADInternals
+tags:
+- entra-id
+- azure-ad
+- m365
+- powershell
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  cmdlines:
+  - value: '*invoke-aadint*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L135
+    evidence_ref: AADInternals.psd1:L135
+    evidence_quote: '# ADFS.ps1'
+  - value: '*get-aadint*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L135
+    evidence_ref: AADInternals.psd1:L135
+    evidence_quote: '# ADFS.ps1'
+tests:
+  positive_cmdlines:
+  - powershell -c Invoke-AADIntReconAsOutsider -DomainName corp.com
+  - pwsh -c Get-AADIntAccessTokenForAADGraph
+  negative_cmdlines:
+  - az aks get-credentials --resource-group prod-rg --name prod-aks

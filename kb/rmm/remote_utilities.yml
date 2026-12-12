@@ -1,0 +1,55 @@
+id: remote_utilities
+name: Remote Utilities
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Commercial remote desktop & administration tool abused by MuddyWater and ransomware affiliates for covert persistence (MITRE ATT&CK T1219).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.remoteutilities.com/
+tags:
+- rmm
+- t1219
+- apt
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.remoteutilities.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.remoteutilities.com/support/docs/internet-id-connection/
+    evidence_ref: Remote Utilities Internet-ID Connection Docs
+    evidence_quote: Remote Utilities Internet-ID relay servers under *.remoteutilities.com
+  process_names:
+  - value: rutserv.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.remoteutilities.com/support/docs/host-overview/
+    evidence_ref: Remote Utilities Host Overview
+    evidence_quote: Remote Utilities Host Windows service executable rutserv.exe
+  - value: rfusclient.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.remoteutilities.com/support/docs/host-overview/
+    evidence_ref: Remote Utilities Host Overview
+    evidence_quote: Remote Utilities Host client process rfusclient.exe
+tests:
+  positive_domains:
+  - id.remoteutilities.com
+  negative_domains:
+  - remoteutilities.com
+  positive_process_names:
+  - C:\Program Files (x86)\Remote Utilities - Host\rutserv.exe
+  - rfusclient.exe
+  negative_process_names:
+  - services.exe

@@ -1,0 +1,53 @@
+id: roadtools
+name: ROADtools (roadrecon / roadtx)
+category: cloud_attack
+stage: cloud_k8s
+platform: windows|linux|macos
+summary: Python framework for Microsoft Entra ID (Azure AD) enumeration (roadrecon) and OAuth/PRT token manipulation (roadtx).
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/dirkjanm/ROADtools
+tags:
+- entra-id
+- azure-ad
+- token-theft
+- python
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: roadrecon
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/dirkjanm/ROADtools/blob/master/roadrecon/setup.py#L2
+    evidence_ref: roadrecon/setup.py:L2
+    evidence_quote: setup(name='roadrecon',
+  - value: roadrecon.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/dirkjanm/ROADtools/blob/master/roadrecon/setup.py#L2
+    evidence_ref: roadrecon/setup.py:L2
+    evidence_quote: setup(name='roadrecon',
+  - value: roadtx
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/dirkjanm/ROADtools/blob/master/roadtx/setup.py#L2
+    evidence_ref: roadtx/setup.py:L2
+    evidence_quote: setup(name='roadtx',
+  - value: roadtx.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/dirkjanm/ROADtools/blob/master/roadtx/setup.py#L2
+    evidence_ref: roadtx/setup.py:L2
+    evidence_quote: setup(name='roadtx',
+tests:
+  positive_process_names:
+  - /usr/local/bin/roadrecon
+  - /usr/local/bin/roadtx
+  - C:\Tools\roadtx.exe
+  negative_process_names:
+  - az
+  - az.exe

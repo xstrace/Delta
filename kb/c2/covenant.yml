@@ -1,0 +1,21 @@
+id: covenant
+name: Covenant
+category: c2
+stage: c2
+platform: windows|linux
+summary: Collaborative .NET Command & Control framework deploying C# Grunt implants via customizable HTTP/SMB profiles.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Grunt C# implants compile uniquely per listener profile without fixed static UA or filename; detect via unmanaged CLR loading and
+  HTTP C2 profile anomalies.
+tags:
+- c2
+- dotnet
+- grunt
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/cobbr/Covenant

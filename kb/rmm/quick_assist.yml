@@ -1,0 +1,48 @@
+id: quick_assist
+name: Microsoft Quick Assist
+category: rmm
+stage: rmm
+platform: windows|macos
+summary: Built-in Microsoft remote assistance application heavily abused by Black Basta and Storm-1811 social-engineering/ransomware crews (alert
+  in DC, tag_only in office).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist
+tags:
+- rmm
+- social-engineering
+- ransomware-ttp
+- t1219
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: remoteassistance.support.services.microsoft.com
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist
+    evidence_ref: Microsoft Quick Assist Official Documentation
+    evidence_quote: Quick Assist connects to remoteassistance.support.services.microsoft.com
+  process_names:
+  - value: quickassist.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://learn.microsoft.com/en-us/windows/client-management/client-tools/quick-assist
+    evidence_ref: Microsoft Quick Assist Official Documentation
+    evidence_quote: Microsoft Quick Assist Windows executable QuickAssist.exe
+tests:
+  positive_domains:
+  - remoteassistance.support.services.microsoft.com
+  negative_domains:
+  - support.microsoft.com
+  positive_process_names:
+  - C:\Windows\System32\quickassist.exe
+  negative_process_names:
+  - mstsc.exe

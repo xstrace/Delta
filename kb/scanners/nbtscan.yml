@@ -1,0 +1,38 @@
+id: nbtscan
+name: NBTscan
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: NetBIOS name-network scanner frequently observed in internal reconnaissance and APT intranet mapping.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/resurrecting-open-source-projects/nbtscan
+tags:
+- netbios
+- intranet-scanner
+- recon
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: nbtscan
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/resurrecting-open-source-projects/nbtscan/blob/master/src/nbtscan.c#L56
+    evidence_ref: src/nbtscan.c:L56
+    evidence_quote: puts ( "Usage:\nnbtscan [-v] [-d] [-e] [-l] [-t timeout] [-b bandwidth] "
+  - value: nbtscan.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/resurrecting-open-source-projects/nbtscan/blob/master/src/nbtscan.c#L56
+    evidence_ref: src/nbtscan.c:L56
+    evidence_quote: puts ( "Usage:\nnbtscan [-v] [-d] [-e] [-l] [-t timeout] [-b bandwidth] "
+tests:
+  positive_process_names:
+  - /usr/bin/nbtscan
+  - C:\Temp\nbtscan.exe
+  negative_process_names:
+  - nbtstat.exe

@@ -1,0 +1,32 @@
+id: tor_client
+name: Tor Proxy Client
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: The Onion Router anonymity proxy daemon; unauthorized execution on production/DC hosts strongly indicates C2 tunneling, ransomware staging,
+  or covert exfiltration.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+homepage: https://www.torproject.org/
+tags:
+- tor
+- anonymity
+- tunneling
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: tor.exe
+    platform: windows
+    evidence_type: official_docs
+    source: https://tb-manual.torproject.org/installation/
+    evidence_ref: Tor Project Official Documentation
+    evidence_quote: Tor Windows daemon/proxy executable tor.exe
+tests:
+  positive_process_names:
+  - C:\Temp\tor.exe
+  negative_process_names:
+  - svchost.exe

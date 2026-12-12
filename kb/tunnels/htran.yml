@@ -1,0 +1,21 @@
+id: htran
+name: HTRAN (HUC Packet Transmit)
+category: tunnel
+stage: tunneling
+platform: windows|linux
+summary: Classic TCP port-forwarding and connection-bouncing proxy tool heavily observed in APT/intrusion pivoting across Windows and Linux.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Trivially renamed standalone C binary using short flags (-tran/-slave/-listen); detect via paired flag patterns or anomalous internal
+  TCP port-bouncing.
+tags:
+- tunnel
+- port-forwarding
+- apt
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+homepage: https://attack.mitre.org/software/S0040/

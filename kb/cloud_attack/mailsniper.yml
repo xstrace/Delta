@@ -1,0 +1,32 @@
+id: mailsniper
+name: MailSniper
+category: cloud_attack
+stage: credential_access
+platform: windows
+summary: PowerShell penetration testing tool for searching Microsoft Exchange / Office 365 mailboxes for credentials and sensitive data.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/dafthack/MailSniper
+tags:
+- exchange
+- o365
+- powershell
+- credential-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  cmdlines:
+  - value: '*invoke-globalmailsearch*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/dafthack/MailSniper/blob/master/MailSniper.ps1#L721
+    evidence_ref: MailSniper.ps1:L721
+    evidence_quote: function Invoke-GlobalMailSearch{
+tests:
+  positive_cmdlines:
+  - powershell -ep bypass -c Invoke-GlobalMailSearch -ImpersonationAccount admin@corp.com
+  negative_cmdlines:
+  - powershell.exe -Command Get-Mailbox
