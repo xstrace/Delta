@@ -1,0 +1,34 @@
+id: mediafire
+name: MediaFire
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: Consumer file-hosting service frequently abused for staging infostealer/RAT payloads and direct binary drops (alert in DC, tag_only in
+  office).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.mediafire.com/
+tags:
+- exfiltration
+- cloud-storage
+- ransomware-ttp
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.mediafire.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.mediafire.com/developers/
+    evidence_ref: MediaFire Developer Docs
+    evidence_quote: MediaFire download and storage hosts under *.mediafire.com
+tests:
+  positive_domains:
+  - download1234.mediafire.com
+  negative_domains:
+  - mediafire.com

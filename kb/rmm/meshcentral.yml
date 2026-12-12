@@ -1,29 +1,54 @@
 id: meshcentral
 name: MeshCentral
 category: rmm
-summary: Open-source full-featured remote computer management web server and agent; widely abused by threat actors both via public meshcentral.com relays and self-hosted deployments.
+summary: Open-source full-featured remote computer management web server and agent; widely abused by threat actors both via public meshcentral.com
+  relays and self-hosted deployments.
 homepage: https://github.com/Ylianst/MeshCentral
 repo: https://github.com/Ylianst/MeshCentral
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, open_source]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- open_source
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.meshcentral.com"
-      evidence_type: source_code
-      source: https://github.com/Ylianst/MeshCentral/blob/master/meshcentral.js#L2196
-      evidence_ref: meshcentral.js:L2196
-      evidence_quote: "obj.firebase = require('./firebase').CreateFirebaseRelay(obj, 'https://alt.meshcentral.com/firebaserelay.aspx');"
-      notes: Covers MeshCentral public relay and hosted infrastructure (live DNS verified).
-
+  - value: '*.meshcentral.com'
+    evidence_type: source_code
+    source: https://github.com/Ylianst/MeshCentral/blob/master/meshcentral.js#L2196
+    evidence_ref: meshcentral.js:L2196
+    evidence_quote: obj.firebase = require('./firebase').CreateFirebaseRelay(obj, 'https://alt.meshcentral.com/firebaserelay.aspx');
+    notes: Covers MeshCentral public relay and hosted infrastructure (live DNS verified).
+  process_names:
+  - value: meshagent.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/Ylianst/MeshAgent/blob/master/makefile#L53
+    evidence_ref: makefile:L53
+    evidence_quote: 'Note: For ChromeOS, you need to disable rootfs verification, in order to install the meshagent service.'
+  - value: meshagent
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/Ylianst/MeshAgent/blob/master/makefile#L53
+    evidence_ref: makefile:L53
+    evidence_quote: MeshAgent Linux/macOS binary meshagent
 tests:
   positive_domains:
-    - "alt.meshcentral.com"
-    - "relay.meshcentral.com"
+  - alt.meshcentral.com
+  - relay.meshcentral.com
   negative_domains:
-    - "meshcentral.com"
-    - "mymeshcentral.com"
-    - "meshcentral.com.example.com"
+  - meshcentral.com
+  - mymeshcentral.com
+  - meshcentral.com.example.com
+  positive_process_names:
+  - C:\Program Files\Mesh Agent\MeshAgent.exe
+  - /usr/local/mesh_services/meshagent/meshagent
+  negative_process_names:
+  - sshd

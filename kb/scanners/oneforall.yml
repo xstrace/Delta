@@ -1,0 +1,20 @@
+id: oneforall
+name: OneForAll
+category: scanner
+stage: recon
+platform: windows|linux|macos
+summary: Comprehensive subdomain enumeration framework aggregating passive APIs, DNS brute-forcing, and web probing.
+severity: medium
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+no_ioc_reason: Rotates desktop Chrome/Safari UAs (common/utils.py:L27-L30); detect via high-rate NXDOMAIN DNS subdomain brute-forcing bursts.
+tags:
+- subdomain-enum
+- recon
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/shmilylty/OneForAll

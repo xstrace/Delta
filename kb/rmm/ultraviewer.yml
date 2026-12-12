@@ -1,28 +1,44 @@
 id: ultraviewer
 name: UltraViewer
 category: rmm
-summary: Lightweight Windows remote desktop support software heavily abused in APAC and global technical-support scams and post-exploitation persistence (MITRE ATT&CK T1219).
+summary: Lightweight Windows remote desktop support software heavily abused in APAC and global technical-support scams and post-exploitation persistence
+  (MITRE ATT&CK T1219).
 homepage: https://www.ultraviewer.net/en/download.html
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, apac]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.ultraviewer.net"
-      evidence_type: official_docs
-      source: https://www.ultraviewer.net/en/download.html
-      evidence_ref: UltraViewer Official Site
-      evidence_quote: "domain=.ultraviewer.net"
-      notes: Covers UltraViewer signaling and relay endpoints (live DNS verified).
-
+  - value: '*.ultraviewer.net'
+    evidence_type: official_docs
+    source: https://www.ultraviewer.net/en/download.html
+    evidence_ref: UltraViewer Official Site
+    evidence_quote: domain=.ultraviewer.net
+    notes: Covers UltraViewer signaling and relay endpoints (live DNS verified).
+  process_names:
+  - value: ultraviewer_desktop.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ultraviewer.net/en/download.html
+    evidence_ref: UltraViewer Docs
+    evidence_quote: UltraViewer Windows executable UltraViewer_Desktop.exe
 tests:
   positive_domains:
-    - "relay.ultraviewer.net"
-    - "api.ultraviewer.net"
+  - relay.ultraviewer.net
+  - api.ultraviewer.net
   negative_domains:
-    - "ultraviewer.net"
-    - "myultraviewer.net"
-    - "ultraviewer.net.example.com"
+  - ultraviewer.net
+  - myultraviewer.net
+  - ultraviewer.net.example.com
+  positive_process_names:
+  - C:\Program Files (x86)\UltraViewer\UltraViewer_Desktop.exe
+  negative_process_names:
+  - explorer.exe

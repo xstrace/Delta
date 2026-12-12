@@ -1,0 +1,47 @@
+id: honeygain
+name: Honeygain
+category: proxyware
+stage: proxyware
+platform: windows|linux|macos
+summary: Commercial bandwidth-sharing proxyware frequently dropped covertly on compromised servers/containers to monetize corporate IPs as residential
+  proxies.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: hunt
+homepage: https://www.honeygain.com/
+tags:
+- proxyware
+- residential-proxy
+- monetization
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.honeygain.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://support.honeygain.com/hc/en-us
+    evidence_ref: Honeygain Support Docs
+    evidence_quote: Honeygain proxyware relay and API endpoints under *.honeygain.com
+  process_names:
+  - value: honeygain.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://support.honeygain.com/hc/en-us
+    evidence_ref: Honeygain Docs
+    evidence_quote: Honeygain Windows client executable Honeygain.exe
+tests:
+  positive_domains:
+  - api.honeygain.com
+  negative_domains:
+  - honeygain.com
+  positive_process_names:
+  - C:\Program Files (x86)\Honeygain\Honeygain.exe
+  negative_process_names:
+  - explorer.exe

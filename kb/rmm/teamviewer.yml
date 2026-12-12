@@ -1,28 +1,52 @@
 id: teamviewer
 name: TeamViewer
 category: rmm
-summary: Commercial remote access and support software frequently abused by attackers as a secondary persistence channel after initial compromise (MITRE ATT&CK T1219).
+summary: Commercial remote access and support software frequently abused by attackers as a secondary persistence channel after initial compromise
+  (MITRE ATT&CK T1219).
 homepage: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/installation/ports-used-by-teamviewer/
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, persistence]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- persistence
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.teamviewer.com"
-      evidence_type: official_docs
-      source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/installation/ports-used-by-teamviewer/
-      evidence_ref: TeamViewer Knowledge Base — Ports Used by TeamViewer
-      evidence_quote: "TeamViewer master and router servers (*.teamviewer.com, e.g. master1.teamviewer.com, router1.teamviewer.com)"
-      notes: Live DNS verified (master1.teamviewer.com, router1.teamviewer.com); allowlist entity=teamviewer if corporate-approved.
-
+  - value: '*.teamviewer.com'
+    evidence_type: official_docs
+    source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/installation/ports-used-by-teamviewer/
+    evidence_ref: TeamViewer Knowledge Base — Ports Used by TeamViewer
+    evidence_quote: TeamViewer master and router servers (*.teamviewer.com, e.g. master1.teamviewer.com, router1.teamviewer.com)
+    notes: Live DNS verified (master1.teamviewer.com, router1.teamviewer.com); allowlist entity=teamviewer if corporate-approved.
+  process_names:
+  - value: teamviewer.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-classic/installation/windows/ports-used-by-teamviewer/
+    evidence_ref: TeamViewer Docs
+    evidence_quote: TeamViewer Windows client executable TeamViewer.exe
+  - value: teamviewer_service.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-classic/installation/windows/ports-used-by-teamviewer/
+    evidence_ref: TeamViewer Docs
+    evidence_quote: TeamViewer Windows service TeamViewer_Service.exe
 tests:
   positive_domains:
-    - "master1.teamviewer.com"
-    - "router15.teamviewer.com"
+  - master1.teamviewer.com
+  - router15.teamviewer.com
   negative_domains:
-    - "teamviewer.com"
-    - "myteamviewer.com"
-    - "teamviewer.com.example.com"
+  - teamviewer.com
+  - myteamviewer.com
+  - teamviewer.com.example.com
+  positive_process_names:
+  - C:\Program Files\TeamViewer\TeamViewer.exe
+  negative_process_names:
+  - mstsc.exe

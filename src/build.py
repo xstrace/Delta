@@ -21,6 +21,7 @@ from src.models import (
     CMDLINE_CATEGORY_TO_FILE,
     CSV_HEADERS,
     DOMAIN_CATEGORY_TO_FILE,
+    DRIVER_CATEGORY_TO_FILE,
     EntityProfile,
     PROCESS_CATEGORY_TO_FILE,
     UA_CATEGORY_TO_FILE,
@@ -32,7 +33,7 @@ FEEDS_DIR = ROOT / "feeds"
 DOCS_DIR = ROOT / "docs"
 TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
-TYPE_ORDER = {"useragent": 0, "domain": 1, "url": 2, "process_name": 3, "cmdline": 4}
+TYPE_ORDER = {"useragent": 0, "domain": 1, "url": 2, "process_name": 3, "cmdline": 4, "driver_name": 5}
 
 
 def _render_csv_bytes(headers: List[str], rows: List[List[str]]) -> bytes:
@@ -77,6 +78,7 @@ def write_pages_data(
             "url": len(e.urls),
             "process_name": len(e.process_names),
             "cmdline": len(e.cmdlines),
+            "driver_name": len(e.driver_names),
         }
         total_iocs = sum(counts.values())
         entity_cards.append({
@@ -149,19 +151,29 @@ def _sort_key_all(row: List[str]):
 
 
 IMPACT_HINTS = {
-    ("useragent", "attack_tool"): "Inbound hits indicate automated vulnerability scanning or active exploitation.",
+    ("useragent", "scanner"): "Inbound hits indicate automated vulnerability scanning or reconnaissance.",
+    ("useragent", "exploit"): "Inbound hits indicate active automated exploitation or brute-force attempts.",
     ("useragent", "offensive_ai_agent"): "Inbound hits indicate autonomous AI-driven reconnaissance or exploitation.",
     ("useragent", "tunnel"): "Indicates reverse-tunneling client traffic potentially bypassing perimeter controls.",
-    ("url", "attack_tool"): "Inbound probe URI indicates active automated web vulnerability scanning.",
-    ("process_name", "attack_tool"): "Host execution indicates active scanning or exploitation launched from this endpoint.",
-    ("cmdline", "attack_tool"): "Command-line signature indicates active exploitation even if the binary was renamed.",
-    ("process_name", "hacktool"): "Host execution indicates credential theft, lateral movement, privilege escalation, or C2 activity.",
-    ("cmdline", "hacktool"): "Command-line signature indicates offensive post-exploitation even if the binary was renamed.",
+    ("url", "scanner"): "Inbound probe URI indicates active automated web vulnerability scanning.",
+    ("process_name", "scanner"): "Host execution indicates active scanning or network discovery launched from this endpoint.",
+    ("cmdline", "scanner"): "Command-line signature indicates active scanning even if the binary was renamed.",
+    ("process_name", "exploit"): "Host execution indicates exploitation, brute-force, or local privilege escalation activity.",
+    ("cmdline", "exploit"): "Command-line signature indicates active exploitation even if the binary was renamed.",
+    ("driver_name", "exploit"): "Known-vulnerable signed kernel driver (BYOVD) load; heavily abused to terminate EDR/AV or gain kernel execution.",
+    ("process_name", "credential"): "Host execution indicates credential dumping, ticket forging, or offline password cracking.",
+    ("cmdline", "credential"): "Command-line signature indicates credential theft or Kerberos/ADCS abuse even if renamed.",
+    ("process_name", "lateral"): "Host execution indicates internal lateral movement or remote command execution.",
+    ("cmdline", "lateral"): "Command-line signature indicates lateral movement tooling even if renamed.",
     ("process_name", "c2"): "Host execution indicates active Command & Control (C2) framework server/operator or implant tooling.",
     ("cmdline", "c2"): "Command-line signature indicates Command & Control (C2) framework execution.",
     ("process_name", "webshell"): "Host execution indicates webshell management client or HTTP tunnel operator tooling.",
+    ("cmdline", "webshell"): "Command-line signature matches known webshell virtual-terminal execution wrapper.",
     ("process_name", "cloud_attack"): "Host execution indicates offensive cloud/Kubernetes enumeration or container-escape tooling.",
     ("cmdline", "cloud_attack"): "Command-line signature indicates offensive cloud/Kubernetes attack tooling.",
+    ("process_name", "exfil_tool"): "Host execution on production servers indicates potential bulk data staging or cloud exfiltration.",
+    ("process_name", "rmm"): "Host execution indicates legitimate RMM remote-access software; verify against approved IT inventory (BYO-RMM).",
+    ("process_name", "proxyware"): "Host execution indicates residential proxy/bandwidth-sharing software; highly suspicious on enterprise/DC hosts.",
     ("process_name", "tunnel"): "Host execution indicates reverse-tunneling or intranet pivoting from this endpoint.",
 }
 
@@ -328,6 +340,7 @@ def main() -> int:
     print(f"  URL Indicators              : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")
     print(f"  Process Name Indicators     : {summary['process_indicator_count']} (exact={p_exact}, prefix*={p_pref})")
     print(f"  Cmdline Indicators          : {summary['cmdline_indicator_count']} (single-token, zero-regex)")
+    print(f"  Driver Name Indicators      : {summary['driver_indicator_count']} (exact Windows .sys BYOVD)")
     print(f"  Gate 2 Benign UA Corpus     : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
     if summary["benign_domain_corpus_size"]:
         print(f"  Gate 2 Benign Domain Corpus : {summary['benign_domain_corpus_size']:,} Tranco Top domains checked")
@@ -341,6 +354,7 @@ def main() -> int:
         + (f" | URL {fx['url_pos']} TP/{fx['url_neg']} FP" if summary["url_indicator_count"] else "")
         + (f" | Proc {fx['proc_pos']} TP/{fx['proc_neg']} FP" if summary["process_indicator_count"] else "")
         + (f" | Cmd {fx['cmd_pos']} TP/{fx['cmd_neg']} FP" if summary["cmdline_indicator_count"] else "")
+        + (f" | Drv {fx['drv_pos']} TP/{fx['drv_neg']} FP" if summary["driver_indicator_count"] else "")
     )
 
     crs = summary["crs_benchmark"]
@@ -368,6 +382,7 @@ def main() -> int:
         ("url", "url", URL_CATEGORY_TO_FILE, "urls"),
         ("process", "process_name", PROCESS_CATEGORY_TO_FILE, "process_names"),
         ("cmdline", "cmdline", CMDLINE_CATEGORY_TO_FILE, "cmdlines"),
+        ("driver", "driver_name", DRIVER_CATEGORY_TO_FILE, "driver_names"),
     ]:
         m_rows, g_rows = _compile_group(
             entities, group_name, ind_type, cat_map, attr,

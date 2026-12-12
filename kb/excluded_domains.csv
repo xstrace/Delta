@@ -45,3 +45,4 @@ envs.sh,temp_drop,expired_domain_parked,"Redirects to ww17.envs.sh ad parking pa
 termbin.com,temp_drop,dead_service,"HTTP connection refused",2026-12-12
 uguu.se,temp_drop,dead_nxdomain,"DNS lookup failure",2026-12-12
 ttm.sh,temp_drop,dead_service,"Network unreachable",2026-12-12
+traffmonetizer.com,proxyware,DEAD: NXDOMAIN / no NS or A records returned during live DNS verification,2026-12-12

@@ -1,0 +1,42 @@
+id: megacmd
+name: MEGAcmd
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: Official MEGA cloud storage CLI suite (mega-put/mega-cmd) heavily abused by ransomware crews for encrypted bulk data exfiltration.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+repo: https://github.com/meganz/MEGAcmd
+tags:
+- exfiltration
+- ransomware-ttp
+- mega
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: mega-put
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/meganz/MEGAcmd/blob/master/CMakeLists.txt#L1
+    evidence_ref: CMakeLists.txt:L1
+    evidence_quote: '# CMakeLists.txt file to build the MEGAcmd'
+  - value: megacmdserver.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/meganz/MEGAcmd/blob/master/CMakeLists.txt#L1
+    evidence_ref: CMakeLists.txt:L1
+    evidence_quote: '# CMakeLists.txt file to build the MEGAcmd'
+tests:
+  positive_process_names:
+  - /usr/bin/mega-put
+  - C:\Users\Public\MEGAcmdServer.exe
+  negative_process_names:
+  - curl

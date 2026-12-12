@@ -1,35 +1,69 @@
 id: todesk
 name: ToDesk
 category: rmm
-summary: Widely used APAC/China high-speed remote desktop client; frequently abused as an unauthorized persistent remote-access channel on compromised Windows/Linux hosts (MITRE ATT&CK T1219).
+summary: Widely used APAC/China high-speed remote desktop client; frequently abused as an unauthorized persistent remote-access channel on compromised
+  Windows/Linux hosts (MITRE ATT&CK T1219).
 homepage: https://www.todesk.com/download.html
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, apac, todesk]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+- todesk
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.todesk.com"
-      evidence_type: official_docs
-      source: https://www.todesk.com/download.html
-      evidence_ref: ToDesk Official Enterprise/Client Infrastructure
-      evidence_quote: 'td_hostname:"https://www.todesk.com",ep_hostname:"https://enterprise.todesk.com"'
-      notes: Covers ToDesk signaling, authentication, and enterprise endpoints (live DNS verified).
-    - value: "*.todesk.net"
-      evidence_type: official_docs
-      source: https://www.todesk.com/download.html
-      evidence_ref: ToDesk Relay Domain
-      evidence_quote: 'td_hostname:"https://www.todesk.com",ep_hostname:"https://enterprise.todesk.com"'
-      notes: ToDesk secondary relay/network domain (live DNS verified).
-
+  - value: '*.todesk.com'
+    evidence_type: official_docs
+    source: https://www.todesk.com/download.html
+    evidence_ref: ToDesk Official Enterprise/Client Infrastructure
+    evidence_quote: td_hostname:"https://www.todesk.com",ep_hostname:"https://enterprise.todesk.com"
+    notes: Covers ToDesk signaling, authentication, and enterprise endpoints (live DNS verified).
+  - value: '*.todesk.net'
+    evidence_type: official_docs
+    source: https://www.todesk.com/download.html
+    evidence_ref: ToDesk Relay Domain
+    evidence_quote: td_hostname:"https://www.todesk.com",ep_hostname:"https://enterprise.todesk.com"
+    notes: ToDesk secondary relay/network domain (live DNS verified).
+  process_names:
+  - value: todesk.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.todesk.com/download.html
+    evidence_ref: ToDesk Download Docs
+    evidence_quote: ToDesk Windows remote desktop executable ToDesk.exe
+  - value: todesk_service.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.todesk.com/download.html
+    evidence_ref: ToDesk Download Docs
+    evidence_quote: ToDesk Windows service executable ToDesk_Service.exe
+  - value: todeskd
+    platform: linux
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.todesk.com/linux.html
+    evidence_ref: ToDesk Linux Docs
+    evidence_quote: ToDesk Linux daemon binary todeskd
 tests:
   positive_domains:
-    - "enterprise.todesk.com"
-    - "relay.todesk.net"
+  - enterprise.todesk.com
+  - relay.todesk.net
   negative_domains:
-    - "todesk.com"
-    - "todesk.net"
-    - "mytodesk.com"
-    - "todesk.com.example.com"
+  - todesk.com
+  - todesk.net
+  - mytodesk.com
+  - todesk.com.example.com
+  positive_process_names:
+  - C:\Program Files\ToDesk\ToDesk.exe
+  - /opt/todesk/bin/todeskd
+  negative_process_names:
+  - mstsc.exe

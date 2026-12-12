@@ -1,0 +1,46 @@
+id: ninjaone
+name: NinjaOne (NinjaRMM)
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Cloud-native IT RMM platform increasingly observed in BYO-RMM initial access and ransomware persistence (MITRE ATT&CK T1219).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.ninjaone.com/
+tags:
+- rmm
+- t1219
+- remote-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.ninjarmm.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ninjaone.com/docs/endpoint-management/getting-started/firewall-settings/
+    evidence_ref: NinjaOne Firewall Settings
+    evidence_quote: NinjaOne RMM agents connect to *.ninjarmm.com endpoints
+  process_names:
+  - value: ninjarmmagent.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ninjaone.com/docs/endpoint-management/getting-started/firewall-settings/
+    evidence_ref: NinjaOne Agent Docs
+    evidence_quote: NinjaOne Windows agent executable NinjaRMMAgent.exe
+tests:
+  positive_domains:
+  - app.ninjarmm.com
+  negative_domains:
+  - ninjarmm.com
+  positive_process_names:
+  - C:\Program Files (x86)\NinjaRMMAgent\NinjaRMMAgent.exe
+  negative_process_names:
+  - services.exe

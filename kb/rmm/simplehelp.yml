@@ -1,0 +1,46 @@
+id: simplehelp
+name: SimpleHelp
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Cross-platform self-hosted RMM tool actively exploited (CVE-2024-57727) and abused by ransomware affiliates for persistent remote access.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://simple-help.com/
+tags:
+- rmm
+- t1219
+- remote-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.simple-help.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://simple-help.com/remote-access
+    evidence_ref: SimpleHelp Remote Access Documentation
+    evidence_quote: SimpleHelp vendor domain and relay infrastructure under simple-help.com
+  process_names:
+  - value: remoteaccess.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://simple-help.com/remote-access
+    evidence_ref: SimpleHelp Technician/Client Docs
+    evidence_quote: SimpleHelp Windows remote access binary RemoteAccess.exe
+tests:
+  positive_domains:
+  - download.simple-help.com
+  negative_domains:
+  - simple-help.com
+  positive_process_names:
+  - C:\ProgramData\JWrapper-Remote Access\RemoteAccess.exe
+  negative_process_names:
+  - mstsc.exe

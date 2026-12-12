@@ -3,18 +3,44 @@ name: AntSword (中国蚁剑)
 category: webshell
 stage: webshell
 platform: windows|linux|macos
-summary: Open-source cross-platform webshell administration client supporting custom encoders and proxy chains.
+summary: Open-source cross-platform webshell administration client whose virtual terminal wraps OS commands with distinctive directory-echo skeletons.
 severity: critical
 confidence: official
 action: alert_host
 dc_action: alert_host
 office_action: alert_host
-no_ioc_reason: Uses customizable HTTP headers and encoders; detect via abnormal POST parameters (@ini_set, eval/base64 patterns) and web-server
-  child shell execution.
+repo: https://github.com/AntSwordProject/antSword
 tags:
 - webshell
 - apac
+- virtual-terminal
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
-indicators: {}
-repo: https://github.com/AntSwordProject/antSword
+indicators:
+  cmdlines:
+  - value: '*&cd&echo *'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/AntSwordProject/antSword/blob/master/source/modules/terminal/index.js#L500
+    evidence_ref: source/modules/terminal/index.js:L500
+    evidence_quote: '`cd /d "${path}"&${cmd}&echo ${this.stag}&cd&echo ${this.etag}`'
+  - value: '*;(pwd).path;echo *'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/AntSwordProject/antSword/blob/master/source/modules/terminal/index.js#L499
+    evidence_ref: source/modules/terminal/index.js:L499
+    evidence_quote: '`cd "${path}";${cmd};echo ${this.stag};(pwd).path;echo ${this.etag}`'
+  - value: '*;pwd;echo *'
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/AntSwordProject/antSword/blob/master/source/modules/terminal/index.js#L501
+    evidence_ref: source/modules/terminal/index.js:L501
+    evidence_quote: '`cd "${path}";${cmd};echo ${this.stag};pwd;echo ${this.etag}`'
+tests:
+  positive_cmdlines:
+  - cmd.exe /c cd /d "C:\inetpub\wwwroot"&whoami&echo 8f3a2c1b&cd&echo 9d4e5a01
+  - /bin/sh -c cd "/var/www/html";id;echo 7a1b2c3d;pwd;echo 4e5f6a7b
+  - powershell -c cd "C:\www";whoami;echo a1b2c3;(pwd).path;echo d4e5f6
+  negative_cmdlines:
+  - cmd.exe /c cd /d C:\build && npm run build
+  - /bin/sh -c cd /srv/app && pwd

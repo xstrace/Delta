@@ -1,0 +1,46 @@
+id: pdq_connect
+name: PDQ Connect / PDQ Deploy
+category: rmm
+stage: rmm
+platform: windows
+summary: Enterprise Windows software deployment and remote-management platform increasingly abused in BYO-RMM intrusions (2025-2026 IR reports).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.pdq.com/pdq-connect/
+tags:
+- rmm
+- t1219
+- remote-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.pdq.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://connect.pdq.com/hc/en-us/articles/9609474814875-Firewall-and-Proxy-Requirements
+    evidence_ref: PDQ Connect Firewall Requirements
+    evidence_quote: PDQ Connect agent communicates with *.pdq.com endpoints
+  process_names:
+  - value: pdqconnectagent.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://connect.pdq.com/hc/en-us/articles/9609474814875-Firewall-and-Proxy-Requirements
+    evidence_ref: PDQ Connect Agent Docs
+    evidence_quote: PDQ Connect Windows service executable PDQConnectAgent.exe
+tests:
+  positive_domains:
+  - app.pdq.com
+  negative_domains:
+  - pdq.com
+  positive_process_names:
+  - C:\Program Files\PDQ\PDQConnectAgent\PDQConnectAgent.exe
+  negative_process_names:
+  - msiexec.exe

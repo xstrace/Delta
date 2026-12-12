@@ -1,77 +1,54 @@
-# Delta — Open Context & Threat Infrastructure Intelligence
+# Delta — Open Threat Knowledge Base & Detection Intelligence
 
-> **High-signal, primary-source-verified, zero-noise security context intelligence** compiled from entity YAML profiles (`kb/`) and live-fingerprinted collectors (`src/collectors/`) into flat, ready-to-consume CSV feeds (`feeds/`).
+> **High-signal, primary-source-verified, zero-noise threat knowledge base & detection feeds** compiled from entity YAML profiles (`kb/`) and live-fingerprinted collectors (`src/collectors/`) into flat, zero-regex CSV feeds (`feeds/`) and a static interactive web explorer (`docs/`).
 >
-> **Core Rule — Strict Primary Provenance**: Every curated indicator MUST be backed by verifiable primary evidence enforced by `src/validator.py` — exact code file + line number (`#Lxx`) + verbatim quote for open-source tools, or exact official documentation / live platform API / primary analyst article for closed-source services. Secondary blocklists (`coreruleset`, `SigmaHQ`, `awesome-lists`) are rejected at build time; live collectors independently verify protocol fingerprints (DNS SOA / HTTP banner).
+> **Core Rule — Strict Primary Provenance**: Every curated indicator MUST be backed by verifiable primary evidence enforced by `src/validator.py` — exact code file + line number (`#Lxx`) + verbatim quote for open-source tools, or exact official vendor documentation / LOLDrivers / primary analyst article. Entities without low-FP static IOCs (`kb_only`) are tracked in `kb/` with explicit `no_ioc_reason` and upstream references without polluting `feeds/*.csv`.
 
 ## Repository Layout
 
 ```text
 Delta/
-├── kb/                      # Single Source of Truth: 1 entity = 1 YAML profile (202 entities: 174 has_iocs + 28 kb_only)
-│   ├── attack_tools/        # 40 security scanners & exploit tools (34 UA + 3 URL + 34 Process + 6 Cmdline; incl. kb_only)
-│   ├── hacktools/           # 29 post-exploit / cred / AD / PrivEsc tools (69 Process + 38 Cmdline; incl. kb_only)
-│   ├── c2/                  # 6 C2 frameworks (Cobalt Strike, Havoc, Mythic, Brute Ratel, AdaptixC2, Viper)
-│   ├── webshells/           # 5 webshell & HTTP-tunnel operators (Behinder, Godzilla, AntSword, Suo5, Neo-reGeorg)
-│   ├── cloud_attack/        # 5 cloud/K8s attack tools (CDK, Peirates, Pacu, ScoutSuite, KubeHound)
-│   ├── offensive_ai_agents/ # 17 autonomous offensive AI pentest agents (25 UA; incl. CAI, PentAGI, Strix kb_only)
-│   ├── oast/                # 17 live-DNS & primary-verified public/commercial OAST platforms (28 Domain + 8 URL)
-│   ├── tunnels/             # 20 reverse-tunneling services & clients (29 Domain + 3 UA + 14 Process; incl. Ligolo-ng/NPS/Venom)
-│   ├── wildcard_dns/        # 5 live-DNS IP-encoding / loopback wildcard DNS services (5 Domain, tag_only)
-│   ├── temp_drops/          # 19 live-verified anonymous paste & ephemeral file-drop platforms (24 Domain + 18 URL)
-│   ├── rmm/                 # 15 live-verified legitimate RMM / remote-control tools (23 Domain; global + APAC)
-│   ├── exfil_webhooks/      # 9 supply-chain / stealer exfiltration webhook & catcher services (8 Domain + 5 URL)
-│   ├── free_ddns/           # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars (29 Domain)
-│   ├── risky_tlds/          # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLD, tag_only; excludes .top/.xyz/.icu)
-│   ├── excluded_tools.csv   # Audit log of 26 excluded tool indicators (by indicator_type: UA/process_name)
-│   └── excluded_domains.csv # Audit log of 46 audited domains excluded (hijacked/parked/dead/high-FP/non-OAST)
+├── kb/                      # Single Source of Truth: 1 entity = 1 YAML profile (225 entities: 193 has_iocs + 32 kb_only)
+│   ├── scanners/            # 41 recon, port/web/vuln/AD/asset discovery scanners (nmap, masscan, fscan, nuclei, afrog, sharphound...)
+│   ├── exploits/            # 17 exploit, brute-force, PrivEsc & BYOVD EDR-killer profiles (sqlmap, hydra, metasploit, godpotato, 14 BYOVD .sys...)
+│   ├── credentials/         # 9 credential dumping, Kerberos/ADCS & cracking tools (mimikatz, pypykatz, rubeus, nanodump, certipy, hashcat...)
+│   ├── lateral/             # 4 lateral movement & intranet takeover suites (impacket, netexec/cme, evil-winrm, ladon)
+│   ├── c2/                  # 7 C2 frameworks (cobalt_strike, sliver, havoc, mythic, brute_ratel, adaptix_c2, viper)
+│   ├── webshells/           # 10 webshell & HTTP tunnel operators (behinder, godzilla, antsword, china_chopper, suo5, neo_regeorg, weevely, jmg...)
+│   ├── cloud_attack/        # 5 cloud & Kubernetes attack tools (cdk, peirates, pacu, scoutsuite, kubehound)
+│   ├── exfil_tools/         # 2 ransomware-abused cloud exfiltration CLIs (rclone, megacmd)
+│   ├── offensive_ai_agents/ # 17 autonomous offensive AI pentest agents (ARTEX, CAI, PentAGI, Strix...)
+│   ├── oast/                # 17 live-DNS public & commercial OAST platforms
+│   ├── tunnels/             # 20 reverse-tunneling services & clients (ngrok, cloudflared, chisel, frp, ligolo-ng, bore, cpolar...)
+│   ├── rmm/                 # 22 legitimate BYO-RMM tools with domains + host process names (AnyDesk, TeamViewer, ScreenConnect, NetSupport, PDQ, Sunlogin, ToDesk...)
+│   ├── temp_drops/          # 23 anonymous paste, ephemeral drops & ransomware exfil cloud hosts (Pastebin, Catbox, Gofile, Mega, MediaFire, SendSpace...)
+│   ├── exfil_webhooks/      # 9 supply-chain / stealer exfiltration webhook & catcher services (Discord, Telegram, Slack, Webhook.site...)
+│   ├── proxyware/           # 4 residential-proxy bandwidth-sharing networks (Honeygain, EarnApp, PacketStream, Pawns)
+│   ├── free_ddns/           # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars (it.com, us.kg, duckdns, No-IP, 3322...)
+│   ├── wildcard_dns/        # 5 IP-encoding / loopback wildcard DNS services (sslip.io, nip.io, traefik.me...)
+│   ├── risky_tlds/          # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, tag_only; excludes .top/.xyz/.icu)
+│   ├── excluded_tools.csv   # Audit log of excluded tool indicator types
+│   └── excluded_domains.csv # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/          # 14,323 benign UAs + 49,935 Tranco domains + 2,003 OS binaries + 60 admin/dev cmdlines
-│   ├── collectors/          # Live-verified dynamic collectors (e.g. oast_selfhosted.py via SOA/HTTP fingerprinting)
-│   ├── models.py            # Unified 14-column tiered schema & zero-regex wildcard matchers
+│   ├── allowlists/          # 14,323 benign UAs + 49,924 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
+│   ├── collectors/          # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
+│   ├── models.py            # Unified 14-column schema & zero-regex wildcard matchers across 6 indicator types
 │   ├── validator.py         # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
 │   ├── build.py             # Validates kb/ and compiles feeds/, feeds/all.csv, and docs/data.js
 │   └── verify_dns.py        # Live DNS NS/A/wildcard/IANA-TLD & domain-parking liveness verifier
-├── docs/                    # Zero-workflow GitHub Pages static web explorer (Deploy from branch: main /docs)
-│   ├── index.html           # Interactive indicator browser, entity directory, live zero-regex matcher & CSV exporter
+├── docs/                    # Zero-workflow static web explorer (GitHub Pages / local HTTP ready)
+│   ├── index.html           # Interactive KB browser, Coverage Matrix, Live Matcher & CSV/JSON/TXT exporter
 │   ├── data.js              # Auto-compiled deterministic data bundle (generated by src/build.py)
 │   └── .nojekyll            # Serves static files directly without Jekyll processing
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
-    ├── all.csv              # MASTER ROLLUP across all 5 indicator types (878 indicators, severity-sorted)
+    ├── all.csv              # MASTER ROLLUP across all 6 indicator types (946 indicators, severity-sorted)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
-    ├── useragent/
-    │   ├── attack_tools.csv        # Security & attack tool UAs (34 indicators, 0 leading wildcards)
-    │   ├── offensive_ai_agents.csv # Autonomous offensive AI pentest agents (25 indicators)
-    │   ├── tunnel_tools.csv        # Reverse-tunneling client UAs (3 indicators)
-    │   └── all.csv                 # Rollup of all User-Agent feeds (62 indicators)
-    ├── domain/
-    │   ├── oast.csv                # Curated public & commercial OAST platforms (28 indicators)
-    │   ├── oast_selfhosted.csv     # Live SOA/HTTP-fingerprinted self-hosted Interactsh & Burp fleet (446 indicators)
-    │   ├── tunnels.csv             # Public reverse-tunneling / intranet penetration services (29 indicators)
-    │   ├── wildcard_dns.csv        # IP-encoding / loopback wildcard DNS (5 indicators)
-    │   ├── temp_drops.csv          # Anonymous paste & ephemeral file-drop payload staging hosts (24 indicators)
-    │   ├── rmm.csv                 # Legitimate RMM / remote-access tools (23 indicators)
-    │   ├── exfil_webhooks.csv      # HTTP webhook / request catcher exfiltration domains (8 indicators)
-    │   ├── free_ddns.csv           # Abused free subdomain & free DDNS registrars (29 indicators)
-    │   ├── risky_tlds.csv          # High-abuse / low-enterprise-legitimacy IANA TLDs (25 indicators)
-    │   └── all.csv                 # Rollup of all Domain feeds (617 indicators)
-    ├── url/
-    │   ├── attack_tools.csv        # Hardcoded scanner probe URIs (3 indicators)
-    │   ├── exfil_webhooks.csv      # Surgical IM/Bot webhook exfil URLs (5 indicators)
-    │   ├── oast.csv                # OAST platform API & payload-staging endpoints (8 indicators)
-    │   ├── temp_drops.csv          # Surgical raw-payload & CLI-upload URLs (18 indicators)
-    │   └── all.csv                 # Rollup of all URL feeds (34 indicators)
-    ├── process/
-    │   ├── hacktools.csv           # Post-exploit / cred / AD / PrivEsc executable basenames (69 indicators)
-    │   ├── attack_tools.csv        # Scanner / brute / exploit executable basenames (34 indicators)
-    │   ├── c2.csv                  # C2 framework operator/server binaries (1 indicator)
-    │   ├── cloud_tools.csv         # Cloud/K8s attack binaries: cdk_linux_*, peirates, pacu (3 indicators)
-    │   ├── tunnels.csv             # Reverse-tunneling client/server binaries (14 indicators)
-    │   └── all.csv                 # Rollup of all Process Name feeds (121 indicators; 113 exact, 8 prefix*)
-    └── cmdline/
-        ├── hacktools.csv           # Single-token high-signal command lines (38 indicators)
-        ├── attack_tools.csv        # Single-token high-signal scanner flags: sqlmap, commix, dirsearch (6 indicators)
-        └── all.csv                 # Rollup of all single-token Cmdline feeds (44 indicators, zero regex)
+    ├── useragent/           # scanners.csv, exploits.csv, offensive_ai_agents.csv, tunnel_tools.csv, all.csv (62)
+    ├── domain/              # oast.csv, oast_selfhosted.csv (446), tunnels.csv, rmm.csv, temp_drops.csv, proxyware.csv, free_ddns.csv, risky_tlds.csv, exfil_webhooks.csv, wildcard_dns.csv, all.csv (633)
+    ├── url/                 # scanners.csv, oast.csv, temp_drops.csv, exfil_webhooks.csv, all.csv (34)
+    ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, all.csv (156)
+    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, webshells.csv, all.csv (47)
+    └── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
 ```
 
 ## Unified CSV Schema (14 Columns — Multi-Type, OS-Aware, Self-Describing)
@@ -80,44 +57,21 @@ Delta/
 indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
 ```
 
-- **`indicator`**: Wildcard pattern directly encoded with `*` (Splunk `WILDCARD(indicator)` ready, zero regex):
-  - **`useragent`**: `foo*` (prefix), `foo` (exact) — **0 leading wildcards**.
-  - **`domain`**: `*.base.tld` (strict DNS dot-boundary subdomain match), `base.tld` (exact FQDN), or `*.<tld>` (`risky_tld`).
-  - **`url`**: Scheme-agnostic `host/path*` or `*/probe-path*`.
-  - **`process_name`**: Exact lowercase executable basename (`mimikatz.exe`, `fscan`, `nmap`, `frpc`) or safe trailing prefix (`linpeas*`, `godpotato*`).
-  - **`cmdline`**: Single high-signal token wildcard (`*sekurlsa::*`, `*asreproast*`, `*-nopoc*`, `*--os-shell*`) — strictly zero regex, zero multi-arg combo syntax.
-- **`indicator_type`**: `useragent` | `domain` | `url` | `process_name` | `cmdline`.
-- **`platform`**: OS applicability using pipe-delimited CSV-safe tokens:
-  - `any` — platform-independent network indicators (`useragent`, `domain`, `url`)
-  - `windows` | `linux` | `macos` | `linux|macos` | `windows|linux|macos` — explicit OS scope for host indicators (`process_name`, `cmdline`).
-- **`severity`**: `critical` | `high` | `medium` | `low` | `info` (`feeds/all.csv` and all `*/all.csv` are sorted `critical → info`).
+- **`indicator_type`**: `useragent` | `domain` | `url` | `process_name` | `cmdline` | `driver_name`.
+- **`platform`**: `any` (network indicators) or pipe-delimited OS scope (`windows`, `linux`, `macos`, `linux|macos`, `windows|linux|macos`).
+- **`severity`**: `critical` | `high` | `medium` | `low` | `info` (`all.csv` sorted `critical → info`).
 - **`dc_action` / `office_action`**: `block_candidate` | `alert_inbound` | `alert_outbound` | `alert_host` | `hunt` | `tag_only`.
-- **`description`**: Concise single-line SOC alert summary explaining what the tool/infrastructure is and its potential security impact (compiled from entity `summary` + optional indicator-level `description` override / impact context).
-- **`evidence_type`**: `source_code` | `official_docs` | `research_article` (enforced by validator).
-
-### Default Severity & Action Matrix
-
-| Category | Severity | `dc_action` (Prod / DC) | `office_action` (Corp / Dev) | Typical Indicator Types |
-| --- | --- | --- | --- | --- |
-| `oast` / `oast_selfhosted` | `critical` | `alert_outbound` | `alert_outbound` | `domain`, `url` |
-| `hacktool` | `critical` / `high` | `alert_host` | `alert_host` / `hunt` | `process_name`, `cmdline` |
-| `offensive_ai_agent` | `critical` | `block_candidate` | `block_candidate` | `useragent` |
-| `attack_tool` | `critical` / `high` | `block_candidate` / `alert_host` | `block_candidate` / `hunt` | `useragent`, `url`, `process_name`, `cmdline` |
-| `tunnel` | `high` | `alert_outbound` / `alert_host` | `hunt` | `domain`, `useragent`, `process_name` |
-| `exfil_webhook` | `high` | `alert_outbound` | `hunt` | `domain`, `url` |
-| `temp_drop` | `high` | `alert_outbound` | `hunt` / `tag_only` | `domain`, `url` |
-| `rmm` | `high` | `alert_outbound` | `tag_only` | `domain` |
-| `free_ddns` | `medium` | `alert_outbound` | `tag_only` | `domain` |
-| `wildcard_dns` / `risky_tld` | `low` | `tag_only` | `tag_only` | `domain` |
+- **`description`**: Concise single-line SOC alert summary explaining what the tool/infrastructure is and its security impact.
+- **`evidence_type`**: `source_code` | `official_docs` | `research_article`.
 
 ## Usage & Update Workflow
 
 See **[WORKFLOW.md](WORKFLOW.md)** for the manual update SOP (adding KB entities, refreshing collectors, DNS health audit, FP triage, and YAML templates).
 
 ```bash
-python3 src/build.py                     # Run all quality, provenance & zero-FP gates and rebuild feeds/ + feeds/all.csv
-python3 src/build.py --check             # Verify feeds/ matches kb/ byte-for-byte without writing
-python3 src/verify_dns.py                # Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit
+python3 src/build.py                      # Validate kb/ and rebuild feeds/ + feeds/all.csv + docs/data.js
+python3 src/build.py --check              # Verify feeds/ and docs/data.js match kb/ byte-for-byte
+python3 src/verify_dns.py                 # Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit
 python3 src/collectors/oast_selfhosted.py # Refresh live-fingerprinted self-hosted OAST fleet (then re-run build.py)
 ```
 

@@ -29,6 +29,7 @@ VALID_INDICATOR_TYPES = {
     "url",
     "process_name",
     "cmdline",
+    "driver_name",
 }
 
 PLATFORM_ORDER = ("windows", "linux", "macos")
@@ -37,60 +38,71 @@ VALID_PLATFORM_TOKENS = {"any", "windows", "linux", "macos"}
 VALID_STAGES = {
     "recon",
     "oast",
-    "tunneling",
+    "exploitation",
     "credential_access",
     "privilege_escalation",
+    "defense_evasion",
     "lateral_movement",
+    "tunneling",
     "c2",
     "webshell",
+    "cloud_k8s",
     "exfiltration",
     "temp_staging",
     "rmm",
+    "proxyware",
     "infrastructure",
-    "cloud_k8s",
 }
 
 VALID_CATEGORIES = {
-    # useragent / host attack tools
-    "attack_tool",
-    "hacktool",
+    # Offensive tool categories (clear tactical separation)
+    "scanner",
+    "exploit",
+    "credential",
+    "lateral",
     "c2",
     "webshell",
     "cloud_attack",
+    "exfil_tool",
     "offensive_ai_agent",
+    # Threat infrastructure & abused legitimate services
+    "oast",
+    "oast_selfhosted",
+    "tunnel",
+    "rmm",
+    "temp_drop",
+    "exfil_webhook",
+    "proxyware",
+    "free_ddns",
+    "wildcard_dns",
+    "risky_tld",
+    # Future / optional categories
     "scanner_crawler",
     "script_client",
-    # ip (future)
     "tor_exit",
     "commercial_vpn",
     "known_scanner",
     "cloud_egress",
-    # domain / url / host
-    "oast",
-    "oast_selfhosted",
-    "tunnel",
-    "wildcard_dns",
-    "temp_drop",
-    "exfil_webhook",
-    "free_ddns",
-    "risky_tld",
-    "rmm",
     "mining_pool",
 }
 
 CATEGORY_STAGE_DEFAULTS: Dict[str, str] = {
-    "attack_tool": "recon",
-    "offensive_ai_agent": "recon",
-    "hacktool": "credential_access",
+    "scanner": "recon",
+    "exploit": "exploitation",
+    "credential": "credential_access",
+    "lateral": "lateral_movement",
     "c2": "c2",
     "webshell": "webshell",
     "cloud_attack": "cloud_k8s",
+    "exfil_tool": "exfiltration",
+    "offensive_ai_agent": "recon",
     "oast": "oast",
     "oast_selfhosted": "oast",
     "tunnel": "tunneling",
+    "rmm": "rmm",
     "temp_drop": "temp_staging",
     "exfil_webhook": "exfiltration",
-    "rmm": "rmm",
+    "proxyware": "proxyware",
     "free_ddns": "infrastructure",
     "wildcard_dns": "infrastructure",
     "risky_tld": "infrastructure",
@@ -99,8 +111,8 @@ CATEGORY_STAGE_DEFAULTS: Dict[str, str] = {
 }
 
 UA_CATEGORY_TO_FILE = {
-    "attack_tool": "attack_tools.csv",
-    "hacktool": "hacktools.csv",
+    "scanner": "scanners.csv",
+    "exploit": "exploits.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
     "tunnel": "tunnel_tools.csv",
     "rmm": "rmm.csv",
@@ -118,12 +130,13 @@ DOMAIN_CATEGORY_TO_FILE = {
     "free_ddns": "free_ddns.csv",
     "risky_tld": "risky_tlds.csv",
     "rmm": "rmm.csv",
+    "proxyware": "proxyware.csv",
     "mining_pool": "mining_pools.csv",
 }
 
 URL_CATEGORY_TO_FILE = {
-    "attack_tool": "attack_tools.csv",
-    "hacktool": "hacktools.csv",
+    "scanner": "scanners.csv",
+    "exploit": "exploits.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
     "oast": "oast.csv",
     "tunnel": "tunnels.csv",
@@ -133,21 +146,33 @@ URL_CATEGORY_TO_FILE = {
 }
 
 PROCESS_CATEGORY_TO_FILE = {
-    "hacktool": "hacktools.csv",
-    "attack_tool": "attack_tools.csv",
+    "scanner": "scanners.csv",
+    "exploit": "exploits.csv",
+    "credential": "credentials.csv",
+    "lateral": "lateral.csv",
     "c2": "c2.csv",
     "webshell": "webshells.csv",
     "cloud_attack": "cloud_tools.csv",
+    "exfil_tool": "exfil_tools.csv",
     "tunnel": "tunnels.csv",
     "rmm": "rmm.csv",
+    "proxyware": "proxyware.csv",
 }
 
 CMDLINE_CATEGORY_TO_FILE = {
-    "hacktool": "hacktools.csv",
-    "attack_tool": "attack_tools.csv",
+    "scanner": "scanners.csv",
+    "exploit": "exploits.csv",
+    "credential": "credentials.csv",
+    "lateral": "lateral.csv",
     "c2": "c2.csv",
+    "webshell": "webshells.csv",
     "cloud_attack": "cloud_tools.csv",
+    "exfil_tool": "exfil_tools.csv",
     "tunnel": "tunnels.csv",
+}
+
+DRIVER_CATEGORY_TO_FILE = {
+    "exploit": "byovd.csv",
 }
 
 VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
@@ -156,13 +181,15 @@ VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "alert_ho
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 
 # Category policy defaults: (severity, dc_action, office_action)
-# Applied automatically when a KB profile omits explicit severity/dc_action/office_action.
 CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
-    "attack_tool": ("critical", "block_candidate", "block_candidate"),
-    "hacktool": ("critical", "alert_host", "alert_host"),
+    "scanner": ("high", "block_candidate", "hunt"),
+    "exploit": ("critical", "alert_host", "alert_host"),
+    "credential": ("critical", "alert_host", "alert_host"),
+    "lateral": ("critical", "alert_host", "alert_host"),
     "c2": ("critical", "alert_host", "alert_host"),
     "webshell": ("critical", "alert_host", "alert_host"),
     "cloud_attack": ("high", "alert_host", "hunt"),
+    "exfil_tool": ("high", "alert_host", "tag_only"),
     "offensive_ai_agent": ("critical", "block_candidate", "block_candidate"),
     "oast": ("critical", "alert_outbound", "alert_outbound"),
     "oast_selfhosted": ("critical", "alert_outbound", "alert_outbound"),
@@ -170,6 +197,7 @@ CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
     "temp_drop": ("high", "alert_outbound", "hunt"),
     "exfil_webhook": ("high", "alert_outbound", "hunt"),
     "rmm": ("high", "alert_outbound", "tag_only"),
+    "proxyware": ("high", "alert_outbound", "hunt"),
     "free_ddns": ("medium", "alert_outbound", "tag_only"),
     "wildcard_dns": ("low", "tag_only", "tag_only"),
     "risky_tld": ("low", "tag_only", "tag_only"),
@@ -179,10 +207,7 @@ CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
 
 
 def normalize_platform(raw: Union[str, List[str], None], default: str = "") -> Tuple[str, bool]:
-    """Canonicalize platform spec into 'any' or pipe-joined 'windows|linux|macos'.
-
-    Returns (normalized_value, is_valid).
-    """
+    """Canonicalize platform spec into 'any' or pipe-joined 'windows|linux|macos'."""
     if raw is None or raw == "" or raw == []:
         return (default, bool(default))
     if isinstance(raw, list):
@@ -192,7 +217,6 @@ def normalize_platform(raw: Union[str, List[str], None], default: str = "") -> T
         tokens = [t.strip() for t in s.split("|") if t.strip()]
     if not tokens:
         return (default, bool(default))
-    # Normalize common aliases
     alias_map = {"mac": "macos", "osx": "macos", "darwin": "macos", "win": "windows"}
     norm_tokens = [alias_map.get(t, t) for t in tokens]
     if any(t not in VALID_PLATFORM_TOKENS for t in norm_tokens):
@@ -280,6 +304,11 @@ class CmdlineIndicator(BaseIndicator):
 
 
 @dataclass
+class DriverNameIndicator(BaseIndicator):
+    pass
+
+
+@dataclass
 class EntityProfile:
     id: str
     name: str
@@ -302,6 +331,7 @@ class EntityProfile:
     urls: List[URLIndicator] = field(default_factory=list)
     process_names: List[ProcessNameIndicator] = field(default_factory=list)
     cmdlines: List[CmdlineIndicator] = field(default_factory=list)
+    driver_names: List[DriverNameIndicator] = field(default_factory=list)
     positive_ua: List[str] = field(default_factory=list)
     negative_ua: List[str] = field(default_factory=list)
     positive_domains: List[str] = field(default_factory=list)
@@ -312,6 +342,8 @@ class EntityProfile:
     negative_process_names: List[str] = field(default_factory=list)
     positive_cmdlines: List[str] = field(default_factory=list)
     negative_cmdlines: List[str] = field(default_factory=list)
+    positive_driver_names: List[str] = field(default_factory=list)
+    negative_driver_names: List[str] = field(default_factory=list)
     first_seen: str = ""
     last_verified: str = ""
 

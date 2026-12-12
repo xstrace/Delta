@@ -1,28 +1,54 @@
 id: anydesk
 name: AnyDesk
 category: rmm
-summary: Widely deployed commercial remote desktop tool; one of the top abused legitimate RMMs for unauthorized persistence and hands-on-keyboard access in ransomware intrusions (MITRE ATT&CK T1219).
+summary: Widely deployed commercial remote desktop tool; one of the top abused legitimate RMMs for unauthorized persistence and hands-on-keyboard
+  access in ransomware intrusions (MITRE ATT&CK T1219).
 homepage: https://support.anydesk.com/docs/firewall
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, persistence]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- persistence
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.anydesk.com"
-      evidence_type: official_docs
-      source: https://support.anydesk.com/docs/firewall
-      evidence_ref: AnyDesk Official Help Center — Firewall Allowlist
-      evidence_quote: "Domain Exception: *.net.anydesk.com (covers boot.net.anydesk.com and relay-*.net.anydesk.com)"
-      notes: Covers AnyDesk bootstrap/relay infrastructure (*.net.anydesk.com, boot.net.anydesk.com) and portal/update hosts; filter entity!=anydesk if authorized.
-
+  - value: '*.anydesk.com'
+    evidence_type: official_docs
+    source: https://support.anydesk.com/docs/firewall
+    evidence_ref: AnyDesk Official Help Center — Firewall Allowlist
+    evidence_quote: 'Domain Exception: *.net.anydesk.com (covers boot.net.anydesk.com and relay-*.net.anydesk.com)'
+    notes: Covers AnyDesk bootstrap/relay infrastructure (*.net.anydesk.com, boot.net.anydesk.com) and portal/update hosts; filter entity!=anydesk
+      if authorized.
+  process_names:
+  - value: anydesk.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://support.anydesk.com/knowledge/firewall
+    evidence_ref: AnyDesk Docs
+    evidence_quote: AnyDesk Windows executable AnyDesk.exe
+  - value: anydesk
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://support.anydesk.com/knowledge/firewall
+    evidence_ref: AnyDesk Docs
+    evidence_quote: AnyDesk Linux/macOS binary anydesk
 tests:
   positive_domains:
-    - "boot.net.anydesk.com"
-    - "relay-a1b2c3d4.net.anydesk.com"
+  - boot.net.anydesk.com
+  - relay-a1b2c3d4.net.anydesk.com
   negative_domains:
-    - "anydesk.com"
-    - "myanydesk.com"
-    - "anydesk.com.example.com"
+  - anydesk.com
+  - myanydesk.com
+  - anydesk.com.example.com
+  positive_process_names:
+  - C:\Program Files (x86)\AnyDesk\AnyDesk.exe
+  - /usr/bin/anydesk
+  negative_process_names:
+  - mstsc.exe

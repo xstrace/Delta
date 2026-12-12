@@ -1,0 +1,46 @@
+id: remotepc
+name: RemotePC
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Commercial remote desktop tool observed in BYO-RMM ransomware campaigns (MITRE ATT&CK T1219).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.remotepc.com/
+tags:
+- rmm
+- t1219
+- remote-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.remotepc.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.remotepc.com/help/firewall-settings.htm
+    evidence_ref: RemotePC Firewall Settings
+    evidence_quote: RemotePC client and relay communications under *.remotepc.com
+  process_names:
+  - value: remotepcservice.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.remotepc.com/help/firewall-settings.htm
+    evidence_ref: RemotePC Service Docs
+    evidence_quote: RemotePC Windows host service executable RemotePCService.exe
+tests:
+  positive_domains:
+  - relay.remotepc.com
+  negative_domains:
+  - remotepc.com
+  positive_process_names:
+  - C:\Program Files (x86)\RemotePC\RemotePCService.exe
+  negative_process_names:
+  - mstsc.exe

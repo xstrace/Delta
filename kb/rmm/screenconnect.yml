@@ -1,36 +1,52 @@
 id: screenconnect
 name: ConnectWise ScreenConnect
 category: rmm
-summary: Enterprise remote support and RMM platform (formerly ConnectWise Control); top abused cloud RMM in initial access phishing and ransomware persistence via trial cloud instances (*.screenconnect.com).
+summary: Enterprise remote support and RMM platform (formerly ConnectWise Control); top abused cloud RMM in initial access phishing and ransomware
+  persistence via trial cloud instances (*.screenconnect.com).
 homepage: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, ransomware]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- ransomware
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.screenconnect.com"
-      evidence_type: official_docs
-      source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
-      evidence_ref: ConnectWise ScreenConnect Docs — Firewall and Antivirus Exclusions
-      evidence_quote: "Hosted cloud instances and relay endpoints (*.screenconnect.com, instance-*-relay.screenconnect.com)"
-      notes: Covers ScreenConnect cloud instances and relay infrastructure (live NS verified).
-    - value: "*.hostedrmm.com"
-      evidence_type: official_docs
-      source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
-      evidence_ref: ConnectWise Docs — Hosted RMM Infrastructure
-      evidence_quote: "ConnectWise hosted RMM relay domain (*.hostedrmm.com)"
-      notes: ConnectWise Automate/Hosted RMM cloud relay domain (live NS verified).
-
+  - value: '*.screenconnect.com'
+    evidence_type: official_docs
+    source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
+    evidence_ref: ConnectWise ScreenConnect Docs — Firewall and Antivirus Exclusions
+    evidence_quote: Hosted cloud instances and relay endpoints (*.screenconnect.com, instance-*-relay.screenconnect.com)
+    notes: Covers ScreenConnect cloud instances and relay infrastructure (live NS verified).
+  - value: '*.hostedrmm.com'
+    evidence_type: official_docs
+    source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
+    evidence_ref: ConnectWise Docs — Hosted RMM Infrastructure
+    evidence_quote: ConnectWise hosted RMM relay domain (*.hostedrmm.com)
+    notes: ConnectWise Automate/Hosted RMM cloud relay domain (live NS verified).
+  process_names:
+  - value: screenconnect.clientservice.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Knowledge_base/Ports_to_open_for_ScreenConnect
+    evidence_ref: ConnectWise ScreenConnect Docs
+    evidence_quote: ScreenConnect Windows agent service ScreenConnect.ClientService.exe
 tests:
   positive_domains:
-    - "instance-abc123-relay.screenconnect.com"
-    - "acme.screenconnect.com"
-    - "relay.hostedrmm.com"
+  - instance-abc123-relay.screenconnect.com
+  - acme.screenconnect.com
+  - relay.hostedrmm.com
   negative_domains:
-    - "screenconnect.com"
-    - "hostedrmm.com"
-    - "myscreenconnect.com"
-    - "screenconnect.com.example.com"
+  - screenconnect.com
+  - hostedrmm.com
+  - myscreenconnect.com
+  - screenconnect.com.example.com
+  positive_process_names:
+  - C:\Program Files (x86)\ScreenConnect Client\ScreenConnect.ClientService.exe
+  negative_process_names:
+  - services.exe

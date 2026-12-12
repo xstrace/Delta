@@ -460,6 +460,7 @@
           <option value="url">url</option>
           <option value="process_name">process_name</option>
           <option value="cmdline">cmdline</option>
+          <option value="driver_name">driver_name (BYOVD)</option>
         </select>
         <select id="f-cat"><option value="">全部分类 (Category)</option></select>
         <select id="f-plat">
@@ -541,6 +542,7 @@
               <th>URL</th>
               <th>Process</th>
               <th>Cmdline</th>
+              <th>Driver</th>
               <th>Total IOCs</th>
             </tr>
           </thead>
@@ -560,6 +562,7 @@
             <option value="url">URL</option>
             <option value="process_name">Process Name / Path</option>
             <option value="cmdline">Command Line</option>
+            <option value="driver_name">Driver Name (.sys)</option>
           </select>
           <input type="text" id="m-input" placeholder="粘贴任意 UA / 域名 / URL / 进程路径 / 命令行进行零正则实时匹配测试..." />
           <button class="btn btn-primary" id="m-run">执行匹配</button>
@@ -571,7 +574,8 @@
           <button class="chip" data-t="url" data-v="https://discord.com/api/webhooks/123456/token">Discord Webhook</button>
           <button class="chip" data-t="process_name" data-v="C:\Users\Public\fscan64.exe">fscan64.exe</button>
           <button class="chip" data-t="cmdline" data-v='svchost.exe "privilege::debug" "sekurlsa::logonpasswords"'>改名 Mimikatz</button>
-          <button class="chip" data-t="process_name" data-v="/tmp/cdk_linux_amd64">CDK 容器逃逸</button>
+          <button class="chip" data-t="cmdline" data-v='cmd.exe /c cd /d "C:\www"&whoami&echo 8f3a2c&cd&echo 9d4e5a'>蚁剑 Webshell</button>
+          <button class="chip" data-t="driver_name" data-v="C:\Windows\Temp\RTCore64.sys">BYOVD 驱动</button>
         </div>
       </div>
       <div id="m-result"></div>
@@ -674,6 +678,7 @@
         { action: "type:url", label: "URL Patterns", val: typeCounts.url || 0, sub: "Scheme-agnostic" },
         { action: "type:process_name", label: "Process Name", val: typeCounts.process_name || 0, sub: "OS basename match" },
         { action: "type:cmdline", label: "Cmdline", val: typeCounts.cmdline || 0, sub: "Single-token, 0 regex" },
+        { action: "type:driver_name", label: "BYOVD Driver", val: typeCounts.driver_name || 0, sub: "Windows .sys killers" },
       ];
       function renderKPIs() {
         $("kpi-grid").innerHTML = kpis.map((k) => `
@@ -933,7 +938,7 @@
         for (const e of ENTITIES) {
           const k = covMode === "category" ? e.category : (e.stage || "recon");
           if (!groups[k]) {
-            groups[k] = { key: k, total: 0, hasIoc: 0, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, iocs: 0 };
+            groups[k] = { key: k, total: 0, hasIoc: 0, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, drv: 0, iocs: 0 };
           }
           const g = groups[k];
           g.total++;
@@ -945,14 +950,15 @@
           g.url += cnt.url || 0;
           g.proc += cnt.process_name || 0;
           g.cmd += cnt.cmdline || 0;
-          g.iocs += (cnt.useragent || 0) + (cnt.domain || 0) + (cnt.url || 0) + (cnt.process_name || 0) + (cnt.cmdline || 0);
+          g.drv += cnt.driver_name || 0;
+          g.iocs += (cnt.useragent || 0) + (cnt.domain || 0) + (cnt.url || 0) + (cnt.process_name || 0) + (cnt.cmdline || 0) + (cnt.driver_name || 0);
         }
         // Include live-collector self-hosted OAST count in oast / oast_selfhosted row
         const shCount = ROWS.filter((r) => r[C.CAT] === "oast_selfhosted").length;
         if (shCount > 0) {
           const targetKey = covMode === "category" ? "oast_selfhosted" : "oast";
           if (!groups[targetKey]) {
-            groups[targetKey] = { key: targetKey, total: 1, hasIoc: 1, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, iocs: 0 };
+            groups[targetKey] = { key: targetKey, total: 1, hasIoc: 1, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, drv: 0, iocs: 0 };
           }
           groups[targetKey].dom += shCount;
           groups[targetKey].iocs += shCount;
@@ -973,6 +979,7 @@
               <td>${g.url || "—"}</td>
               <td>${g.proc || "—"}</td>
               <td>${g.cmd || "—"}</td>
+              <td>${g.drv || "—"}</td>
               <td><b>${g.iocs.toLocaleString()}</b></td>
             </tr>
           `;
@@ -1020,6 +1027,7 @@
         else if (r[C.TYPE] === "useragent") snip = `HTTP UA:    http_user_agent MATCH "${r[C.IND]}"`;
         else if (r[C.TYPE] === "url") snip = `HTTP URL:   strip_scheme(url) MATCH "${r[C.IND]}"`;
         else if (r[C.TYPE] === "process_name") snip = `EDR Proc:   basename(process.exe) == "${r[C.IND]}"  (${r[C.PLAT]})`;
+        else if (r[C.TYPE] === "driver_name") snip = `Sysmon EID6: basename(ImageLoaded) == "${r[C.IND]}"  (Windows BYOVD)`;
         else snip = `EDR Cmd:    lower(process.cmdline) MATCH "${r[C.IND]}"  (${r[C.PLAT]})`;
 
         $("modal-extra").innerHTML = `<div class="kv-k">SIEM / 匹配语法 (Zero-Regex)</div><pre class="code-snip">${esc(snip)}</pre>`;
@@ -1118,7 +1126,7 @@
           if (t === "useragent") ok = globMatch(raw, r[C.IND]);
           else if (t === "domain") ok = matchDomain(raw, r[C.IND]);
           else if (t === "url") ok = matchUrl(raw, r[C.IND]);
-          else if (t === "process_name") ok = matchProc(raw, r[C.IND]);
+          else if (t === "process_name" || t === "driver_name") ok = matchProc(raw, r[C.IND]);
           else if (t === "cmdline") ok = globMatch(raw, r[C.IND]);
           if (ok) hits.push(r);
         }

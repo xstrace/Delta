@@ -27,6 +27,7 @@ from .models import (
     CATEGORY_STAGE_DEFAULTS,
     CmdlineIndicator,
     DomainIndicator,
+    DriverNameIndicator,
     EntityProfile,
     ProcessNameIndicator,
     UAIndicator,
@@ -282,6 +283,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
         proc_list = _parse_indicators(ind_block.get("process_names"), ProcessNameIndicator, "process_names", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
         cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
+        drv_list = _parse_indicators(ind_block.get("driver_names"), DriverNameIndicator, "driver_names", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
 
         tests = doc.get("tests") or {}
         raw_stage = str(doc.get("stage", "")).strip().lower()
@@ -316,6 +318,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 urls=url_list,
                 process_names=proc_list,
                 cmdlines=cmd_list,
+                driver_names=drv_list,
                 positive_ua=[str(x) for x in (tests.get("positive_ua") or [])],
                 negative_ua=[str(x) for x in (tests.get("negative_ua") or [])],
                 positive_domains=[str(x) for x in (tests.get("positive_domains") or [])],
@@ -326,6 +329,8 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 negative_process_names=[str(x) for x in (tests.get("negative_process_names") or [])],
                 positive_cmdlines=[str(x) for x in (tests.get("positive_cmdlines") or [])],
                 negative_cmdlines=[str(x) for x in (tests.get("negative_cmdlines") or [])],
+                positive_driver_names=[str(x) for x in (tests.get("positive_driver_names") or [])],
+                negative_driver_names=[str(x) for x in (tests.get("negative_driver_names") or [])],
                 first_seen=str(doc.get("first_seen", "")),
                 last_verified=str(doc.get("last_verified", "")),
             )
@@ -496,10 +501,11 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
     seen_url: Dict[str, str] = {}
     seen_proc: Dict[str, str] = {}
     seen_cmd: Dict[str, str] = {}
+    seen_drv: Dict[str, str] = {}
     wildcard_bases: List[Tuple[str, str, str, str]] = []  # (base, full_val, file_path, category)
 
     for ent in entities:
-        has_iocs = bool(ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines)
+        has_iocs = bool(ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines or ent.driver_names)
         if not has_iocs:
             if len(ent.no_ioc_reason) < 15:
                 errors.append(
@@ -567,6 +573,17 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
             seen_cmd[low] = ent.file_path
             _validate_provenance(ent.file_path, cmd, errors)
             _validate_cmdline_hygiene(ent.file_path, cmd, errors)
+
+        for drv in ent.driver_names:
+            low = drv.value.lower().strip()
+            if low in seen_drv:
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: driver_name {drv.value!r} already defined in {seen_drv[low]}")
+            seen_drv[low] = ent.file_path
+            _validate_provenance(ent.file_path, drv, errors)
+            if low != drv.value or not low.endswith(".sys") or "/" in low or "\\" in low or "*" in low:
+                errors.append(f"[DRV_HYGIENE] {ent.file_path}: driver_name {drv.value!r} must be exact lowercase *.sys filename")
+            if drv.platform != "windows":
+                errors.append(f"[DRV_HYGIENE] {ent.file_path}: Windows .sys driver_name {drv.value!r} must use platform='windows'")
 
     for base_a, val_a, fp_a, cat_a in wildcard_bases:
         for base_b, val_b, fp_b, cat_b in wildcard_bases:
@@ -697,6 +714,7 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
         "url_pos": 0, "url_neg": 0,
         "proc_pos": 0, "proc_neg": 0,
         "cmd_pos": 0, "cmd_neg": 0,
+        "drv_pos": 0, "drv_neg": 0,
     }
 
     all_ua_rules = [(ent.id, ent.category, ua) for ent in entities for ua in ent.user_agents]
@@ -704,6 +722,7 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
     all_url_rules = [(ent.id, ent.category, u) for ent in entities for u in ent.urls]
     all_proc_rules = [(ent.id, ent.category, pn) for ent in entities for pn in ent.process_names]
     all_cmd_rules = [(ent.id, ent.category, cmd) for ent in entities for cmd in ent.cmdlines]
+    all_drv_rules = [(ent.id, ent.category, drv) for ent in entities for drv in ent.driver_names]
 
     for ent in entities:
         if ent.user_agents:
@@ -802,6 +821,21 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_cmdlines {sample!r} matched {', '.join(bad_hits)}")
 
+        if ent.driver_names:
+            if not ent.positive_driver_names:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_driver_names test sample")
+            if not ent.negative_driver_names:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_driver_names test sample")
+            for sample in ent.positive_driver_names:
+                counts["drv_pos"] += 1
+                if not any(match_process_name(sample, drv.value) for drv in ent.driver_names):
+                    errors.append(f"[TP_MISS] {ent.file_path}: positive_driver_names {sample!r} did NOT match own indicators")
+            for sample in ent.negative_driver_names:
+                counts["drv_neg"] += 1
+                bad_hits = [f"{oid}({odrv.value!r})" for oid, _oc, odrv in all_drv_rules if match_process_name(sample, odrv.value)]
+                if bad_hits:
+                    errors.append(f"[NEG_FP] {ent.file_path}: negative_driver_names {sample!r} matched {', '.join(bad_hits)}")
+
     return errors, counts
 
 
@@ -812,9 +846,10 @@ def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object
     all_urls = [(ent.id, u) for ent in entities for u in ent.urls]
     all_procs = [(ent.id, p) for ent in entities for p in ent.process_names]
     all_cmds = [(ent.id, c) for ent in entities for c in ent.cmdlines]
+    all_drvs = [(ent.id, dv) for ent in entities for dv in ent.driver_names]
 
     by_ev_type: Dict[str, int] = {}
-    for _, ind in all_uas + all_doms + all_urls + all_procs + all_cmds:
+    for _, ind in all_uas + all_doms + all_urls + all_procs + all_cmds + all_drvs:
         by_ev_type[ind.evidence_type] = by_ev_type.get(ind.evidence_type, 0) + 1
 
     if not OWASP_CRS_FILE.exists():
@@ -856,7 +891,7 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
 
     all_errors = load_errors + g1_errors + g2_errors + g3_errors
     kb_only_count = sum(
-        1 for e in entities if not (e.user_agents or e.domains or e.urls or e.process_names or e.cmdlines)
+        1 for e in entities if not (e.user_agents or e.domains or e.urls or e.process_names or e.cmdlines or e.driver_names)
     )
     summary = {
         "entity_count": len(entities),
@@ -867,6 +902,7 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
         "url_indicator_count": sum(len(e.urls) for e in entities),
         "process_indicator_count": sum(len(e.process_names) for e in entities),
         "cmdline_indicator_count": sum(len(e.cmdlines) for e in entities),
+        "driver_indicator_count": sum(len(e.driver_names) for e in entities),
         "benign_ua_corpus_size": ua_benign,
         "benign_domain_corpus_size": dom_benign,
         "benign_process_corpus_size": proc_benign,

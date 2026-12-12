@@ -1,0 +1,56 @@
+id: sharphound
+name: SharpHound
+category: scanner
+platform: windows
+summary: Official C# Active Directory attack-path data collector for BloodHound
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/SpecterOps/SharpHound
+tags:
+- bloodhound
+- ad-recon
+- discovery
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: sharphound.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/SpecterOps/SharpHound/blob/2.X/Sharphound.csproj#L13
+    evidence_ref: Sharphound.csproj:L13
+    evidence_quote: <AssemblyName>SharpHound</AssemblyName>
+  cmdlines:
+  - value: '*--collectionmethods*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/SpecterOps/SharpHound/blob/2.X/src/Options.cs#L15
+    evidence_ref: src/Options.cs:L15
+    evidence_quote: '[Option(''c'', "collectionmethods", Default = new[] { "Default" },'
+  - value: '*-collectionmethod*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/SpecterOps/SharpHound/blob/2.X/src/Options.cs#L18
+    evidence_ref: src/Options.cs:L18
+    evidence_quote: public IEnumerable<string> CollectionMethods { get; set; }
+  - value: '*--zipfilename*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/SpecterOps/SharpHound/blob/2.X/src/Options.cs#L60
+    evidence_ref: src/Options.cs:L60
+    evidence_quote: public string ZipFilename { get; set; }
+tests:
+  positive_process_names:
+  - C:\Temp\SharpHound.exe
+  negative_process_names:
+  - dsquery.exe
+  positive_cmdlines:
+  - collector.exe --collectionmethods All --zipfilename out.zip
+  - sh.exe -CollectionMethod Session
+  negative_cmdlines:
+  - tar -czf backup.tar.gz /srv/data
+stage: recon

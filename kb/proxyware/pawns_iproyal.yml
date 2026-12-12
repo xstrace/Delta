@@ -1,0 +1,46 @@
+id: pawns_iproyal
+name: Pawns.app (IPRoyal)
+category: proxyware
+stage: proxyware
+platform: windows|linux|macos
+summary: IPRoyal residential proxyware app frequently bundled in riskware or dropped on compromised enterprise hosts for traffic laundering.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: hunt
+homepage: https://pawns.app/
+tags:
+- proxyware
+- residential-proxy
+- monetization
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.pawns.app'
+    platform: any
+    dc_action: alert_outbound
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://pawns.app/faq/
+    evidence_ref: Pawns.app FAQ
+    evidence_quote: Pawns.app residential proxy endpoints under *.pawns.app
+  process_names:
+  - value: pawns-cli
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://pawns.app/faq/
+    evidence_ref: Pawns.app CLI Docs
+    evidence_quote: Pawns.app headless Linux CLI binary pawns-cli
+tests:
+  positive_domains:
+  - api.pawns.app
+  negative_domains:
+  - pawns.app
+  positive_process_names:
+  - /tmp/pawns-cli
+  negative_process_names:
+  - curl

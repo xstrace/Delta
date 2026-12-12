@@ -1,0 +1,44 @@
+id: mega_nz
+name: MEGA (mega.nz / mega.co.nz)
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: 'End-to-end encrypted cloud storage platform; #1 cloud destination for ransomware data exfiltration via Rclone and MEGAcmd (alert in
+  DC, tag_only in office).'
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://mega.io/
+tags:
+- exfiltration
+- cloud-storage
+- ransomware-ttp
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.mega.nz'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://mega.io/cmd
+    evidence_ref: MEGA Official CLI Docs
+    evidence_quote: MEGA storage API and CDN endpoints under *.mega.nz
+  - value: '*.mega.co.nz'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://mega.io/cmd
+    evidence_ref: MEGA Official CLI Docs
+    evidence_quote: MEGA legacy API endpoints under *.mega.co.nz
+tests:
+  positive_domains:
+  - g.api.mega.co.nz
+  - eu.static.mega.nz
+  negative_domains:
+  - mega.nz
+  - example.com

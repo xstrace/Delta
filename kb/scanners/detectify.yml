@@ -1,0 +1,28 @@
+id: detectify
+name: Detectify
+category: scanner
+summary: Commercial External Attack Surface Management (EASM) and web application scanner.
+homepage: https://detectify.com/
+repo: ''
+tags:
+- commercial_scanner
+- easm
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: Mozilla/5.0 (compatible; Detectify*
+    evidence_type: official_docs
+    source: https://docs.detectify.com/web-application-security-testing/settings/scanner-identification
+    evidence_ref: 'Detectify Docs: Scanner identification / User-Agent'
+    evidence_quote: Mozilla/5.0 (compatible; Detectify) +https://detectify.com/bot/{token}
+    notes: Covers Surface Monitoring, Application Scanning, and API Scanning UAs documented by Detectify.
+tests:
+  positive_ua:
+  - Mozilla/5.0 (compatible; Detectify) +https://detectify.com/bot/abc123
+  - Mozilla/5.0 (compatible; Detectify; api-scanning)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+stage: recon

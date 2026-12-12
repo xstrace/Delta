@@ -1,0 +1,30 @@
+id: w3af
+name: w3af
+category: scanner
+summary: Web Application Attack and Audit Framework.
+homepage: https://github.com/andresriancho/w3af
+repo: https://github.com/andresriancho/w3af
+tags:
+- vuln_scanner
+- web_scanner
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: w3af.org*
+    evidence_type: source_code
+    source: https://github.com/andresriancho/w3af/blob/master/w3af/core/data/url/opener_settings.py#L104
+    evidence_ref: w3af/core/data/url/opener_settings.py:L104
+    evidence_quote: cfg.save('user_agent', 'w3af.org')
+    notes: Hardcoded default user_agent option in opener_settings.py.
+tests:
+  positive_ua:
+  - w3af.org
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+stage: recon
+severity: critical
+dc_action: block_candidate
+office_action: block_candidate

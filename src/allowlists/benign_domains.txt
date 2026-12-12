@@ -563,7 +563,6 @@ oup.com
 playstation.com
 bdydns.com
 vercel.app
-mega.co.nz
 tandfonline.com
 timeweb.ru
 edgecdn.ru
@@ -752,7 +751,6 @@ yelp.com
 agora.io
 bild.de
 lijit.com
-mediafire.com
 homedepot.com
 chess.com
 sedo.com
@@ -2005,7 +2003,6 @@ klarna.net
 dhl.com
 adobestats.io
 sky.com
-ninjarmm.com
 tsc.go.ke
 segment.io
 dpbossss.net
@@ -2085,7 +2082,6 @@ mitre.org
 logitech.com
 yahoo.cloud
 medal.tv
-mega.nz
 toasttab.com
 mindbox.ru
 thelancet.com
@@ -3789,7 +3785,6 @@ business-standard.com
 rfi.fr
 bitget.com
 rwth-aachen.de
-remotepc.com
 wordfence.com
 sbis.ru
 fastlydns.net
@@ -4866,7 +4861,6 @@ interfax.ru
 drive2.ru
 ow.ly
 siteground.biz
-honeygain.com
 onlamp.com
 sooplive.com
 pdf24.org
@@ -15470,7 +15464,6 @@ donya-e-eqtesad.com
 doda.jp
 bitmaster.ru
 gfycat.com
-sendspace.com
 connectwise.com
 refiner.io
 yo-digital.com
@@ -15815,7 +15808,6 @@ svoboda.org
 gapcanada.ca
 babylist.com
 thomasnet.com
-pawns.app
 ableton.com
 mcufa.pro
 amnupower.com
@@ -22721,7 +22713,6 @@ shrmha.com
 philnews.ph
 tk999v.com
 androidoyun.club
-pdq.com
 shahidwbas.tv
 klclick1.com
 celebritycruises.com
@@ -23484,7 +23475,6 @@ uscrimeradar.com
 komikapk.app
 effixads.com
 delhigovt.nic.in
-syncromsp.com
 awsdns-cn-50.cn
 vkcloud-storage.ru
 webspace.uz
@@ -25543,7 +25533,6 @@ topps.com
 ganamosnet.org
 prettylittlething.com
 armorgames.com
-packetstream.io
 vwfs.com
 brightvpn.com
 testmozusercontent.com

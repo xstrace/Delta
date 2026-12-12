@@ -1251,7 +1251,6 @@ qmicli
 quirks-handler
 rarp
 rbash
-rclone
 rdma
 rdmaucma-bpfcc
 readahead-bpfcc

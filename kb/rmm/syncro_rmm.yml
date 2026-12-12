@@ -1,0 +1,46 @@
+id: syncro_rmm
+name: Syncro RMM
+category: rmm
+stage: rmm
+platform: windows|macos
+summary: MSP RMM and PSA platform frequently abused via trial accounts in BYO-RMM persistence campaigns (MITRE ATT&CK T1219).
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://syncromsp.com/
+tags:
+- rmm
+- t1219
+- remote-access
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.syncromsp.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.syncromsp.com/en/articles/syncro-firewall-exceptions
+    evidence_ref: Syncro Firewall Exceptions
+    evidence_quote: Syncro RMM agents connect to *.syncromsp.com
+  process_names:
+  - value: syncro.overmind.service.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.syncromsp.com/en/articles/syncro-firewall-exceptions
+    evidence_ref: Syncro Agent Service Docs
+    evidence_quote: Syncro Windows service binary Syncro.Overmind.Service.exe
+tests:
+  positive_domains:
+  - rmm.syncromsp.com
+  negative_domains:
+  - syncromsp.com
+  positive_process_names:
+  - C:\ProgramData\Syncro\bin\Syncro.Overmind.Service.exe
+  negative_process_names:
+  - svchost.exe

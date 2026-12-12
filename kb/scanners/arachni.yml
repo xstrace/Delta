@@ -1,0 +1,30 @@
+id: arachni
+name: Arachni
+category: scanner
+summary: Ruby-based web application security scanner framework.
+homepage: https://github.com/Arachni/arachni
+repo: https://github.com/Arachni/arachni
+tags:
+- vuln_scanner
+- web_scanner
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Mozilla/5.0 (Gecko) Arachni/*
+    evidence_type: source_code
+    source: https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254
+    evidence_ref: lib/arachni/option_groups/http.rb:L254
+    evidence_quote: 'user_agent:             "Mozilla/5.0 (Gecko) Arachni/v#{Arachni::VERSION}",'
+    notes: Default user_agent in option_groups/http.rb.
+tests:
+  positive_ua:
+  - Mozilla/5.0 (Gecko) Arachni/v1.6.1.3
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+stage: recon
+severity: critical
+dc_action: block_candidate
+office_action: block_candidate

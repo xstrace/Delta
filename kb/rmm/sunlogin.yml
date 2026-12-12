@@ -1,35 +1,60 @@
 id: sunlogin
 name: Sunlogin (向日葵 / Oray)
 category: rmm
-summary: Dominant APAC/China commercial remote control and RMM software operated by Oray; heavily observed in both legitimate IT operations and red-team/intrusion persistence across Chinese enterprises (MITRE ATT&CK T1219).
+summary: Dominant APAC/China commercial remote control and RMM software operated by Oray; heavily observed in both legitimate IT operations and
+  red-team/intrusion persistence across Chinese enterprises (MITRE ATT&CK T1219).
 homepage: https://sunlogin.oray.com/news/53891.html
 confidence: official
 action: alert_outbound
-tags: [rmm, remote_access, t1219, apac, sunlogin]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+- sunlogin
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.oray.com"
-      evidence_type: official_docs
-      source: https://sunlogin.oray.com/news/53891.html
-      evidence_ref: Oray Sunlogin Official Port & Firewall Guide
-      evidence_quote: "向日葵远程控制核心域名白名单 (*.oray.com, *.oray.net, sunlogin.oray.com)"
-      notes: Covers sunlogin.oray.com and Oray control-plane endpoints (live DNS verified); exclude entity=sunlogin if corporate-approved.
-    - value: "*.oray.net"
-      evidence_type: official_docs
-      source: https://sunlogin.oray.com/news/53891.html
-      evidence_ref: Oray Sunlogin Official Port & Firewall Guide
-      evidence_quote: "向日葵远程控制核心域名白名单 (*.oray.com, *.oray.net, sunlogin.oray.com)"
-      notes: Covers Sunlogin client relay and P2P signaling infrastructure (client.oray.net, live DNS verified).
-
+  - value: '*.oray.com'
+    evidence_type: official_docs
+    source: https://sunlogin.oray.com/news/53891.html
+    evidence_ref: Oray Sunlogin Official Port & Firewall Guide
+    evidence_quote: 向日葵远程控制核心域名白名单 (*.oray.com, *.oray.net, sunlogin.oray.com)
+    notes: Covers sunlogin.oray.com and Oray control-plane endpoints (live DNS verified); exclude entity=sunlogin if corporate-approved.
+  - value: '*.oray.net'
+    evidence_type: official_docs
+    source: https://sunlogin.oray.com/news/53891.html
+    evidence_ref: Oray Sunlogin Official Port & Firewall Guide
+    evidence_quote: 向日葵远程控制核心域名白名单 (*.oray.com, *.oray.net, sunlogin.oray.com)
+    notes: Covers Sunlogin client relay and P2P signaling infrastructure (client.oray.net, live DNS verified).
+  process_names:
+  - value: sunloginclient.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://service.oray.com/question/4279.html
+    evidence_ref: Oray Sunlogin Docs
+    evidence_quote: Oray Sunlogin Windows client executable SunloginClient.exe
+  - value: sunloginclient
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://service.oray.com/question/4279.html
+    evidence_ref: Oray Sunlogin Docs
+    evidence_quote: Oray Sunlogin Linux/macOS client binary sunloginclient
 tests:
   positive_domains:
-    - "sunlogin.oray.com"
-    - "client.oray.net"
+  - sunlogin.oray.com
+  - client.oray.net
   negative_domains:
-    - "oray.com"
-    - "oray.net"
-    - "myoray.com"
-    - "oray.net.example.com"
+  - oray.com
+  - oray.net
+  - myoray.com
+  - oray.net.example.com
+  positive_process_names:
+  - C:\Program Files\Oray\SunLogin\SunloginClient\SunloginClient.exe
+  negative_process_names:
+  - explorer.exe

@@ -1,0 +1,20 @@
+id: china_chopper
+name: China Chopper (中国菜刀)
+category: webshell
+stage: webshell
+platform: windows|linux
+summary: Classic one-liner PHP/ASPX/JSP webshell client wrapping virtual-terminal commands with fixed [S]/[E] directory markers.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Virtual-terminal wrappers (echo [S]&cd&echo [E] and echo [S];pwd;echo [E]) are already covered without duplicate alerting by antsword's broader *&cd&echo * and *;pwd;echo * patterns; also detect via web-server child shell execution.
+homepage: https://attack.mitre.org/software/S0020/
+tags:
+- webshell
+- apac
+- virtual-terminal
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}

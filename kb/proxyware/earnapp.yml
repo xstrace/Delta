@@ -1,0 +1,55 @@
+id: earnapp
+name: EarnApp (Bright Data)
+category: proxyware
+stage: proxyware
+platform: windows|linux|macos
+summary: Bright Data residential-proxy bandwidth-sharing client frequently deployed without authorization on compromised Linux/Windows hosts.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: hunt
+homepage: https://earnapp.com/
+tags:
+- proxyware
+- residential-proxy
+- monetization
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.earnapp.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://help.earnapp.com/hc/en-us
+    evidence_ref: EarnApp Help Center
+    evidence_quote: EarnApp client control endpoints under *.earnapp.com
+  process_names:
+  - value: earnapp.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://help.earnapp.com/hc/en-us
+    evidence_ref: EarnApp Help Center
+    evidence_quote: EarnApp Windows binary earnapp.exe
+  - value: earnapp
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://help.earnapp.com/hc/en-us
+    evidence_ref: EarnApp Help Center
+    evidence_quote: EarnApp Linux/macOS binary earnapp
+tests:
+  positive_domains:
+  - client.earnapp.com
+  negative_domains:
+  - earnapp.com
+  positive_process_names:
+  - C:\Program Files\EarnApp\earnapp.exe
+  - /usr/bin/earnapp
+  negative_process_names:
+  - sshd
