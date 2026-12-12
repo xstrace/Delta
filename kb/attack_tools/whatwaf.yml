@@ -11,7 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*whatwaf/*'
+  - value: whatwaf/*
     evidence_type: source_code
     source: https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py#L244
     evidence_ref: lib/settings.py:L244

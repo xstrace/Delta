@@ -11,7 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*WhatWeb/*'
+  - value: WhatWeb/*
     evidence_type: source_code
     source: https://github.com/urbanadventurer/WhatWeb/blob/master/whatweb#L98
     evidence_ref: whatweb:L98

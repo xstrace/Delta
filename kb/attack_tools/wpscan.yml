@@ -11,7 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*WPScan v*'
+  - value: WPScan v*
     evidence_type: source_code
     source: https://github.com/wpscanteam/wpscan/blob/master/lib/wpscan/browser.rb#L32
     evidence_ref: lib/wpscan/browser.rb:L32

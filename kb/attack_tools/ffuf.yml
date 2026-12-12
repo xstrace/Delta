@@ -12,7 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*Fuzz Faster U Fool*'
+  - value: Fuzz Faster U Fool*
     evidence_type: source_code
     source: https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go#L207
     evidence_ref: pkg/runner/simple.go:L207

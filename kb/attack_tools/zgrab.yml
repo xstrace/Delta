@@ -12,7 +12,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: '*zgrab/0.*'
+  - value: Mozilla/5.0 zgrab/*
     evidence_type: source_code
     source: https://github.com/zmap/zgrab2/blob/master/modules/http/scanner.go#L61
     evidence_ref: modules/http/scanner.go:L61

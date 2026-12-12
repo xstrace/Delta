@@ -12,7 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*graphql-cop/*'
+  - value: graphql-cop/*
     evidence_type: source_code
     source: https://github.com/dolevf/graphql-cop/blob/main/config.py#L5
     evidence_ref: config.py:L5

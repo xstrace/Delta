@@ -11,12 +11,18 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*Nikto/*'
+  - value: Nikto/*
     evidence_type: source_code
     source: https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788
     evidence_ref: program/plugins/nikto_core.plugin:L3788
     evidence_quote: $request{'User-Agent'}           = "Nikto/$VARIABLES{'version'}";
-    notes: Matches both bare Nikto/<ver> and Mozilla/5.00 (Nikto/<ver>) templates.
+    notes: Direct Nikto/<version> prefix in nikto_core.plugin.
+  - value: Mozilla/5.00 (Nikto/*
+    evidence_type: source_code
+    source: https://github.com/sullo/nikto/blob/2.5.0/program/nikto.conf.default#L18
+    evidence_ref: program/nikto.conf.default:L18
+    evidence_quote: '# Example: USERAGENT=Mozilla/5.00 (Nikto/@VERSION) (Evasions:@EVASIONS) (Test:@TESTID)'
+    notes: Classic Nikto 2.1.x / template prefix still heavily observed in the wild.
 tests:
   positive_ua:
   - Nikto/2.5.0

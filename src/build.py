@@ -91,9 +91,13 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
 
 def main() -> int:
     ok, entities, summary = run_all_gates()
+    all_vals = [ua.value for e in entities for ua in e.user_agents]
+    n_lead = sum(1 for v in all_vals if v.startswith("*"))
+    n_pref = sum(1 for v in all_vals if not v.startswith("*") and v.endswith("*"))
+    n_exact = sum(1 for v in all_vals if not v.startswith("*") and not v.endswith("*"))
     print("=== Delta Quality Gates Report ===")
     print(f"  KB Entities Loaded       : {summary['entity_count']}")
-    print(f"  UA Indicators            : {summary['ua_indicator_count']}")
+    print(f"  UA Indicators            : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
     print(f"  Gate 2 Benign UA Corpus  : {summary['benign_corpus_size']:,} real browser/app UAs checked")
     print(f"  Gate 3 Fixture Tests     : {summary['positive_tests']} TP / {summary['negative_tests']} FP checks")
 

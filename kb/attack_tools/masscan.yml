@@ -11,12 +11,18 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*masscan/*'
+  - value: masscan/*
+    evidence_type: source_code
+    source: https://github.com/robertdavidgraham/masscan/blob/1.3.2/src/proto-http.c#L123
+    evidence_ref: src/proto-http.c:L123
+    evidence_quote: '"User-Agent: masscan/1.3 (https://github.com/robertdavidgraham/masscan)\r\n"'
+    notes: Classic masscan HTTP banner probe prefix (v1.0-v1.3.2).
+  - value: ivre-masscan/*
     evidence_type: source_code
     source: https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391
     evidence_ref: src/proto-http.c:L389-L391
     evidence_quote: '"User-Agent: ivre-masscan/1.3 https://github.com/robertdavidgraham/\r\n"'
-    notes: Matches both classic masscan/<ver> and current ivre-masscan/<ver> HTTP banner probes.
+    notes: Updated master branch HTTP banner probe prefix.
 tests:
   positive_ua:
   - masscan/1.3 (https://github.com/robertdavidgraham/masscan)

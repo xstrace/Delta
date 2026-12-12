@@ -11,7 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*Arachni/*'
+  - value: Mozilla/5.0 (Gecko) Arachni/*
     evidence_type: source_code
     source: https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254
     evidence_ref: lib/arachni/option_groups/http.rb:L254

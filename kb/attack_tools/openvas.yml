@@ -11,7 +11,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: '*OpenVAS-VT *'
+  - value: Mozilla/5.0 [en] (X11, U; OpenVAS-VT *
     evidence_type: source_code
     source: https://github.com/greenbone/openvas-scanner/blob/main/misc/user_agent.c#L67
     evidence_ref: misc/user_agent.c:L67

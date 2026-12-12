@@ -11,7 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: '*sqlmap/*'
+  - value: sqlmap/*
     evidence_type: source_code
     source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py#L28
     evidence_ref: lib/core/settings.py:L28

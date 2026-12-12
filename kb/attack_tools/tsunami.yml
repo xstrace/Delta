@@ -11,7 +11,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: '*TsunamiSecurityScanner*'
+  - value: TsunamiSecurityScanner
     evidence_type: source_code
     source: https://github.com/google/tsunami-security-scanner/blob/master/common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java#L26
     evidence_ref: common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java:L26
