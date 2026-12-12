@@ -15,7 +15,6 @@ from __future__ import annotations
 import concurrent.futures
 import csv
 import ssl
-import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -26,6 +25,7 @@ from typing import Dict, List, Set, Tuple
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.doh import doh_query
 from src.models import CSV_HEADERS
 from src.validator import (
     BANNED_PUBLIC_SUFFIXES,
@@ -79,16 +79,11 @@ def _is_safe_domain(base: str, benign_set: Set[str], curated_bases: Set[str]) ->
 
 
 def _probe_interactsh(domain: str) -> Tuple[str, bool]:
-    """Deterministic Interactsh SOA fingerprint: hostmaster=letsencrypt.org. & timers=1 0 0 60 60."""
+    """Deterministic Interactsh SOA fingerprint via DoH (zero plaintext UDP/53)."""
     try:
-        p = subprocess.run(
-            ["dig", "+short", "+time=2", "+tries=1", "SOA", domain],
-            text=True,
-            capture_output=True,
-            timeout=5,
-        )
-        soa = p.stdout.strip().lower()
-        if "letsencrypt.org." in soa and "1 0 0 60 60" in soa:
+        _rc, answers = doh_query(domain, "SOA", timeout=4.0)
+        soa = " ".join(answers).lower()
+        if "letsencrypt.org" in soa and "1 0 0 60 60" in soa:
             return domain, True
     except Exception:
         pass

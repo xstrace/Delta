@@ -54,16 +54,19 @@ python3 src/build.py                       # 2. 重编 all.csv 与 manifest.csv
 python3 src/build.py --check               # 3. 确认校验无误差
 ```
 
-### 场景 C：存量域名健康巡检与下线（按需手动运行）
+### 场景 C：存量域名健康巡检与下线（按需低频手动运行，纯 DoH）
 
 ```bash
 python3 src/verify_dns.py
+# 可选指定自定义 DoH 解析器：
+# python3 src/verify_dns.py --doh-url https://dns.alidns.com/resolve
 ```
 
-- 只要出现 `DEAD`（NXDOMAIN/无解析）或 `PARKED`（停放页/被接管）域名：
-  1. 立即从 `kb/<dir>/<entity>.yml` 移除该域名（若整个实体已死则删除 YAML）；
-  2. 将该域名与原因、核验日期写入 `kb/excluded_domains.csv`；
-  3. 运行 `python3 src/build.py && python3 src/build.py --check` 并提交。
+- **全程走 DNS-over-HTTPS (DoH)**，不发本机明文 UDP 53 查询，避免触发企业内部 DNS/NDR 告警或受 DNS 污染干扰。
+- **分级处置原则（严禁单次解析失败直接误删）**：
+  - **`PARKED`（明确停放商 NS）**：说明域名已过期易主，存在真实误报风险 → **立即核验并移出 `kb/`**，归档至 `kb/excluded_domains.csv`；
+  - **`WARN (1/3)` / `WARN (2/3)`（单次/偶发解析失败）**：可能是上游抖动或临时故障 → **保留不动**，脚本会自动将失败记录存入本地 `.dns_health_state.json`（恢复解析后自动清零）；
+  - **`STALE (3/3)`（跨 3 个不同日期连续失败）**：再做人工复核——如果是 RMM/隧道/临时投递/Proxyware 确认已停服则下线并记入 `kb/excluded_domains.csv`；如果是老 EXP 仍硬编码的经典 OAST 域且未被买走，可酌情保留观察。
 
 ### 场景 D：线上误报响应（FP Triage — 永不重犯）
 
