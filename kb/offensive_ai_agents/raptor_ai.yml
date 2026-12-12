@@ -1,0 +1,40 @@
+id: raptor_ai
+name: RAPTOR (Agentic Security Scanner)
+category: offensive_ai_agent
+summary: AI-assisted autonomous vulnerability research and web security testing framework by Gadi Evron.
+homepage: https://github.com/gadievron/raptor
+repo: https://github.com/gadievron/raptor
+tags:
+- agentic_pentest
+- vuln_scanner
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: RAPTOR Security Scanner*
+    evidence_type: source_code
+    source: https://github.com/gadievron/raptor/blob/ac734352c8d00c40678ff74b58d18cff4e8a37a1/packages/web/client.py#L199
+    evidence_ref: packages/web/client.py:L199
+    evidence_quote: '''User-Agent'': ''RAPTOR Security Scanner (Authorized Testing)'','
+    notes: Web testing client User-Agent in RAPTOR.
+  - value: raptor/*
+    evidence_type: source_code
+    source: https://github.com/gadievron/raptor/blob/ac734352c8d00c40678ff74b58d18cff4e8a37a1/core/http/__init__.py#L59
+    evidence_ref: core/http/__init__.py:L59
+    evidence_quote: DEFAULT_USER_AGENT = "raptor/0.1 (+https://github.com/gadievron/raptor)"
+    notes: Core HTTP client default User-Agent in RAPTOR.
+  - value: raptor-sca/*
+    evidence_type: source_code
+    source: https://github.com/gadievron/raptor/blob/ac734352c8d00c40678ff74b58d18cff4e8a37a1/packages/sca/__init__.py#L40
+    evidence_ref: packages/sca/__init__.py:L40
+    evidence_quote: SCA_USER_AGENT = "raptor-sca/0.1 (+https://github.com/gadievron/raptor)"
+    notes: SCA module User-Agent in RAPTOR.
+tests:
+  positive_ua:
+  - RAPTOR Security Scanner (Authorized Testing)
+  - raptor/0.1 (+https://github.com/gadievron/raptor)
+  - raptor-sca/0.1 (+https://github.com/gadievron/raptor)
+  negative_ua:
+  - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -10,8 +10,8 @@
 Delta/
 ├── kb/                      # Single Source of Truth: 1 entity (tool/service) = 1 YAML profile
 │   ├── attack_tools/        # 100% primary-verified security tool profiles (29 entities, 34 indicators)
-│   ├── ai_agents/           # 100% primary-verified AI agents, fetchers & crawlers (11 entities, 22 indicators)
-│   └── excluded_tools.csv   # Audit log of 16 checked tools intentionally excluded (spoof Chrome/Firefox)
+│   ├── offensive_ai_agents/ # 100% primary-verified offensive AI pentest agents (14 entities, 23 indicators)
+│   └── excluded_tools.csv   # Audit log of 19 checked tools intentionally excluded (no distinctive UA)
 ├── src/                     # Validation & compilation engine (zero heavy dependencies)
 │   ├── allowlists/          # 14,323 real benign browser/app UAs (uap-core) + OWASP CRS v4 reference
 │   ├── models.py            # Unified 9-column schema & wildcard matching helpers
@@ -20,9 +20,9 @@ Delta/
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     └── useragent/
-        ├── attack_tools.csv # Security & attack tool User-Agents (100% exact/prefix*, 0 leading wildcards)
-        ├── ai_agents.csv    # AI agents, LLM fetchers, coding agents & AI crawlers
-        └── all.csv          # Rollup of all User-Agent feeds
+        ├── attack_tools.csv        # Security & attack tool UAs (100% exact/prefix*, 0 leading wildcards)
+        ├── offensive_ai_agents.csv # Autonomous offensive AI pentest agents (ARTEX, HexStrike, Decepticon, RAPTOR...)
+        └── all.csv                 # Rollup of all User-Agent feeds (57 indicators, 0 leading wildcards)
 ```
 
 ## Unified CSV Schema (9 Columns)

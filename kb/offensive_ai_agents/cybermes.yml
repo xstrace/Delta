@@ -1,0 +1,28 @@
+id: cybermes
+name: Cybermes
+category: offensive_ai_agent
+summary: Go-based AI-assisted offensive reconnaissance, web crawling, and API fuzzing agent.
+homepage: https://github.com/Zyrexnn/Cybermes
+repo: https://github.com/Zyrexnn/Cybermes
+tags:
+- agentic_pentest
+- fuzzer
+- modern_go
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/*
+    evidence_type: source_code
+    source: https://github.com/Zyrexnn/Cybermes/blob/149b9a66752244bbb78926dcdc94dfc5b647ed80/pkg/crawl/crawler.go#L84
+    evidence_ref: pkg/crawl/crawler.go:L84
+    evidence_quote: opts.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Recon Crawler)"
+    notes: Single prefix covers Cybermes Recon Crawler (L84), Security Assessment (probe.go:L82), and API Fuzzer (fuzzer.go:L382).
+tests:
+  positive_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Recon Crawler)
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/3.2 (API Fuzzer)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

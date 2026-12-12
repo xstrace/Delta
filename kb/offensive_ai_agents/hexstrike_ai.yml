@@ -1,0 +1,41 @@
+id: hexstrike_ai
+name: HexStrike AI (MCP Offensive Agent Server)
+category: offensive_ai_agent
+summary: Popular Python MCP server exposing 150+ offensive security tools and custom HTTP/browser agents to LLMs.
+homepage: https://github.com/0x4m4/hexstrike-ai
+repo: https://github.com/0x4m4/hexstrike-ai
+tags:
+- agentic_pentest
+- mcp_server
+- in_the_wild
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: HexStrike-HTTP-Framework/*
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L13287
+    evidence_ref: hexstrike_server.py:L13287
+    evidence_quote: '''User-Agent'': ''HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)'''
+    notes: Hardcoded default HTTP testing framework User-Agent in HexStrike AI.
+  - value: HexStrike-BrowserAgent/*
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L13644
+    evidence_ref: hexstrike_server.py:L13644
+    evidence_quote: chrome_options.add_argument('--user-agent=HexStrike-BrowserAgent/1.0 (Security Testing)')
+    notes: Hardcoded headless Chrome User-Agent in HexStrike AI BrowserAgent.
+  - value: Mozilla/5.0 (Compatible Exploit)
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L7098
+    evidence_ref: hexstrike_server.py:L7098
+    evidence_quote: '"User-Agent": "Mozilla/5.0 (Compatible Exploit)",'
+    notes: Hardcoded exploit-module User-Agent string in hexstrike_server.py.
+tests:
+  positive_ua:
+  - HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)
+  - HexStrike-BrowserAgent/1.0 (Security Testing)
+  - Mozilla/5.0 (Compatible Exploit)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

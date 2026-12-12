@@ -15,3 +15,6 @@ sslyze,https://github.com/nabla-c0d3/sslyze,sslyze/connection_helpers/http_reque
 wapiti,https://github.com/wapiti-scanner/wapiti,wapitiCore/net/classes.py:L30,Modern v3+ defaults to Firefox/128 browser User-Agent,2026-12-12
 wpprobe,https://github.com/Chocapikk/wpprobe,internal/http/http.go:L94,Calls uarand.GetRandom() browser User-Agent by default,2026-12-12
 xsstrike,https://github.com/s0md3v/XSStrike,core/requester.py:L28,Uses random.choice(user_agents) browser UAs by default,2026-12-12
+cai,https://github.com/aliasrobotics/cai,src/cai/tools/web/fetch_url.py:L224-L233,Web fetch tool mimics standard Linux Chrome/124 browser UA; delegates scans to external CLI tools,2026-12-12
+pentagi,https://github.com/vxcontrol/pentagi,backend/pkg/tools/,Delegates web/network exploitation to standard Kali CLI tools inside Docker sandboxes (no distinctive framework UA),2026-12-12
+strix,https://github.com/usestrix/strix,sandbox/,Executes standard CLI tools and Playwright browser inside container without custom framework UA,2026-12-12

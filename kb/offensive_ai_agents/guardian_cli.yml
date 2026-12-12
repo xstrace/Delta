@@ -1,0 +1,26 @@
+id: guardian_cli
+name: Guardian-CLI (AI Pentest Agent)
+category: offensive_ai_agent
+summary: AI-powered automated penetration testing CLI with browser screenshot and recon modules.
+homepage: https://github.com/zakirkun/guardian-cli
+repo: https://github.com/zakirkun/guardian-cli
+tags:
+- agentic_pentest
+- recon
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: Guardian-CLI/*
+    evidence_type: source_code
+    source: https://github.com/zakirkun/guardian-cli/blob/51864a81f484e2826dccd2f60fd181a040585962/tools/playwright_screenshot.py#L154
+    evidence_ref: tools/playwright_screenshot.py:L154
+    evidence_quote: user_agent="Guardian-CLI/4 (security testing; +authorized engagement)",
+    notes: Hardcoded Playwright screenshot User-Agent in Guardian-CLI.
+tests:
+  positive_ua:
+  - Guardian-CLI/4 (security testing; +authorized engagement)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -21,7 +21,7 @@ CSV_HEADERS = [
 VALID_CATEGORIES = {
     # useragent
     "attack_tool",
-    "ai_agent",
+    "offensive_ai_agent",
     "scanner_crawler",
     "script_client",
     # ip (future)
@@ -40,7 +40,7 @@ VALID_CATEGORIES = {
 
 UA_CATEGORY_TO_FILE = {
     "attack_tool": "attack_tools.csv",
-    "ai_agent": "ai_agents.csv",
+    "offensive_ai_agent": "offensive_ai_agents.csv",
     "scanner_crawler": "scanners_crawlers.csv",
     "script_client": "script_clients.csv",
 }

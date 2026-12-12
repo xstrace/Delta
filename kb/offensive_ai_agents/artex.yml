@@ -1,0 +1,38 @@
+id: artex
+name: ARTEX (Autonomous AI Pentesting Framework)
+category: offensive_ai_agent
+summary: High-profile autonomous LLM multi-agent penetration testing platform observed in active AWS intrusions.
+homepage: https://github.com/BaaRai/ARTEX
+repo: https://github.com/BaaRai/ARTEX
+tags:
+- agentic_pentest
+- in_the_wild
+- aws_intrusion
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: artex-*
+    evidence_type: research_article
+    source: https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+    evidence_ref: 'Datadog Security Labs: ARTEX Agentic Attacks Against AWS Environments (IOC Table)'
+    evidence_quote: 'Observed ARTEX operator UAs: artex-readonly/1.0, artex-pentest/1.0, artex-audit/1.0, artex-verify/1.0,
+      artex-spawn/1, ARTEX-worker/1.0, artex-i21861-canary'
+    notes: Single fast prefix covers all documented artex-* worker/pentest/audit/canary runtime User-Agents.
+  - value: Mozilla/5.0 ARTeX*
+    evidence_type: research_article
+    source: https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+    evidence_ref: 'Datadog Security Labs: ARTEX Agentic Attacks Against AWS Environments'
+    evidence_quote: Mozilla/5.0 ARTeX observed on AWS Cognito SignUp calls during October 2026 intrusions.
+    notes: Browser-prefixed ARTEX variant observed in real-world intrusions.
+tests:
+  positive_ua:
+  - artex-pentest/1.0
+  - ARTEX-worker/1.0
+  - artex-readonly/1.0
+  - artex-i21861-canary
+  - Mozilla/5.0 ARTeX
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

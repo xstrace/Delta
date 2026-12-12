@@ -1,4 +1,4 @@
 feed_path,indicator_group,category,row_count,update_mode,last_updated,status,sha256_12
-feeds/useragent/ai_agents.csv,useragent,ai_agent,22,curated_kb,2026-12-12,ok,a403f256d7d7
 feeds/useragent/attack_tools.csv,useragent,attack_tool,34,curated_kb,2026-12-12,ok,a619f26622b2
-feeds/useragent/all.csv,useragent,all,56,compiled_rollup,2026-12-12,ok,c660f2a1a799
+feeds/useragent/offensive_ai_agents.csv,useragent,offensive_ai_agent,23,curated_kb,2026-12-12,ok,652b657b14cc
+feeds/useragent/all.csv,useragent,all,57,compiled_rollup,2026-12-12,ok,4fa3c0438a82

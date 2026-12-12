@@ -1,0 +1,25 @@
+id: zerosecurity
+name: 0security (Agentic Offensive Engine)
+category: offensive_ai_agent
+summary: Autonomous AI offensive security testing engine and CLI.
+homepage: https://github.com/0sec-labs/0security
+repo: https://github.com/0sec-labs/0security
+tags:
+- agentic_pentest
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: 0security-audit-sink
+    evidence_type: source_code
+    source: https://github.com/0sec-labs/0security/blob/eec0d4c74e8bba71a158ff1f8309c4565786f764/packages/engine/src/storage/audit-sink.ts#L126
+    evidence_ref: packages/engine/src/storage/audit-sink.ts:L126
+    evidence_quote: '"user-agent": "0security-audit-sink",'
+    notes: Exact audit-sink HTTP User-Agent in 0security engine.
+tests:
+  positive_ua:
+  - 0security-audit-sink
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,40 @@
+id: clearwing
+name: Clearwing
+category: offensive_ai_agent
+summary: Agentic attack surface management and automated offensive testing framework.
+homepage: https://github.com/Lazarus-AI-OSS/clearwing
+repo: https://github.com/Lazarus-AI-OSS/clearwing
+tags:
+- agentic_pentest
+- asm
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: clearwing-asm/*
+    evidence_type: source_code
+    source: https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/asm/threatintel.py#L35
+    evidence_ref: clearwing/asm/threatintel.py:L35
+    evidence_quote: 'request = urllib.request.Request(url, headers={"User-Agent": "clearwing-asm/0.5"})'
+    notes: Clearwing ASM module User-Agent prefix.
+  - value: clearwing (aiohttp openai fallback)
+    evidence_type: source_code
+    source: https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/llm/native.py#L1421
+    evidence_ref: clearwing/llm/native.py:L1421
+    evidence_quote: '"user-agent": "clearwing (aiohttp openai fallback)",'
+    notes: Exact Clearwing fallback HTTP User-Agent.
+  - value: codex_cli_rs/* (clearwing)
+    evidence_type: source_code
+    source: https://github.com/Lazarus-AI-OSS/clearwing/blob/08fe47d24d69b2f7352515f22b22d0f81be7ad15/clearwing/llm/native.py#L640
+    evidence_ref: clearwing/llm/native.py:L640
+    evidence_quote: '"User-Agent": "codex_cli_rs/0.0.0 (clearwing)",'
+    notes: Clearwing native LLM client User-Agent (version wildcarded to survive version bumps).
+tests:
+  positive_ua:
+  - clearwing-asm/0.5
+  - clearwing (aiohttp openai fallback)
+  - codex_cli_rs/0.0.0 (clearwing)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
