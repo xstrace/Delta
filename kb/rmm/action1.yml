@@ -1,0 +1,28 @@
+id: action1
+name: Action1 RMM
+category: rmm
+summary: Cloud-native patch management and RMM platform offering free tiers; widely observed in ransomware and initial-access intrusions via signed MSI agent deployment (MITRE ATT&CK T1219).
+homepage: https://www.action1.com/documentation/firewall-configuration/
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, ransomware]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.action1.com"
+      evidence_type: official_docs
+      source: https://www.action1.com/documentation/firewall-configuration/
+      evidence_ref: Action1 Official Docs — Firewall Configuration
+      evidence_quote: "Allow outbound HTTPS traffic to *.action1.com (app.action1.com)"
+      notes: Covers Action1 cloud RMM agent control plane (app.action1.com live DNS verified).
+
+tests:
+  positive_domains:
+    - "app.action1.com"
+    - "agent.action1.com"
+  negative_domains:
+    - "action1.com"
+    - "myaction1.com"
+    - "action1.com.example.com"

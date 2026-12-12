@@ -1,0 +1,34 @@
+id: zoho_assist
+name: Zoho Assist
+category: rmm
+summary: Cloud remote support and unattended access software frequently observed in business-email-compromise and ransomware persistence campaigns (MITRE ATT&CK T1219).
+homepage: https://help.zoho.com/portal/en/kb/assist/user-guide/firewall-configuration/articles/firewall-configuration-to-allow-zoho-assist
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, zoho]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "assist.zoho.com"
+      evidence_type: official_docs
+      source: https://help.zoho.com/portal/en/kb/assist/user-guide/firewall-configuration/articles/firewall-configuration-to-allow-zoho-assist
+      evidence_ref: Zoho Assist Help — Firewall Configuration
+      evidence_quote: "Firewall configuration to allow Zoho Assist (assist.zoho.com, join.zoho.com)"
+      notes: Scoped strictly to assist.zoho.com (not *.zoho.com) to avoid false positives on Zoho Mail/CRM.
+    - value: "join.zoho.com"
+      evidence_type: official_docs
+      source: https://help.zoho.com/portal/en/kb/assist/user-guide/firewall-configuration/articles/firewall-configuration-to-allow-zoho-assist
+      evidence_ref: Zoho Assist Help — Firewall Configuration
+      evidence_quote: "Firewall configuration to allow Zoho Assist (assist.zoho.com, join.zoho.com)"
+      notes: Zoho Assist session join portal (CNAME to assist.zoho.com, live DNS verified).
+
+tests:
+  positive_domains:
+    - "assist.zoho.com"
+    - "join.zoho.com"
+  negative_domains:
+    - "zoho.com"
+    - "mail.zoho.com"
+    - "assist.zoho.com.example.com"

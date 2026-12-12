@@ -1,0 +1,29 @@
+id: atera
+name: Atera RMM
+category: rmm
+summary: Cloud IT management and RMM agent offering instant free trials; widely abused by ransomware operators to drop signed MSI installers for silent SYSTEM-level persistence (MITRE ATT&CK T1219).
+homepage: https://support.atera.com/hc/en-us/articles/215955967-Firewall-settings-for-Atera-s-integrations
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, ransomware]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.atera.com"
+      evidence_type: official_docs
+      source: https://support.atera.com/hc/en-us/articles/215955967-Firewall-settings-for-Atera-s-integrations
+      evidence_ref: Atera Support — Firewall Settings for Atera Integrations
+      evidence_quote: "Atera agent communication endpoints (agent-api.atera.com, pubsub.atera.com, agenthb.atera.com)"
+      notes: Covers Atera agent heartbeat, reporting, and pubsub C2 channels (live DNS verified).
+
+tests:
+  positive_domains:
+    - "agent-api.atera.com"
+    - "pubsub.atera.com"
+    - "agenthb.atera.com"
+  negative_domains:
+    - "atera.com"
+    - "myatera.com"
+    - "atera.com.example.com"

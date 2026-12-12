@@ -394,7 +394,6 @@ worldnic.com
 userapi.com
 adobe.net
 amazontrust.com
-teamviewer.com
 plesk.com
 spotifycdn.com
 max.com
@@ -735,7 +734,6 @@ bodis.com
 auth0.com
 amazon.it
 bidr.io
-anydesk.com
 ivi.ru
 adriver.ru
 cookielaw.org
@@ -1153,7 +1151,6 @@ freepik.com
 siemens.com
 mythad.com
 wordwall.net
-screenconnect.com
 douyinliving.com
 xhamster.desi
 hotpepper.jp
@@ -2239,7 +2236,6 @@ beeline.ru
 onedrive.com
 vkvideo.ru
 matterport.com
-rustdesk.com
 ogury.io
 getbootstrap.com
 about.com
@@ -2415,7 +2411,6 @@ khanacademy.org
 mxptint.net
 quantcount.com
 nubank.com.br
-splashtop.com
 cctv.com
 ctmail.com
 onetrust.io
@@ -3872,7 +3867,6 @@ gitea.com
 nydailynews.com
 eurekalert.org
 poshmark.com
-atera.com
 uk.net
 digitaltrends.com
 awsdns-32.com
@@ -4201,7 +4195,6 @@ cyberark.com
 linksynergy.com
 registry.in
 metaaivm.com
-oray.com
 ecfr.gov
 karnataka.gov.in
 lazada.sg
@@ -4405,7 +4398,6 @@ pbxai.com
 gname-dns.com
 mac.com
 joom.com
-hostedrmm.com
 localytics.com
 4dvertible.com
 meteoblue.com
@@ -6511,7 +6503,6 @@ lura.live
 sandiegouniontribune.com
 otter.ai
 copilot.com
-logmein.com
 myoffice.ru
 freeconvert.com
 sunat.gob.pe
@@ -7344,7 +7335,6 @@ jcb.co.jp
 uadns.com
 us.org
 listrakbi.com
-action1.com
 dana.id
 nrc.nl
 9mod.com
@@ -11017,7 +11007,6 @@ gate.com
 noip.com
 tvwiki56.net
 census.gov.in
-parsec.app
 pib.gov.in
 mercdn.net
 rexporn.io
@@ -12762,7 +12751,6 @@ weixin.com
 ringpublishing.com
 coles.com.au
 tudou.com
-oray.net
 wiz.world
 prolific.com
 england.nhs.uk
@@ -16827,7 +16815,6 @@ leafletjs.com
 bestreviews.com
 anpc.ro
 boyfriendtv.in
-logmeininc.com
 altema.jp
 nixos.org
 unieuro.it
@@ -20474,7 +20461,6 @@ fapfolder.club
 bridgeoos.com
 helpscout.com
 voxexchange.io
-todesk.com
 deepmind.com
 frgapps.com
 myfreecams.com
@@ -20681,7 +20667,6 @@ indiebound.org
 f-cdn.com
 promokodi.net
 37signals.com
-logmeinrescue.com
 appmate.io
 nic.uy
 comlaude-dns.com
@@ -24998,7 +24983,6 @@ internexa.net
 fanvue.com
 csmc.edu
 xintaicz.cn
-ultraviewer.net
 wuuklabs.io
 devex.com
 7mkr.com

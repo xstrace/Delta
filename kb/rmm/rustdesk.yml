@@ -1,0 +1,29 @@
+id: rustdesk
+name: RustDesk
+category: rmm
+summary: Open-source cross-platform remote desktop software written in Rust; increasingly abused by threat actors because it runs portably without installation and defaults to public rs-ny.rustdesk.com rendezvous relays.
+homepage: https://rustdesk.com/docs/en/self-host/
+repo: https://github.com/rustdesk/rustdesk
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, open_source]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.rustdesk.com"
+      evidence_type: source_code
+      source: https://github.com/rustdesk/hbb_common/blob/master/src/config.rs#L116
+      evidence_ref: hbb_common/src/config.rs:L116
+      evidence_quote: 'pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];'
+      notes: Covers default public RustDesk rendezvous/relay servers (rs-ny.rustdesk.com live A 209.250.254.15 verified).
+
+tests:
+  positive_domains:
+    - "rs-ny.rustdesk.com"
+    - "relay.rustdesk.com"
+  negative_domains:
+    - "rustdesk.com"
+    - "myrustdesk.com"
+    - "rustdesk.com.example.com"

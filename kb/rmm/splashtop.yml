@@ -1,0 +1,28 @@
+id: splashtop
+name: Splashtop
+category: rmm
+summary: Commercial remote access and RMM streamer heavily abused in ransomware post-exploitation for persistent interactive desktop control (MITRE ATT&CK T1219).
+homepage: https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-servers-Global
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, persistence]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.splashtop.com"
+      evidence_type: official_docs
+      source: https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-servers-Global
+      evidence_ref: Splashtop Support — Firewall Exceptions (Global Servers)
+      evidence_quote: "Firewall exceptions for Splashtop API and relay servers (*.api.splashtop.com, *.relay.splashtop.com)"
+      notes: Covers st-v3.api.splashtop.com and *.relay.splashtop.com (live DNS verified).
+
+tests:
+  positive_domains:
+    - "st-v3.api.splashtop.com"
+    - "us-west.relay.splashtop.com"
+  negative_domains:
+    - "splashtop.com"
+    - "mysplashtop.com"
+    - "splashtop.com.example.com"

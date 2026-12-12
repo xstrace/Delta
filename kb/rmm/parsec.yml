@@ -1,0 +1,28 @@
+id: parsec
+name: Parsec
+category: rmm
+summary: Ultra-low-latency remote desktop streaming application increasingly observed on compromised enterprise workstations and GPU servers as an interactive remote access backdoor (MITRE ATT&CK T1219).
+homepage: https://support.parsec.app/hc/en-us/articles/32381552408852-Network-Requirements
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.parsec.app"
+      evidence_type: official_docs
+      source: https://support.parsec.app/hc/en-us/articles/32381552408852-Network-Requirements
+      evidence_ref: Parsec Support — Network Requirements
+      evidence_quote: "Parsec signaling and build endpoints (*.parsec.app, builds.parsec.app)"
+      notes: Covers Parsec API, signaling, and client auto-update endpoints (live DNS verified).
+
+tests:
+  positive_domains:
+    - "builds.parsec.app"
+    - "kessel-api.parsec.app"
+  negative_domains:
+    - "parsec.app"
+    - "myparsec.app"
+    - "parsec.app.example.com"

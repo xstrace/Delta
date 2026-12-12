@@ -1,0 +1,42 @@
+id: chrome_remote_desktop
+name: Chrome Remote Desktop
+category: rmm
+summary: Google's legitimate remote desktop service (remotedesktop.google.com / remotedesktop-pa.googleapis.com); frequently abused on Windows/Linux servers as a living-off-trusted-infrastructure persistence mechanism.
+homepage: https://chromium.googlesource.com/chromium/src/+/main/remoting/base/service_urls.cc
+repo: https://github.com/chromium/chromium
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, google]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "remotedesktop.google.com"
+      evidence_type: source_code
+      source: https://github.com/chromium/chromium/blob/main/remoting/base/service_urls.cc#L24
+      evidence_ref: remoting/base/service_urls.cc:L24
+      evidence_quote: 'constexpr char kRemotingServerEndpoint[] = "remotedesktop-pa.googleapis.com";'
+      notes: Chrome Remote Desktop web client and host registration portal (live DNS verified).
+    - value: "remotedesktop-pa.googleapis.com"
+      evidence_type: source_code
+      source: https://github.com/chromium/chromium/blob/main/remoting/base/service_urls.cc#L24
+      evidence_ref: remoting/base/service_urls.cc:L24
+      evidence_quote: 'constexpr char kRemotingServerEndpoint[] = "remotedesktop-pa.googleapis.com";'
+      notes: Primary Chrome Remote Desktop host API endpoint hardcoded in Chromium source (live DNS verified).
+    - value: "remotingcloud.googleapis.com"
+      evidence_type: source_code
+      source: https://github.com/chromium/chromium/blob/main/remoting/base/service_urls.cc#L21
+      evidence_ref: remoting/base/service_urls.cc:L21
+      evidence_quote: 'constexpr char kRemotingCloudPublicEndpoint[] = "remotingcloud.googleapis.com";'
+      notes: Chrome Remote Desktop Cloud host registration/provisioning endpoint.
+
+tests:
+  positive_domains:
+    - "remotedesktop.google.com"
+    - "remotedesktop-pa.googleapis.com"
+    - "remotingcloud.googleapis.com"
+  negative_domains:
+    - "google.com"
+    - "googleapis.com"
+    - "remotedesktop.google.com.example.com"

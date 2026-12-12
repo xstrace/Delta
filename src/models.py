@@ -44,6 +44,7 @@ UA_CATEGORY_TO_FILE = {
     "attack_tool": "attack_tools.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
     "tunnel": "tunnel_tools.csv",
+    "rmm": "rmm.csv",
     "scanner_crawler": "scanners_crawlers.csv",
     "script_client": "script_clients.csv",
 }
@@ -65,6 +66,7 @@ URL_CATEGORY_TO_FILE = {
     "oast": "oast.csv",
     "tunnel": "tunnels.csv",
     "temp_drop": "temp_drops.csv",
+    "rmm": "rmm.csv",
 }
 
 VALID_CONFIDENCE = {"official", "high", "medium"}

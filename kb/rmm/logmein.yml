@@ -1,0 +1,41 @@
+id: logmein
+name: LogMeIn / GoTo Resolve
+category: rmm
+summary: Commercial remote access and unattended endpoint management suite (LogMeIn Central / Rescue / GoTo) frequently abused for stealthy post-exploitation remote access (MITRE ATT&CK T1219).
+homepage: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, logmein]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.logmein.com"
+      evidence_type: official_docs
+      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
+      notes: Covers LogMeIn host and client relay endpoints (live DNS verified).
+    - value: "*.logmeininc.com"
+      evidence_type: official_docs
+      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
+      notes: Covers LogMeIn / GoTo control-plane endpoints (live DNS verified).
+    - value: "*.logmeinrescue.com"
+      evidence_type: official_docs
+      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
+      notes: Covers LogMeIn Rescue ad-hoc remote support applet sessions (live DNS verified).
+
+tests:
+  positive_domains:
+    - "secure.logmein.com"
+    - "gateway.logmeininc.com"
+    - "secure.logmeinrescue.com"
+  negative_domains:
+    - "logmein.com"
+    - "mylogmein.com"
+    - "logmein.com.example.com"

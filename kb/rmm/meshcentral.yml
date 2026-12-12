@@ -1,0 +1,29 @@
+id: meshcentral
+name: MeshCentral
+category: rmm
+summary: Open-source full-featured remote computer management web server and agent; widely abused by threat actors both via public meshcentral.com relays and self-hosted deployments.
+homepage: https://github.com/Ylianst/MeshCentral
+repo: https://github.com/Ylianst/MeshCentral
+confidence: official
+action: alert_outbound
+tags: [rmm, remote_access, t1219, open_source]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.meshcentral.com"
+      evidence_type: source_code
+      source: https://github.com/Ylianst/MeshCentral/blob/master/meshcentral.js#L2196
+      evidence_ref: meshcentral.js:L2196
+      evidence_quote: "obj.firebase = require('./firebase').CreateFirebaseRelay(obj, 'https://alt.meshcentral.com/firebaserelay.aspx');"
+      notes: Covers MeshCentral public relay and hosted infrastructure (live DNS verified).
+
+tests:
+  positive_domains:
+    - "alt.meshcentral.com"
+    - "relay.meshcentral.com"
+  negative_domains:
+    - "meshcentral.com"
+    - "mymeshcentral.com"
+    - "meshcentral.com.example.com"
