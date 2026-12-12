@@ -7,22 +7,20 @@ repo: https://github.com/spinkham/skipfish
 tags:
 - vuln_scanner
 - fuzzer
-confidence: high
+confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: SF/2.
-    match_type: substring
-    source: https://github.com/spinkham/skipfish
-    notes: Default Skipfish UA includes SF/2.x token.
-  - value: skipfish
-    match_type: substring
-    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
-    notes: Explicit skipfish UA token verified in OWASP CRS v4 913100.
+  - value: Mozilla/5.0 SF/
+    match_type: prefix
+    evidence_type: source_code
+    source: https://github.com/spinkham/skipfish/blob/master/src/http_client.c#L983
+    evidence_ref: src/http_client.c:L983
+    evidence_quote: 'ASD("User-Agent: Mozilla/5.0 SF/" VERSION "\r\n");'
+    notes: Exact default Skipfish User-Agent prefix defined in src/http_client.c.
 tests:
   positive_ua:
   - Mozilla/5.0 SF/2.10b
-  - skipfish/2.10
   negative_ua:
   - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15
 first_seen: '2026-12-12'

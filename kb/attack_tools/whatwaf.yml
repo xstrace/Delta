@@ -13,11 +13,14 @@ indicators:
   user_agents:
   - value: whatwaf/
     match_type: substring
-    source: https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py
-    notes: 'Default UA format: whatwaf/<version>.'
+    evidence_type: source_code
+    source: https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py#L244
+    evidence_ref: lib/settings.py:L244
+    evidence_quote: DEFAULT_USER_AGENT = "whatwaf/{} (Language={}; Platform={})".format(
+    notes: Default User-Agent constant in lib/settings.py.
 tests:
   positive_ua:
-  - whatwaf/2.0.1
+  - whatwaf/2.0.1 (Language=3.11; Platform=Linux)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Safari/537.36
 first_seen: '2026-12-12'

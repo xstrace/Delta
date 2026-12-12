@@ -13,12 +13,14 @@ indicators:
   user_agents:
   - value: sqlmap/
     match_type: substring
-    source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py
-    notes: 'Default UA format: sqlmap/<ver>#<type> (https://sqlmap.org); spoofable via --random-agent.'
+    evidence_type: source_code
+    source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py#L28
+    evidence_ref: lib/core/settings.py:L28
+    evidence_quote: DEFAULT_USER_AGENT = "%s (%s)" % (VERSION_STRING, SITE)
+    notes: VERSION_STRING is 'sqlmap/<ver>#<type>'; spoofable via --random-agent.
 tests:
   positive_ua:
   - sqlmap/1.8.4#stable (https://sqlmap.org)
-  - sqlmap/1.9#dev (https://sqlmap.org)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36
 first_seen: '2026-12-12'

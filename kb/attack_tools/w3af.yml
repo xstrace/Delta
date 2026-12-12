@@ -7,14 +7,17 @@ repo: https://github.com/andresriancho/w3af
 tags:
 - vuln_scanner
 - web_scanner
-confidence: high
+confidence: official
 action: block_candidate
 indicators:
   user_agents:
   - value: w3af.org
     match_type: substring
-    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
-    notes: Default UA includes w3af.org identifier.
+    evidence_type: source_code
+    source: https://github.com/andresriancho/w3af/blob/master/w3af/core/data/url/opener_settings.py#L104
+    evidence_ref: w3af/core/data/url/opener_settings.py:L104
+    evidence_quote: cfg.save('user_agent', 'w3af.org')
+    notes: Hardcoded default user_agent option in opener_settings.py.
 tests:
   positive_ua:
   - w3af.org

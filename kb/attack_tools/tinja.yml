@@ -7,17 +7,21 @@ repo: https://github.com/Hackmanit/TInjA
 tags:
 - ssti
 - web_exploitation
-confidence: high
+- modern_go
+confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: TInjA
-    match_type: substring
-    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
-    notes: Default scanner identifier included in OWASP CRS v4 913100.
+  - value: 'TInjA '
+    match_type: prefix
+    evidence_type: source_code
+    source: https://github.com/Hackmanit/TInjA/blob/main/cmd/root.go#L39
+    evidence_ref: cmd/root.go:L39
+    evidence_quote: useragent = "TInjA " + version
+    notes: Default UA constant in cmd/root.go; note --chrome flag switches to Chrome UA (L171).
 tests:
   positive_ua:
-  - TInjA/1.0
+  - TInjA 1.1.0
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0.0.0
 first_seen: '2026-12-12'

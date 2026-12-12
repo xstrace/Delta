@@ -1,20 +1,23 @@
 id: bfac
 name: BFAC
 category: attack_tool
-summary: Backup File Artifacts Checker for discovering exposed source/backup files.
+summary: Backup File Artifacts Checker for discovering exposed source and backup files.
 homepage: https://github.com/mazen160/bfac
 repo: https://github.com/mazen160/bfac
 tags:
 - dirbusting
 - backup_discovery
-confidence: high
+confidence: official
 action: block_candidate
 indicators:
   user_agents:
   - value: 'BFAC '
     match_type: prefix
-    source: https://github.com/mazen160/bfac/blob/master/bfac
-    notes: 'Source L258: chosen_agent = ''BFAC '' + str(version()); anchored with trailing space + prefix to prevent hex-GUID collisions.'
+    evidence_type: source_code
+    source: https://github.com/mazen160/bfac/blob/master/bfac#L258
+    evidence_ref: bfac:L258
+    evidence_quote: chosen_agent = 'BFAC ' + str(version()) + \
+    notes: Anchored with trailing space + prefix so it never collides with hex GUIDs containing BFAC.
 tests:
   positive_ua:
   - BFAC 1.4 (https://github.com/mazen160/bfac)

@@ -47,6 +47,7 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
                 ent.id,
                 ua.confidence or ent.confidence,
                 ua.action or ent.action,
+                ua.evidence_type,
                 ua.source,
                 ua.first_seen or ent.first_seen or TODAY,
                 ua.last_verified or ent.last_verified or TODAY,
@@ -99,8 +100,9 @@ def main() -> int:
 
     crs = summary["crs_benchmark"]
     if crs.get("available"):
+        ev_str = ", ".join(f"{k}={v}" for k, v in sorted(crs.get("evidence_breakdown", {}).items()))
+        print(f"  Gate 1B Primary Evidence : {ev_str}")
         print(f"  Gate 4 OWASP CRS v4 Ref  : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
-        print(f"  Modern Tools Beyond CRS  : {len(crs['beyond_crs_entities'])} ({', '.join(crs['beyond_crs_entities'])})")
 
     if not ok:
         print(f"\n[FAIL] {len(summary['errors'])} quality gate error(s) detected; build aborted:")

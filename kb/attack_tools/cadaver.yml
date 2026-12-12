@@ -1,0 +1,27 @@
+id: cadaver
+name: cadaver (WebDAV Client)
+category: attack_tool
+summary: Command-line WebDAV client commonly abused to test/upload webshells on misconfigured WebDAV servers.
+homepage: https://notroj.github.io/cadaver/
+repo: https://github.com/notroj/cadaver
+tags:
+- webdav
+- web_exploitation
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: cadaver/
+    match_type: prefix
+    evidence_type: source_code
+    source: https://github.com/notroj/cadaver/blob/master/src/cadaver.c#L363
+    evidence_ref: src/cadaver.c:L363
+    evidence_quote: ne_set_useragent(session.sess, "cadaver/" PACKAGE_VERSION);
+    notes: Default neon HTTP User-Agent set in src/cadaver.c.
+tests:
+  positive_ua:
+  - cadaver/0.24 neon/0.32.5
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

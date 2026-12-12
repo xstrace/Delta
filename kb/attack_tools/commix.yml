@@ -14,8 +14,11 @@ indicators:
   user_agents:
   - value: commix/
     match_type: substring
-    source: https://github.com/commixproject/commix/blob/master/src/utils/settings.py
-    notes: 'Default UA format: commix/<ver> (https://commixproject.com).'
+    evidence_type: source_code
+    source: https://github.com/commixproject/commix/blob/master/src/utils/settings.py#L542
+    evidence_ref: src/utils/settings.py:L542
+    evidence_quote: DEFAULT_USER_AGENT = APPLICATION + "/" + VERSION + " (" + APPLICATION_URL + ")"
+    notes: APPLICATION is 'commix'; spoofable via --random-agent.
 tests:
   positive_ua:
   - commix/v4.0-dev (https://commixproject.com)

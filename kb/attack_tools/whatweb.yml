@@ -1,7 +1,7 @@
 id: whatweb
 name: WhatWeb
 category: attack_tool
-summary: Next-generation web technology and CMS fingerprinting scanner.
+summary: Web technology and CMS fingerprinting scanner.
 homepage: https://morningstarsecurity.com/research/whatweb
 repo: https://github.com/urbanadventurer/WhatWeb
 tags:
@@ -13,11 +13,14 @@ indicators:
   user_agents:
   - value: WhatWeb/
     match_type: substring
-    source: https://github.com/urbanadventurer/WhatWeb
-    notes: 'Default UA format: WhatWeb/<version>.'
+    evidence_type: source_code
+    source: https://github.com/urbanadventurer/WhatWeb/blob/master/whatweb#L98
+    evidence_ref: whatweb:L98
+    evidence_quote: --user-agent, -U=AGENT\tIdentify as AGENT instead of WhatWeb/#{WhatWeb::VERSION}.
+    notes: Default User-Agent format WhatWeb/<version> unless overridden with -U.
 tests:
   positive_ua:
-  - WhatWeb/0.5.5
+  - WhatWeb/0.6.4
   negative_ua:
   - Mozilla/5.0 (Linux; Android 14) Chrome/131.0.0.0
 first_seen: '2026-12-12'

@@ -14,8 +14,11 @@ indicators:
   user_agents:
   - value: Fuzz Faster U Fool
     match_type: substring
-    source: https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go
-    notes: 'Hardcoded default UA in pkg/runner/simple.go: Fuzz Faster U Fool v<version>.'
+    evidence_type: source_code
+    source: https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go#L207
+    evidence_ref: pkg/runner/simple.go:L207
+    evidence_quote: req.Headers["User-Agent"] = fmt.Sprintf("%s v%s", "Fuzz Faster U Fool", ffuf.Version())
+    notes: Hardcoded default User-Agent when no custom User-Agent header is passed.
 tests:
   positive_ua:
   - Fuzz Faster U Fool v2.1.0-dev

@@ -14,8 +14,11 @@ indicators:
   user_agents:
   - value: SSTImap/
     match_type: substring
-    source: https://github.com/vladko312/SSTImap/blob/master/utils/config.py
-    notes: 'Default UA configured in utils/config.py: SSTImap/{version}.'
+    evidence_type: source_code
+    source: https://github.com/vladko312/SSTImap/blob/master/utils/config.py#L24
+    evidence_ref: utils/config.py:L24
+    evidence_quote: '"user_agent": f''SSTImap/{version}'','
+    notes: Default user_agent defined in utils/config.py.
 tests:
   positive_ua:
   - SSTImap/1.2.0

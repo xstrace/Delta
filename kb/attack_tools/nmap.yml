@@ -13,8 +13,12 @@ indicators:
   user_agents:
   - value: Nmap Scripting Engine
     match_type: substring
-    source: https://github.com/nmap/nmap/blob/master/nselib/http.lua
-    notes: 'Default NSE UA: Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html).'
+    evidence_type: source_code
+    source: https://github.com/nmap/nmap/blob/master/nselib/http.lua#L160
+    evidence_ref: nselib/http.lua:L160
+    evidence_quote: USER_AGENT = stdnse.get_script_args('http.useragent') or "Mozilla/5.0 (compatible; Nmap Scripting Engine;
+      https://nmap.org/book/nse.html)"
+    notes: Default NSE HTTP library User-Agent; action set to alert_inbound due to frequent internal authorized scans.
 tests:
   positive_ua:
   - Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)

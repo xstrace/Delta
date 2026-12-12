@@ -12,6 +12,7 @@ CSV_HEADERS = [
     "entity",
     "confidence",
     "action",
+    "evidence_type",
     "source",
     "first_seen",
     "last_verified",
@@ -45,13 +46,17 @@ UA_CATEGORY_TO_FILE = {
 VALID_UA_MATCH_TYPES = {"exact", "prefix", "substring"}
 VALID_CONFIDENCE = {"official", "high", "medium"}
 VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "tag_only"}
+VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 
 
 @dataclass
 class UAIndicator:
     value: str
     match_type: str
+    evidence_type: str
     source: str
+    evidence_ref: str
+    evidence_quote: str
     notes: str = ""
     confidence: str = ""
     action: str = ""

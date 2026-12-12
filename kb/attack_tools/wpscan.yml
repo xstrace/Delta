@@ -13,8 +13,11 @@ indicators:
   user_agents:
   - value: WPScan v
     match_type: substring
-    source: https://github.com/wpscanteam/wpscan/blob/master/lib/wpscan/browser.rb
-    notes: 'Default UA: WPScan v<ver> (https://wpscan.com/wordpress-security-scanner).'
+    evidence_type: source_code
+    source: https://github.com/wpscanteam/wpscan/blob/master/lib/wpscan/browser.rb#L32
+    evidence_ref: lib/wpscan/browser.rb:L32
+    evidence_quote: '@default_user_agent ||= "WPScan v#{VERSION} (https://wpscan.com/wordpress-security-scanner)"'
+    notes: Default WPScan browser User-Agent unless --random-user-agent is set.
 tests:
   positive_ua:
   - WPScan v3.8.25 (https://wpscan.com/wordpress-security-scanner)

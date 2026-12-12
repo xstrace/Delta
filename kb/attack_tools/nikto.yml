@@ -13,10 +13,14 @@ indicators:
   user_agents:
   - value: Nikto/
     match_type: substring
-    source: https://github.com/sullo/nikto/blob/master/program/nikto.conf.default
-    notes: Default UA includes (Nikto/<version>) inside Mozilla/5.0 string.
+    evidence_type: source_code
+    source: https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788
+    evidence_ref: program/plugins/nikto_core.plugin:L3788
+    evidence_quote: $request{'User-Agent'}           = "Nikto/$VARIABLES{'version'}";
+    notes: Matches both bare Nikto/<ver> and Mozilla/5.00 (Nikto/<ver>) templates.
 tests:
   positive_ua:
+  - Nikto/2.5.0
   - Mozilla/5.00 (Nikto/2.5.0) (Evasions:None) (Test:000001)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0

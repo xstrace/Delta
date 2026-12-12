@@ -13,8 +13,11 @@ indicators:
   user_agents:
   - value: Wfuzz/
     match_type: substring
-    source: https://github.com/xmendez/wfuzz
-    notes: 'Default Wfuzz CLI User-Agent format: Wfuzz/<version>.'
+    evidence_type: source_code
+    source: https://github.com/xmendez/wfuzz/blob/master/src/wfuzz/facade.py#L43
+    evidence_ref: src/wfuzz/facade.py:L43
+    evidence_quote: ("User-Agent", "Wfuzz/%s" % version),
+    notes: Default Wfuzz header configured in facade.py.
 tests:
   positive_ua:
   - Wfuzz/3.1.0

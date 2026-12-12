@@ -13,7 +13,10 @@ indicators:
   user_agents:
   - value: TsunamiSecurityScanner
     match_type: substring
-    source: https://github.com/google/tsunami-security-scanner/blob/master/common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java
+    evidence_type: source_code
+    source: https://github.com/google/tsunami-security-scanner/blob/master/common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java#L26
+    evidence_ref: common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java:L26
+    evidence_quote: public static final String TSUNAMI_USER_AGENT = "TsunamiSecurityScanner";
     notes: Hardcoded constant TSUNAMI_USER_AGENT in HttpClient.java.
 tests:
   positive_ua:

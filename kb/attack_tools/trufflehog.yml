@@ -13,11 +13,15 @@ action: alert_inbound
 indicators:
   user_agents:
   - value: TruffleHog
-    match_type: substring
-    source: https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go
-    notes: Sent during live credential verification requests.
+    match_type: prefix
+    evidence_type: source_code
+    source: https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go#L94-L96
+    evidence_ref: pkg/common/http.go:L94-L96
+    evidence_quote: return "TruffleHog " + feature.UserAgentSuffix.Load() / return "TruffleHog"
+    notes: Sent during live credential verification requests; prefix match handles both bare and suffixed forms.
 tests:
   positive_ua:
+  - TruffleHog
   - TruffleHog 3.82.0
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
