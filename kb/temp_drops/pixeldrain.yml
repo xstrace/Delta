@@ -1,0 +1,38 @@
+id: pixeldrain
+name: Pixeldrain
+category: temp_drop
+summary: Anonymous high-speed file sharing service providing direct unauthenticated binary downloads via /api/file/<id>; frequently abused for staging second-stage binaries and archives.
+homepage: https://pixeldrain.com/api
+confidence: official
+action: alert_outbound
+tags: [temp_drop, file_drop, payload_staging, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "pixeldrain.com"
+      evidence_type: official_docs
+      source: https://pixeldrain.com/api
+      evidence_ref: Pixeldrain Official API Documentation
+      evidence_quote: "https://pixeldrain.com/api/file/"
+      notes: Active anonymous file hosting domain (live HTTP 200 verified).
+  urls:
+    - value: "pixeldrain.com/api/file/*"
+      evidence_type: official_docs
+      source: https://pixeldrain.com/api
+      evidence_ref: Pixeldrain Official API Documentation
+      evidence_quote: "https://pixeldrain.com/api/file/"
+      notes: Direct unauthenticated upload/download binary endpoint used by curl/wget/PowerShell loaders.
+
+tests:
+  positive_domains:
+    - "pixeldrain.com"
+  negative_domains:
+    - "mypixeldrain.com"
+    - "pixeldrain.com.example.com"
+  positive_urls:
+    - "https://pixeldrain.com/api/file/abc123XY"
+  negative_urls:
+    - "https://pixeldrain.com/"
+    - "https://pixeldrain.com/api"

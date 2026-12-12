@@ -4,6 +4,12 @@ feeds/useragent/offensive_ai_agents.csv,useragent,offensive_ai_agent,25,curated_
 feeds/useragent/tunnel_tools.csv,useragent,tunnel,3,curated_kb,2026-12-12,ok,c746099d2285
 feeds/useragent/all.csv,useragent,all,62,compiled_rollup,2026-12-12,ok,212b53fc5638
 feeds/domain/oast.csv,domain,oast,28,curated_kb,2026-12-12,ok,baf6366bf309
+feeds/domain/temp_drops.csv,domain,temp_drop,14,curated_kb,2026-12-12,ok,c433db4f132c
 feeds/domain/tunnels.csv,domain,tunnel,29,curated_kb,2026-12-12,ok,8d23ded147d3
+feeds/domain/wildcard_dns.csv,domain,wildcard_dns,5,curated_kb,2026-12-12,ok,0a6ae65e3940
 feeds/domain/oast_selfhosted.csv,domain,oast_selfhosted,446,live_collector,2026-12-12,ok,4e38f1856799
-feeds/domain/all.csv,domain,all,503,compiled_rollup,2026-12-12,ok,4b577c914f31
+feeds/domain/all.csv,domain,all,522,compiled_rollup,2026-12-12,ok,7f61ea983bf9
+feeds/url/attack_tools.csv,url,attack_tool,3,curated_kb,2026-12-12,ok,35fa8094609f
+feeds/url/oast.csv,url,oast,8,curated_kb,2026-12-12,ok,e905a88292ce
+feeds/url/temp_drops.csv,url,temp_drop,15,curated_kb,2026-12-12,ok,a2f428bb660e
+feeds/url/all.csv,url,all,26,compiled_rollup,2026-12-12,ok,bb2b3e2d0ecd

@@ -1,0 +1,53 @@
+id: pastee
+name: Paste.ee / Pastee.dev
+category: temp_drop
+summary: Anonymous paste service (migrated from paste.ee to pastee.dev) supporting direct plaintext raw payload URLs (/r/<id>); frequently observed in script staging attacks.
+homepage: https://pastee.dev/
+repo: https://github.com/pastee/pastee
+confidence: official
+action: alert_outbound
+tags: [temp_drop, paste, payload_staging]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "paste.ee"
+      evidence_type: source_code
+      source: https://github.com/pastee/pastee/blob/master/README.md#L1
+      evidence_ref: README.md:L1
+      evidence_quote: "# pastee"
+      notes: Legacy Paste.ee domain (actively redirects to pastee.dev and still appears in loaders).
+    - value: "pastee.dev"
+      evidence_type: source_code
+      source: https://github.com/pastee/pastee/blob/master/README.md#L1
+      evidence_ref: README.md:L1
+      evidence_quote: "# pastee"
+      notes: Current official Paste.ee primary domain (verified live HTTP 200 redirect from paste.ee).
+  urls:
+    - value: "paste.ee/r/*"
+      evidence_type: source_code
+      source: https://github.com/pastee/pastee/blob/master/README.md#L1
+      evidence_ref: README.md:L1
+      evidence_quote: "# pastee"
+      notes: Raw plaintext paste download path on paste.ee.
+    - value: "pastee.dev/r/*"
+      evidence_type: source_code
+      source: https://github.com/pastee/pastee/blob/master/README.md#L1
+      evidence_ref: README.md:L1
+      evidence_quote: "# pastee"
+      notes: Raw plaintext paste download path on pastee.dev.
+
+tests:
+  positive_domains:
+    - "paste.ee"
+    - "pastee.dev"
+  negative_domains:
+    - "mypaste.ee"
+    - "pastee.dev.example.com"
+  positive_urls:
+    - "https://paste.ee/r/abc123"
+    - "https://pastee.dev/r/xyz789"
+  negative_urls:
+    - "https://paste.ee/"
+    - "https://pastee.dev/"

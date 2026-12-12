@@ -1,0 +1,40 @@
+id: pastebin
+name: Pastebin.com
+category: temp_drop
+summary: Classic public paste service heavily abused by threat actors for fileless shell/PowerShell/Python payload staging via raw download URLs (pastebin.com/raw/<key>).
+homepage: https://pastebin.com/doc_api
+confidence: official
+action: alert_outbound
+tags: [temp_drop, paste, payload_staging, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "pastebin.com"
+      evidence_type: official_docs
+      source: https://pastebin.com/doc_api
+      evidence_ref: Pastebin Official API Docs — Raw Output URL
+      evidence_quote: "you can use our raw data output url: https://pastebin.com/raw/ Simply add the paste_key"
+      notes: Production servers should not normally query or download from pastebin.com.
+  urls:
+    - value: "pastebin.com/raw/*"
+      evidence_type: official_docs
+      source: https://pastebin.com/doc_api
+      evidence_ref: Pastebin Official API Docs — Raw Output URL
+      evidence_quote: "you can use our raw data output url: https://pastebin.com/raw/ Simply add the paste_key"
+      notes: High-signal raw payload download URL pattern (curl/iwr/wget staging without HTML wrapper).
+
+tests:
+  positive_domains:
+    - "pastebin.com"
+  negative_domains:
+    - "mypastebin.com"
+    - "pastebin.com.example.com"
+  positive_urls:
+    - "https://pastebin.com/raw/aBcDe123"
+    - "http://pastebin.com/raw/xYz98765"
+  negative_urls:
+    - "https://pastebin.com/"
+    - "https://pastebin.com/doc_api"
+    - "https://example.com/raw/123"

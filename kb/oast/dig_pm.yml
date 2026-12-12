@@ -23,6 +23,13 @@ indicators:
       evidence_ref: dig.pm Live /get_domain API Response
       evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
       notes: Active dig.pm callback zone #2 scoped strictly to dedicated subdomain zone (live wildcard DNS returning 10.10.10.10 verified).
+  urls:
+    - value: "dig.pm/get_domain*"
+      evidence_type: official_docs
+      source: https://dig.pm/get_domain
+      evidence_ref: dig.pm Live /get_domain API Endpoint
+      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+      notes: Active domain discovery endpoint queried by dig.pm clients and scripts.
 
 tests:
   positive_domains:
@@ -34,3 +41,8 @@ tests:
     - "ju.ru.net"
     - "like.ju.ru.net"
     - "notlike.ju.ru.net"
+  positive_urls:
+    - "https://dig.pm/get_domain"
+  negative_urls:
+    - "https://dig.pm/"
+    - "https://example.com/get_domain"

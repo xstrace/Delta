@@ -1,0 +1,29 @@
+id: nip_io
+name: nip.io Wildcard DNS
+category: wildcard_dns
+summary: Public zero-config wildcard DNS service mapping any embedded IPv4/IPv6 address to DNS A/AAAA records; widely used in Kubernetes/Rancher and frequently abused for SSRF localhost/IMDS bypass and disposable C2 HTTPS certs.
+homepage: https://github.com/exentriquesolutions/nip.io
+repo: https://github.com/exentriquesolutions/nip.io
+confidence: official
+action: tag_only
+tags: [wildcard_dns, ip_encoding, ssrf_bypass, disposable_c2]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.nip.io"
+      evidence_type: source_code
+      source: https://github.com/exentriquesolutions/nip.io/blob/master/README.md#L15
+      evidence_ref: README.md:L15
+      evidence_quote: "Head to [NIP.IO](https://nip.io/) for more details. (now hosted by sslip.io)"
+      notes: Live DNS verified (127.0.0.1.nip.io -> 127.0.0.1); action=tag_only to avoid K8s/Rancher FPs while enabling SSRF/C2 correlation.
+
+tests:
+  positive_domains:
+    - "127.0.0.1.nip.io"
+    - "169-254-169-254.nip.io"
+  negative_domains:
+    - "nip.io"
+    - "mynip.io"
+    - "nip.io.example.com"

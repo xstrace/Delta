@@ -32,3 +32,16 @@ webhook.site,oast,out_of_scope_http_catcher,"General developer HTTP webhook test
 pipedream.net,oast,out_of_scope_http_catcher,"General workflow automation & HTTP request bin platform; excluded from pure OAST feed",2026-12-12
 requestbin.net,oast,out_of_scope_http_catcher,"General developer HTTP request inspection service; excluded from pure OAST feed",2026-12-12
 beeceptor.com,oast,out_of_scope_http_catcher,"General developer API mocking & HTTP catcher service; excluded from pure OAST feed",2026-12-12
+xip.io,wildcard_dns,dead_nxdomain,"Legacy 37signals wildcard DNS service now NXDOMAIN across NS/A",2026-12-12
+rbndr.us,wildcard_dns,dead_nxdomain,"Legacy DNS rebinding service now NXDOMAIN across NS/A",2026-12-12
+vcap.me,wildcard_dns,expired_domain_parked,"NS=ns15/ns16.abovedomains.com (103.224.182.214 AboveDomains parking)",2026-12-12
+ip.nf,wildcard_dns,expired_domain_parked,"NS=ns1/ns2.sedoparking.com (64.190.63.222 Sedo parking)",2026-12-12
+localho.st,wildcard_dns,expired_domain_parked,"NS=ns1/ns2.parking.st (domain parking)",2026-12-12
+transfer.sh,temp_drop,dead_service,"Network unreachable / long-term outage; replaced by temp.sh in live feed",2026-12-12
+bashupload.com,temp_drop,dead_nxdomain,"No DNS address associated with hostname",2026-12-12
+anonfiles.com,temp_drop,dead_nxdomain,"Shut down; no DNS address associated with hostname",2026-12-12
+oshi.at,temp_drop,expired_domain_auction,"Redirects to nicsell.com domain auction page",2026-12-12
+envs.sh,temp_drop,expired_domain_parked,"Redirects to ww17.envs.sh ad parking page",2026-12-12
+termbin.com,temp_drop,dead_service,"HTTP connection refused",2026-12-12
+uguu.se,temp_drop,dead_nxdomain,"DNS lookup failure",2026-12-12
+ttm.sh,temp_drop,dead_service,"Network unreachable",2026-12-12

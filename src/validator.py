@@ -1,8 +1,9 @@
 """Quality Assurance & Strict Provenance Engine for Delta KB.
 
 Wildcard indicators:
-  - User-Agent: `*foo*` (contains), `foo*` (prefix), `*foo` (suffix), `foo` (exact)
+  - User-Agent: `foo*` (prefix), `foo` (exact), `*foo*` (contains)
   - Domain: `*.base.tld` (any subdomain at DNS dot-boundary), `base.tld` (exact FQDN)
+  - URL: scheme-agnostic `host/path*` or `*/unique-probe-path*`
 
 Every indicator MUST provide verifiable primary evidence:
   - `source_code`: exact code file URL with `#L<line>` anchor + `evidence_ref` + verbatim `evidence_quote`
@@ -26,12 +27,15 @@ from .models import (
     EntityProfile,
     UA_CATEGORY_TO_FILE,
     UAIndicator,
+    URL_CATEGORY_TO_FILE,
+    URLIndicator,
     VALID_ACTIONS,
     VALID_CATEGORIES,
     VALID_CONFIDENCE,
     VALID_EVIDENCE_TYPES,
     match_domain,
     match_ua,
+    match_url,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +52,10 @@ BARE_GITHUB_REPO_RE = re.compile(r"^https?://github\.com/[^/]+/[^/]+/?$")
 DNS_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 
 BROAD_CORES = {"", "mozilla/5.0", "mozilla/4.0", "mozilla/", "http/", "python", "java", "go", "bot", "scan"}
+
+BANNED_GENERIC_URL_PATHS = {
+    "/admin", "/login", "/wp-login.php", "/.env", "/.git", "/api", "/index.html", "/robots.txt", "/test", "/",
+}
 
 BANNED_SECONDARY_SOURCE_SUBSTRINGS = (
     "coreruleset/coreruleset",
@@ -67,6 +75,28 @@ BANNED_PUBLIC_SUFFIXES = {
     "github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app",
     "herokuapp.com", "appspot.com", "firebaseapp.com", "web.app", "fly.dev", "onrender.com",
 }
+
+BENIGN_URL_SANITY_CORPUS = [
+    "https://www.google.com/search?q=security",
+    "https://github.com/projectdiscovery/nuclei",
+    "https://example.com/index.html",
+    "https://example.com/api/v1/users",
+    "https://example.com/login",
+    "https://example.com/admin/dashboard",
+    "https://example.com/static/app.js",
+    "https://pastebin.com/",
+    "https://pastebin.com/doc_api",
+    "https://rentry.co/",
+    "https://rentry.co/how",
+    "https://catbox.moe/",
+    "https://catbox.moe/tools.php",
+    "https://litterbox.catbox.moe/",
+    "https://tmpfiles.org/",
+    "https://tmpfiles.org/api",
+    "https://pixeldrain.com/",
+    "https://temp.sh/",
+    "https://dpaste.com/",
+]
 
 
 def _parse_indicators(
@@ -165,6 +195,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         ind_block = doc.get("indicators") or {}
         ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, conf, act, doc, errors)
         dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, conf, act, doc, errors)
+        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, conf, act, doc, errors)
 
         tests = doc.get("tests") or {}
         entities.append(
@@ -181,10 +212,13 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 tags=list(doc.get("tags") or []),
                 user_agents=ua_list,
                 domains=dom_list,
+                urls=url_list,
                 positive_ua=[str(x) for x in (tests.get("positive_ua") or [])],
                 negative_ua=[str(x) for x in (tests.get("negative_ua") or [])],
                 positive_domains=[str(x) for x in (tests.get("positive_domains") or [])],
                 negative_domains=[str(x) for x in (tests.get("negative_domains") or [])],
+                positive_urls=[str(x) for x in (tests.get("positive_urls") or [])],
+                negative_urls=[str(x) for x in (tests.get("negative_urls") or [])],
                 first_seen=str(doc.get("first_seen", "")),
                 last_verified=str(doc.get("last_verified", "")),
             )
@@ -263,30 +297,47 @@ def _validate_domain_hygiene(file_path: str, value: str, errors: List[str]) -> N
         )
 
 
+def _validate_url_hygiene(file_path: str, value: str, errors: List[str]) -> None:
+    if value != value.strip() or " " in value:
+        errors.append(f"[URL_HYGIENE] {file_path}: URL {value!r} must not contain whitespace")
+    if value.lower().startswith(("http://", "https://")):
+        errors.append(f"[URL_HYGIENE] {file_path}: URL {value!r} must be scheme-agnostic (omit http:// or https://)")
+        return
+    if "/" not in value:
+        errors.append(f"[URL_HYGIENE] {file_path}: URL {value!r} must include a '/' path component (bare domains belong in domains)")
+        return
+
+    host_part, path_part = value.split("/", 1)
+    path_with_slash = "/" + path_part
+    path_core = path_with_slash.strip("*").lower()
+
+    if host_part == "*" and (len(path_core) < 6 or path_core in BANNED_GENERIC_URL_PATHS):
+        errors.append(
+            f"[URL_HYGIENE] {file_path}: path-only URL {value!r} is too short or generic (high FP risk)"
+        )
+    if host_part != "*":
+        # Validate host portion (must contain a dot and valid labels)
+        host_check = host_part.lower()
+        if "." not in host_check:
+            errors.append(f"[URL_HYGIENE] {file_path}: invalid host {host_part!r} in URL {value!r}")
+
+
 def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
-    """Enforce strict primary provenance + wildcard pattern hygiene for UA and Domain indicators."""
+    """Enforce strict primary provenance + wildcard pattern hygiene for UA, Domain, and URL indicators."""
     errors: List[str] = []
     seen_ua: Dict[str, str] = {}
     seen_dom: Dict[str, str] = {}
-    wildcard_bases: List[Tuple[str, str, str]] = []  # (base, full_val, file_path)
+    seen_url: Dict[str, str] = {}
+    wildcard_bases: List[Tuple[str, str, str]] = []
 
     for ent in entities:
-        is_ua_only = ent.category in UA_CATEGORY_TO_FILE and ent.category not in DOMAIN_CATEGORY_TO_FILE
-        is_dom_only = ent.category in DOMAIN_CATEGORY_TO_FILE and ent.category not in UA_CATEGORY_TO_FILE
-
-        if is_ua_only and not ent.user_agents:
-            errors.append(f"[HYGIENE] {ent.file_path}: UA category '{ent.category}' entity has no user_agents indicators")
-        if is_dom_only and not ent.domains:
-            errors.append(f"[HYGIENE] {ent.file_path}: Domain category '{ent.category}' entity has no domains indicators")
-        if not ent.user_agents and not ent.domains:
+        if not ent.user_agents and not ent.domains and not ent.urls:
             errors.append(f"[HYGIENE] {ent.file_path}: entity has no indicators")
 
         for ua in ent.user_agents:
             low = ua.value.lower().strip()
             if low in seen_ua:
-                errors.append(
-                    f"[DUPLICATE_INDICATOR] {ent.file_path}: {ua.value!r} already defined in {seen_ua[low]}"
-                )
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: {ua.value!r} already defined in {seen_ua[low]}")
             seen_ua[low] = ent.file_path
             _validate_provenance(ent.file_path, ua, errors)
 
@@ -305,23 +356,26 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
             if HARDCODED_PATCH_VER_RE.search(core) and not any(
                 allowed in core_low for allowed in ("mozilla/1.22", "mozilla/4.0", "mozilla/5.0", "applewebkit/537.36", "zgrab/0.")
             ):
-                errors.append(
-                    f"[HYGIENE] {ent.file_path}: hardcoded version in {ua.value!r}; generalize to prefix/delimiter"
-                )
+                errors.append(f"[HYGIENE] {ent.file_path}: hardcoded version in {ua.value!r}; generalize to prefix/delimiter")
 
         for dom in ent.domains:
             low = dom.value.lower().strip()
             if low in seen_dom:
-                errors.append(
-                    f"[DUPLICATE_INDICATOR] {ent.file_path}: {dom.value!r} already defined in {seen_dom[low]}"
-                )
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: {dom.value!r} already defined in {seen_dom[low]}")
             seen_dom[low] = ent.file_path
             _validate_provenance(ent.file_path, dom, errors)
             _validate_domain_hygiene(ent.file_path, dom.value, errors)
             if low.startswith("*."):
                 wildcard_bases.append((low[2:], dom.value, ent.file_path))
 
-    # Check redundant nested wildcards (e.g. *.a.b.com shadowed by *.b.com)
+        for u in ent.urls:
+            low = u.value.lower().strip()
+            if low in seen_url:
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: URL {u.value!r} already defined in {seen_url[low]}")
+            seen_url[low] = ent.file_path
+            _validate_provenance(ent.file_path, u, errors)
+            _validate_url_hygiene(ent.file_path, u.value, errors)
+
     for base_a, val_a, fp_a in wildcard_bases:
         for base_b, val_b, fp_b in wildcard_bases:
             if base_a != base_b and base_a.endswith("." + base_b):
@@ -333,10 +387,9 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
 
 
 def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str], int, int]:
-    """Test UA indicators against benign UA corpus and Domain indicators against Tranco benign domain corpus."""
+    """Test UA against benign UA corpus, Domain against Tranco benign domains, URL against benign URL sanity corpus."""
     errors: List[str] = []
 
-    # 2A: Benign UA collision check
     ua_count = 0
     if not BENIGN_UA_FILE.exists():
         errors.append(f"[BENIGN_CORPUS_MISSING] {BENIGN_UA_FILE} not found")
@@ -358,10 +411,8 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
                         f"{len(hits)}/{ua_count} benign UAs! Example: {hits[0][:100]!r}"
                     )
 
-    # 2B: Benign Domain collision check (Tranco Top 50k)
     dom_count = 0
-    has_domains = any(e.domains for e in entities)
-    if has_domains:
+    if any(e.domains for e in entities):
         if not BENIGN_DOMAIN_FILE.exists():
             errors.append(f"[BENIGN_CORPUS_MISSING] {BENIGN_DOMAIN_FILE} not found")
         else:
@@ -378,7 +429,6 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
                     hits: List[str] = []
                     if pat.startswith("*."):
                         base = pat[2:]
-                        # Direct apex in benign set means *.base would collide with www.<base> in real traffic
                         if base in benign_set:
                             hits.append(base)
                         else:
@@ -393,20 +443,26 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
                             f"Tranco benign domain(s): {hits[:3]}"
                         )
 
+    # 2C: URL benign sanity check
+    for ent in entities:
+        for u in ent.urls:
+            hits = [b for b in BENIGN_URL_SANITY_CORPUS if match_url(b, u.value)]
+            if hits:
+                errors.append(
+                    f"[URL_FP_COLLISION] {ent.file_path}: URL indicator {u.value!r} collided with benign URL(s): {hits[:3]}"
+                )
+
     return errors, ua_count, dom_count
 
 
-def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[List[str], int, int, int, int]:
-    """Verify positive/negative UA & Domain fixtures and cross-entity disjointness."""
+def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[List[str], int, int, int, int, int, int]:
+    """Verify positive/negative UA, Domain & URL fixtures and cross-entity disjointness."""
     errors: List[str] = []
-    ua_pos = ua_neg = dom_pos = dom_neg = 0
+    ua_pos = ua_neg = dom_pos = dom_neg = url_pos = url_neg = 0
 
-    all_ua_rules: List[Tuple[str, UAIndicator]] = [
-        (ent.id, ua) for ent in entities for ua in ent.user_agents
-    ]
-    all_dom_rules: List[Tuple[str, DomainIndicator]] = [
-        (ent.id, dom) for ent in entities for dom in ent.domains
-    ]
+    all_ua_rules = [(ent.id, ua) for ent in entities for ua in ent.user_agents]
+    all_dom_rules = [(ent.id, dom) for ent in entities for dom in ent.domains]
+    all_url_rules = [(ent.id, u) for ent in entities for u in ent.urls]
 
     for ent in entities:
         if ent.user_agents:
@@ -416,22 +472,12 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 ua_pos += 1
                 if not any(match_ua(sample, ua.value) for ua in ent.user_agents):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_ua {sample!r} did NOT match own indicators")
-                other_hits = [
-                    f"{oid}({oua.value!r})"
-                    for oid, oua in all_ua_rules
-                    if oid != ent.id and match_ua(sample, oua.value)
-                ]
+                other_hits = [f"{oid}({oua.value!r})" for oid, oua in all_ua_rules if oid != ent.id and match_ua(sample, oua.value)]
                 if other_hits:
-                    errors.append(
-                        f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_ua {sample!r} also matched {', '.join(other_hits)}"
-                    )
+                    errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_ua {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_ua:
                 ua_neg += 1
-                bad_hits = [
-                    f"{oid}({oua.value!r})"
-                    for oid, oua in all_ua_rules
-                    if match_ua(sample, oua.value)
-                ]
+                bad_hits = [f"{oid}({oua.value!r})" for oid, oua in all_ua_rules if match_ua(sample, oua.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_ua {sample!r} matched {', '.join(bad_hits)}")
 
@@ -444,38 +490,45 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 dom_pos += 1
                 if not any(match_domain(sample, d.value) for d in ent.domains):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_domains {sample!r} did NOT match own indicators")
-                other_hits = [
-                    f"{oid}({od.value!r})"
-                    for oid, od in all_dom_rules
-                    if oid != ent.id and match_domain(sample, od.value)
-                ]
+                other_hits = [f"{oid}({od.value!r})" for oid, od in all_dom_rules if oid != ent.id and match_domain(sample, od.value)]
                 if other_hits:
-                    errors.append(
-                        f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_domains {sample!r} also matched {', '.join(other_hits)}"
-                    )
+                    errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_domains {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_domains:
                 dom_neg += 1
-                bad_hits = [
-                    f"{oid}({od.value!r})"
-                    for oid, od in all_dom_rules
-                    if match_domain(sample, od.value)
-                ]
+                bad_hits = [f"{oid}({od.value!r})" for oid, od in all_dom_rules if match_domain(sample, od.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_domains {sample!r} matched {', '.join(bad_hits)}")
 
-    return errors, ua_pos, ua_neg, dom_pos, dom_neg
+        if ent.urls:
+            if not ent.positive_urls:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_urls test sample")
+            if not ent.negative_urls:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_urls boundary test sample")
+            for sample in ent.positive_urls:
+                url_pos += 1
+                if not any(match_url(sample, u.value) for u in ent.urls):
+                    errors.append(f"[TP_MISS] {ent.file_path}: positive_urls {sample!r} did NOT match own indicators")
+                other_hits = [f"{oid}({ou.value!r})" for oid, ou in all_url_rules if oid != ent.id and match_url(sample, ou.value)]
+                if other_hits:
+                    errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_urls {sample!r} also matched {', '.join(other_hits)}")
+            for sample in ent.negative_urls:
+                url_neg += 1
+                bad_hits = [f"{oid}({ou.value!r})" for oid, ou in all_url_rules if match_url(sample, ou.value)]
+                if bad_hits:
+                    errors.append(f"[NEG_FP] {ent.file_path}: negative_urls {sample!r} matched {', '.join(bad_hits)}")
+
+    return errors, ua_pos, ua_neg, dom_pos, dom_neg, url_pos, url_neg
 
 
 def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object]:
     """Benchmark UA KB coverage against OWASP CRS v4 913100.ra + overall provenance stats."""
     all_uas = [(ent.id, ua) for ent in entities for ua in ent.user_agents]
     all_doms = [(ent.id, d) for ent in entities for d in ent.domains]
+    all_urls = [(ent.id, u) for ent in entities for u in ent.urls]
 
     by_ev_type: Dict[str, int] = {}
-    for _eid, ua in all_uas:
-        by_ev_type[ua.evidence_type] = by_ev_type.get(ua.evidence_type, 0) + 1
-    for _eid, d in all_doms:
-        by_ev_type[d.evidence_type] = by_ev_type.get(d.evidence_type, 0) + 1
+    for _, ind in all_uas + all_doms + all_urls:
+        by_ev_type[ind.evidence_type] = by_ev_type.get(ind.evidence_type, 0) + 1
 
     if not OWASP_CRS_FILE.exists():
         return {"available": False, "evidence_breakdown": by_ev_type}
@@ -511,7 +564,7 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
     entities, load_errors = load_kb_entities()
     g1_errors = gate1_pattern_and_provenance(entities)
     g2_errors, ua_benign_count, dom_benign_count = gate2_benign_fp_collision(entities)
-    g3_errors, ua_pos, ua_neg, dom_pos, dom_neg = gate3_fixture_and_disjoint_tests(entities)
+    g3_errors, ua_pos, ua_neg, dom_pos, dom_neg, url_pos, url_neg = gate3_fixture_and_disjoint_tests(entities)
     g4_report = gate4_owasp_crs_benchmark(entities)
 
     all_errors = load_errors + g1_errors + g2_errors + g3_errors
@@ -519,12 +572,15 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
         "entity_count": len(entities),
         "ua_indicator_count": sum(len(e.user_agents) for e in entities),
         "domain_indicator_count": sum(len(e.domains) for e in entities),
+        "url_indicator_count": sum(len(e.urls) for e in entities),
         "benign_ua_corpus_size": ua_benign_count,
         "benign_domain_corpus_size": dom_benign_count,
         "ua_positive_tests": ua_pos,
         "ua_negative_tests": ua_neg,
         "domain_positive_tests": dom_pos,
         "domain_negative_tests": dom_neg,
+        "url_positive_tests": url_pos,
+        "url_negative_tests": url_neg,
         "errors": all_errors,
         "crs_benchmark": g4_report,
     }

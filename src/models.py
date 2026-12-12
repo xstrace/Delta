@@ -29,10 +29,11 @@ VALID_CATEGORIES = {
     "commercial_vpn",
     "known_scanner",
     "cloud_egress",
-    # domain
+    # domain / url
     "oast",
     "oast_selfhosted",
     "tunnel",
+    "wildcard_dns",
     "temp_drop",
     "free_ddns",
     "rmm",
@@ -51,10 +52,19 @@ DOMAIN_CATEGORY_TO_FILE = {
     "oast": "oast.csv",
     "oast_selfhosted": "oast_selfhosted.csv",
     "tunnel": "tunnels.csv",
+    "wildcard_dns": "wildcard_dns.csv",
     "temp_drop": "temp_drops.csv",
     "free_ddns": "free_ddns.csv",
     "rmm": "rmm.csv",
     "mining_pool": "mining_pools.csv",
+}
+
+URL_CATEGORY_TO_FILE = {
+    "attack_tool": "attack_tools.csv",
+    "offensive_ai_agent": "offensive_ai_agents.csv",
+    "oast": "oast.csv",
+    "tunnel": "tunnels.csv",
+    "temp_drop": "temp_drops.csv",
 }
 
 VALID_CONFIDENCE = {"official", "high", "medium"}
@@ -91,6 +101,20 @@ class DomainIndicator:
 
 
 @dataclass
+class URLIndicator:
+    value: str  # Scheme-agnostic wildcard URL: host/path* or */probe-path*
+    evidence_type: str
+    source: str
+    evidence_ref: str
+    evidence_quote: str
+    notes: str = ""
+    confidence: str = ""
+    action: str = ""
+    first_seen: str = ""
+    last_verified: str = ""
+
+
+@dataclass
 class EntityProfile:
     id: str
     name: str
@@ -104,24 +128,18 @@ class EntityProfile:
     tags: List[str] = field(default_factory=list)
     user_agents: List[UAIndicator] = field(default_factory=list)
     domains: List[DomainIndicator] = field(default_factory=list)
+    urls: List[URLIndicator] = field(default_factory=list)
     positive_ua: List[str] = field(default_factory=list)
     negative_ua: List[str] = field(default_factory=list)
     positive_domains: List[str] = field(default_factory=list)
     negative_domains: List[str] = field(default_factory=list)
+    positive_urls: List[str] = field(default_factory=list)
+    negative_urls: List[str] = field(default_factory=list)
     first_seen: str = ""
     last_verified: str = ""
 
 
-def match_ua(candidate: str, pattern: str) -> bool:
-    """Case-insensitive wildcard UA matching (zero regex).
-
-    Semantics:
-      - `*foo*` -> substring contains
-      - `foo*`  -> prefix match
-      - `*foo`  -> suffix match
-      - `foo`   -> exact match
-      - internal `*` -> glob match via fnmatchcase (literals escaped for ? and [])
-    """
+def _glob_match(candidate: str, pattern: str) -> bool:
     c = candidate.lower()
     p = pattern.lower()
     core = p.strip("*")
@@ -135,25 +153,40 @@ def match_ua(candidate: str, pattern: str) -> bool:
         if starts:
             return c.endswith(core)
         return c == core
-    # Escape fnmatch special chars other than '*' so brackets like [en] match literally
     escaped = "".join(f"[{ch}]" if ch in ("?", "[", "]") else ch for ch in p)
     return fnmatchcase(c, escaped)
 
 
-def match_domain(candidate: str, pattern: str) -> bool:
-    """Case-insensitive DNS-label-boundary wildcard matching (zero regex).
+def match_ua(candidate: str, pattern: str) -> bool:
+    """Case-insensitive wildcard UA matching (zero regex)."""
+    return _glob_match(candidate, pattern)
 
-    Semantics:
-      - `*.example.com` -> strictly matches any subdomain (`a.example.com`, `x.y.example.com`),
-                           NOT bare `example.com`, NOT `myexample.com`, NOT `example.com.evil.com`.
-      - `example.com`   -> exact FQDN match only.
-    Trailing DNS root dot (`.`) is normalized away.
-    """
+
+def match_domain(candidate: str, pattern: str) -> bool:
+    """Case-insensitive DNS-label-boundary wildcard matching (zero regex)."""
     c = candidate.lower().strip().rstrip(".")
     p = pattern.lower().strip().rstrip(".")
     if not c or not p:
         return False
     if p.startswith("*."):
-        suffix = p[1:]  # ".example.com"
+        suffix = p[1:]
         return c.endswith(suffix) and len(c) > len(suffix)
     return c == p
+
+
+def match_url(candidate: str, pattern: str) -> bool:
+    """Case-insensitive scheme-agnostic wildcard URL matching (zero regex).
+
+    Strips leading http:// or https:// from candidate before glob matching so
+    patterns like `pastebin.com/raw/*` or `*/nikto-test-*.html` work uniformly
+    across proxy logs, web access logs, and SIEM URL fields.
+    """
+    c = candidate.strip().lower()
+    for scheme in ("https://", "http://"):
+        if c.startswith(scheme):
+            c = c[len(scheme):]
+            break
+    p = pattern.strip().lower()
+    if not c or not p:
+        return False
+    return _glob_match(c, p)

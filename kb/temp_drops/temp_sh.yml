@@ -1,0 +1,38 @@
+id: temp_sh
+name: temp.sh
+category: temp_drop
+summary: Minimalist CLI-first temporary file upload and sharing service (`curl -F "file=@..." https://temp.sh/upload`); widely used as a replacement for transfer.sh in Linux post-exploitation.
+homepage: https://temp.sh/
+confidence: official
+action: alert_outbound
+tags: [temp_drop, file_drop, cli_exfil, payload_staging]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "temp.sh"
+      evidence_type: official_docs
+      source: https://temp.sh/upload
+      evidence_ref: temp.sh Official CLI Upload Endpoint
+      evidence_quote: 'To upload: curl -F "file=@test.txt" https://temp.sh/upload'
+      notes: Active ephemeral CLI file drop domain (live HTTP 200 verified).
+  urls:
+    - value: "temp.sh/upload"
+      evidence_type: official_docs
+      source: https://temp.sh/upload
+      evidence_ref: temp.sh Official CLI Upload Endpoint
+      evidence_quote: 'To upload: curl -F "file=@test.txt" https://temp.sh/upload'
+      notes: Direct curl upload endpoint used for Linux host data exfiltration.
+
+tests:
+  positive_domains:
+    - "temp.sh"
+  negative_domains:
+    - "mytemp.sh"
+    - "temp.sh.example.com"
+  positive_urls:
+    - "https://temp.sh/upload"
+  negative_urls:
+    - "https://temp.sh/"
+    - "https://example.com/upload"

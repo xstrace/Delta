@@ -1,0 +1,15 @@
+indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
+files.catbox.moe,temp_drop,catbox,official,alert_outbound,official_docs,https://catbox.moe/tools.php,2026-12-12,2026-12-12
+litterbox.catbox.moe,temp_drop,catbox,official,alert_outbound,official_docs,https://litterbox.catbox.moe/tools.php,2026-12-12,2026-12-12
+dpaste.com,temp_drop,dpaste,official,alert_outbound,official_docs,https://dpaste.com/api/v2/,2026-12-12,2026-12-12
+filebin.net,temp_drop,filebin,official,alert_outbound,official_docs,https://filebin.net/about,2026-12-12,2026-12-12
+*.gofile.io,temp_drop,gofile,official,alert_outbound,source_code,https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37,2026-12-12,2026-12-12
+gofile.io,temp_drop,gofile,official,alert_outbound,source_code,https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37,2026-12-12,2026-12-12
+pastebin.com,temp_drop,pastebin,official,alert_outbound,official_docs,https://pastebin.com/doc_api,2026-12-12,2026-12-12
+paste.ee,temp_drop,pastee,official,alert_outbound,source_code,https://github.com/pastee/pastee/blob/master/README.md#L1,2026-12-12,2026-12-12
+pastee.dev,temp_drop,pastee,official,alert_outbound,source_code,https://github.com/pastee/pastee/blob/master/README.md#L1,2026-12-12,2026-12-12
+pixeldrain.com,temp_drop,pixeldrain,official,alert_outbound,official_docs,https://pixeldrain.com/api,2026-12-12,2026-12-12
+rentry.co,temp_drop,rentry,official,alert_outbound,official_docs,https://rentry.co/how,2026-12-12,2026-12-12
+rentry.org,temp_drop,rentry,official,alert_outbound,official_docs,https://rentry.co/how,2026-12-12,2026-12-12
+temp.sh,temp_drop,temp_sh,official,alert_outbound,official_docs,https://temp.sh/upload,2026-12-12,2026-12-12
+tmpfiles.org,temp_drop,tmpfiles,official,alert_outbound,official_docs,https://tmpfiles.org/api,2026-12-12,2026-12-12

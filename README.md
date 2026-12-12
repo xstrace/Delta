@@ -2,24 +2,26 @@
 
 > **High-signal, primary-source-verified, zero-noise security context intelligence** compiled from entity YAML profiles (`kb/`) and live-fingerprinted collectors (`src/collectors/`) into flat, ready-to-consume CSV feeds (`feeds/`).
 >
-> **Core Rule — Strict Primary Provenance**: Every curated indicator MUST be backed by verifiable primary evidence enforced by `src/validator.py` — exact code file + line number (`#Lxx`) + verbatim quote for open-source tools, or exact official documentation / live platform API / primary analyst article for closed-source services. Secondary blocklists (`coreruleset`, `SigmaHQ`, `awesome-lists`) are rejected at build time; live collectors independently verify protocol fingerprints (DNS SOA / HTTP banner) rather than trusting seed lists blindly.
+> **Core Rule — Strict Primary Provenance**: Every curated indicator MUST be backed by verifiable primary evidence enforced by `src/validator.py` — exact code file + line number (`#Lxx`) + verbatim quote for open-source tools, or exact official documentation / live platform API / primary analyst article for closed-source services. Secondary blocklists (`coreruleset`, `SigmaHQ`, `awesome-lists`) are rejected at build time; live collectors independently verify protocol fingerprints (DNS SOA / HTTP banner).
 
 ## Repository Layout
 
 ```text
 Delta/
 ├── kb/                      # Single Source of Truth: 1 entity (tool/service) = 1 YAML profile
-│   ├── attack_tools/        # 29 primary-verified security tool profiles (34 UA indicators)
+│   ├── attack_tools/        # 29 primary-verified security tool profiles (34 UA + 3 URL probe indicators)
 │   ├── offensive_ai_agents/ # 14 primary-verified offensive AI pentest agents (25 UA indicators)
-│   ├── oast/                # 17 live-DNS & primary-verified public/commercial OAST platforms (28 domain indicators)
-│   ├── tunnels/             # 15 live-DNS & primary-verified reverse-tunneling services & clients (29 domain + 3 UA indicators)
+│   ├── oast/                # 17 live-DNS & primary-verified public/commercial OAST platforms (28 Domain + 8 URL indicators)
+│   ├── tunnels/             # 15 live-DNS & primary-verified reverse-tunneling services & clients (29 Domain + 3 UA indicators)
+│   ├── wildcard_dns/        # 5 live-DNS IP-encoding / loopback wildcard DNS services (5 Domain indicators, tag_only)
+│   ├── temp_drops/          # 10 live-verified anonymous paste & ephemeral file-drop platforms (14 Domain + 15 URL indicators)
 │   ├── excluded_tools.csv   # Audit log of 25 checked tools (incl. chisel/frp/ligolo-ng/suo5/neo-regeorg protocol notes)
-│   └── excluded_domains.csv # Audit log of 33 audited domains excluded (hijacked/parked/dead/high-FP/non-OAST)
+│   └── excluded_domains.csv # Audit log of 46 audited domains excluded (hijacked/parked/dead/high-FP/non-OAST)
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/          # 14,323 real benign UAs (uap-core) + 49,986 Tranco Top benign domains + OWASP CRS v4 ref
+│   ├── allowlists/          # 14,323 real benign UAs (uap-core) + 49,975 Tranco Top benign domains + OWASP CRS v4 ref
 │   ├── collectors/          # Live-verified dynamic collectors (e.g. oast_selfhosted.py via SOA/HTTP fingerprinting)
-│   ├── models.py            # Unified 9-column schema & zero-regex wildcard UA/Domain matchers
-│   ├── validator.py         # Automated quality, PSL safety, zero-FP & strict primary-provenance gates
+│   ├── models.py            # Unified 9-column schema & zero-regex wildcard UA/Domain/URL matchers
+│   ├── validator.py         # Automated quality, PSL safety, URL hygiene, zero-FP & strict primary-provenance gates
 │   ├── build.py             # Validates kb/ and compiles deterministic CSVs into feeds/
 │   └── verify_dns.py        # Live DNS NS/A/wildcard & domain-parking liveness verifier for domain feeds
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
@@ -29,11 +31,18 @@ Delta/
     │   ├── offensive_ai_agents.csv # Autonomous offensive AI pentest agents (25 indicators, 0 leading wildcards)
     │   ├── tunnel_tools.csv        # Reverse-tunneling client UAs (cloudflared/*, Dev-Tunnels-Service-*-SDK/*)
     │   └── all.csv                 # Rollup of all User-Agent feeds (62 indicators, 0 leading wildcards)
-    └── domain/
-        ├── oast.csv                # Curated public & commercial OAST platforms (28 live-verified indicators)
-        ├── oast_selfhosted.csv     # Live SOA/HTTP-fingerprinted self-hosted Interactsh & Burp Collaborator fleet (446 indicators)
-        ├── tunnels.csv             # Public reverse-tunneling / intranet penetration services (29 live-verified indicators)
-        └── all.csv                 # Rollup of all Domain feeds (503 indicators)
+    ├── domain/
+    │   ├── oast.csv                # Curated public & commercial OAST platforms (28 live-verified indicators)
+    │   ├── oast_selfhosted.csv     # Live SOA/HTTP-fingerprinted self-hosted Interactsh & Burp Collaborator fleet (446 indicators)
+    │   ├── tunnels.csv             # Public reverse-tunneling / intranet penetration services (29 live-verified indicators)
+    │   ├── wildcard_dns.csv        # IP-encoding / loopback wildcard DNS (sslip.io, nip.io, traefik.me, lvh.me, localtest.me)
+    │   ├── temp_drops.csv          # Anonymous paste & ephemeral file-drop payload staging hosts (14 indicators)
+    │   └── all.csv                 # Rollup of all Domain feeds (522 indicators)
+    └── url/
+        ├── attack_tools.csv        # Hardcoded scanner probe URIs (Nikto /nikto-test-*.html, Skipfish /sfi9876*, *9876sfi*)
+        ├── oast.csv                # OAST platform API & payload-staging endpoints (AlphaLog /sh4ll/*, CEYE, DNSLog, dig.pm)
+        ├── temp_drops.csv          # Surgical raw-payload & CLI-upload URLs (pastebin.com/raw/*, rentry.co/*/raw, catbox, tmpfiles...)
+        └── all.csv                 # Rollup of all URL feeds (26 scheme-agnostic indicators)
 ```
 
 ## Unified CSV Schema (9 Columns)
@@ -44,14 +53,10 @@ indicator,category,entity,confidence,action,evidence_type,source,first_seen,last
 
 - **`indicator`**: Wildcard pattern directly encoded with `*` (Splunk `WILDCARD(indicator)` ready, zero regex):
   - **User-Agent**: `foo*` (prefix), `foo` (exact) — **0 leading wildcards** across all 62 UA indicators.
-  - **Domain**: `*.base.tld` (strict DNS dot-boundary subdomain match, e.g. `*.oast.pro`, `*.trycloudflare.com`), or `base.tld` (exact FQDN match, e.g. `bxss.me`, `bore.pub`, `localhost.run`).
+  - **Domain**: `*.base.tld` (strict DNS dot-boundary subdomain match) or `base.tld` (exact FQDN match).
+  - **URL**: Scheme-agnostic `host/path*` (e.g. `pastebin.com/raw/*`, `files.catbox.moe/*`) or `*/probe-path*` (e.g. `*/nikto-test-*.html`, `*/sfi9876*`).
 - **`evidence_type`**: `source_code` | `official_docs` | `research_article` (enforced by validator).
-- **`source`**: Direct clickable primary proof — exact GitHub file + `#L<line>` anchor (for `source_code`) or exact vendor doc / live API / analyst write-up URL.
-- **`action`**:
-  - `block_candidate`: Pure offensive / exploitation / fuzzing tools.
-  - `alert_inbound`: Commercial / authorized enterprise vulnerability & secret scanners.
-  - `alert_outbound`: OAST / OOB callback infrastructure & ephemeral reverse-tunneling platforms.
-  - `tag_only`: Context & noise tagging (e.g. Tailscale `*.ts.net` widely used legitimately in enterprises).
+- **`action`**: `block_candidate` | `alert_inbound` | `alert_outbound` | `tag_only`.
 
 ## Usage
 

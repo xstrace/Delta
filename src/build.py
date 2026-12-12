@@ -14,7 +14,13 @@ from typing import Dict, List
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.models import CSV_HEADERS, DOMAIN_CATEGORY_TO_FILE, EntityProfile, UA_CATEGORY_TO_FILE
+from src.models import (
+    CSV_HEADERS,
+    DOMAIN_CATEGORY_TO_FILE,
+    EntityProfile,
+    UA_CATEGORY_TO_FILE,
+    URL_CATEGORY_TO_FILE,
+)
 from src.validator import run_all_gates
 
 FEEDS_DIR = ROOT / "feeds"
@@ -81,7 +87,6 @@ def _compile_group(
         ])
 
     all_rows_sorted = sorted(all_rows, key=lambda r: (r[1], r[2], r[0].lower()))
-    # Include any live-collector generated feeds in the same group (e.g. feeds/domain/oast_selfhosted.csv)
     if group_name == "domain":
         sh_path = group_dir / "oast_selfhosted.csv"
         if sh_path.exists():
@@ -129,20 +134,22 @@ def main() -> int:
     d_sub = sum(1 for v in dom_vals if v.startswith("*."))
     d_exact = sum(1 for v in dom_vals if not v.startswith("*."))
 
+    url_vals = [u.value for e in entities for u in e.urls]
+    u_host = sum(1 for v in url_vals if not v.startswith("*/"))
+    u_path = sum(1 for v in url_vals if v.startswith("*/"))
+
     print("=== Delta Quality Gates Report ===")
     print(f"  KB Entities Loaded         : {summary['entity_count']}")
     print(f"  UA Indicators              : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
     print(f"  Domain Indicators          : {summary['domain_indicator_count']} (*.subdomain={d_sub}, exact={d_exact})")
+    print(f"  URL Indicators             : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")
     print(f"  Gate 2 Benign UA Corpus    : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
     if summary["benign_domain_corpus_size"]:
         print(f"  Gate 2 Benign Domain Corpus: {summary['benign_domain_corpus_size']:,} Tranco Top domains checked")
     print(
         f"  Gate 3 Fixture Tests       : UA {summary['ua_positive_tests']} TP / {summary['ua_negative_tests']} FP"
-        + (
-            f" | Domain {summary['domain_positive_tests']} TP / {summary['domain_negative_tests']} FP"
-            if summary["domain_indicator_count"]
-            else ""
-        )
+        + (f" | Domain {summary['domain_positive_tests']} TP / {summary['domain_negative_tests']} FP" if summary["domain_indicator_count"] else "")
+        + (f" | URL {summary['url_positive_tests']} TP / {summary['url_negative_tests']} FP" if summary["url_indicator_count"] else "")
     )
 
     crs = summary["crs_benchmark"]
@@ -162,6 +169,7 @@ def main() -> int:
     manifest_rows = []
     manifest_rows.extend(_compile_group(entities, "useragent", UA_CATEGORY_TO_FILE, "user_agents"))
     manifest_rows.extend(_compile_group(entities, "domain", DOMAIN_CATEGORY_TO_FILE, "domains"))
+    manifest_rows.extend(_compile_group(entities, "url", URL_CATEGORY_TO_FILE, "urls"))
 
     manifest_path = FEEDS_DIR / "manifest.csv"
     write_csv(

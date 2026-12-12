@@ -1,0 +1,26 @@
+id: filebin
+name: Filebin.net
+category: temp_drop
+summary: Registration-free ephemeral file bin service allowing anonymous uploads and downloads via simple HTTP PUT/GET; commonly observed in ransomware data staging and exfiltration.
+homepage: https://filebin.net/about
+confidence: official
+action: alert_outbound
+tags: [temp_drop, file_drop, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "filebin.net"
+      evidence_type: official_docs
+      source: https://filebin.net/about
+      evidence_ref: Filebin Official About Page
+      evidence_quote: "Filebin provides functionality for clients to upload and download"
+      notes: Active anonymous ephemeral file bin service (live HTTP 200 verified).
+
+tests:
+  positive_domains:
+    - "filebin.net"
+  negative_domains:
+    - "myfilebin.net"
+    - "filebin.net.example.com"

@@ -1,0 +1,28 @@
+id: lvh_me
+name: lvh.me Loopback Wildcard DNS
+category: wildcard_dns
+summary: Public loopback wildcard DNS domain resolving all subdomains to 127.0.0.1; frequently used in SSRF payloads to bypass localhost/127.0.0.1 string blocklists.
+homepage: https://github.com/PostHog/posthog
+confidence: high
+action: tag_only
+tags: [wildcard_dns, loopback_dns, ssrf_bypass]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.lvh.me"
+      evidence_type: source_code
+      source: https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L90
+      evidence_ref: ee/api/agentic_provisioning/constants.py:L90
+      evidence_quote: '"lvh.me",'
+      notes: Live DNS verified (test.lvh.me -> 127.0.0.1).
+
+tests:
+  positive_domains:
+    - "test.lvh.me"
+    - "internal.lvh.me"
+  negative_domains:
+    - "lvh.me"
+    - "mylv.me"
+    - "lvh.me.example.com"

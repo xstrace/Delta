@@ -1,0 +1,45 @@
+id: tmpfiles
+name: tmpfiles.org
+category: temp_drop
+summary: Anonymous 60-minute auto-expiring temporary file hosting with simple curl upload API (/api/v1/upload) and direct download URLs (/dl/*); frequently used for script staging and quick exfiltration.
+homepage: https://tmpfiles.org/api
+confidence: official
+action: alert_outbound
+tags: [temp_drop, file_drop, payload_staging, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "tmpfiles.org"
+      evidence_type: official_docs
+      source: https://tmpfiles.org/api
+      evidence_ref: tmpfiles.org Official API Docs
+      evidence_quote: 'curl -F "file=@/path/to/test.jpg" https://tmpfiles.org/api/v1/upload'
+      notes: Live ephemeral file drop domain (60-minute auto-expiry).
+  urls:
+    - value: "tmpfiles.org/api/v1/upload*"
+      evidence_type: official_docs
+      source: https://tmpfiles.org/api
+      evidence_ref: tmpfiles.org Official API Docs
+      evidence_quote: 'Endpoint POST https://tmpfiles.org/api/v1/upload'
+      notes: CLI upload endpoint used for rapid data exfiltration.
+    - value: "tmpfiles.org/dl/*"
+      evidence_type: official_docs
+      source: https://tmpfiles.org/api
+      evidence_ref: tmpfiles.org Direct Download Path
+      evidence_quote: 'Endpoint POST https://tmpfiles.org/api/v1/upload'
+      notes: Direct binary/script download path bypassing HTML preview page.
+
+tests:
+  positive_domains:
+    - "tmpfiles.org"
+  negative_domains:
+    - "mytmpfiles.org"
+    - "tmpfiles.org.example.com"
+  positive_urls:
+    - "https://tmpfiles.org/api/v1/upload"
+    - "https://tmpfiles.org/dl/123456/payload.sh"
+  negative_urls:
+    - "https://tmpfiles.org/"
+    - "https://tmpfiles.org/api"

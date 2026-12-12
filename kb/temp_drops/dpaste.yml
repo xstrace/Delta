@@ -1,0 +1,45 @@
+id: dpaste
+name: dpaste.com
+category: temp_drop
+summary: Registration-free public code/text paste service with direct REST API (/api/v2/) and raw .txt payload download URLs; commonly abused for script staging.
+homepage: https://dpaste.com/api/v2/
+confidence: official
+action: alert_outbound
+tags: [temp_drop, paste, payload_staging]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "dpaste.com"
+      evidence_type: official_docs
+      source: https://dpaste.com/api/v2/
+      evidence_ref: dpaste.com Official HTTP API v2 Documentation
+      evidence_quote: "Creating an item HTTP POST to https://dpaste.com/api/v2/"
+      notes: Active anonymous paste service (live HTTP 200 verified).
+  urls:
+    - value: "dpaste.com/api/v2/*"
+      evidence_type: official_docs
+      source: https://dpaste.com/api/v2/
+      evidence_ref: dpaste.com Official HTTP API v2 Documentation
+      evidence_quote: "Creating an item HTTP POST to https://dpaste.com/api/v2/"
+      notes: Programmatic paste creation API endpoint used for quick text exfiltration.
+    - value: "dpaste.com/*.txt"
+      evidence_type: official_docs
+      source: https://dpaste.com/api/v2/
+      evidence_ref: dpaste.com Official Raw Text Output Format
+      evidence_quote: "The dpaste.com HTTP API, version 2 ( current )"
+      notes: Direct plaintext payload download URL pattern on dpaste.com.
+
+tests:
+  positive_domains:
+    - "dpaste.com"
+  negative_domains:
+    - "mydpaste.com"
+    - "dpaste.com.example.com"
+  positive_urls:
+    - "https://dpaste.com/api/v2/"
+    - "https://dpaste.com/8ABC9DEF.txt"
+  negative_urls:
+    - "https://dpaste.com/"
+    - "https://example.com/test.txt"
