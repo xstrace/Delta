@@ -1,4 +1,4 @@
-.PHONY: build check verify-dns collect-oast stats
+.PHONY: build check verify-dns collect-oast eval stats
 
 PYTHON ?= python3
 
@@ -14,6 +14,9 @@ verify-dns: ## Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit for all cu
 collect-oast: ## Refresh live-fingerprinted self-hosted OAST fleet and recompile feeds/
 	$(PYTHON) src/collectors/oast_selfhosted.py
 	$(PYTHON) src/build.py
+
+eval: ## Run attacker-perspective attack-chain replay, DFIR blind tests & rename-fragility audit
+	$(PYTHON) src/eval_coverage.py
 
 stats: ## Print compiled feed manifest summary
 	@column -t -s, feeds/manifest.csv
