@@ -1,5 +1,7 @@
 # Delta — Open Threat Knowledge Base & Detection Intelligence
 
+> **Live Web Explorer**: **https://xstrace.github.io/Delta/** (Interactive KB browser, Coverage Matrix, Live Zero-Regex Matcher & CSV/JSON/TXT exporter)
+>
 > **High-signal, primary-source-verified, zero-noise threat knowledge base & detection feeds** compiled from entity YAML profiles (`kb/`) and live-fingerprinted collectors (`src/collectors/`) into flat, zero-regex CSV feeds (`feeds/`) and a static interactive web explorer (`docs/`).
 >
 > **Core Rule — Strict Primary Provenance**: Every curated indicator MUST be backed by verifiable primary evidence enforced by `src/validator.py` — exact code file + line number (`#Lxx`) + verbatim quote for open-source tools, or exact official vendor documentation / LOLDrivers / primary analyst article. Entities without low-FP static IOCs (`kb_only`) are tracked in `kb/` with explicit `no_ioc_reason` and upstream references without polluting `feeds/*.csv`.
