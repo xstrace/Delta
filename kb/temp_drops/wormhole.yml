@@ -1,0 +1,26 @@
+id: wormhole
+name: Wormhole.app
+category: temp_drop
+summary: End-to-end encrypted 24-hour auto-expiring anonymous file sharing service (up to 10 GB) abused for stealthy data exfiltration and binary staging.
+homepage: https://wormhole.app/faq
+confidence: official
+action: alert_outbound
+tags: [temp_drop, file_drop, ephemeral, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "wormhole.app"
+      evidence_type: official_docs
+      source: https://wormhole.app/faq
+      evidence_ref: Wormhole Official FAQ
+      evidence_quote: "Wormhole Frequently Asked Questions - Wormhole"
+      notes: Live HTTP 200 and DNS verified.
+
+tests:
+  positive_domains:
+    - "wormhole.app"
+  negative_domains:
+    - "mywormhole.app"
+    - "wormhole.app.example.com"

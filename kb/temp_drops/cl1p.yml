@@ -1,0 +1,26 @@
+id: cl1p
+name: cl1p.net
+category: temp_drop
+summary: Registration-free ephemeral internet clipboard allowing instant URL-keyed text staging and retrieval across hosts (`https://cl1p.net/<custom_path>`).
+homepage: https://cl1p.net/about/
+confidence: official
+action: alert_outbound
+tags: [temp_drop, paste, clipboard, payload_staging]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "cl1p.net"
+      evidence_type: official_docs
+      source: https://cl1p.net/about/
+      evidence_ref: cl1p.net Official About Page
+      evidence_quote: "cl1p.net - The internet clipboard"
+      notes: Live HTTP 200 and DNS verified.
+
+tests:
+  positive_domains:
+    - "cl1p.net"
+  negative_domains:
+    - "mycl1p.net"
+    - "cl1p.net.example.com"

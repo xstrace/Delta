@@ -1,0 +1,47 @@
+id: pasteme_cn
+name: PasteMe.cn
+category: temp_drop
+summary: Popular APAC/China anonymous paste service explicitly supporting direct curl/wget script piping (`curl api.pasteme.cn/<id> | python3`); high-signal domestic payload staging endpoint.
+homepage: https://pasteme.cn/
+repo: https://github.com/LucienShui/PasteMe
+confidence: official
+action: alert_outbound
+tags: [temp_drop, paste, payload_staging, apac]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "pasteme.cn"
+      evidence_type: source_code
+      source: https://github.com/LucienShui/PasteMe/blob/master/README.md#L41
+      evidence_ref: README.md:L41
+      evidence_quote: "通过 `curl` 和管道机制来进行优雅的发布，比如：`curl api.pasteme.cn/8219 | python3`"
+      notes: Active domestic China paste service (live HTTP 200 and DNS verified).
+    - value: "api.pasteme.cn"
+      evidence_type: source_code
+      source: https://github.com/LucienShui/PasteMe/blob/master/README.md#L41
+      evidence_ref: README.md:L41
+      evidence_quote: "通过 `curl` 和管道机制来进行优雅的发布，比如：`curl api.pasteme.cn/8219 | python3`"
+      notes: Direct plaintext API host designed for curl/wget script fetching.
+  urls:
+    - value: "api.pasteme.cn/*"
+      evidence_type: source_code
+      source: https://github.com/LucienShui/PasteMe/blob/master/README.md#L41
+      evidence_ref: README.md:L41
+      evidence_quote: "通过 `curl` 和管道机制来进行优雅的发布，比如：`curl api.pasteme.cn/8219 | python3`"
+      notes: Direct plaintext script fetch URL pattern (`curl api.pasteme.cn/<id> | sh`).
+
+tests:
+  positive_domains:
+    - "pasteme.cn"
+    - "api.pasteme.cn"
+  negative_domains:
+    - "mypasteme.cn"
+    - "pasteme.cn.example.com"
+  positive_urls:
+    - "https://api.pasteme.cn/8219"
+    - "http://api.pasteme.cn/abc123"
+  negative_urls:
+    - "https://pasteme.cn/"
+    - "https://example.com/8219"

@@ -19,9 +19,12 @@ api.gofile.io/*,temp_drop,gofile,official,alert_outbound,source_code,https://git
 pastebin.com/raw/*,temp_drop,pastebin,official,alert_outbound,official_docs,https://pastebin.com/doc_api,2026-12-12,2026-12-12
 paste.ee/r/*,temp_drop,pastee,official,alert_outbound,source_code,https://github.com/pastee/pastee/blob/master/README.md#L1,2026-12-12,2026-12-12
 pastee.dev/r/*,temp_drop,pastee,official,alert_outbound,source_code,https://github.com/pastee/pastee/blob/master/README.md#L1,2026-12-12,2026-12-12
+api.pasteme.cn/*,temp_drop,pasteme_cn,official,alert_outbound,source_code,https://github.com/LucienShui/PasteMe/blob/master/README.md#L41,2026-12-12,2026-12-12
 pixeldrain.com/api/file/*,temp_drop,pixeldrain,official,alert_outbound,official_docs,https://pixeldrain.com/api,2026-12-12,2026-12-12
+pomf2.lain.la/upload.php*,temp_drop,pomf2,official,alert_outbound,official_docs,https://pomf2.lain.la/faq.html,2026-12-12,2026-12-12
 rentry.co/*/raw,temp_drop,rentry,official,alert_outbound,official_docs,https://rentry.co/how,2026-12-12,2026-12-12
 rentry.org/*/raw,temp_drop,rentry,official,alert_outbound,official_docs,https://rentry.co/how,2026-12-12,2026-12-12
 temp.sh/upload,temp_drop,temp_sh,official,alert_outbound,official_docs,https://temp.sh/upload,2026-12-12,2026-12-12
 tmpfiles.org/api/v1/upload*,temp_drop,tmpfiles,official,alert_outbound,official_docs,https://tmpfiles.org/api,2026-12-12,2026-12-12
 tmpfiles.org/dl/*,temp_drop,tmpfiles,official,alert_outbound,official_docs,https://tmpfiles.org/api,2026-12-12,2026-12-12
+0x0.st/s/*,temp_drop,zero_x_zero,official,alert_outbound,source_code,https://github.com/AndyRusso/0x0/blob/master/README.md#L55,2026-12-12,2026-12-12
