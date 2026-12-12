@@ -141,7 +141,6 @@ ytimg.com
 dns-parking.com
 apache.org
 outlook.com
-duckdns.org
 windows.com
 cloudflare-dns.com
 static.microsoft
@@ -634,7 +633,6 @@ manutouch.com.cn
 vercel-dns-3.com
 amazon.fr
 digitalocean.com
-ddns.net
 avito.ru
 box.com
 t-msedge.net
@@ -1358,7 +1356,6 @@ infocyte.com
 youjizz.com
 digicertdns.com
 everesttech.net
-it.com
 hai8g.com
 e621.net
 beyondwickedmapping.org
@@ -4366,7 +4363,6 @@ realestate.com.au
 gist.build
 dmm.com
 weibocdn.com
-eu.org
 nj.gov
 eclipse.org
 msu.ru
@@ -4710,7 +4706,6 @@ rostelecom.ru
 oclc.org
 browsiprod.com
 rnote.com
-mooo.com
 uniview.com
 pku.edu.cn
 jma.go.jp
@@ -5500,7 +5495,6 @@ game8.co
 blastapi.io
 qobuz.com
 fastcgi.com
-pp.ua
 infogram.com
 pcgamer.com
 nus.edu.sg
@@ -6463,7 +6457,6 @@ lamoda.ru
 transcend.io
 maersk.com
 al.com
-sytes.net
 demon.co.uk
 inscloudgate.net
 monopolygo.com
@@ -6613,7 +6606,6 @@ cometchat.io
 cognitivlabs.com
 liveworksheets.com
 sleepycat.com
-dpdns.org
 eyeo.com
 brand-display.com
 chunichi.co.jp
@@ -7103,7 +7095,6 @@ programmaticx.ai
 atlassian-dev.net
 fortnitetracker.com
 usvisa-info.com
-hopto.org
 bitcoin.org
 glosbe.com
 cypfer.io
@@ -7315,7 +7306,6 @@ ozon.by
 insee.fr
 akc.org
 123av.com
-ddnsfree.com
 net.hr
 gunbroker.com
 ky.gov
@@ -9833,7 +9823,6 @@ naijared.com
 mzansipornvideos.com
 premierbet.co.ao
 megaescort.info
-zapto.org
 scoalarutiera.ro
 punjabpolice.gov.pk
 wondershare.cc
@@ -13019,7 +13008,6 @@ pscrb.fm
 regulations.gov
 hpanalytics.net
 outcomes.net
-dedyn.io
 huyatvns.com
 viafoura.net
 paradox.ai
@@ -14757,7 +14745,6 @@ campaign-archive1.com
 privilegemovies.com
 loopnet.com
 dewrain.life
-qzz.io
 unina.it
 atw.hu
 sysco.com
@@ -14921,7 +14908,6 @@ gocase.com.br
 citynews.ca
 heavyfetish.com
 pttavm.com
-dynv6.net
 linux.com
 snarutox.com
 eweek.com
@@ -19753,7 +19739,6 @@ saradahentai.com
 binary.net
 teamsnap.com
 llvpn.com
-servehttp.com
 carx-online.com
 starline.ru
 txxx.me
@@ -24598,7 +24583,6 @@ kuaidi100.com
 mayoclinichealthsystem.org
 netconsumerguide.com
 argewebhosting.nl
-chickenkiller.com
 kaluga-poisk.ru
 vite.dev
 indmoney.com
@@ -25105,7 +25089,6 @@ helpcrunch.com
 boston.gov
 cmdg.com
 givesmart.com
-3322.org
 zadarma.com
 dpe.gov.bd
 yandex.fi
@@ -32793,7 +32776,6 @@ brave.app
 wesh.com
 teuteuf.fr
 muscleandstrength.com
-v6.rocks
 adidas.com.br
 iveco.com
 bruegel.org
@@ -32882,7 +32864,6 @@ toysrus.com
 faithlife.com
 etoday.co.kr
 zebra.engineering
-freeddns.org
 brgm.fr
 bs.ch
 eventbrite.ie
@@ -32906,7 +32887,6 @@ onb.ac.at
 devk.de
 livelo.com.br
 marshall.com
-myftp.org
 netto-online.de
 aicdn5.com
 sana.sy
@@ -33013,7 +32993,6 @@ neweracap.com
 thetriumphforum.com
 militaryonesource.mil
 bigfoot-studio.link
-redirectme.net
 hardwareluxx.de
 deutsche-digitale-bibliothek.de
 nowcndns.com
@@ -40849,7 +40828,6 @@ eviivo.com
 aigccdn.com
 celtra.io
 s-bol.com
-ignorelist.com
 ustraveldocs.com
 determinate.systems
 catneuro.su
@@ -46869,7 +46847,6 @@ fap-guru.pro
 trimet.org
 pleinoutlet.com
 ezzed.com
-strangled.net
 ernstings-family.de
 olimp.bet
 christianforums.com

@@ -1,6 +1,6 @@
-indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
-*.localtest.me,wildcard_dns,localtest_me,high,tag_only,source_code,https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L89,2026-12-12,2026-12-12
-*.lvh.me,wildcard_dns,lvh_me,high,tag_only,source_code,https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L90,2026-12-12,2026-12-12
-*.nip.io,wildcard_dns,nip_io,official,tag_only,source_code,https://github.com/exentriquesolutions/nip.io/blob/master/README.md#L15,2026-12-12,2026-12-12
-*.sslip.io,wildcard_dns,sslip_io,official,tag_only,source_code,https://github.com/cunnie/sslip.io/blob/main/README.md#L7,2026-12-12,2026-12-12
-*.traefik.me,wildcard_dns,traefik_me,official,tag_only,source_code,https://github.com/pyrou/traefik.me/blob/master/README.md#L15,2026-12-12,2026-12-12
+indicator,category,entity,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+*.localtest.me,wildcard_dns,localtest_me,low,high,tag_only,tag_only,source_code,https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L89,2026-12-12,2026-12-12
+*.lvh.me,wildcard_dns,lvh_me,low,high,tag_only,tag_only,source_code,https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L90,2026-12-12,2026-12-12
+*.nip.io,wildcard_dns,nip_io,low,official,tag_only,tag_only,source_code,https://github.com/exentriquesolutions/nip.io/blob/master/README.md#L15,2026-12-12,2026-12-12
+*.sslip.io,wildcard_dns,sslip_io,low,official,tag_only,tag_only,source_code,https://github.com/cunnie/sslip.io/blob/main/README.md#L7,2026-12-12,2026-12-12
+*.traefik.me,wildcard_dns,traefik_me,low,official,tag_only,tag_only,source_code,https://github.com/pyrou/traefik.me/blob/master/README.md#L15,2026-12-12,2026-12-12

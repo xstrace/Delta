@@ -1,0 +1,30 @@
+id: duckdns
+name: DuckDNS
+category: free_ddns
+summary: Free dynamic DNS service (*.duckdns.org) widely abused by RATs, infostealers, cryptominers, and commodity C2 frameworks for zero-cost dynamic C2 resolution.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, duckdns, c2, rat]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.duckdns.org"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13239
+      evidence_ref: public_suffix_list.dat:L13239
+      evidence_quote: "duckdns.org"
+      notes: Live NS verified (ns5/ns9.duckdns.org).
+
+tests:
+  positive_domains:
+    - "ratc2.duckdns.org"
+  negative_domains:
+    - "duckdns.org"
+    - "myduckdns.org"
+    - "duckdns.org.example.com"

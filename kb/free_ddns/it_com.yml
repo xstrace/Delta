@@ -1,0 +1,31 @@
+id: it_com
+name: it.com Third-Level Domain Registry
+category: free_ddns
+summary: Commercial/rentable third-level domain provider (*.it.com) heavily abused in 2024-2026 phishing, malvertising, and Scattered Spider / Salty 2FA campaigns to bypass apex reputation filters.
+homepage: https://www.crowdstrike.com/en-us/blog/malicious-inauthentic-falcon-crash-reporter-installer-spearphishing/
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, abused_sld, phishing, stealer, it_com]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.it.com"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L16762
+      evidence_ref: public_suffix_list.dat:L16762
+      evidence_quote: "it.com (Mozilla PSL private suffix entry L16762)"
+      notes: Public suffix / rentable third-level registrar documented in CrowdStrike & Huntress abuse reports; alert on production server egress, tag/correlate in office networks.
+
+tests:
+  positive_domains:
+    - "downloading-api.it.com"
+    - "portal-login.it.com"
+  negative_domains:
+    - "it.com"
+    - "myit.com"
+    - "it.com.example.com"

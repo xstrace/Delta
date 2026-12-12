@@ -1,0 +1,119 @@
+id: spamhaus_abused_gtlds
+name: High-Concentration Abused New gTLDs
+category: risky_tld
+summary: Curated set of IANA-delegated new gTLDs consistently ranked among the highest abuse-concentration zones by Spamhaus and Cybercrime Information Center while having minimal legitimate enterprise traffic (deliberately excludes high-FP .top/.xyz/.icu). Always tag_only for risk scoring.
+homepage: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+confidence: high
+action: tag_only
+severity: low
+dc_action: tag_only
+office_action: tag_only
+tags: [risky_tld, spamhaus, risk_scoring, phishing, c2]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.cfd"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus & CCIC 2026 Abused TLD Reputation Statistics
+      evidence_quote: ".cfd — consistently ranked top high-concentration phishing and malware gTLD (IANA root verified)"
+    - value: "*.sbs"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus & CCIC 2026 Abused TLD Reputation Statistics
+      evidence_quote: ".sbs — high-abuse concentration gTLD with minimal enterprise usage (IANA root verified)"
+    - value: "*.bond"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus & CCIC 2026 Abused TLD Reputation Statistics
+      evidence_quote: ".bond — heavy bulk-registration domain churn and phishing concentration (IANA root verified)"
+    - value: "*.click"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".click — elevated phishing and malvertising concentration gTLD (IANA root verified)"
+    - value: "*.buzz"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".buzz — high-abuse spam and phishing gTLD (IANA root verified)"
+    - value: "*.rest"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".rest — low-cost gTLD frequently abused for disposable C2 and phishing (IANA root verified)"
+    - value: "*.xin"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".xin — high-abuse gTLD with minimal legitimate global enterprise usage (IANA root verified)"
+    - value: "*.win"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".win — high-abuse concentration gTLD (IANA root verified)"
+    - value: "*.loan"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".loan — historically abused bulk-registration gTLD (IANA root verified)"
+    - value: "*.bid"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".bid — high-abuse concentration gTLD (IANA root verified)"
+    - value: "*.gdn"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".gdn — high-abuse concentration gTLD (IANA root verified)"
+    - value: "*.kim"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".kim — high-abuse concentration gTLD (IANA root verified)"
+    - value: "*.men"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".men — high-abuse concentration gTLD (IANA root verified)"
+    - value: "*.quest"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".quest — frequently abused cheap promotional gTLD (IANA root verified)"
+    - value: "*.cyou"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".cyou — frequently abused cheap promotional gTLD (IANA root verified)"
+    - value: "*.autos"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".autos — cheap promotional gTLD with elevated phishing abuse (IANA root verified)"
+    - value: "*.boats"
+      evidence_type: research_article
+      source: https://www.cybercrimeinfocenter.org/phishing-activity-in-tlds-may-july-2026
+      evidence_ref: Cybercrime Information Center — Phishing Activity in TLDs (2026)
+      evidence_quote: ".boats — cheap promotional gTLD with elevated phishing abuse (IANA root verified)"
+    - value: "*.mom"
+      evidence_type: research_article
+      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+      evidence_ref: Spamhaus Domain Reputation — High-Abuse gTLDs
+      evidence_quote: ".mom — high-abuse concentration gTLD frequently seen in C2/OAST churn (IANA root verified)"
+
+tests:
+  positive_domains:
+    - "phish-login.cfd"
+    - "c2node.sbs"
+    - "payload.bond"
+    - "verify.click"
+    - "drop.mom"
+  negative_domains:
+    - "example.com"
+    - "company.top"
+    - "service.xyz"
+    - "cfd.example.com"

@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
-from typing import List
+from typing import Dict, List, Tuple
 
 CSV_HEADERS = [
     "indicator",
     "category",
     "entity",
+    "severity",
     "confidence",
-    "action",
+    "dc_action",
+    "office_action",
     "evidence_type",
     "source",
     "first_seen",
@@ -37,6 +39,7 @@ VALID_CATEGORIES = {
     "temp_drop",
     "exfil_webhook",
     "free_ddns",
+    "risky_tld",
     "rmm",
     "mining_pool",
 }
@@ -58,6 +61,7 @@ DOMAIN_CATEGORY_TO_FILE = {
     "temp_drop": "temp_drops.csv",
     "exfil_webhook": "exfil_webhooks.csv",
     "free_ddns": "free_ddns.csv",
+    "risky_tld": "risky_tlds.csv",
     "rmm": "rmm.csv",
     "mining_pool": "mining_pools.csv",
 }
@@ -72,49 +76,104 @@ URL_CATEGORY_TO_FILE = {
     "rmm": "rmm.csv",
 }
 
+VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
 VALID_CONFIDENCE = {"official", "high", "medium"}
-VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "tag_only"}
+VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "hunt", "tag_only"}
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
+
+# Category policy defaults: (severity, dc_action, office_action)
+# Applied automatically when a KB profile omits explicit severity/dc_action/office_action.
+CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
+    "attack_tool": ("critical", "block_candidate", "block_candidate"),
+    "offensive_ai_agent": ("critical", "block_candidate", "block_candidate"),
+    "oast": ("critical", "alert_outbound", "alert_outbound"),
+    "oast_selfhosted": ("critical", "alert_outbound", "alert_outbound"),
+    "tunnel": ("high", "alert_outbound", "hunt"),
+    "temp_drop": ("high", "alert_outbound", "hunt"),
+    "exfil_webhook": ("high", "alert_outbound", "hunt"),
+    "rmm": ("high", "alert_outbound", "tag_only"),
+    "free_ddns": ("medium", "alert_outbound", "tag_only"),
+    "wildcard_dns": ("low", "tag_only", "tag_only"),
+    "risky_tld": ("low", "tag_only", "tag_only"),
+    "scanner_crawler": ("info", "tag_only", "tag_only"),
+    "script_client": ("info", "tag_only", "tag_only"),
+}
+
+
+def resolve_policy(
+    category: str,
+    legacy_action: str,
+    severity: str = "",
+    dc_action: str = "",
+    office_action: str = "",
+) -> Tuple[str, str, str]:
+    """Resolve (severity, dc_action, office_action) cleanly from explicit fields or category policy."""
+    def_sev, def_dc, def_off = CATEGORY_POLICY_DEFAULTS.get(category, ("medium", legacy_action or "tag_only", "tag_only"))
+
+    # Respect explicit entity-level action=tag_only or alert_inbound (e.g. Tailscale, Slack, commercial scanners)
+    if legacy_action == "tag_only":
+        eff_sev = severity or ("low" if def_sev in ("critical", "high", "medium") else def_sev)
+        eff_dc = dc_action or "tag_only"
+        eff_off = office_action or "tag_only"
+    elif legacy_action == "alert_inbound":
+        eff_sev = severity or "high"
+        eff_dc = dc_action or "alert_inbound"
+        eff_off = office_action or "alert_inbound"
+    else:
+        eff_sev = severity or def_sev
+        eff_dc = dc_action or legacy_action or def_dc
+        eff_off = office_action or def_off
+
+    return eff_sev, eff_dc, eff_off
 
 
 @dataclass
 class UAIndicator:
-    value: str  # Wildcard pattern: *contains*, prefix*, *suffix, or exact
+    value: str
     evidence_type: str
     source: str
     evidence_ref: str
     evidence_quote: str
     notes: str = ""
+    severity: str = ""
     confidence: str = ""
     action: str = ""
+    dc_action: str = ""
+    office_action: str = ""
     first_seen: str = ""
     last_verified: str = ""
 
 
 @dataclass
 class DomainIndicator:
-    value: str  # Wildcard DNS pattern: *.base.domain or exact apex.domain
+    value: str
     evidence_type: str
     source: str
     evidence_ref: str
     evidence_quote: str
     notes: str = ""
+    severity: str = ""
     confidence: str = ""
     action: str = ""
+    dc_action: str = ""
+    office_action: str = ""
     first_seen: str = ""
     last_verified: str = ""
 
 
 @dataclass
 class URLIndicator:
-    value: str  # Scheme-agnostic wildcard URL: host/path* or */probe-path*
+    value: str
     evidence_type: str
     source: str
     evidence_ref: str
     evidence_quote: str
     notes: str = ""
+    severity: str = ""
     confidence: str = ""
     action: str = ""
+    dc_action: str = ""
+    office_action: str = ""
     first_seen: str = ""
     last_verified: str = ""
 
@@ -128,6 +187,9 @@ class EntityProfile:
     confidence: str
     action: str
     file_path: str
+    severity: str = ""
+    dc_action: str = ""
+    office_action: str = ""
     homepage: str = ""
     repo: str = ""
     tags: List[str] = field(default_factory=list)
@@ -180,12 +242,7 @@ def match_domain(candidate: str, pattern: str) -> bool:
 
 
 def match_url(candidate: str, pattern: str) -> bool:
-    """Case-insensitive scheme-agnostic wildcard URL matching (zero regex).
-
-    Strips leading http:// or https:// from candidate before glob matching so
-    patterns like `pastebin.com/raw/*` or `*/nikto-test-*.html` work uniformly
-    across proxy logs, web access logs, and SIEM URL fields.
-    """
+    """Case-insensitive scheme-agnostic wildcard URL matching (zero regex)."""
     c = candidate.strip().lower()
     for scheme in ("https://", "http://"):
         if c.startswith(scheme):

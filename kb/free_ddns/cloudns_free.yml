@@ -1,0 +1,45 @@
+id: cloudns_free
+name: ClouDNS Free Subdomains
+category: free_ddns
+summary: Free dynamic DNS zones operated by ClouDNS (*.cloudns.nz, *.cloudns.ch, *.cloudns.be); widely abused for disposable C2, phishing, and DNSLog staging.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, cloudns]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.cloudns.nz"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12833
+      evidence_ref: public_suffix_list.dat:L12833
+      evidence_quote: "cloudns.nz"
+      notes: ClouDNS free dynamic DNS zone (live NS verified).
+    - value: "*.cloudns.ch"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12820
+      evidence_ref: public_suffix_list.dat:L12820
+      evidence_quote: "cloudns.ch"
+      notes: ClouDNS free dynamic DNS zone (live NS verified).
+    - value: "*.cloudns.be"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12815
+      evidence_ref: public_suffix_list.dat:L12815
+      evidence_quote: "cloudns.be"
+      notes: ClouDNS free dynamic DNS zone (live NS verified).
+
+tests:
+  positive_domains:
+    - "c2node.cloudns.nz"
+    - "drop.cloudns.ch"
+    - "relay.cloudns.be"
+  negative_domains:
+    - "cloudns.nz"
+    - "cloudns.ch"
+    - "cloudns.be"
+    - "mycloudns.nz"

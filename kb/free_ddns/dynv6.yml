@@ -1,0 +1,45 @@
+id: dynv6
+name: dynv6 Free DDNS
+category: free_ddns
+summary: Free IPv4/IPv6 dynamic DNS service (*.dynv6.net, *.v6.army, *.v6.rocks) commonly abused for transient C2 servers and phishing kits.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, dynv6]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.dynv6.net"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13568
+      evidence_ref: public_suffix_list.dat:L13568
+      evidence_quote: "dynv6.net"
+      notes: Primary dynv6 free DDNS zone (live NS ns1/ns2.dynv6.com verified).
+    - value: "*.v6.army"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13565
+      evidence_ref: public_suffix_list.dat:L13565
+      evidence_quote: "v6.army (Mozilla PSL dynv6 private suffix entry L13565)"
+      notes: dynv6 free DDNS zone (live NS verified).
+    - value: "*.v6.rocks"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13569
+      evidence_ref: public_suffix_list.dat:L13569
+      evidence_quote: "v6.rocks"
+      notes: dynv6 free DDNS zone (live NS verified).
+
+tests:
+  positive_domains:
+    - "host1.dynv6.net"
+    - "c2.v6.army"
+    - "node.v6.rocks"
+  negative_domains:
+    - "dynv6.net"
+    - "v6.army"
+    - "v6.rocks"
+    - "mydynv6.net"

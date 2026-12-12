@@ -41,9 +41,13 @@ def _dig(qname: str, rtype: str) -> list[str]:
         return []
 
 
-def check_domain(item: tuple[str, str]) -> tuple[str, str, str, list[str], list[str], list[str]]:
-    eid, pattern = item
+def check_domain(item: tuple[str, str, str]) -> tuple[str, str, str, list[str], list[str], list[str]]:
+    eid, cat, pattern = item
     base = pattern[2:] if pattern.startswith("*.") else pattern
+    if cat == "risky_tld":
+        ns = _dig(f"{base}.", "NS")
+        status = "LIVE-TLD" if ns else "DEAD"
+        return eid, pattern, status, ns[:2], [], []
     ns = _dig(base, "NS")
     a = _dig(base, "A")
     wc = _dig(f"delta-liveness-9x8k2m.{base}", "A") if pattern.startswith("*.") else []
@@ -67,7 +71,7 @@ def main() -> int:
         print(f"KB load errors: {len(errors)}", file=sys.stderr)
         return 1
 
-    targets = [(e.id, d.value) for e in entities for d in e.domains]
+    targets = [(e.id, e.category, d.value) for e in entities for d in e.domains]
     if not targets:
         print("No domain indicators found in kb/.")
         return 0

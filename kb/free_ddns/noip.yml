@@ -1,0 +1,73 @@
+id: noip
+name: No-IP Free Dynamic DNS
+category: free_ddns
+summary: Largest global free dynamic DNS provider (*.ddns.net, *.hopto.org, *.zapto.org, *.sytes.net, *.myftp.org, *.servehttp.com, *.redirectme.net); perennial top C2 resolution provider for RATs and botnets.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, noip, c2, rat]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.ddns.net"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15415
+      evidence_ref: public_suffix_list.dat:L15415
+      evidence_quote: "ddns.net"
+      notes: Primary No-IP free DDNS zone (live NS nf1-nf5.no-ip.com verified).
+    - value: "*.hopto.org"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15433
+      evidence_ref: public_suffix_list.dat:L15433
+      evidence_quote: "hopto.org"
+      notes: No-IP free DDNS zone (live NS verified).
+    - value: "*.zapto.org"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15441
+      evidence_ref: public_suffix_list.dat:L15441
+      evidence_quote: "zapto.org"
+      notes: No-IP free DDNS zone (live NS verified).
+    - value: "*.sytes.net"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15429
+      evidence_ref: public_suffix_list.dat:L15429
+      evidence_quote: "sytes.net"
+      notes: No-IP free DDNS zone (live NS verified).
+    - value: "*.myftp.org"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15435
+      evidence_ref: public_suffix_list.dat:L15435
+      evidence_quote: "myftp.org"
+      notes: No-IP free DDNS zone (live NS verified).
+    - value: "*.servehttp.com"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15393
+      evidence_ref: public_suffix_list.dat:L15393
+      evidence_quote: "servehttp.com"
+      notes: No-IP free DDNS zone (live NS verified).
+    - value: "*.redirectme.net"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L15426
+      evidence_ref: public_suffix_list.dat:L15426
+      evidence_quote: "redirectme.net"
+      notes: No-IP free DDNS zone (live NS verified).
+
+tests:
+  positive_domains:
+    - "node1.ddns.net"
+    - "srv.hopto.org"
+    - "box.zapto.org"
+    - "c2.sytes.net"
+    - "drop.myftp.org"
+    - "api.servehttp.com"
+    - "go.redirectme.net"
+  negative_domains:
+    - "ddns.net"
+    - "myddns.net"
+    - "hopto.org"
+    - "zapto.org.example.com"

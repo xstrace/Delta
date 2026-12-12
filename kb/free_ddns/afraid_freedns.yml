@@ -1,0 +1,52 @@
+id: afraid_freedns
+name: FreeDNS (afraid.org Top Shared Zones)
+category: free_ddns
+summary: "Highest-volume community shared dynamic DNS zones hosted on FreeDNS (afraid.org): *.mooo.com, *.chickenkiller.com, *.strangled.net, *.ignorelist.com; chronically abused by APTs and commodity malware."
+homepage: https://freedns.afraid.org/domain/registry/
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, afraid_org, c2]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.mooo.com"
+      evidence_type: official_docs
+      source: https://freedns.afraid.org/domain/registry/
+      evidence_ref: FreeDNS Shared Domain Registry (Top Shared Zones)
+      evidence_quote: "mooo.com (afraid.org shared public DNS registry, ns1-ns4.afraid.org)"
+      notes: Largest shared FreeDNS zone (live NS ns1-ns4.afraid.org verified).
+    - value: "*.chickenkiller.com"
+      evidence_type: official_docs
+      source: https://freedns.afraid.org/domain/registry/
+      evidence_ref: FreeDNS Shared Domain Registry (Top Shared Zones)
+      evidence_quote: "chickenkiller.com (afraid.org shared public DNS registry, ns1-ns4.afraid.org)"
+      notes: Top shared FreeDNS zone heavily abused by RATs (live NS verified).
+    - value: "*.strangled.net"
+      evidence_type: official_docs
+      source: https://freedns.afraid.org/domain/registry/
+      evidence_ref: FreeDNS Shared Domain Registry (Top Shared Zones)
+      evidence_quote: "strangled.net (afraid.org shared public DNS registry, ns1-ns4.afraid.org)"
+      notes: Top shared FreeDNS zone (live NS verified).
+    - value: "*.ignorelist.com"
+      evidence_type: official_docs
+      source: https://freedns.afraid.org/domain/registry/
+      evidence_ref: FreeDNS Shared Domain Registry (Top Shared Zones)
+      evidence_quote: "ignorelist.com (afraid.org shared public DNS registry, ns1-ns4.afraid.org)"
+      notes: Top shared FreeDNS zone (live NS verified).
+
+tests:
+  positive_domains:
+    - "update.mooo.com"
+    - "srv.chickenkiller.com"
+    - "bot.strangled.net"
+    - "api.ignorelist.com"
+  negative_domains:
+    - "mooo.com"
+    - "mymooo.com"
+    - "chickenkiller.com"
+    - "strangled.net.example.com"

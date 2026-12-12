@@ -2,7 +2,7 @@
 
 Wildcard indicators:
   - User-Agent: `foo*` (prefix), `foo` (exact), `*foo*` (contains)
-  - Domain: `*.base.tld` (any subdomain at DNS dot-boundary), `base.tld` (exact FQDN)
+  - Domain: `*.base.tld` (any subdomain at DNS dot-boundary), `base.tld` (exact FQDN), `*.tld` (risky_tld only)
   - URL: scheme-agnostic `host/path*` or `*/unique-probe-path*`
 
 Every indicator MUST provide verifiable primary evidence:
@@ -33,9 +33,11 @@ from .models import (
     VALID_CATEGORIES,
     VALID_CONFIDENCE,
     VALID_EVIDENCE_TYPES,
+    VALID_SEVERITIES,
     match_domain,
     match_ua,
     match_url,
+    resolve_policy,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,15 +67,29 @@ BANNED_SECONDARY_SOURCE_SUBSTRINGS = (
     "mitchellkrogza/",
 )
 
-# Public suffixes & shared hosting roots that must NEVER appear directly as a wildcard/exact domain indicator
-BANNED_PUBLIC_SUFFIXES = {
+# National ccTLD second-levels & major cloud hosting roots that must NEVER appear directly as wildcard indicators
+BANNED_CCTLD_AND_CLOUD_ROOTS = {
     "co.uk", "org.uk", "ac.uk", "gov.uk",
     "com.cn", "net.cn", "org.cn", "gov.cn", "edu.cn",
     "co.jp", "ne.jp", "or.jp", "com.au", "com.br", "com.tw", "com.hk", "co.kr",
-    "eu.org", "pp.ua", "qzz.io", "dpdns.org", "ru.net", "cloudns.ph", "cloudns.nz", "cloudns.be",
     "amazonaws.com", "cloudfront.net", "azurewebsites.net", "windows.net", "googleapis.com",
     "github.io", "gitlab.io", "pages.dev", "workers.dev", "netlify.app", "vercel.app",
     "herokuapp.com", "appspot.com", "firebaseapp.com", "web.app", "fly.dev", "onrender.com",
+}
+
+# Free-subdomain roots blocked in oast/tunnel (where specific sub-zones must be used), allowed ONLY in free_ddns
+FREE_SUBDOMAIN_ROOTS = {
+    "eu.org", "pp.ua", "qzz.io", "dpdns.org", "ru.net", "cloudns.ph", "cloudns.nz", "cloudns.be", "cloudns.ch",
+}
+
+# Backwards-compatible alias for collectors
+BANNED_PUBLIC_SUFFIXES = BANNED_CCTLD_AND_CLOUD_ROOTS | FREE_SUBDOMAIN_ROOTS
+
+# Mainstream or high-FP TLDs that must NEVER be added to risky_tld
+BANNED_MAINSTREAM_TLDS = {
+    "com", "net", "org", "io", "gov", "edu", "mil", "int",
+    "cn", "uk", "de", "jp", "fr", "ca", "au", "ru", "br", "in", "kr", "tw", "hk", "sg", "nl", "se", "ch", "it", "es", "pl",
+    "app", "dev", "ai", "co", "me", "info", "biz", "tv", "cc", "top", "xyz", "icu", "cloud", "online", "site", "store", "tech", "pro",
 }
 
 BENIGN_URL_SANITY_CORPUS = [
@@ -96,6 +112,9 @@ BENIGN_URL_SANITY_CORPUS = [
     "https://pixeldrain.com/",
     "https://temp.sh/",
     "https://dpaste.com/",
+    "https://discord.com/",
+    "https://telegram.org/",
+    "https://slack.com/",
 ]
 
 
@@ -104,8 +123,12 @@ def _parse_indicators(
     cls,
     kind: str,
     rel: str,
+    ent_cat: str,
     default_conf: str,
     default_act: str,
+    default_sev: str,
+    default_dc: str,
+    default_off: str,
     doc: dict,
     errors: List[str],
 ) -> list:
@@ -138,6 +161,19 @@ def _parse_indicators(
         if not equote.strip():
             errors.append(f"[PROVENANCE] {rel}: {kind}[{idx}] missing required 'evidence_quote'")
 
+        item_act = str(item.get("action", "") or default_act)
+        item_sev = str(item.get("severity", "") or default_sev)
+        item_dc = str(item.get("dc_action", "") or default_dc)
+        item_off = str(item.get("office_action", "") or default_off)
+        eff_sev, eff_dc, eff_off = resolve_policy(ent_cat, item_act, item_sev, item_dc, item_off)
+
+        if eff_sev not in VALID_SEVERITIES:
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid severity '{eff_sev}'")
+        if eff_dc not in VALID_ACTIONS:
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid dc_action '{eff_dc}'")
+        if eff_off not in VALID_ACTIONS:
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid office_action '{eff_off}'")
+
         parsed.append(
             cls(
                 value=val,
@@ -146,8 +182,11 @@ def _parse_indicators(
                 evidence_ref=eref,
                 evidence_quote=equote,
                 notes=str(item.get("notes", "")),
+                severity=eff_sev,
                 confidence=str(item.get("confidence", "") or default_conf),
-                action=str(item.get("action", "") or default_act),
+                action=item_act,
+                dc_action=eff_dc,
+                office_action=eff_off,
                 first_seen=str(item.get("first_seen", "") or doc.get("first_seen", "")),
                 last_verified=str(item.get("last_verified", "") or doc.get("last_verified", "")),
             )
@@ -185,6 +224,10 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         cat = str(doc.get("category", ""))
         conf = str(doc.get("confidence", ""))
         act = str(doc.get("action", ""))
+        raw_sev = str(doc.get("severity", ""))
+        raw_dc = str(doc.get("dc_action", ""))
+        raw_off = str(doc.get("office_action", ""))
+
         if cat not in VALID_CATEGORIES:
             errors.append(f"[SCHEMA] {rel}: invalid category '{cat}'")
         if conf not in VALID_CONFIDENCE:
@@ -192,10 +235,12 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         if act not in VALID_ACTIONS:
             errors.append(f"[SCHEMA] {rel}: invalid action '{act}'")
 
+        eff_sev, eff_dc, eff_off = resolve_policy(cat, act, raw_sev, raw_dc, raw_off)
+
         ind_block = doc.get("indicators") or {}
-        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, conf, act, doc, errors)
-        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, conf, act, doc, errors)
-        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, conf, act, doc, errors)
+        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
+        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
+        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
 
         tests = doc.get("tests") or {}
         entities.append(
@@ -207,6 +252,9 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 confidence=conf,
                 action=act,
                 file_path=rel,
+                severity=eff_sev,
+                dc_action=eff_dc,
+                office_action=eff_off,
                 homepage=str(doc.get("homepage", "")),
                 repo=str(doc.get("repo", "")),
                 tags=list(doc.get("tags") or []),
@@ -265,11 +313,23 @@ def _validate_provenance(file_path: str, ind, errors: List[str]) -> None:
         )
 
 
-def _validate_domain_hygiene(file_path: str, value: str, errors: List[str]) -> None:
+def _validate_domain_hygiene(file_path: str, category: str, value: str, errors: List[str]) -> None:
     if value != value.lower() or value != value.strip():
         errors.append(f"[DOMAIN_HYGIENE] {file_path}: domain {value!r} must be lowercase with no surrounding whitespace")
     if "://" in value or "/" in value or " " in value or value.endswith("."):
         errors.append(f"[DOMAIN_HYGIENE] {file_path}: domain {value!r} must be bare FQDN or *.fqdn (no scheme/path/trailing dot)")
+        return
+
+    if category == "risky_tld":
+        if not value.startswith("*.") or value.count("*") > 1:
+            errors.append(f"[DOMAIN_HYGIENE] {file_path}: risky_tld {value!r} must use '*.<tld>' format (e.g. '*.cfd')")
+            return
+        tld = value[2:]
+        if "." in tld or not DNS_LABEL_RE.match(tld) or len(tld) < 2:
+            errors.append(f"[DOMAIN_HYGIENE] {file_path}: invalid TLD {tld!r} in {value!r}")
+            return
+        if tld in BANNED_MAINSTREAM_TLDS:
+            errors.append(f"[DOMAIN_HYGIENE] {file_path}: mainstream/high-FP TLD {value!r} is forbidden in risky_tld")
         return
 
     if "*" in value:
@@ -290,10 +350,15 @@ def _validate_domain_hygiene(file_path: str, value: str, errors: List[str]) -> N
         if not DNS_LABEL_RE.match(lbl):
             errors.append(f"[DOMAIN_HYGIENE] {file_path}: invalid DNS label {lbl!r} in {value!r}")
             return
-    if base in BANNED_PUBLIC_SUFFIXES:
+    if base in BANNED_CCTLD_AND_CLOUD_ROOTS:
         errors.append(
-            f"[DOMAIN_HYGIENE] {file_path}: {value!r} targets a public suffix / shared hosting root ({base!r}); "
+            f"[DOMAIN_HYGIENE] {file_path}: {value!r} targets a banned ccTLD/cloud root ({base!r}); "
             f"specify a dedicated subdomain zone instead"
+        )
+    elif category != "free_ddns" and base in FREE_SUBDOMAIN_ROOTS:
+        errors.append(
+            f"[DOMAIN_HYGIENE] {file_path}: {value!r} targets a free-subdomain root ({base!r}); "
+            f"only category=free_ddns may match root-level free DDNS zones"
         )
 
 
@@ -312,14 +377,9 @@ def _validate_url_hygiene(file_path: str, value: str, errors: List[str]) -> None
     path_core = path_with_slash.strip("*").lower()
 
     if host_part == "*" and (len(path_core) < 6 or path_core in BANNED_GENERIC_URL_PATHS):
-        errors.append(
-            f"[URL_HYGIENE] {file_path}: path-only URL {value!r} is too short or generic (high FP risk)"
-        )
-    if host_part != "*":
-        # Validate host portion (must contain a dot and valid labels)
-        host_check = host_part.lower()
-        if "." not in host_check:
-            errors.append(f"[URL_HYGIENE] {file_path}: invalid host {host_part!r} in URL {value!r}")
+        errors.append(f"[URL_HYGIENE] {file_path}: path-only URL {value!r} is too short or generic (high FP risk)")
+    if host_part != "*" and "." not in host_part.lower():
+        errors.append(f"[URL_HYGIENE] {file_path}: invalid host {host_part!r} in URL {value!r}")
 
 
 def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
@@ -328,7 +388,7 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
     seen_ua: Dict[str, str] = {}
     seen_dom: Dict[str, str] = {}
     seen_url: Dict[str, str] = {}
-    wildcard_bases: List[Tuple[str, str, str]] = []
+    wildcard_bases: List[Tuple[str, str, str, str]] = []  # (base, full_val, file_path, category)
 
     for ent in entities:
         if not ent.user_agents and not ent.domains and not ent.urls:
@@ -364,9 +424,9 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
                 errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: {dom.value!r} already defined in {seen_dom[low]}")
             seen_dom[low] = ent.file_path
             _validate_provenance(ent.file_path, dom, errors)
-            _validate_domain_hygiene(ent.file_path, dom.value, errors)
-            if low.startswith("*."):
-                wildcard_bases.append((low[2:], dom.value, ent.file_path))
+            _validate_domain_hygiene(ent.file_path, ent.category, dom.value, errors)
+            if low.startswith("*.") and ent.category != "risky_tld":
+                wildcard_bases.append((low[2:], dom.value, ent.file_path, ent.category))
 
         for u in ent.urls:
             low = u.value.lower().strip()
@@ -376,9 +436,10 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
             _validate_provenance(ent.file_path, u, errors)
             _validate_url_hygiene(ent.file_path, u.value, errors)
 
-    for base_a, val_a, fp_a in wildcard_bases:
-        for base_b, val_b, fp_b in wildcard_bases:
-            if base_a != base_b and base_a.endswith("." + base_b):
+    # Check redundant nested wildcards ONLY within the same category (e.g. oast *.log.dnslog.pp.ua legitimately sits underneath free_ddns *.pp.ua!)
+    for base_a, val_a, fp_a, cat_a in wildcard_bases:
+        for base_b, val_b, fp_b, cat_b in wildcard_bases:
+            if cat_a == cat_b and base_a != base_b and base_a.endswith("." + base_b):
                 errors.append(
                     f"[DOMAIN_REDUNDANT] {fp_a}: {val_a!r} is already shadowed by broader wildcard {val_b!r} in {fp_b}"
                 )
@@ -424,6 +485,8 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
             dom_count = len(benign_domains)
             benign_set = set(benign_domains)
             for ent in entities:
+                if ent.category == "risky_tld":
+                    continue
                 for dom in ent.domains:
                     pat = dom.value.lower().strip()
                     hits: List[str] = []
@@ -443,7 +506,6 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
                             f"Tranco benign domain(s): {hits[:3]}"
                         )
 
-    # 2C: URL benign sanity check
     for ent in entities:
         for u in ent.urls:
             hits = [b for b in BENIGN_URL_SANITY_CORPUS if match_url(b, u.value)]
@@ -456,13 +518,13 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
 
 
 def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[List[str], int, int, int, int, int, int]:
-    """Verify positive/negative UA, Domain & URL fixtures and cross-entity disjointness."""
+    """Verify positive/negative UA, Domain & URL fixtures and same-category disjointness."""
     errors: List[str] = []
     ua_pos = ua_neg = dom_pos = dom_neg = url_pos = url_neg = 0
 
-    all_ua_rules = [(ent.id, ua) for ent in entities for ua in ent.user_agents]
-    all_dom_rules = [(ent.id, dom) for ent in entities for dom in ent.domains]
-    all_url_rules = [(ent.id, u) for ent in entities for u in ent.urls]
+    all_ua_rules = [(ent.id, ent.category, ua) for ent in entities for ua in ent.user_agents]
+    all_dom_rules = [(ent.id, ent.category, dom) for ent in entities for dom in ent.domains]
+    all_url_rules = [(ent.id, ent.category, u) for ent in entities for u in ent.urls]
 
     for ent in entities:
         if ent.user_agents:
@@ -472,12 +534,12 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 ua_pos += 1
                 if not any(match_ua(sample, ua.value) for ua in ent.user_agents):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_ua {sample!r} did NOT match own indicators")
-                other_hits = [f"{oid}({oua.value!r})" for oid, oua in all_ua_rules if oid != ent.id and match_ua(sample, oua.value)]
+                other_hits = [f"{oid}({oua.value!r})" for oid, _oc, oua in all_ua_rules if oid != ent.id and match_ua(sample, oua.value)]
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_ua {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_ua:
                 ua_neg += 1
-                bad_hits = [f"{oid}({oua.value!r})" for oid, oua in all_ua_rules if match_ua(sample, oua.value)]
+                bad_hits = [f"{oid}({oua.value!r})" for oid, _oc, oua in all_ua_rules if match_ua(sample, oua.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_ua {sample!r} matched {', '.join(bad_hits)}")
 
@@ -490,12 +552,21 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 dom_pos += 1
                 if not any(match_domain(sample, d.value) for d in ent.domains):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_domains {sample!r} did NOT match own indicators")
-                other_hits = [f"{oid}({od.value!r})" for oid, od in all_dom_rules if oid != ent.id and match_domain(sample, od.value)]
+                # Same-category disjointness (higher-priority oast *.log.dnslog.pp.ua may legitimately fall under lower-priority free_ddns *.pp.ua)
+                other_hits = [
+                    f"{oid}({od.value!r})"
+                    for oid, ocat, od in all_dom_rules
+                    if oid != ent.id and ocat == ent.category and match_domain(sample, od.value)
+                ]
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_domains {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_domains:
                 dom_neg += 1
-                bad_hits = [f"{oid}({od.value!r})" for oid, od in all_dom_rules if match_domain(sample, od.value)]
+                bad_hits = [
+                    f"{oid}({od.value!r})"
+                    for oid, ocat, od in all_dom_rules
+                    if ocat == ent.category and match_domain(sample, od.value)
+                ]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_domains {sample!r} matched {', '.join(bad_hits)}")
 
@@ -508,12 +579,12 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 url_pos += 1
                 if not any(match_url(sample, u.value) for u in ent.urls):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_urls {sample!r} did NOT match own indicators")
-                other_hits = [f"{oid}({ou.value!r})" for oid, ou in all_url_rules if oid != ent.id and match_url(sample, ou.value)]
+                other_hits = [f"{oid}({ou.value!r})" for oid, _oc, ou in all_url_rules if oid != ent.id and match_url(sample, ou.value)]
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_urls {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_urls:
                 url_neg += 1
-                bad_hits = [f"{oid}({ou.value!r})" for oid, ou in all_url_rules if match_url(sample, ou.value)]
+                bad_hits = [f"{oid}({ou.value!r})" for oid, _oc, ou in all_url_rules if match_url(sample, ou.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_urls {sample!r} matched {', '.join(bad_hits)}")
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delta Intelligence Compiler: validates kb/ profiles and builds standard CSV feeds/."""
+"""Delta Intelligence Compiler: validates kb/ profiles and builds tiered 11-column CSV feeds/."""
 
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ from src.validator import run_all_gates
 
 FEEDS_DIR = ROOT / "feeds"
 TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 
 
 def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
@@ -35,6 +36,11 @@ def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
         writer.writerows(rows)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     return digest
+
+
+def _sort_key_all(row: List[str]):
+    # Sort all.csv by severity tier first (critical -> high -> medium -> low -> info), then category, entity, indicator
+    return (SEVERITY_ORDER.get(row[3], 9), row[1], row[2], row[0].lower())
 
 
 def _compile_group(
@@ -55,8 +61,10 @@ def _compile_group(
                 ind.value,
                 ent.category,
                 ent.id,
+                ind.severity or ent.severity,
                 ind.confidence or ent.confidence,
-                ind.action or ent.action,
+                ind.dc_action or ent.dc_action,
+                ind.office_action or ent.office_action,
                 ind.evidence_type,
                 ind.source,
                 ind.first_seen or ent.first_seen or TODAY,
@@ -70,7 +78,7 @@ def _compile_group(
         return manifest_rows
 
     for cat, filename in sorted(cat_to_file.items()):
-        rows = sorted(by_cat.get(cat, []), key=lambda r: (r[2], r[0].lower()))
+        rows = sorted(by_cat.get(cat, []), key=lambda r: (SEVERITY_ORDER.get(r[3], 9), r[2], r[0].lower()))
         if not rows:
             continue
         out_path = group_dir / filename
@@ -86,7 +94,7 @@ def _compile_group(
             sha,
         ])
 
-    all_rows_sorted = sorted(all_rows, key=lambda r: (r[1], r[2], r[0].lower()))
+    all_rows_sorted = sorted(all_rows, key=_sort_key_all)
     if group_name == "domain":
         sh_path = group_dir / "oast_selfhosted.csv"
         if sh_path.exists():
@@ -106,7 +114,7 @@ def _compile_group(
                     "ok",
                     sh_sha,
                 ])
-                all_rows_sorted = sorted(all_rows_sorted + sh_rows, key=lambda r: (r[1], r[2], r[0].lower()))
+                all_rows_sorted = sorted(all_rows_sorted + sh_rows, key=_sort_key_all)
 
     all_path = group_dir / "all.csv"
     all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted)
@@ -141,7 +149,7 @@ def main() -> int:
     print("=== Delta Quality Gates Report ===")
     print(f"  KB Entities Loaded         : {summary['entity_count']}")
     print(f"  UA Indicators              : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
-    print(f"  Domain Indicators          : {summary['domain_indicator_count']} (*.subdomain={d_sub}, exact={d_exact})")
+    print(f"  Domain Indicators          : {summary['domain_indicator_count']} (*.wildcard={d_sub}, exact={d_exact})")
     print(f"  URL Indicators             : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")
     print(f"  Gate 2 Benign UA Corpus    : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
     if summary["benign_domain_corpus_size"]:

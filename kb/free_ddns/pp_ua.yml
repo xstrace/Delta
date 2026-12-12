@@ -1,0 +1,30 @@
+id: pp_ua
+name: pp.ua Free Domains
+category: free_ddns
+summary: Popular free third-level domain registry (*.pp.ua) heavily abused for disposable C2 servers, phishing pages, and public DNSLog zones.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, abused_sld, pp_ua]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.pp.ua"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L16260
+      evidence_ref: public_suffix_list.dat:L16260
+      evidence_quote: "pp.ua (Mozilla PSL pp.ua private suffix entry L16260)"
+      notes: Live NS verified (ns2/ns3.uadns.com).
+
+tests:
+  positive_domains:
+    - "panel01.pp.ua"
+  negative_domains:
+    - "pp.ua"
+    - "mypp.ua"
+    - "pp.ua.example.com"

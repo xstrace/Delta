@@ -1,6 +1,6 @@
-indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
-discord.com/api/webhooks/*,exfil_webhook,discord_webhook,official,alert_outbound,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
-discordapp.com/api/webhooks/*,exfil_webhook,discord_webhook,official,alert_outbound,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
-hooks.slack.com/services/*,exfil_webhook,slack_webhook,official,tag_only,official_docs,https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks,2026-12-12,2026-12-12
-api.telegram.org/bot*/sendDocument*,exfil_webhook,telegram_bot_api,official,alert_outbound,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
-api.telegram.org/bot*/sendMessage*,exfil_webhook,telegram_bot_api,official,alert_outbound,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
+indicator,category,entity,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+discord.com/api/webhooks/*,exfil_webhook,discord_webhook,high,official,alert_outbound,hunt,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
+discordapp.com/api/webhooks/*,exfil_webhook,discord_webhook,high,official,alert_outbound,hunt,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
+api.telegram.org/bot*/sendDocument*,exfil_webhook,telegram_bot_api,high,official,alert_outbound,hunt,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
+api.telegram.org/bot*/sendMessage*,exfil_webhook,telegram_bot_api,high,official,alert_outbound,hunt,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
+hooks.slack.com/services/*,exfil_webhook,slack_webhook,low,official,tag_only,tag_only,official_docs,https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks,2026-12-12,2026-12-12

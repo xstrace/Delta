@@ -1,0 +1,37 @@
+id: dynu
+name: Dynu Free DDNS
+category: free_ddns
+summary: Free dynamic DNS service (*.ddnsfree.com, *.freeddns.org) frequently abused by commodity malware and RAT C2 servers.
+homepage: https://github.com/publicsuffix/list
+confidence: official
+action: alert_outbound
+severity: medium
+dc_action: alert_outbound
+office_action: tag_only
+tags: [free_ddns, ddns, dynu]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.ddnsfree.com"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13535
+      evidence_ref: public_suffix_list.dat:L13535
+      evidence_quote: "ddnsfree.com"
+      notes: Dynu free DDNS zone (live NS ns4/ns5.dynu.com verified).
+    - value: "*.freeddns.org"
+      evidence_type: source_code
+      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13556
+      evidence_ref: public_suffix_list.dat:L13556
+      evidence_quote: "freeddns.org"
+      notes: Dynu free DDNS zone (live NS verified).
+
+tests:
+  positive_domains:
+    - "beacon.ddnsfree.com"
+    - "panel.freeddns.org"
+  negative_domains:
+    - "ddnsfree.com"
+    - "freeddns.org"
+    - "myddnsfree.com"
