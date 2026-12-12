@@ -1,0 +1,30 @@
+id: canarytokens
+name: Thinkst Canarytokens
+category: oast
+summary: Thinkst Canary's public DNS/HTTP tripwire token infrastructure; widely used both defensively as honey-tokens and offensively as OOB/OAST blind vulnerability callbacks.
+homepage: https://docs.canarytokens.org/guide/dns-token.html
+repo: https://github.com/thinkst/canarytokens
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, canarytokens, tripwire]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.canarytokens.com"
+      evidence_type: official_docs
+      source: https://docs.canarytokens.org/guide/dns-token.html
+      evidence_ref: Canarytokens Docs — DNS Canarytoken
+      evidence_quote: "token='pz21qtyfsidipvrsuzs9n2udi.canarytokens.com'"
+      notes: Official Thinkst DNS Canarytoken wildcard callback zone (live wildcard DNS verified on ns1.canarytokens.com).
+
+tests:
+  positive_domains:
+    - "pz21qtyfsidipvrsuzs9n2udi.canarytokens.com"
+    - "g72.pz21qtyfsidipvrsuzs9n2udi.canarytokens.com"
+  negative_domains:
+    - "canarytokens.com"
+    - "canarytokens.org"
+    - "mycanarytokens.com"
+    - "canarytokens.com.example.com"

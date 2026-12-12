@@ -1,0 +1,50 @@
+id: dnslog_org
+name: DNSLog.org Public DNSLog
+category: oast
+summary: Active registration-free public DNSLog platform serving four authoritative wildcard callback zones delegated to ns=dnslog.org via its /get_domain endpoint.
+homepage: https://dnslog.org/
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, dnslog_org, apac]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.log.dnslog.pp.ua"
+      evidence_type: official_docs
+      source: https://dnslog.org/get_domain
+      evidence_ref: dnslog.org Live /get_domain API Response
+      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+      notes: Active dnslog.org callback zone #1 (live wildcard DNS delegated to dnslog.org verified).
+    - value: "*.log.nat.cloudns.ph"
+      evidence_type: official_docs
+      source: https://dnslog.org/get_domain
+      evidence_ref: dnslog.org Live /get_domain API Response
+      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+      notes: Active dnslog.org callback zone #2 (live wildcard DNS delegated to dnslog.org verified).
+    - value: "*.log.dnslog.qzz.io"
+      evidence_type: official_docs
+      source: https://dnslog.org/get_domain
+      evidence_ref: dnslog.org Live /get_domain API Response
+      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+      notes: Active dnslog.org callback zone #3 (live wildcard DNS delegated to dnslog.org verified).
+    - value: "*.log.dnslogs.dpdns.org"
+      evidence_type: official_docs
+      source: https://dnslog.org/get_domain
+      evidence_ref: dnslog.org Live /get_domain API Response
+      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+      notes: Active dnslog.org callback zone #4 (live wildcard DNS delegated to dnslog.org verified).
+
+tests:
+  positive_domains:
+    - "a1b2c3.log.dnslog.pp.ua"
+    - "d4e5f6.log.nat.cloudns.ph"
+    - "g7h8i9.log.dnslog.qzz.io"
+    - "j0k1l2.log.dnslogs.dpdns.org"
+  negative_domains:
+    - "dnslog.pp.ua"
+    - "log.dnslog.pp.ua"
+    - "other.cloudns.ph"
+    - "other.qzz.io"
+    - "other.dpdns.org"

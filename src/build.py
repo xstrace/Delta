@@ -14,7 +14,7 @@ from typing import Dict, List
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.models import CSV_HEADERS, EntityProfile, UA_CATEGORY_TO_FILE
+from src.models import CSV_HEADERS, DOMAIN_CATEGORY_TO_FILE, EntityProfile, UA_CATEGORY_TO_FILE
 from src.validator import run_all_gates
 
 FEEDS_DIR = ROOT / "feeds"
@@ -31,40 +31,47 @@ def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
     return digest
 
 
-def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
-    ua_dir = FEEDS_DIR / "useragent"
+def _compile_group(
+    entities: List[EntityProfile],
+    group_name: str,
+    cat_to_file: Dict[str, str],
+    attr_name: str,
+) -> List[List[str]]:
+    group_dir = FEEDS_DIR / group_name
     by_cat: Dict[str, List[List[str]]] = defaultdict(list)
     all_rows: List[List[str]] = []
 
     for ent in entities:
-        if ent.category not in UA_CATEGORY_TO_FILE:
+        if ent.category not in cat_to_file:
             continue
-        for ua in ent.user_agents:
+        for ind in getattr(ent, attr_name):
             row = [
-                ua.value,
+                ind.value,
                 ent.category,
                 ent.id,
-                ua.confidence or ent.confidence,
-                ua.action or ent.action,
-                ua.evidence_type,
-                ua.source,
-                ua.first_seen or ent.first_seen or TODAY,
-                ua.last_verified or ent.last_verified or TODAY,
+                ind.confidence or ent.confidence,
+                ind.action or ent.action,
+                ind.evidence_type,
+                ind.source,
+                ind.first_seen or ent.first_seen or TODAY,
+                ind.last_verified or ent.last_verified or TODAY,
             ]
             by_cat[ent.category].append(row)
             all_rows.append(row)
 
     manifest_rows: List[List[str]] = []
+    if not all_rows:
+        return manifest_rows
 
-    for cat, filename in sorted(UA_CATEGORY_TO_FILE.items()):
+    for cat, filename in sorted(cat_to_file.items()):
         rows = sorted(by_cat.get(cat, []), key=lambda r: (r[2], r[0].lower()))
         if not rows:
             continue
-        out_path = ua_dir / filename
+        out_path = group_dir / filename
         sha = write_csv(out_path, CSV_HEADERS, rows)
         manifest_rows.append([
             str(out_path.relative_to(ROOT)),
-            "useragent",
+            group_name,
             cat,
             str(len(rows)),
             "curated_kb",
@@ -74,11 +81,11 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
         ])
 
     all_rows_sorted = sorted(all_rows, key=lambda r: (r[1], r[2], r[0].lower()))
-    all_path = ua_dir / "all.csv"
+    all_path = group_dir / "all.csv"
     all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted)
     manifest_rows.append([
         str(all_path.relative_to(ROOT)),
-        "useragent",
+        group_name,
         "all",
         str(len(all_rows_sorted)),
         "compiled_rollup",
@@ -91,21 +98,36 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
 
 def main() -> int:
     ok, entities, summary = run_all_gates()
-    all_vals = [ua.value for e in entities for ua in e.user_agents]
-    n_lead = sum(1 for v in all_vals if v.startswith("*"))
-    n_pref = sum(1 for v in all_vals if not v.startswith("*") and v.endswith("*"))
-    n_exact = sum(1 for v in all_vals if not v.startswith("*") and not v.endswith("*"))
+    ua_vals = [ua.value for e in entities for ua in e.user_agents]
+    n_lead = sum(1 for v in ua_vals if v.startswith("*"))
+    n_pref = sum(1 for v in ua_vals if not v.startswith("*") and v.endswith("*"))
+    n_exact = sum(1 for v in ua_vals if not v.startswith("*") and not v.endswith("*"))
+
+    dom_vals = [d.value for e in entities for d in e.domains]
+    d_sub = sum(1 for v in dom_vals if v.startswith("*."))
+    d_exact = sum(1 for v in dom_vals if not v.startswith("*."))
+
     print("=== Delta Quality Gates Report ===")
-    print(f"  KB Entities Loaded       : {summary['entity_count']}")
-    print(f"  UA Indicators            : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
-    print(f"  Gate 2 Benign UA Corpus  : {summary['benign_corpus_size']:,} real browser/app UAs checked")
-    print(f"  Gate 3 Fixture Tests     : {summary['positive_tests']} TP / {summary['negative_tests']} FP checks")
+    print(f"  KB Entities Loaded         : {summary['entity_count']}")
+    print(f"  UA Indicators              : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
+    print(f"  Domain Indicators          : {summary['domain_indicator_count']} (*.subdomain={d_sub}, exact={d_exact})")
+    print(f"  Gate 2 Benign UA Corpus    : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
+    if summary["benign_domain_corpus_size"]:
+        print(f"  Gate 2 Benign Domain Corpus: {summary['benign_domain_corpus_size']:,} Tranco Top domains checked")
+    print(
+        f"  Gate 3 Fixture Tests       : UA {summary['ua_positive_tests']} TP / {summary['ua_negative_tests']} FP"
+        + (
+            f" | Domain {summary['domain_positive_tests']} TP / {summary['domain_negative_tests']} FP"
+            if summary["domain_indicator_count"]
+            else ""
+        )
+    )
 
     crs = summary["crs_benchmark"]
+    ev_str = ", ".join(f"{k}={v}" for k, v in sorted(crs.get("evidence_breakdown", {}).items()))
+    print(f"  Gate 1B Primary Evidence   : {ev_str}")
     if crs.get("available"):
-        ev_str = ", ".join(f"{k}={v}" for k, v in sorted(crs.get("evidence_breakdown", {}).items()))
-        print(f"  Gate 1B Primary Evidence : {ev_str}")
-        print(f"  Gate 4 OWASP CRS v4 Ref  : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
+        print(f"  Gate 4 OWASP CRS v4 Ref    : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
 
     if not ok:
         print(f"\n[FAIL] {len(summary['errors'])} quality gate error(s) detected; build aborted:")
@@ -113,9 +135,12 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print("\n[PASS] All 4 quality gates passed with ZERO errors and ZERO benign UA collisions!")
+    print("\n[PASS] All quality gates passed with ZERO errors and ZERO benign collisions!")
 
-    manifest_rows = build_useragent_feeds(entities)
+    manifest_rows = []
+    manifest_rows.extend(_compile_group(entities, "useragent", UA_CATEGORY_TO_FILE, "user_agents"))
+    manifest_rows.extend(_compile_group(entities, "domain", DOMAIN_CATEGORY_TO_FILE, "domains"))
+
     manifest_path = FEEDS_DIR / "manifest.csv"
     write_csv(
         manifest_path,

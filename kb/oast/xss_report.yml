@@ -1,0 +1,27 @@
+id: xss_report
+name: XSS.Report
+category: oast
+summary: Public Blind XSS OAST platform providing hosted script callback payloads (//xss.report/c/<id>) to capture DOM, cookies, and screenshots on delayed execution.
+homepage: https://xss.report/
+confidence: high
+action: alert_outbound
+tags: [oast, blind_xss, xss_report]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "xss.report"
+      evidence_type: research_article
+      source: https://github.com/fastly/xcelerate-threat-hunt/blob/main/oob-domains.ipynb#L175
+      evidence_ref: Fastly Xcelerate Threat Hunt — oob-domains.ipynb:L175
+      evidence_quote: '"xss report":["xss.report"],'
+      notes: Apex Blind XSS callback host used in //xss.report/c/<user> payloads (live A record and HTTPS platform verified).
+
+tests:
+  positive_domains:
+    - "xss.report"
+  negative_domains:
+    - "myxss.report"
+    - "xss.report.example.com"
+    - "www.xss.report"

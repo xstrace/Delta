@@ -1,0 +1,33 @@
+id: acunetix_acumonitor
+name: Acunetix AcuMonitor
+category: oast
+summary: Official Out-of-Band (OOB) and Blind XSS monitoring service operated by Invicti/Acunetix for confirming asynchronous SSRF, XXE, Blind SQLi, and Blind XSS.
+homepage: https://www.acunetix.com/support/docs/whitelisting-for-acunetix-on-premises/
+confidence: official
+action: alert_outbound
+tags: [oast, blind_xss, acunetix, invicti, commercial_scanner]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.bxss.me"
+      evidence_type: official_docs
+      source: https://www.acunetix.com/support/docs/whitelisting-for-acunetix-on-premises/
+      evidence_ref: Acunetix Docs — Whitelisting for Acunetix On-Premises
+      evidence_quote: "API calls to the AcuMonitor service for out-of-band vulnerability checking https://bxss.me API calls to the safe browsing service https://sb.bxss.me"
+      notes: Subdomain OOB DNS/HTTP callbacks to Acunetix AcuMonitor (authoritative ns1/ns2.bxss.me verified).
+    - value: "bxss.me"
+      evidence_type: official_docs
+      source: https://www.acunetix.com/support/docs/whitelisting-for-acunetix-on-premises/
+      evidence_ref: Acunetix Docs — Whitelisting for Acunetix On-Premises
+      evidence_quote: "API calls to the AcuMonitor service for out-of-band vulnerability checking https://bxss.me"
+      notes: Apex HTTP/HTTPS Blind XSS and OOB callback endpoint for AcuMonitor (live A 54.214.14.19 verified).
+
+tests:
+  positive_domains:
+    - "hit12345abcde.bxss.me"
+    - "bxss.me"
+  negative_domains:
+    - "mybxss.me"
+    - "bxss.me.example.com"

@@ -1,0 +1,34 @@
+domain,category_checked,reason,verification_evidence,checked_date
+hyuga.io,oast,hijacked_gambling_redirect,"HTTP redirect to https://m.new8862.org/ (gambling site); no longer Hyuga OOB service",2026-12-12
+hyuga.icu,oast,expired_domain_parked,"NS=ns1.abovedomains.com/ns2.abovedomains.com (103.224.212.142 AboveDomains parking)",2026-12-12
+oast.io,oast,expired_domain_parked,"NS=launch1.spaceship.net/launch2.spaceship.net (domain parking / for sale)",2026-12-12
+tu4.org,oast,cname_hijacked_third_party,"CNAME points to www.baidu.com / www.a.shifen.com; not an active OAST listener",2026-12-12
+cndns.cn,oast,false_positive_legit_business,"Legitimate Chinese domain registrar (中网互联); never an OAST platform",2026-12-12
+burpcollaborator.com,oast,third_party_lookalike,"NS=ns0.transip.net (not PortSwigger; official Burp domains are burpcollaborator.net and oastify.com)",2026-12-12
+interact.sh,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC; retired by ProjectDiscovery in favor of oast.{pro,live,site,online,fun,me}",2026-12-12
+ddns.1443.eu.org,oast,dead_nxdomain,"Legacy dig.pm eu.org zone now NXDOMAIN; replaced by like.cobaltstrike.cn and like.ju.ru.net",2026-12-12
+ddns.bypass.eu.org,oast,dead_nxdomain,"Legacy dig.pm eu.org zone now NXDOMAIN; replaced by like.cobaltstrike.cn and like.ju.ru.net",2026-12-12
+ddns.xn--gg8h.eu.org,oast,dead_nxdomain,"Legacy dig.pm eu.org zone now NXDOMAIN; replaced by like.cobaltstrike.cn and like.ju.ru.net",2026-12-12
+dnshook.site,oast,dead_nxdomain,"Legacy Webhook.site DNS hook zone now NXDOMAIN across NS/A/WC",2026-12-12
+odiss.eu,oast,dead_nxdomain,"Legacy OWASP ZAP BOAST public server now NXDOMAIN across NS/A/WC",2026-12-12
+oob.li,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+bxss.in,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+eyes.sh,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC (self-hostable open-source tool only)",2026-12-12
+hyuga.co,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+digimg.store,oast,dead_nxdomain,"Returned by dnslog.ink/GetDomain but currently NXDOMAIN across NS/A/WC",2026-12-12
+dns.su18.org,oast,dead_nxdomain,"Legacy javaweb.org zone now NXDOMAIN across NS/A/WC",2026-12-12
+log.javaweb.org,oast,dead_nxdomain,"Legacy javaweb.org zone now NXDOMAIN across NS/A/WC",2026-12-12
+p8.lol,oast,dead_nxdomain,"Legacy javaweb.org zone now NXDOMAIN across NS/A/WC",2026-12-12
+log.xn--9tr.com,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+dns.al,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+godns.vip,oast,dead_nxdomain,"NXDOMAIN across NS/A/WC",2026-12-12
+dnsbin.zhack.ca,oast,dead_service,"HTTP connection refused; no wildcard DNS resolution",2026-12-12
+pingb.in,oast,unverified_no_primary_docs,"Web service timed out and no official primary source/documentation verified",2026-12-12
+dnslog.pw,oast,unverified_no_primary_docs,"HTTP closed connection without response; no primary docs/source verified",2026-12-12
+nessus.org,oast,high_fp_shared_infra,"Shared with legitimate Tenable Nessus plugin update infrastructure; broad wildcard causes FPs",2026-12-12
+nip.io,oast,high_fp_dev_wildcard_dns,"Wildcard DNS heavily used in legitimate Kubernetes/CI development environments",2026-12-12
+sslip.io,oast,high_fp_dev_wildcard_dns,"Wildcard DNS heavily used in legitimate Kubernetes/CI development environments",2026-12-12
+webhook.site,oast,out_of_scope_http_catcher,"General developer HTTP webhook testing platform; excluded from pure OAST feed",2026-12-12
+pipedream.net,oast,out_of_scope_http_catcher,"General workflow automation & HTTP request bin platform; excluded from pure OAST feed",2026-12-12
+requestbin.net,oast,out_of_scope_http_catcher,"General developer HTTP request inspection service; excluded from pure OAST feed",2026-12-12
+beeceptor.com,oast,out_of_scope_http_catcher,"General developer API mocking & HTTP catcher service; excluded from pure OAST feed",2026-12-12

@@ -2,3 +2,5 @@ feed_path,indicator_group,category,row_count,update_mode,last_updated,status,sha
 feeds/useragent/attack_tools.csv,useragent,attack_tool,34,curated_kb,2026-12-12,ok,a619f26622b2
 feeds/useragent/offensive_ai_agents.csv,useragent,offensive_ai_agent,23,curated_kb,2026-12-12,ok,652b657b14cc
 feeds/useragent/all.csv,useragent,all,57,compiled_rollup,2026-12-12,ok,4fa3c0438a82
+feeds/domain/oast.csv,domain,oast,27,curated_kb,2026-12-12,ok,32eb074a8963
+feeds/domain/all.csv,domain,all,27,compiled_rollup,2026-12-12,ok,32eb074a8963

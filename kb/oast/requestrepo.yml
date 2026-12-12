@@ -1,0 +1,29 @@
+id: requestrepo
+name: RequestRepo
+category: oast
+summary: Open-source public and self-hostable DNS/HTTP/SMTP/TCP OAST request capture platform widely used in CTF, bug bounty, and SSRF/XXE/blind RCE testing.
+homepage: https://requestrepo.com/
+repo: https://github.com/adrgs/requestrepo
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, requestrepo, ssrf, blind_rce]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.requestrepo.com"
+      evidence_type: source_code
+      source: https://github.com/adrgs/requestrepo/blob/master/README.md#L80
+      evidence_ref: README.md:L80
+      evidence_quote: "Dedicate the entire domain to requestrepo (e.g., `requestrepo.com`):"
+      notes: Official public RequestRepo wildcard OOB callback domain (live wildcard DNS verified on ns1.requestrepo.com).
+
+tests:
+  positive_domains:
+    - "abc12345.requestrepo.com"
+    - "exfil.abc12345.requestrepo.com"
+  negative_domains:
+    - "requestrepo.com"
+    - "myrequestrepo.com"
+    - "requestrepo.com.example.com"

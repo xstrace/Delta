@@ -1,0 +1,36 @@
+id: dig_pm
+name: dig.pm Public DNSLog
+category: oast
+summary: Widely used registration-free public DNSLog/OOB platform serving rotating wildcard callback zones via its live /get_domain endpoint.
+homepage: https://dig.pm/
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, dig_pm, apac]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.like.cobaltstrike.cn"
+      evidence_type: official_docs
+      source: https://dig.pm/get_domain
+      evidence_ref: dig.pm Live /get_domain API Response
+      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+      notes: Active dig.pm callback zone #1 (live wildcard DNS returning 10.10.10.10 verified).
+    - value: "*.like.ju.ru.net"
+      evidence_type: official_docs
+      source: https://dig.pm/get_domain
+      evidence_ref: dig.pm Live /get_domain API Response
+      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+      notes: Active dig.pm callback zone #2 scoped strictly to dedicated subdomain zone (live wildcard DNS returning 10.10.10.10 verified).
+
+tests:
+  positive_domains:
+    - "c1a2b3.like.cobaltstrike.cn"
+    - "x9y8z7.like.ju.ru.net"
+  negative_domains:
+    - "cobaltstrike.cn"
+    - "like.cobaltstrike.cn"
+    - "ju.ru.net"
+    - "like.ju.ru.net"
+    - "notlike.ju.ru.net"

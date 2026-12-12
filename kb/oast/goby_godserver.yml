@@ -1,0 +1,29 @@
+id: goby_godserver
+name: Goby Godserver
+category: oast
+summary: Official cloud OOB/DNSLog callback infrastructure (Godserver) operated by Goby attack-surface mapping and vulnerability scanning platform.
+homepage: https://gobysec.net/
+repo: https://github.com/gobysec/GobyExtension
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, goby, apac, jndi, rce]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.gobygo.net"
+      evidence_type: source_code
+      source: https://github.com/gobysec/GobyExtension/blob/master/samples/Ysoserial/src/assets/js/request.js#L6
+      evidence_ref: samples/Ysoserial/src/assets/js/request.js:L6
+      evidence_quote: 'godserver = "https://gobygo.net"'
+      notes: Official Goby Godserver OOB wildcard DNS/HTTP/JNDI callback domain (live wildcard DNS verified on 152.32.173.138).
+
+tests:
+  positive_domains:
+    - "a1b2c3d4.gobygo.net"
+    - "jndi.a1b2c3d4.gobygo.net"
+  negative_domains:
+    - "gobygo.net"
+    - "mygobygo.net"
+    - "gobygo.net.example.com"

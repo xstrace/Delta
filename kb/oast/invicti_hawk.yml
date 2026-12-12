@@ -1,0 +1,28 @@
+id: invicti_hawk
+name: Invicti Hawk
+category: oast
+summary: Official cloud-based Out-of-Band (OOB) vulnerability detection service used by Invicti (formerly Netsparker) scanners to confirm blind SSRF, SQLi, XXE, and Log4Shell.
+homepage: https://docs.invicti.com/ie-is/hawk-vulnerabilities
+confidence: official
+action: alert_outbound
+tags: [oast, dast, invicti, netsparker, commercial_scanner]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.r87.me"
+      evidence_type: official_docs
+      source: https://docs.invicti.com/ie-is/hawk-vulnerabilities
+      evidence_ref: Invicti Docs — Hawk Out-of-Band Vulnerability Detection
+      evidence_quote: "url=rc0shnxclpkdrp9oy-nibgsbz7u5ibyjddtzp0rezw4.r87.me/r/ If the target web application is vulnerable, it tries to resolve"
+      notes: Official Invicti Hawk wildcard OAST callback domain (live wildcard DNS verified on ns1/ns2.r87.me).
+
+tests:
+  positive_domains:
+    - "rc0shnxclpkdrp9oy-nibgsbz7u5ibyjddtzp0rezw4.r87.me"
+    - "dns.check123.r87.me"
+  negative_domains:
+    - "r87.me"
+    - "myr87.me"
+    - "r87.me.example.com"

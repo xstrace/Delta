@@ -1,0 +1,28 @@
+id: appcheck_sentinel
+name: AppCheck NG Sentinel
+category: oast
+summary: Out-of-Band (OAST) and delayed-execution monitoring service operated by AppCheck NG for confirming blind SSRF, SQLi, RCE, and XXE callbacks.
+homepage: https://appcheck-ng.com/detecting-delayed-execution-vulnerabilities/
+confidence: high
+action: alert_outbound
+tags: [oast, dast, appcheck, commercial_scanner]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.ptst.io"
+      evidence_type: research_article
+      source: https://github.com/fastly/xcelerate-threat-hunt/blob/main/oob-domains.ipynb#L174
+      evidence_ref: Fastly Xcelerate Threat Hunt — oob-domains.ipynb:L174
+      evidence_quote: '"appcheck ng": ["ptst.io"],'
+      notes: AppCheck NG Sentinel OAST callback wildcard domain (live wildcard DNS verified on 68.183.36.234).
+
+tests:
+  positive_domains:
+    - "scan98a7b6c5.ptst.io"
+    - "dns.test.ptst.io"
+  negative_domains:
+    - "ptst.io"
+    - "myptst.io"
+    - "ptst.io.example.com"

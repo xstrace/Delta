@@ -29,7 +29,7 @@ VALID_CATEGORIES = {
     "commercial_vpn",
     "known_scanner",
     "cloud_egress",
-    # domain (future)
+    # domain
     "oast",
     "tunnel",
     "temp_drop",
@@ -45,6 +45,15 @@ UA_CATEGORY_TO_FILE = {
     "script_client": "script_clients.csv",
 }
 
+DOMAIN_CATEGORY_TO_FILE = {
+    "oast": "oast.csv",
+    "tunnel": "tunnels.csv",
+    "temp_drop": "temp_drops.csv",
+    "free_ddns": "free_ddns.csv",
+    "rmm": "rmm.csv",
+    "mining_pool": "mining_pools.csv",
+}
+
 VALID_CONFIDENCE = {"official", "high", "medium"}
 VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "tag_only"}
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
@@ -53,6 +62,20 @@ VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 @dataclass
 class UAIndicator:
     value: str  # Wildcard pattern: *contains*, prefix*, *suffix, or exact
+    evidence_type: str
+    source: str
+    evidence_ref: str
+    evidence_quote: str
+    notes: str = ""
+    confidence: str = ""
+    action: str = ""
+    first_seen: str = ""
+    last_verified: str = ""
+
+
+@dataclass
+class DomainIndicator:
+    value: str  # Wildcard DNS pattern: *.base.domain or exact apex.domain
     evidence_type: str
     source: str
     evidence_ref: str
@@ -77,8 +100,11 @@ class EntityProfile:
     repo: str = ""
     tags: List[str] = field(default_factory=list)
     user_agents: List[UAIndicator] = field(default_factory=list)
+    domains: List[DomainIndicator] = field(default_factory=list)
     positive_ua: List[str] = field(default_factory=list)
     negative_ua: List[str] = field(default_factory=list)
+    positive_domains: List[str] = field(default_factory=list)
+    negative_domains: List[str] = field(default_factory=list)
     first_seen: str = ""
     last_verified: str = ""
 
@@ -109,3 +135,22 @@ def match_ua(candidate: str, pattern: str) -> bool:
     # Escape fnmatch special chars other than '*' so brackets like [en] match literally
     escaped = "".join(f"[{ch}]" if ch in ("?", "[", "]") else ch for ch in p)
     return fnmatchcase(c, escaped)
+
+
+def match_domain(candidate: str, pattern: str) -> bool:
+    """Case-insensitive DNS-label-boundary wildcard matching (zero regex).
+
+    Semantics:
+      - `*.example.com` -> strictly matches any subdomain (`a.example.com`, `x.y.example.com`),
+                           NOT bare `example.com`, NOT `myexample.com`, NOT `example.com.evil.com`.
+      - `example.com`   -> exact FQDN match only.
+    Trailing DNS root dot (`.`) is normalized away.
+    """
+    c = candidate.lower().strip().rstrip(".")
+    p = pattern.lower().strip().rstrip(".")
+    if not c or not p:
+        return False
+    if p.startswith("*."):
+        suffix = p[1:]  # ".example.com"
+        return c.endswith(suffix) and len(c) > len(suffix)
+    return c == p

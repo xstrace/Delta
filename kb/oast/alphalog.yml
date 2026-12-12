@@ -1,0 +1,28 @@
+id: alphalog
+name: AlphaLog
+category: oast
+summary: Multi-protocol OAST/OOB platform supporting DNS, HTTP, JNDI (RMI/LDAP), SSRF redirect, reverse-shell staging, and AI-agent MCP integration; natively supported by afrog.
+homepage: http://callback.red/
+confidence: official
+action: alert_outbound
+tags: [oast, dnslog, jndi, alphalog, ai_agent_mcp, apac]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "*.callback.red"
+      evidence_type: official_docs
+      source: http://callback.red/api/ai/v1/mcp
+      evidence_ref: AlphaLog Live MCP & REST Discovery Endpoint (/api/ai/v1/mcp)
+      evidence_quote: '"mcp":"http://callback.red/api/ai/v1/mcp","rest_base":"http://callback.red","server":"alphalog"'
+      notes: Covers per-session DNS/HTTP OOB subdomains (<code>.callback.red) and JNDI RMI/LDAP callback host (jndi.callback.red, live A 150.158.176.82 verified).
+
+tests:
+  positive_domains:
+    - "a9x2k1.callback.red"
+    - "jndi.callback.red"
+  negative_domains:
+    - "callback.red"
+    - "mycallback.red"
+    - "callback.red.example.com"
