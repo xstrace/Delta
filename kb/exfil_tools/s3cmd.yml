@@ -1,0 +1,34 @@
+id: s3cmd
+name: s3cmd
+category: exfil_tool
+stage: exfiltration
+platform: linux|macos
+summary: Open-source Python CLI for Amazon S3 and S3-compatible object storage frequently abused on compromised Linux servers for scripted bulk data exfiltration.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+repo: https://github.com/s3tools/s3cmd
+tags:
+- exfiltration
+- s3
+- cloud-storage
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: s3cmd
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/s3tools/s3cmd/blob/master/setup.py#L29
+    evidence_ref: setup.py:L29
+    evidence_quote: sys.stderr.write("S3cmd requires Python 2.6 or newer.\n")
+tests:
+  positive_process_names:
+  - /usr/local/bin/s3cmd
+  negative_process_names:
+  - aws

@@ -1,0 +1,44 @@
+id: obsutil
+name: Huawei Cloud obsutil
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: Official Huawei Cloud Object Storage Service CLI (obsutil); APAC/China object-storage client capable of rapid unauthorized data exfiltration to attacker-controlled OBS buckets.
+severity: medium
+confidence: official
+action: hunt
+dc_action: hunt
+office_action: tag_only
+repo: https://github.com/huaweicloud/huaweicloud-obs-obsutil
+tags:
+- exfiltration
+- huawei-obs
+- cloud-storage
+- apac
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: obsutil
+    platform: linux|macos
+    dc_action: hunt
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/huaweicloud/huaweicloud-obs-obsutil/blob/master/README.md#L14
+    evidence_ref: README.md:L14
+    evidence_quote: go install -ldflags "-X main.AesKey=<your aes key of which the length must be 16>
+  - value: obsutil.exe
+    platform: windows
+    dc_action: hunt
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/huaweicloud/huaweicloud-obs-obsutil/blob/master/README.md#L14
+    evidence_ref: README.md:L14
+    evidence_quote: go install -ldflags "-X main.AesKey=<your aes key of which the length must be 16>
+tests:
+  positive_process_names:
+  - /tmp/obsutil
+  - C:\Temp\obsutil.exe
+  negative_process_names:
+  - obs64.exe

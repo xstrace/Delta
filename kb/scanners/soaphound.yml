@@ -1,0 +1,33 @@
+id: soaphound
+name: SOAPHound
+category: scanner
+stage: recon
+platform: windows
+summary: C# Active Directory BloodHound data collector querying Active Directory Web Services (ADWS TCP/9389) instead of LDAP to evade traditional LDAP-based reconnaissance detections.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/FalconForceTeam/SOAPHound
+tags:
+- active-directory
+- adws
+- bloodhound
+- recon
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: soaphound.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/FalconForceTeam/SOAPHound/blob/main/SOAPHound.csproj#L11
+    evidence_ref: SOAPHound.csproj:L11
+    evidence_quote: <AssemblyName>SOAPHound</AssemblyName>
+tests:
+  positive_process_names:
+  - C:\Users\Public\SOAPHound.exe
+  negative_process_names:
+  - dsquery.exe

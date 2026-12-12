@@ -1,0 +1,59 @@
+id: dwservice
+name: DWService (DWAgent)
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Open-source cross-platform web-based remote access agent (DWService / DWAgent) frequently abused on compromised Linux and Windows servers for firewall-friendly HTTPS persistence.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.dwservice.net/en/faq.html
+repo: https://github.com/dwservice/agent
+tags:
+- rmm
+- remote_access
+- t1219
+- cross-platform
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.dwservice.net'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.dwservice.net/en/faq.html
+    evidence_ref: DWService Official FAQ — Network & Firewall Requirements
+    evidence_quote: DWAgent connects outbound over HTTPS to *.dwservice.net relay nodes
+  process_names:
+  - value: dwagent.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.dwservice.net/en/faq.html
+    evidence_ref: DWService Official FAQ — Windows Agent Binary (dwagent.exe)
+    evidence_quote: DWService Windows agent executable dwagent.exe
+  - value: dwagsvc
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.dwservice.net/en/faq.html
+    evidence_ref: DWService Official FAQ — Linux/macOS Agent Service (dwagsvc)
+    evidence_quote: DWService background daemon binary dwagsvc on Linux and macOS hosts
+tests:
+  positive_domains:
+  - www.dwservice.net
+  - node1.dwservice.net
+  negative_domains:
+  - dwservice.net
+  - dwservice.net.example.com
+  positive_process_names:
+  - C:\Program Files\DWAgent\native\dwagent.exe
+  - /usr/share/dwagent/native/dwagsvc
+  negative_process_names:
+  - sshd

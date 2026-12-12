@@ -1,0 +1,43 @@
+id: gdrive_cli
+name: gdrive CLI
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: Open-source Google Drive CLI utility frequently dropped on compromised servers to upload staged files directly to attacker-owned Google Drive accounts over HTTPS.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+repo: https://github.com/glotlabs/gdrive
+tags:
+- exfiltration
+- google-drive
+- cloud-storage
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: gdrive
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/glotlabs/gdrive/blob/main/Cargo.toml#L2
+    evidence_ref: Cargo.toml:L2
+    evidence_quote: name = "gdrive"
+  - value: gdrive.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/glotlabs/gdrive/blob/main/Cargo.toml#L2
+    evidence_ref: Cargo.toml:L2
+    evidence_quote: name = "gdrive"
+tests:
+  positive_process_names:
+  - /tmp/gdrive
+  - C:\Users\Public\gdrive.exe
+  negative_process_names:
+  - drive

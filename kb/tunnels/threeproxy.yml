@@ -1,0 +1,39 @@
+id: threeproxy
+name: 3proxy
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Tiny cross-platform C SOCKS4/5 and HTTP/HTTPS proxy server frequently deployed by APTs and ransomware operators on compromised edge hosts to relay internal network traffic.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/3proxy/3proxy
+tags:
+- tunnel
+- socks5
+- proxy
+- pivoting
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: 3proxy
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/3proxy/3proxy/blob/master/Makefile.unix#L9
+    evidence_ref: Makefile.unix:L9
+    evidence_quote: PREFIX ?= 3proxy_
+  - value: 3proxy.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/3proxy/3proxy/blob/master/Makefile.unix#L9
+    evidence_ref: Makefile.unix:L9
+    evidence_quote: PREFIX ?= 3proxy_
+tests:
+  positive_process_names:
+  - /tmp/3proxy
+  - C:\ProgramData\3proxy.exe
+  negative_process_names:
+  - haproxy

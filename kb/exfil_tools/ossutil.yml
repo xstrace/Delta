@@ -1,0 +1,53 @@
+id: ossutil
+name: Alibaba Cloud ossutil
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: Official Alibaba Cloud OSS object-storage CLI (ossutil); APAC/China equivalent of AzCopy/s5cmd that can be abused post-compromise to rapidly exfiltrate data directly into attacker-controlled OSS buckets.
+severity: medium
+confidence: official
+action: hunt
+dc_action: hunt
+office_action: tag_only
+repo: https://github.com/aliyun/ossutil
+tags:
+- exfiltration
+- aliyun-oss
+- cloud-storage
+- apac
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: ossutil
+    platform: linux|macos
+    dc_action: hunt
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/aliyun/ossutil/blob/master/ossutil.go#L8
+    evidence_ref: ossutil.go:L8
+    evidence_quote: '"github.com/aliyun/ossutil/lib"'
+  - value: ossutil64
+    platform: linux
+    dc_action: hunt
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/aliyun/ossutil/blob/master/ossutil.go#L8
+    evidence_ref: ossutil.go:L8
+    evidence_quote: '"github.com/aliyun/ossutil/lib"'
+  - value: ossutil.exe
+    platform: windows
+    dc_action: hunt
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/aliyun/ossutil/blob/master/ossutil.go#L8
+    evidence_ref: ossutil.go:L8
+    evidence_quote: '"github.com/aliyun/ossutil/lib"'
+tests:
+  positive_process_names:
+  - /tmp/ossutil64
+  - /usr/local/bin/ossutil
+  - C:\Temp\ossutil.exe
+  negative_process_names:
+  - aliyun

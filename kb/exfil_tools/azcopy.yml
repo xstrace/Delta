@@ -1,0 +1,53 @@
+id: azcopy
+name: Microsoft AzCopy / Azure Storage Explorer
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: Official Azure Blob/Files high-speed copy CLI (AzCopy) and GUI (Storage Explorer) heavily abused by ransomware affiliates (BlackCat, Akira, Storm-0501) to exfiltrate terabytes to attacker-owned Azure Blob containers via SAS tokens.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+homepage: https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10
+repo: https://github.com/Azure/azure-storage-azcopy
+tags:
+- exfiltration
+- azure
+- ransomware-ttp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: azcopy
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/Azure/azure-storage-azcopy/blob/main/main.go#L26
+    evidence_ref: main.go:L26
+    evidence_quote: '"github.com/Azure/azure-storage-azcopy/v10/cmd"'
+  - value: azcopy.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/Azure/azure-storage-azcopy/blob/main/main.go#L26
+    evidence_ref: main.go:L26
+    evidence_quote: '"github.com/Azure/azure-storage-azcopy/v10/cmd"'
+  - value: storageexplorer.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://learn.microsoft.com/en-us/azure/vs-azure-tools-storage-manage-with-storage-explorer
+    evidence_ref: Microsoft Learn — Azure Storage Explorer
+    evidence_quote: Azure Storage Explorer desktop client (StorageExplorer.exe)
+tests:
+  positive_process_names:
+  - /tmp/azcopy
+  - C:\Users\Public\azcopy.exe
+  - C:\Program Files\Microsoft Azure Storage Explorer\StorageExplorer.exe
+  negative_process_names:
+  - robocopy.exe

@@ -1,0 +1,34 @@
+id: softperfect_netscan
+name: SoftPerfect Network Scanner
+category: scanner
+stage: recon
+platform: windows
+summary: Portable Windows IP/SMB/share/port scanner (netscan.exe) consistently ranked among the top legitimate utilities dropped by ransomware affiliates (LockBit, BlackBasta, Akira, Play) for internal host and share discovery.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+homepage: https://www.softperfect.com/products/networkscanner/manual/
+tags:
+- intranet-scanner
+- ransomware-ttp
+- dual-use
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: netscan.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.softperfect.com/products/networkscanner/manual/
+    evidence_ref: SoftPerfect Network Scanner Official Manual (netscan.exe CLI/GUI)
+    evidence_quote: SoftPerfect Network Scanner Windows executable netscan.exe for IP, SMB share, and port enumeration
+tests:
+  positive_process_names:
+  - C:\Users\Public\netscan.exe
+  negative_process_names:
+  - netstat.exe

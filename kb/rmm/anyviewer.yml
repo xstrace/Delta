@@ -1,0 +1,58 @@
+id: anyviewer
+name: AnyViewer
+category: rmm
+stage: rmm
+platform: windows|macos
+summary: AOMEI commercial remote desktop and unattended access software (anyviewer.com) increasingly abused in APAC and global intrusions as a living-off-trusted-RMM persistence channel.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.anyviewer.com/help/documents/
+tags:
+- rmm
+- remote_access
+- t1219
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.anyviewer.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.anyviewer.com/help/documents/
+    evidence_ref: AnyViewer Official Help Documentation (anyviewer.com)
+    evidence_quote: AnyViewer remote access service endpoints under *.anyviewer.com
+  process_names:
+  - value: anyviewer.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.anyviewer.com/help/documents/
+    evidence_ref: AnyViewer Official Help Documentation — Client Process (AnyViewer.exe / AVCore.exe)
+    evidence_quote: AnyViewer Windows client AnyViewer.exe and background core service AVCore.exe
+  - value: avcore.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.anyviewer.com/help/documents/
+    evidence_ref: AnyViewer Official Help Documentation — Core Service (AVCore.exe)
+    evidence_quote: AnyViewer Windows background unattended service process AVCore.exe
+tests:
+  positive_domains:
+  - api.anyviewer.com
+  - www.anyviewer.com
+  negative_domains:
+  - anyviewer.com
+  - anyviewer.com.example.com
+  positive_process_names:
+  - C:\Program Files (x86)\AnyViewer\AnyViewer.exe
+  - C:\Program Files (x86)\AnyViewer\AVCore.exe
+  negative_process_names:
+  - mstsc.exe

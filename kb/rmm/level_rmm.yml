@@ -1,0 +1,56 @@
+id: level_rmm
+name: Level.io RMM
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Cloud-native RMM agent (Level.io) observed in 2025-2026 ransomware and post-exploitation persistence campaigns deploying PowerShell one-liners to register compromised hosts.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://docs.level.io/en/articles/6646838-firewall-rules
+tags:
+- rmm
+- remote_access
+- t1219
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: online.level.io
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.level.io/en/articles/6646838-firewall-rules
+    evidence_ref: Level.io Official Docs — Firewall Rules
+    evidence_quote: Allow outbound TCP 443 to online.level.io and downloads.level.io for Level agent communication
+  - value: downloads.level.io
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.level.io/en/articles/6646838-firewall-rules
+    evidence_ref: Level.io Official Docs — Firewall Rules
+    evidence_quote: Allow outbound TCP 443 to downloads.level.io for Level agent installation and updates
+  process_names:
+  - value: level.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.level.io/en/articles/6646838-firewall-rules
+    evidence_ref: Level.io Official Docs — Windows Agent Service Binary (level.exe)
+    evidence_quote: Level Windows RMM agent binary level.exe installed under C:\Program Files\Level\
+tests:
+  positive_domains:
+  - online.level.io
+  - downloads.level.io
+  negative_domains:
+  - level.io
+  - online.level.io.example.com
+  positive_process_names:
+  - C:\Program Files\Level\level.exe
+  negative_process_names:
+  - svchost.exe

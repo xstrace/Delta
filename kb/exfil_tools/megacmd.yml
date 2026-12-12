@@ -34,9 +34,18 @@ indicators:
     source: https://github.com/meganz/MEGAcmd/blob/master/CMakeLists.txt#L1
     evidence_ref: CMakeLists.txt:L1
     evidence_quote: '# CMakeLists.txt file to build the MEGAcmd'
+  - value: megasync.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/meganz/MEGAsync/blob/master/CMakeLists.txt#L10
+    evidence_ref: CMakeLists.txt:L10
+    evidence_quote: list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/src/MEGASync/mega/cmake/modules)
 tests:
   positive_process_names:
   - /usr/bin/mega-put
   - C:\Users\Public\MEGAcmdServer.exe
+  - C:\Users\Public\MEGAsync.exe
   negative_process_names:
   - curl

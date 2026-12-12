@@ -37,6 +37,23 @@ indicators:
       evidence_ref: cs/src/Management/TunnelManagementClient.cs:L102
       evidence_quote: 'TunnelUserAgent.GetUserAgent(typeof(TunnelManagementClient).Assembly, "Dev-Tunnels-Service-CSharp-SDK")!;'
       notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels .NET/C# CLI (`devtunnel`) clients.
+  process_names:
+    - value: "code-tunnel.exe"
+      platform: windows
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: official_docs
+      source: https://code.visualstudio.com/docs/remote/tunnels
+      evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
+      evidence_quote: "VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com"
+    - value: "code-tunnel"
+      platform: linux|macos
+      dc_action: alert_host
+      office_action: tag_only
+      evidence_type: official_docs
+      source: https://code.visualstudio.com/docs/remote/tunnels
+      evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
+      evidence_quote: "VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com"
 
 tests:
   positive_domains:
@@ -52,3 +69,8 @@ tests:
     - "Dev-Tunnels-Service-CSharp-SDK/1.0.1234"
   negative_ua:
     - "Visual Studio Code/1.95.0"
+  positive_process_names:
+    - 'C:\Users\Public\code-tunnel.exe'
+    - '/tmp/code-tunnel'
+  negative_process_names:
+    - "code.exe"

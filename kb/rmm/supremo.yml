@@ -1,0 +1,57 @@
+id: supremo
+name: Supremo Remote Desktop
+category: rmm
+stage: rmm
+platform: windows|macos
+summary: Lightweight commercial remote desktop client (Supremo.exe / SupremoService.exe) repeatedly observed in ransomware and BEC campaigns as an unauthorized persistent remote access backdoor.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.supremocontrol.com/kb/firewall-configuration/
+tags:
+- rmm
+- remote_access
+- t1219
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.supremocontrol.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.supremocontrol.com/kb/firewall-configuration/
+    evidence_ref: Supremo Official Knowledge Base — Firewall Configuration
+    evidence_quote: Allow outbound connections to *.supremocontrol.com for Supremo remote sessions
+  process_names:
+  - value: supremo.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.supremocontrol.com/kb/firewall-configuration/
+    evidence_ref: Supremo Official Knowledge Base — Client and Service Executables
+    evidence_quote: Supremo remote desktop executable Supremo.exe and Windows service SupremoService.exe
+  - value: supremoservice.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.supremocontrol.com/kb/firewall-configuration/
+    evidence_ref: Supremo Official Knowledge Base — Unattended Service Binary
+    evidence_quote: Supremo unattended background service SupremoService.exe
+tests:
+  positive_domains:
+  - gw.supremocontrol.com
+  - www.supremocontrol.com
+  negative_domains:
+  - supremocontrol.com
+  - supremocontrol.com.example.com
+  positive_process_names:
+  - C:\Users\Public\Supremo.exe
+  - C:\Program Files (x86)\Supremo\SupremoService.exe
+  negative_process_names:
+  - mstsc.exe

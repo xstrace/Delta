@@ -1,0 +1,43 @@
+id: s5cmd
+name: s5cmd
+category: exfil_tool
+stage: exfiltration
+platform: windows|linux|macos
+summary: High-throughput parallel S3 and S3-compatible object-storage CLI increasingly abused in cloud intrusions and ransomware operations for rapid bulk data exfiltration.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+repo: https://github.com/peak/s5cmd
+tags:
+- exfiltration
+- s3
+- cloud-storage
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: s5cmd
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/peak/s5cmd/blob/master/main.go#L9
+    evidence_ref: main.go:L9
+    evidence_quote: '"github.com/peak/s5cmd/v2/command"'
+  - value: s5cmd.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/peak/s5cmd/blob/master/main.go#L9
+    evidence_ref: main.go:L9
+    evidence_quote: '"github.com/peak/s5cmd/v2/command"'
+tests:
+  positive_process_names:
+  - /tmp/s5cmd
+  - C:\Temp\s5cmd.exe
+  negative_process_names:
+  - cmd.exe

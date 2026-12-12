@@ -1,0 +1,48 @@
+id: getscreen
+name: GetScreen.me
+category: rmm
+stage: rmm
+platform: windows|linux|macos
+summary: Browser-based remote desktop and unattended RMM agent (getscreen.me) abused in social-engineering and ransomware persistence campaigns for instant web-console access.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://getscreen.me/en/docs/
+tags:
+- rmm
+- remote_access
+- t1219
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.getscreen.me'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://getscreen.me/en/docs/
+    evidence_ref: GetScreen.me Official Documentation — Agent Connectivity
+    evidence_quote: GetScreen.me cloud remote access and relay endpoints under *.getscreen.me
+  process_names:
+  - value: getscreen.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://getscreen.me/en/docs/
+    evidence_ref: GetScreen.me Official Documentation — Windows Agent Binary
+    evidence_quote: GetScreen.me Windows agent executable getscreen.exe
+tests:
+  positive_domains:
+  - api.getscreen.me
+  - relay.getscreen.me
+  negative_domains:
+  - getscreen.me
+  - getscreen.me.example.com
+  positive_process_names:
+  - C:\Program Files\Getscreen.me\getscreen.exe
+  negative_process_names:
+  - mstsc.exe

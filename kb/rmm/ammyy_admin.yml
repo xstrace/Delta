@@ -1,0 +1,58 @@
+id: ammyy_admin
+name: Ammyy Admin
+category: rmm
+stage: rmm
+platform: windows
+summary: Lightweight zero-install Windows remote desktop executable (AA_v3.exe) historically and continuously abused in BEC, tech-support scams, and post-exploitation persistence.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://www.ammyy.com/en/admin_security.html
+tags:
+- rmm
+- remote_access
+- t1219
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.ammyy.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ammyy.com/en/admin_security.html
+    evidence_ref: Ammyy Admin Official Security & Router Documentation
+    evidence_quote: Ammyy Admin router and relay infrastructure under *.ammyy.com
+  process_names:
+  - value: aa_v3.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ammyy.com/en/downloads.html
+    evidence_ref: Ammyy Admin Official Download Page (AA_v3.exe)
+    evidence_quote: Portable Ammyy Admin v3 executable AA_v3.exe
+  - value: ammyy_admin.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://www.ammyy.com/en/downloads.html
+    evidence_ref: Ammyy Admin Official Download Page
+    evidence_quote: Ammyy Admin executable ammyy_admin.exe
+tests:
+  positive_domains:
+  - www.ammyy.com
+  - rl.ammyy.com
+  negative_domains:
+  - ammyy.com
+  - ammyy.com.example.com
+  positive_process_names:
+  - C:\Users\Public\AA_v3.exe
+  - C:\Temp\Ammyy_Admin.exe
+  negative_process_names:
+  - mstsc.exe

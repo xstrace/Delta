@@ -1,0 +1,44 @@
+id: s3browser
+name: S3 Browser
+category: exfil_tool
+stage: exfiltration
+platform: windows
+summary: Windows Amazon S3 / S3-compatible storage GUI and CLI client (S3Browser.exe / s3browser-con.exe) frequently abused in cloud credential theft and ransomware data exfiltration.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+homepage: https://s3browser.com/s3browser-command-line-interface.aspx
+tags:
+- exfiltration
+- s3
+- cloud-storage
+- ransomware-ttp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: s3browser.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://s3browser.com/s3browser-command-line-interface.aspx
+    evidence_ref: S3 Browser Official Documentation — Command Line Interface
+    evidence_quote: S3 Browser Windows client S3Browser.exe and CLI companion s3browser-con.exe
+  - value: s3browser-con.exe
+    platform: windows
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://s3browser.com/s3browser-command-line-interface.aspx
+    evidence_ref: S3 Browser Official Documentation — Command Line Interface
+    evidence_quote: s3browser-con.exe command-line interface for automated S3 uploads and downloads
+tests:
+  positive_process_names:
+  - C:\Program Files\S3 Browser\S3Browser.exe
+  - C:\Temp\s3browser-con.exe
+  negative_process_names:
+  - msedge.exe

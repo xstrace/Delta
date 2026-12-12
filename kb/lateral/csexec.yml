@@ -1,0 +1,32 @@
+id: csexec
+name: CSExec
+category: lateral
+stage: lateral_movement
+platform: windows
+summary: C# PsExec alternative (csexec.exe) creating remote Windows services and named pipes for interactive command execution during post-compromise lateral movement.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/malcomvetter/CSExec
+tags:
+- lateral-movement
+- psexec-alternative
+- csharp
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: csexec.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/malcomvetter/CSExec/blob/master/csexec.sln#L6
+    evidence_ref: csexec.sln:L6
+    evidence_quote: Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csexec-net35"
+tests:
+  positive_process_names:
+  - C:\Temp\csexec.exe
+  negative_process_names:
+  - cscript.exe
