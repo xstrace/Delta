@@ -1,0 +1,20 @@
+id: venom
+name: Venom
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Multi-hop intranet SOCKS proxy and port-forwarding tool written in Go for chained network pivoting.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+no_ioc_reason: Release binaries use generic names ('agent'/'admin'); detect via multi-hop proxy traffic and '-lhost'/'-rhost' parameter combinations.
+tags:
+- tunnel
+- multi-hop
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/Dliv3/Venom

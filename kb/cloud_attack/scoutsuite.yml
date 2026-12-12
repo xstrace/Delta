@@ -1,0 +1,22 @@
+id: scoutsuite
+name: ScoutSuite
+category: cloud_attack
+stage: cloud_k8s
+platform: windows|linux|macos
+summary: Multi-cloud security posture auditing tool (AWS, Azure, GCP) also abused for post-compromise cloud asset discovery.
+severity: medium
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: tag_only
+no_ioc_reason: CLI entry binary 'scout' is too short/generic for zero-FP process_name matching; detect via CloudTrail/Audit-log burst enumeration
+  patterns.
+tags:
+- aws
+- azure
+- gcp
+- cloud-recon
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/nccgroup/ScoutSuite

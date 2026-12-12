@@ -1,0 +1,21 @@
+id: behinder
+name: Behinder (冰蝎)
+category: webshell
+stage: webshell
+platform: windows|linux|macos
+summary: Encrypted dynamic-class-loading webshell management client (Java/PHP/.NET/ASP) heavily used in China/APAC intrusions.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Client rotates browser UAs and encrypts traffic with AES/XOR; detect via webshell JVM/PHP dynamic classloading, fixed session handshake,
+  and HTTP body entropy.
+tags:
+- webshell
+- apac
+- encrypted-c2
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/rebeyond/Behinder

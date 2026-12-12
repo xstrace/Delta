@@ -1,0 +1,20 @@
+id: sslyze
+name: SSLyze
+category: attack_tool
+stage: recon
+platform: windows|linux|macos
+summary: Fast Python TLS/SSL configuration and cipher-suite security scanner.
+severity: low
+confidence: official
+action: tag_only
+dc_action: tag_only
+office_action: tag_only
+no_ioc_reason: Uses generic Windows Chrome UA when probing HTTPS (http_request_generator.py:L9-L10); detect via rapid multi-cipher TLS handshake
+  sweeps.
+tags:
+- tls-scanner
+- recon
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/nabla-c0d3/sslyze

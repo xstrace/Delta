@@ -1,0 +1,21 @@
+id: brute_ratel
+name: Brute Ratel C4 (BRC4)
+category: c2
+stage: c2
+platform: windows|linux
+summary: Commercial red-team C2 framework (Badger implant) designed to evade EDR hooks via sleep masking and indirect syscalls.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Badger payloads use operator-defined malleable HTTP/DNS/DoH profiles and custom filenames; detect via EDR behavioral/memory telemetry
+  and network beaconing.
+tags:
+- c2
+- badger
+- evasion
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+homepage: https://bruteratel.com/

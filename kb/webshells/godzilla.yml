@@ -1,0 +1,21 @@
+id: godzilla
+name: Godzilla (哥斯拉)
+category: webshell
+stage: webshell
+platform: windows|linux|macos
+summary: Encrypted webshell manager supporting Java/PHP/C# payloads, memory shells, and plugin extensions widely observed in APAC.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Rotates browser headers and encrypts payloads; detect via persistent POSTs to a single script with JSESSIONID/Cookie anomalies
+  and JVM/CLR memory-shell artifacts.
+tags:
+- webshell
+- apac
+- memshell
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/BeichenDream/Godzilla

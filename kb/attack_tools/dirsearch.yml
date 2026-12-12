@@ -1,0 +1,58 @@
+id: dirsearch
+name: dirsearch
+category: attack_tool
+stage: recon
+platform: windows|linux|macos
+summary: Popular Python web path and hidden directory brute-force scanner (rotates Chrome/87 browser UA by default).
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/maurosoria/dirsearch
+tags:
+- web-fuzzer
+- dir-brute
+- python
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: dirsearch
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/maurosoria/dirsearch/blob/master/dirsearch.py#L48
+    evidence_ref: dirsearch.py:L48
+    evidence_quote: sys.stderr.write("Sorry, dirsearch requires Python 3.11 or higher\n")
+  - value: dirsearch.py
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/maurosoria/dirsearch/blob/master/dirsearch.py#L48
+    evidence_ref: dirsearch.py:L48
+    evidence_quote: sys.stderr.write("Sorry, dirsearch requires Python 3.11 or higher\n")
+  cmdlines:
+  - value: '*dirsearch.py*'
+    platform: windows|linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/maurosoria/dirsearch/blob/master/dirsearch.py#L48
+    evidence_ref: dirsearch.py:L48
+    evidence_quote: sys.stderr.write("Sorry, dirsearch requires Python 3.11 or higher\n")
+tests:
+  positive_process_names:
+  - /usr/bin/dirsearch
+  - /opt/dirsearch/dirsearch.py
+  negative_process_names:
+  - python3
+  positive_cmdlines:
+  - python3 /opt/dirsearch/dirsearch.py -u https://target
+  negative_cmdlines:
+  - python3 -m pytest tests/unit

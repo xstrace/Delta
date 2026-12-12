@@ -1,0 +1,21 @@
+id: viper
+name: Viper
+category: c2
+stage: c2
+platform: windows|linux
+summary: Graphical web-based red-team C2 and post-exploitation platform built on Metasploit, widely used in APAC/China operations.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Operator platform runs via Docker and deploys customizable Meterpreter/shellcode implants; detect via payload behavior and Metasploit
+  network/host telemetry.
+tags:
+- c2
+- apac
+- metasploit
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/FunnyWolf/Viper

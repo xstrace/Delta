@@ -34,10 +34,29 @@ VALID_INDICATOR_TYPES = {
 PLATFORM_ORDER = ("windows", "linux", "macos")
 VALID_PLATFORM_TOKENS = {"any", "windows", "linux", "macos"}
 
+VALID_STAGES = {
+    "recon",
+    "oast",
+    "tunneling",
+    "credential_access",
+    "privilege_escalation",
+    "lateral_movement",
+    "c2",
+    "webshell",
+    "exfiltration",
+    "temp_staging",
+    "rmm",
+    "infrastructure",
+    "cloud_k8s",
+}
+
 VALID_CATEGORIES = {
     # useragent / host attack tools
     "attack_tool",
     "hacktool",
+    "c2",
+    "webshell",
+    "cloud_attack",
     "offensive_ai_agent",
     "scanner_crawler",
     "script_client",
@@ -57,6 +76,26 @@ VALID_CATEGORIES = {
     "risky_tld",
     "rmm",
     "mining_pool",
+}
+
+CATEGORY_STAGE_DEFAULTS: Dict[str, str] = {
+    "attack_tool": "recon",
+    "offensive_ai_agent": "recon",
+    "hacktool": "credential_access",
+    "c2": "c2",
+    "webshell": "webshell",
+    "cloud_attack": "cloud_k8s",
+    "oast": "oast",
+    "oast_selfhosted": "oast",
+    "tunnel": "tunneling",
+    "temp_drop": "temp_staging",
+    "exfil_webhook": "exfiltration",
+    "rmm": "rmm",
+    "free_ddns": "infrastructure",
+    "wildcard_dns": "infrastructure",
+    "risky_tld": "infrastructure",
+    "scanner_crawler": "recon",
+    "script_client": "recon",
 }
 
 UA_CATEGORY_TO_FILE = {
@@ -96,6 +135,9 @@ URL_CATEGORY_TO_FILE = {
 PROCESS_CATEGORY_TO_FILE = {
     "hacktool": "hacktools.csv",
     "attack_tool": "attack_tools.csv",
+    "c2": "c2.csv",
+    "webshell": "webshells.csv",
+    "cloud_attack": "cloud_tools.csv",
     "tunnel": "tunnels.csv",
     "rmm": "rmm.csv",
 }
@@ -103,6 +145,8 @@ PROCESS_CATEGORY_TO_FILE = {
 CMDLINE_CATEGORY_TO_FILE = {
     "hacktool": "hacktools.csv",
     "attack_tool": "attack_tools.csv",
+    "c2": "c2.csv",
+    "cloud_attack": "cloud_tools.csv",
     "tunnel": "tunnels.csv",
 }
 
@@ -116,6 +160,9 @@ VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
     "attack_tool": ("critical", "block_candidate", "block_candidate"),
     "hacktool": ("critical", "alert_host", "alert_host"),
+    "c2": ("critical", "alert_host", "alert_host"),
+    "webshell": ("critical", "alert_host", "alert_host"),
+    "cloud_attack": ("high", "alert_host", "hunt"),
     "offensive_ai_agent": ("critical", "block_candidate", "block_candidate"),
     "oast": ("critical", "alert_outbound", "alert_outbound"),
     "oast_selfhosted": ("critical", "alert_outbound", "alert_outbound"),
@@ -241,6 +288,8 @@ class EntityProfile:
     confidence: str
     action: str
     file_path: str
+    stage: str = ""
+    no_ioc_reason: str = ""
     platform: str = "any"
     severity: str = ""
     dc_action: str = ""

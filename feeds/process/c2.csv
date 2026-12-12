@@ -1,0 +1,2 @@
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
+havoc,process_name,c2,havoc,linux|macos,critical,official,alert_host,alert_host,Modern open-source malleable C2 framework (Demon agent + Teamserver) with sleep obfuscation and indirect syscalls.,source_code,https://github.com/HavocFramework/Havoc/blob/main/makefile#L5,2026-12-12,2026-12-12

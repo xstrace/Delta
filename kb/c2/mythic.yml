@@ -1,0 +1,21 @@
+id: mythic
+name: Mythic C2
+category: c2
+stage: c2
+platform: windows|linux|macos
+summary: Cross-platform collaborative open-source C2 framework supporting pluggable agents (Apollo, Poseidon, Medusa, Athena).
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: Server runs in Docker containers and agent C2 profiles/binaries are operator-customizable; detect via agent behavioral telemetry
+  and C2 beacon periodicity.
+tags:
+- c2
+- apollo
+- poseidon
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/its-a-feature/Mythic

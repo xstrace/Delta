@@ -1,0 +1,21 @@
+id: suo5
+name: Suo5
+category: webshell
+stage: tunneling
+platform: windows|linux|macos
+summary: High-performance full-duplex HTTP proxy tunnel (HTTP/1.1 chunked streaming) running via JSP/PHP/.NET/Go webshells.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+no_ioc_reason: 'Spoofs random browser UAs via RandUserAgent() (suo5/config.go:L185); detect via long-lived HTTP/1.1 Transfer-Encoding: chunked
+  full-duplex POST streams.'
+tags:
+- webshell
+- http-tunnel
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/zema1/suo5

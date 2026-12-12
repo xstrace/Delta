@@ -1,0 +1,21 @@
+id: nps
+name: NPS / NPC
+category: tunnel
+stage: tunneling
+platform: windows|linux|macos
+summary: Lightweight intranet penetration proxy server/client (nps/npc) frequently observed in APAC/China post-exploitation.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+no_ioc_reason: Short 3-letter binary names ('nps'/'npc') risk collisions if unanchored; detect via '-server=' + '-vkey=' CLI combinations or persistent
+  TCP/8024 control streams.
+tags:
+- tunnel
+- reverse-proxy
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/ehang-io/nps

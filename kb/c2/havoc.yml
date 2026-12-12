@@ -1,0 +1,34 @@
+id: havoc
+name: Havoc C2
+category: c2
+stage: c2
+platform: windows|linux|macos
+summary: Modern open-source malleable C2 framework (Demon agent + Teamserver) with sleep obfuscation and indirect syscalls.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/HavocFramework/Havoc
+tags:
+- c2
+- demon
+- post-exploitation
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: havoc
+    platform: linux|macos
+    severity: critical
+    dc_action: alert_host
+    office_action: alert_host
+    evidence_type: source_code
+    source: https://github.com/HavocFramework/Havoc/blob/main/makefile#L5
+    evidence_ref: makefile:L5
+    evidence_quote: '# main build target. compiles the teamserver and client'
+tests:
+  positive_process_names:
+  - /opt/Havoc/havoc
+  negative_process_names:
+  - sshd

@@ -1,0 +1,20 @@
+id: pentagi
+name: PentAGI
+category: offensive_ai_agent
+stage: recon
+platform: linux
+summary: Autonomous multi-agent penetration testing platform executing Kali Linux toolchains inside isolated Docker sandboxes.
+severity: high
+confidence: official
+action: alert_inbound
+dc_action: alert_inbound
+office_action: alert_inbound
+no_ioc_reason: No fixed framework HTTP UA; executes standard Kali CLI tools inside containers. Detect via underlying scanner fingerprints and
+  rapid chained probing behavior.
+tags:
+- ai-agent
+- autonomous-pentest
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/vxcontrol/pentagi

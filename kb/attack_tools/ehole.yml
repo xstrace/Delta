@@ -1,0 +1,21 @@
+id: ehole
+name: EHole (棱洞)
+category: attack_tool
+stage: recon
+platform: windows|linux|macos
+summary: Red-team web asset fingerprinting and key-system identification scanner widely used in China/APAC recon.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+no_ioc_reason: Rotates YaBrowser/Firefox browser UAs by default (module/finger/http.go:L28-L29); detect via burst favicon/title HTTP fingerprinting
+  patterns.
+tags:
+- fingerprinting
+- recon
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/EdgeSecurityTeam/EHole

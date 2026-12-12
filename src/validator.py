@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 import yaml
 
 from .models import (
+    CATEGORY_STAGE_DEFAULTS,
     CmdlineIndicator,
     DomainIndicator,
     EntityProfile,
@@ -35,6 +36,7 @@ from .models import (
     VALID_CONFIDENCE,
     VALID_EVIDENCE_TYPES,
     VALID_SEVERITIES,
+    VALID_STAGES,
     match_cmdline,
     match_domain,
     match_process_name,
@@ -245,7 +247,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             errors.append(f"[SCHEMA] {rel}: root must be a YAML mapping")
             continue
 
-        for req in ("id", "name", "category", "summary", "confidence", "action", "indicators", "tests"):
+        for req in ("id", "name", "category", "summary", "confidence", "action"):
             if req not in doc or doc[req] in (None, ""):
                 errors.append(f"[SCHEMA] {rel}: missing required field '{req}'")
 
@@ -282,6 +284,11 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
 
         tests = doc.get("tests") or {}
+        raw_stage = str(doc.get("stage", "")).strip().lower()
+        eff_stage = raw_stage or CATEGORY_STAGE_DEFAULTS.get(cat, "recon")
+        if eff_stage not in VALID_STAGES:
+            errors.append(f"[SCHEMA] {rel}: invalid stage '{eff_stage}' (allowed: {sorted(VALID_STAGES)})")
+
         summary_clean = " ".join(str(doc.get("summary", "")).split())
         if summary_clean and len(summary_clean) < 15:
             errors.append(f"[SCHEMA] {rel}: summary is too short (<15 chars): {summary_clean!r}")
@@ -295,6 +302,8 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 confidence=conf,
                 action=act,
                 file_path=rel,
+                stage=eff_stage,
+                no_ioc_reason=" ".join(str(doc.get("no_ioc_reason", "")).split()),
                 platform=ent_plat,
                 severity=eff_sev,
                 dc_action=eff_dc,
@@ -490,8 +499,16 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
     wildcard_bases: List[Tuple[str, str, str, str]] = []  # (base, full_val, file_path, category)
 
     for ent in entities:
-        if not (ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines):
-            errors.append(f"[HYGIENE] {ent.file_path}: entity has no indicators")
+        has_iocs = bool(ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines)
+        if not has_iocs:
+            if len(ent.no_ioc_reason) < 15:
+                errors.append(
+                    f"[KB_ONLY] {ent.file_path}: entity has no static indicators; must provide concise 'no_ioc_reason' (>=15 chars)"
+                )
+            if not (ent.repo.startswith(("http://", "https://")) or ent.homepage.startswith(("http://", "https://"))):
+                errors.append(
+                    f"[KB_ONLY] {ent.file_path}: entity without static indicators must cite upstream 'repo' or 'homepage' URL"
+                )
 
         for ua in ent.user_agents:
             low = ua.value.lower().strip()
@@ -838,8 +855,13 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
     g4_report = gate4_owasp_crs_benchmark(entities)
 
     all_errors = load_errors + g1_errors + g2_errors + g3_errors
+    kb_only_count = sum(
+        1 for e in entities if not (e.user_agents or e.domains or e.urls or e.process_names or e.cmdlines)
+    )
     summary = {
         "entity_count": len(entities),
+        "kb_only_entity_count": kb_only_count,
+        "ioc_entity_count": len(entities) - kb_only_count,
         "ua_indicator_count": sum(len(e.user_agents) for e in entities),
         "domain_indicator_count": sum(len(e.domains) for e in entities),
         "url_indicator_count": sum(len(e.urls) for e in entities),

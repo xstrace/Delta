@@ -71,10 +71,21 @@ def write_pages_data(
     """Compile deterministic docs/data.js for zero-backend GitHub Pages explorer."""
     entity_cards = []
     for e in sorted(entities, key=lambda x: (x.category, x.id)):
+        counts = {
+            "useragent": len(e.user_agents),
+            "domain": len(e.domains),
+            "url": len(e.urls),
+            "process_name": len(e.process_names),
+            "cmdline": len(e.cmdlines),
+        }
+        total_iocs = sum(counts.values())
         entity_cards.append({
             "id": e.id,
             "name": e.name,
             "category": e.category,
+            "stage": e.stage,
+            "ioc_status": "has_iocs" if total_iocs > 0 else "kb_only",
+            "no_ioc_reason": " ".join(e.no_ioc_reason.replace("`", "").split()),
             "platform": e.platform,
             "severity": e.severity,
             "dc_action": e.dc_action,
@@ -84,13 +95,7 @@ def write_pages_data(
             "homepage": e.homepage,
             "tags": e.tags,
             "last_verified": e.last_verified,
-            "counts": {
-                "useragent": len(e.user_agents),
-                "domain": len(e.domains),
-                "url": len(e.urls),
-                "process_name": len(e.process_names),
-                "cmdline": len(e.cmdlines),
-            },
+            "counts": counts,
         })
 
     payload_obj = {
@@ -99,6 +104,8 @@ def write_pages_data(
         "stats": {
             "total_indicators": len(master_rows),
             "total_entities": len(entities),
+            "ioc_entities": summary.get("ioc_entity_count", len(entities)),
+            "kb_only_entities": summary.get("kb_only_entity_count", 0),
             "benign_corpora": {
                 "useragent": summary.get("benign_ua_corpus_size", 0),
                 "domain": summary.get("benign_domain_corpus_size", 0),
@@ -150,6 +157,11 @@ IMPACT_HINTS = {
     ("cmdline", "attack_tool"): "Command-line signature indicates active exploitation even if the binary was renamed.",
     ("process_name", "hacktool"): "Host execution indicates credential theft, lateral movement, privilege escalation, or C2 activity.",
     ("cmdline", "hacktool"): "Command-line signature indicates offensive post-exploitation even if the binary was renamed.",
+    ("process_name", "c2"): "Host execution indicates active Command & Control (C2) framework server/operator or implant tooling.",
+    ("cmdline", "c2"): "Command-line signature indicates Command & Control (C2) framework execution.",
+    ("process_name", "webshell"): "Host execution indicates webshell management client or HTTP tunnel operator tooling.",
+    ("process_name", "cloud_attack"): "Host execution indicates offensive cloud/Kubernetes enumeration or container-escape tooling.",
+    ("cmdline", "cloud_attack"): "Command-line signature indicates offensive cloud/Kubernetes attack tooling.",
     ("process_name", "tunnel"): "Host execution indicates reverse-tunneling or intranet pivoting from this endpoint.",
 }
 
@@ -307,7 +319,10 @@ def main() -> int:
     fx = summary["fixtures"]
 
     print("=== Delta Quality Gates Report ===")
-    print(f"  KB Entities Loaded          : {summary['entity_count']}")
+    print(
+        f"  KB Entities Loaded          : {summary['entity_count']} "
+        f"(has_iocs={summary['ioc_entity_count']}, kb_only={summary['kb_only_entity_count']})"
+    )
     print(f"  UA Indicators               : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
     print(f"  Domain Indicators           : {summary['domain_indicator_count']} (*.wildcard={d_sub}, exact={d_exact})")
     print(f"  URL Indicators              : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")

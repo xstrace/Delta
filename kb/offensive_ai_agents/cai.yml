@@ -1,0 +1,20 @@
+id: cai
+name: CAI (Cybersecurity AI)
+category: offensive_ai_agent
+stage: recon
+platform: linux|macos
+summary: Open-source offensive cybersecurity AI agent framework by Alias Robotics orchestrating autonomous recon and exploitation.
+severity: high
+confidence: official
+action: alert_inbound
+dc_action: alert_inbound
+office_action: alert_inbound
+no_ioc_reason: Web fetch tool spoofs standard Linux Chrome/124 UA (src/cai/tools/web/fetch_url.py:L224-L233) and delegates scans to external CLI
+  tools; detect via underlying tool activity.
+tags:
+- ai-agent
+- autonomous-pentest
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators: {}
+repo: https://github.com/aliasrobotics/cai
