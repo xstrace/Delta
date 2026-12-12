@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delta Intelligence Compiler: validates kb/ profiles and builds unified 13-column CSV feeds/ + master feeds/all.csv."""
+"""Delta Intelligence Compiler: validates kb/ profiles and builds unified 14-column CSV feeds/ + master feeds/all.csv."""
 
 from __future__ import annotations
 
@@ -52,6 +52,32 @@ def _sort_key_all(row: List[str]):
     )
 
 
+IMPACT_HINTS = {
+    ("useragent", "attack_tool"): "Inbound hits indicate automated vulnerability scanning or active exploitation.",
+    ("useragent", "offensive_ai_agent"): "Inbound hits indicate autonomous AI-driven reconnaissance or exploitation.",
+    ("useragent", "tunnel"): "Indicates reverse-tunneling client traffic potentially bypassing perimeter controls.",
+    ("url", "attack_tool"): "Inbound probe URI indicates active automated web vulnerability scanning.",
+    ("process_name", "attack_tool"): "Host execution indicates active scanning or exploitation launched from this endpoint.",
+    ("cmdline", "attack_tool"): "Command-line signature indicates active exploitation even if the binary was renamed.",
+    ("process_name", "hacktool"): "Host execution indicates credential theft, lateral movement, privilege escalation, or C2 activity.",
+    ("cmdline", "hacktool"): "Command-line signature indicates offensive post-exploitation even if the binary was renamed.",
+    ("process_name", "tunnel"): "Host execution indicates reverse-tunneling or intranet pivoting from this endpoint.",
+}
+
+
+def _resolve_description(ent: EntityProfile, ind, indicator_type: str) -> str:
+    if ind.description:
+        return " ".join(ind.description.split())
+    base = " ".join(ent.summary.split()).rstrip(".")
+    if not base:
+        return f"{ent.name} ({ent.category})"
+    # Append concise SOC impact hint when entity summary is brief (<110 chars) and lacks an explicit impact clause
+    hint = IMPACT_HINTS.get((indicator_type, ent.category))
+    if hint and len(base) < 110 and ";" not in base:
+        return f"{base}. {hint}"
+    return base + "."
+
+
 def _compile_group(
     entities: List[EntityProfile],
     group_name: str,
@@ -77,6 +103,7 @@ def _compile_group(
                 ind.confidence or ent.confidence,
                 ind.dc_action or ent.dc_action,
                 ind.office_action or ent.office_action,
+                _resolve_description(ent, ind, indicator_type),
                 ind.evidence_type,
                 ind.source,
                 ind.first_seen or ent.first_seen or TODAY,

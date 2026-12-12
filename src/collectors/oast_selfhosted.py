@@ -164,6 +164,11 @@ def main() -> int:
     for base in final_bases:
         ent, src = verified[base]
         etype = "source_code" if ent == "interactsh_selfhosted" else "official_docs"
+        desc = (
+            "Self-hosted Interactsh OAST server (live SOA-verified); outbound hits indicate blind RCE, SSRF, XXE, or template injection callbacks."
+            if ent == "interactsh_selfhosted"
+            else "Self-hosted Burp Collaborator OAST server (live HTTP-banner-verified); outbound hits indicate active blind vulnerability or SSRF/RCE callbacks."
+        )
         rows.append([
             f"*.{base}",
             "domain",
@@ -174,6 +179,7 @@ def main() -> int:
             "high",
             "alert_outbound",
             "alert_outbound",
+            desc,
             etype,
             src,
             TODAY,

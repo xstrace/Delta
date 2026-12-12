@@ -203,6 +203,7 @@ def _parse_indicators(
                 evidence_ref=eref,
                 evidence_quote=equote,
                 notes=str(item.get("notes", "")),
+                description=" ".join(str(item.get("description", "")).split()),
                 platform=norm_plat,
                 severity=eff_sev,
                 confidence=str(item.get("confidence", "") or default_conf),
@@ -270,12 +271,16 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
 
         tests = doc.get("tests") or {}
+        summary_clean = " ".join(str(doc.get("summary", "")).split())
+        if summary_clean and len(summary_clean) < 15:
+            errors.append(f"[SCHEMA] {rel}: summary is too short (<15 chars): {summary_clean!r}")
+
         entities.append(
             EntityProfile(
                 id=eid,
                 name=str(doc.get("name", "")),
                 category=cat,
-                summary=str(doc.get("summary", "")),
+                summary=summary_clean,
                 confidence=conf,
                 action=act,
                 file_path=rel,

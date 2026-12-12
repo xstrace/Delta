@@ -25,7 +25,7 @@ Delta/
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
 │   ├── allowlists/          # 14,323 benign UAs + 49,935 Tranco domains + 2,003 OS binaries + 60 admin/dev cmdlines
 │   ├── collectors/          # Live-verified dynamic collectors (e.g. oast_selfhosted.py via SOA/HTTP fingerprinting)
-│   ├── models.py            # Unified 13-column tiered schema & zero-regex wildcard matchers
+│   ├── models.py            # Unified 14-column tiered schema & zero-regex wildcard matchers
 │   ├── validator.py         # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
 │   ├── build.py             # Validates kb/ and compiles deterministic CSVs into feeds/ + master feeds/all.csv
 │   └── verify_dns.py        # Live DNS NS/A/wildcard/IANA-TLD & domain-parking liveness verifier
@@ -65,10 +65,10 @@ Delta/
         └── all.csv                 # Rollup of all single-token Cmdline feeds (38 indicators, zero regex)
 ```
 
-## Unified CSV Schema (13 Columns — Multi-Type, OS-Aware, Tiered DC/Office Split)
+## Unified CSV Schema (14 Columns — Multi-Type, OS-Aware, Self-Describing)
 
 ```csv
-indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
 ```
 
 - **`indicator`**: Wildcard pattern directly encoded with `*` (Splunk `WILDCARD(indicator)` ready, zero regex):
@@ -83,6 +83,7 @@ indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,
   - `windows` | `linux` | `macos` | `linux|macos` | `windows|linux|macos` — explicit OS scope for host indicators (`process_name`, `cmdline`).
 - **`severity`**: `critical` | `high` | `medium` | `low` | `info` (`feeds/all.csv` and all `*/all.csv` are sorted `critical → info`).
 - **`dc_action` / `office_action`**: `block_candidate` | `alert_inbound` | `alert_outbound` | `alert_host` | `hunt` | `tag_only`.
+- **`description`**: Concise single-line SOC alert summary explaining what the tool/infrastructure is and its potential security impact (compiled from entity `summary` + optional indicator-level `description` override / impact context).
 - **`evidence_type`**: `source_code` | `official_docs` | `research_article` (enforced by validator).
 
 ### Default Severity & Action Matrix

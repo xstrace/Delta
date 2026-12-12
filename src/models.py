@@ -16,6 +16,7 @@ CSV_HEADERS = [
     "confidence",
     "dc_action",
     "office_action",
+    "description",
     "evidence_type",
     "source",
     "first_seen",
@@ -195,6 +196,7 @@ class BaseIndicator:
     evidence_ref: str
     evidence_quote: str
     notes: str = ""
+    description: str = ""
     platform: str = "any"
     severity: str = ""
     confidence: str = ""
