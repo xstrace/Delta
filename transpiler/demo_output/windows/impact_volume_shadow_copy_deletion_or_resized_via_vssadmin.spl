@@ -1,4 +1,0 @@
-`comment("Derived from Elastic Detection Rules (Elastic License 2.0): windows/impact_volume_shadow_copy_deletion_or_resized_via_vssadmin.toml; converted for internal use.")`
-`comment("Rule: Volume Shadow Copy Deleted or Resized via VssAdmin | Type: single | Profile: splunk_windows_sysmon")`
-`comment("DIAGNOSTICS (review/AI-rewrite): ARGS_ARRAY_TO_STRING_RISK:process.args->CommandLine")`
-index=win_sysmon EventCode=1 (process_name="vssadmin.exe" OR OriginalFileName="VSSADMIN.EXE") (CommandLine="*delete*" OR CommandLine="*resize*") CommandLine="*shadows*"

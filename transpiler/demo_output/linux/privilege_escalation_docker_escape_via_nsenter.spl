@@ -1,4 +1,0 @@
-`comment("Derived from Elastic Detection Rules (Elastic License 2.0): linux/privilege_escalation_docker_escape_via_nsenter.toml; converted for internal use.")`
-`comment("Rule: Potential Docker Escape via Nsenter | Type: single | Profile: splunk_linux_5field")`
-`comment("DIAGNOSTICS (review/AI-rewrite): ARGS_ARRAY_TO_STRING_RISK:process.args->cmdline; SHORT_FLAG_SUBSTRING_FP_RISK:process.args='--target'; SHORT_FLAG_SUBSTRING_FP_RISK:process.args='-t'; UNMAPPED_FIELDS:process.args_count,process.entry_leader.entry_meta.type,process.parent.args")`
-index=linux_execve UNMAPPED_process_entry_leader_entry_meta_type="container" cmdline="*nsenter*" (cmdline="*-t*" OR cmdline="*--target*") UNMAPPED_process_args_count>=4 NOT (UNMAPPED_process_parent_args="/opt/teleport/system/bin/teleport")
