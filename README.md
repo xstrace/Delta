@@ -101,19 +101,16 @@ indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,
 | `free_ddns` | `medium` | `alert_outbound` | `tag_only` | `domain` |
 | `wildcard_dns` / `risky_tld` | `low` | `tag_only` | `tag_only` | `domain` |
 
-## Usage & Standardized Update Workflow
+## Usage & Update Workflow
 
-See **[WORKFLOW.md](WORKFLOW.md)** for the full SOP (adding KB entities, weekly collector refresh, monthly DNS health audit, FP triage, and YAML templates).
+See **[WORKFLOW.md](WORKFLOW.md)** for the manual update SOP (adding KB entities, refreshing collectors, DNS health audit, FP triage, and YAML templates).
 
 ```bash
-make build        # Run all quality, provenance & zero-FP gates and rebuild feeds/ + feeds/all.csv
-make check        # CI verification mode: fail if any gate fails or feeds/ drifts from kb/
-make verify-dns   # Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit
-make collect-oast # Refresh live-fingerprinted self-hosted OAST fleet and recompile
-make stats        # Print feeds/manifest.csv summary
+python3 src/build.py                     # Run all quality, provenance & zero-FP gates and rebuild feeds/ + feeds/all.csv
+python3 src/build.py --check             # Verify feeds/ matches kb/ byte-for-byte without writing
+python3 src/verify_dns.py                # Live DNS NS/A/wildcard/IANA-TLD & domain-parking audit
+python3 src/collectors/oast_selfhosted.py # Refresh live-fingerprinted self-hosted OAST fleet (then re-run build.py)
 ```
-
-Ready-to-enable GitHub Actions templates live in `docs/workflows/ci.yml` (PR/push drift & gate check) and `docs/workflows/scheduled-refresh.yml` (weekly Monday 03:00 UTC refresh); copy them into `.github/workflows/` with a token that has `workflow` scope to activate.
 
 ---
 
