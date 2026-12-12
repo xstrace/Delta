@@ -25,9 +25,20 @@ indicators:
     source: https://github.com/GhostPack/SharpWMI/blob/master/SharpWMI/SharpWMI.csproj#L11
     evidence_ref: SharpWMI/SharpWMI.csproj:L11
     evidence_quote: <AssemblyName>SharpWMI</AssemblyName>
+  cmdlines:
+  - value: '*action=executevbs*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/GhostPack/SharpWMI/blob/master/SharpWMI/Program.cs#L132
+    evidence_ref: SharpWMI/Program.cs:L132
+    evidence_quote: SharpWMI.exe action=executevbs [computername=HOST[,HOST2,...]]
 tests:
   positive_process_names:
   - C:\Temp\SharpWMI.exe
   negative_process_names:
   - wmic.exe
   - wmiprvse.exe
+  positive_cmdlines:
+  - C:\Temp\wmi.exe action=executevbs computername=DC01 eventname=test
+  negative_cmdlines:
+  - wmic process list brief

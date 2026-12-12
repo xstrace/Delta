@@ -27,8 +27,32 @@ indicators:
     source: https://github.com/cdk-team/CDK/blob/main/cmd/cdk/cdk.go#L21
     evidence_ref: cmd/cdk/cdk.go:L21
     evidence_quote: _ "github.com/cdk-team/CDK/pkg/exploit" // register all exploits
+  cmdlines:
+  - value: '*evaluate --full*'
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/cdk-team/CDK/blob/main/README.md#L72
+    evidence_ref: README.md:L72
+    evidence_quote: cdk evaluate --full                       Enable file scan during information gathering.
+  - value: '*mount-cgroup*'
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/cdk-team/CDK/blob/main/README.md#L146
+    evidence_ref: README.md:L146
+    evidence_quote: '| Escaping             | Cgroups Escaping                                           | mount-cgroup'
+  - value: '*rewrite-cgroup-devices*'
+    platform: linux
+    evidence_type: source_code
+    source: https://github.com/cdk-team/CDK/blob/main/README.md#L150
+    evidence_ref: README.md:L150
+    evidence_quote: '| Escaping             | Rewrite Cgroup(devices.allow)                              | rewrite-cgroup-devi'
 tests:
   positive_process_names:
   - /tmp/cdk_linux_amd64
   negative_process_names:
   - /usr/local/bin/cdk
+  positive_cmdlines:
+  - /tmp/k8s-probe evaluate --full
+  - /tmp/k8s-probe run mount-cgroup "id"
+  negative_cmdlines:
+  - kubectl get pods -A

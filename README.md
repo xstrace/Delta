@@ -10,20 +10,20 @@
 
 ```text
 Delta/
-├── kb/                      # Single Source of Truth: 1 entity = 1 YAML profile (320 entities: 281 has_iocs + 39 kb_only)
+├── kb/                      # Single Source of Truth: 1 entity = 1 YAML profile (322 entities: 283 has_iocs + 39 kb_only)
 │   ├── scanners/            # 49 recon, AD/ADWS, port/web/vuln & ransomware-abused GUI scanners (nmap, fscan, tscanplus, soaphound, sharpview, pingcastle, netscan, advanced_ip_scanner...)
 │   ├── exploits/            # 41 exploit, PrivEsc, non-BYOVD EDR evasion & BYOVD profiles (edrsilencer, defendnot, kdu, pchunter, gmer, system_informer, sharpsuccessor, Potato family, 14 BYOVD .sys...)
 │   ├── credentials/         # 17 credential dumping, LSASS bypass & Kerberos/ADCS tools (mimikatz, rubeus, sharpdpapi, procdump, handlekatz, dumpert, safetykatz, webbrowserpassview...)
-│   ├── lateral/             # 10 lateral movement & PsExec-alternative suites (impacket, netexec, psexec, paexec, remcom, csexec, sharpwmi, sharpsqltools...)
+│   ├── lateral/             # 10 lateral movement & PsExec-alternative suites (impacket + victim-side wmiexec/smbexec cmdlines, netexec, psexec, paexec, remcom, csexec, sharpwmi, sharpsqltools...)
 │   ├── c2/                  # 10 C2 frameworks (cobalt_strike, sliver, havoc, mythic, brute_ratel, adaptix_c2, viper, poshc2, covenant, empire)
 │   ├── webshells/           # 10 webshell & HTTP tunnel operators (behinder, godzilla, antsword, china_chopper, suo5, neo_regeorg, weevely, jmg...)
 │   ├── cloud_attack/        # 8 cloud, Entra ID & Kubernetes attack tools (cdk, peirates, pacu, aadinternals, roadtools, mailsniper, scoutsuite, kubehound)
 │   ├── exfil_tools/         # 13 cloud/object-storage & SFTP exfiltration clients (rclone, megacmd/megasync, winscp, filezilla, azcopy, s5cmd, s3cmd, s3browser, cyberduck, gdrive, ossutil, coscli, obsutil)
 │   ├── offensive_ai_agents/ # 17 autonomous offensive AI pentest agents (ARTEX, CAI, PentAGI, Strix...)
 │   ├── oast/                # 17 live-DNS public & commercial OAST platforms
-│   ├── tunnels/             # 32 reverse-tunneling, proxy & mesh-VPN clients (ngrok, cloudflared, code-tunnel, plink, 3proxy, proxychains, frp, stowaway, gost, earthworm, zerotier, easytier...)
+│   ├── tunnels/             # 33 reverse-tunneling, proxy & mesh-VPN clients (ngrok, cloudflared, code-tunnel, plink, powercat, 3proxy, proxychains, frp, stowaway, gost, earthworm, zerotier, easytier...)
 │   ├── rmm/                 # 36 legitimate BYO-RMM tools with domains + host process names (AnyDesk, TeamViewer, ScreenConnect, GoTo Resolve, Level, AnyViewer, DWService, RayLink, UU Remote, Sunlogin, ToDesk...)
-│   ├── temp_drops/          # 27 anonymous paste, ephemeral drops & ransomware exfil cloud hosts (Pastebin, Catbox, Gofile, Mega, Backblaze B2, Dropbox API, WeTransfer, transfer.zip...)
+│   ├── temp_drops/          # 28 anonymous paste, ephemeral drops & ransomware exfil cloud hosts (Pastebin, Catbox, Gofile, Mega, Backblaze B2, Wasabi, Dropbox API, WeTransfer, transfer.zip...)
 │   ├── exfil_webhooks/      # 9 supply-chain / stealer exfiltration webhook & catcher services (Discord, Telegram, Slack, Webhook.site...)
 │   ├── proxyware/           # 4 residential-proxy bandwidth-sharing networks (Honeygain, EarnApp, PacketStream, Pawns)
 │   ├── free_ddns/           # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars (it.com, us.kg, duckdns, No-IP, 3322...)
@@ -32,25 +32,27 @@ Delta/
 │   ├── excluded_tools.csv   # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/          # 14,323 benign UAs + 49,914 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
+│   ├── allowlists/          # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
 │   ├── collectors/          # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py            # Unified 14-column schema & zero-regex wildcard matchers across 6 indicator types
 │   ├── validator.py         # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
 │   ├── build.py             # Validates kb/ and compiles feeds/, feeds/all.csv, and docs/data.js
 │   ├── doh.py               # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
-│   └── verify_dns.py        # DoH-only domain health & parking auditor with multi-day strike cooldown
+│   ├── verify_dns.py        # DoH-only domain health & parking auditor with multi-day strike cooldown
+│   └── eval_coverage.py     # Attacker-perspective kill-chain replay, DFIR blind tests & rename-fragility audit
+├── tests/scenarios/         # Real-world end-to-end attack chains & 2025 DFIR Report blind-test benchmarks
 ├── docs/                    # Zero-workflow static web explorer (GitHub Pages / local HTTP ready)
 │   ├── index.html           # Interactive KB browser, Coverage Matrix, Live Matcher & CSV/JSON/TXT exporter
 │   ├── data.js              # Auto-compiled deterministic data bundle (generated by src/build.py)
 │   └── .nojekyll            # Serves static files directly without Jekyll processing
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
-    ├── all.csv              # MASTER ROLLUP across all 6 indicator types (1,132 indicators, severity-sorted)
+    ├── all.csv              # MASTER ROLLUP across all 6 indicator types (1,156 indicators, severity-sorted)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     ├── useragent/           # scanners.csv, exploits.csv, offensive_ai_agents.csv, tunnel_tools.csv, all.csv (62)
-    ├── domain/              # oast.csv, oast_selfhosted.csv (446), tunnels.csv, rmm.csv, temp_drops.csv, proxyware.csv, free_ddns.csv, risky_tlds.csv, exfil_webhooks.csv, wildcard_dns.csv, all.csv (659)
+    ├── domain/              # oast.csv, oast_selfhosted.csv (446), tunnels.csv, rmm.csv, temp_drops.csv, proxyware.csv, free_ddns.csv, risky_tlds.csv, exfil_webhooks.csv, wildcard_dns.csv, all.csv (660)
     ├── url/                 # scanners.csv, oast.csv, temp_drops.csv, exfil_webhooks.csv, all.csv (34)
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, all.csv (304)
-    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, cloud_tools.csv, tunnels.csv, webshells.csv, all.csv (59)
+    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, all.csv (82)
     └── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
 ```
 

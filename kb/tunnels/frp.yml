@@ -42,6 +42,31 @@ indicators:
     source: https://github.com/fatedier/frp/blob/dev/Makefile#L12
     evidence_ref: Makefile:L12
     evidence_quote: 'build: frps frpc'
+  cmdlines:
+  - value: '*frpc.ini*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fatedier/frp/blob/dev/cmd/frpc/sub/root.go#L50
+    evidence_ref: cmd/frpc/sub/root.go:L50
+    evidence_quote: rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "./frpc.ini", "config file of frpc")
+  - value: '*frpc.toml*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fatedier/frp/blob/dev/cmd/frpc/sub/root.go#L50
+    evidence_ref: cmd/frpc/sub/root.go:L50
+    evidence_quote: rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "./frpc.ini", "config file of frpc")
+  - value: '*frps.ini*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fatedier/frp/blob/dev/cmd/frpc/sub/root.go#L50
+    evidence_ref: cmd/frpc/sub/root.go:L50
+    evidence_quote: rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "./frpc.ini", "config file of frpc")
+  - value: '*frps.toml*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/fatedier/frp/blob/dev/cmd/frpc/sub/root.go#L50
+    evidence_ref: cmd/frpc/sub/root.go:L50
+    evidence_quote: rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "./frpc.ini", "config file of frpc")
 tests:
   positive_process_names:
   - /tmp/frpc
@@ -50,3 +75,8 @@ tests:
   negative_process_names:
   - nginx
   - haproxy
+  positive_cmdlines:
+  - /tmp/nginx -c /tmp/frpc.toml
+  - C:\Temp\svc.exe -c frpc.ini
+  negative_cmdlines:
+  - nginx -c /etc/nginx/nginx.conf

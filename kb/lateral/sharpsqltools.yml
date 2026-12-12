@@ -26,8 +26,32 @@ indicators:
     source: https://github.com/uknowsec/SharpSQLTools/blob/master/SharpSQLTools/SharpSQLTools.csproj#L11
     evidence_ref: SharpSQLTools/SharpSQLTools.csproj:L11
     evidence_quote: <AssemblyName>SharpSQLTools</AssemblyName>
+  cmdlines:
+  - value: '*enable_xp_cmdshell*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/uknowsec/SharpSQLTools/blob/master/SharpSQLTools/Program.cs#L21
+    evidence_ref: SharpSQLTools/Program.cs:L21
+    evidence_quote: enable_xp_cmdshell         - you know what it means
+  - value: '*xp_cmdshell*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/uknowsec/SharpSQLTools/blob/master/SharpSQLTools/Program.cs#L23
+    evidence_ref: SharpSQLTools/Program.cs:L23
+    evidence_quote: xp_cmdshell {cmd}          - executes cmd using xp_cmdshell
+  - value: '*sp_oacreate*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/uknowsec/SharpSQLTools/blob/master/SharpSQLTools/Program.cs#L24
+    evidence_ref: SharpSQLTools/Program.cs:L24
+    evidence_quote: sp_oacreate {cmd}          - executes cmd using sp_oacreate
 tests:
   positive_process_names:
   - C:\Temp\SharpSQLTools.exe
   negative_process_names:
   - sqlcmd.exe
+  positive_cmdlines:
+  - C:\Temp\sqlcheck.exe 10.10.2.20 sa Pass123 master xp_cmdshell whoami
+  - C:\Temp\sqlcheck.exe 10.10.2.20 sa Pass123 master enable_xp_cmdshell
+  negative_cmdlines:
+  - sqlcmd.exe -S localhost -Q "SELECT @@VERSION"

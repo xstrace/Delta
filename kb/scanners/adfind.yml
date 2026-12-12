@@ -24,10 +24,40 @@ indicators:
     source: https://www.joeware.net/freetools/tools/adfind/index.htm
     evidence_ref: JoeWare official AdFind tool page
     evidence_quote: AdFind - Command line Active Directory query tool (AdFind.exe)
+  cmdlines:
+  - value: '*-sc trustdmp*'
+    platform: windows
+    evidence_type: official_docs
+    source: https://www.joeware.net/freetools/tools/adfind/usage.htm
+    evidence_ref: JoeWare AdFind Official Usage Documentation (-sc shortcuts)
+    evidence_quote: AdFind shortcut -sc trustdmp dumps Active Directory domain trust objects
+  - value: '*-sc adinfo*'
+    platform: windows
+    evidence_type: official_docs
+    source: https://www.joeware.net/freetools/tools/adfind/usage.htm
+    evidence_ref: JoeWare AdFind Official Usage Documentation (-sc shortcuts)
+    evidence_quote: AdFind shortcut -sc adinfo enumerates Active Directory forest/domain metadata
+  - value: '*-sc dclist*'
+    platform: windows
+    evidence_type: official_docs
+    source: https://www.joeware.net/freetools/tools/adfind/usage.htm
+    evidence_ref: JoeWare AdFind Official Usage Documentation (-sc shortcuts)
+    evidence_quote: AdFind shortcut -sc dclist enumerates Active Directory domain controllers
+  - value: '*objectcategory=person*'
+    platform: windows
+    evidence_type: official_docs
+    source: https://www.joeware.net/freetools/tools/adfind/usage.htm
+    evidence_ref: JoeWare AdFind Official Usage Documentation — LDAP Filter Examples
+    evidence_quote: 'AdFind -f "(objectcategory=person)"'
 tests:
   positive_process_names:
   - C:\Temp\AdFind.exe
   negative_process_names:
   - dsquery.exe
   - findstr.exe
+  positive_cmdlines:
+  - C:\Users\Public\query.exe -f "(objectcategory=person)"
+  - C:\Temp\a.exe -gcb -sc trustdmp
+  negative_cmdlines:
+  - nltest /dclist:corp.local
 stage: recon

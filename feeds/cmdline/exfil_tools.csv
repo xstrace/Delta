@@ -1,0 +1,2 @@
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
+*--multi-thread-streams*,cmdline,exfil_tool,rclone,windows|linux|macos,high,official,alert_host,tag_only,Cloud storage sync CLI utility; the #1 legitimate binary abused by ransomware affiliates for high-speed bulk data exfiltration to Mega/S3/B2.,source_code,https://github.com/rclone/rclone/blob/master/fs/config/configflags/configflags.go#L186,2026-12-12,2026-12-12

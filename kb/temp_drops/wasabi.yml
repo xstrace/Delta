@@ -1,0 +1,40 @@
+id: wasabi
+name: Wasabi Cloud Storage
+category: temp_drop
+stage: exfiltration
+platform: any
+summary: S3-compatible hot cloud object storage service (wasabisys.com) ranked among the top ransomware Rclone/s5cmd data exfiltration destinations alongside MEGA and Backblaze B2.
+severity: high
+confidence: official
+action: alert_outbound
+dc_action: alert_outbound
+office_action: tag_only
+homepage: https://docs.wasabi.com/docs/service-urls-for-wasabis-different-storage-regions
+tags:
+- exfiltration
+- cloud-storage
+- s3
+- ransomware-ttp
+- dual-use
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  domains:
+  - value: '*.wasabisys.com'
+    platform: any
+    dc_action: alert_outbound
+    office_action: tag_only
+    evidence_type: official_docs
+    source: https://docs.wasabi.com/docs/service-urls-for-wasabis-different-storage-regions
+    evidence_ref: Wasabi Official Docs — Service URLs for Wasabi Storage Regions
+    evidence_quote: Wasabi S3-compatible regional storage endpoints (s3.wasabisys.com, s3.<region>.wasabisys.com)
+    notes: Distinct from marketing site wasabi.com; covers all regional S3 storage upload endpoints (live DoH verified).
+tests:
+  positive_domains:
+  - s3.wasabisys.com
+  - s3.us-east-1.wasabisys.com
+  - s3.eu-central-1.wasabisys.com
+  negative_domains:
+  - wasabi.com
+  - wasabisys.com
+  - wasabisys.com.example.com

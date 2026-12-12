@@ -34,9 +34,23 @@ indicators:
     source: https://github.com/rclone/rclone/blob/master/rclone.go#L8
     evidence_ref: rclone.go:L8
     evidence_quote: '"github.com/rclone/rclone/cmd"'
+  cmdlines:
+  - value: '*--multi-thread-streams*'
+    platform: windows|linux|macos
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/rclone/rclone/blob/master/fs/config/configflags/configflags.go#L186
+    evidence_ref: fs/config/configflags/configflags.go:L186
+    evidence_quote: multiThreadStreamsFlag := pflag.Lookup("multi-thread-streams")
+    notes: Rclone-specific parallel download/copy tuning flag frequently used in renamed ransomware exfiltration commands.
 tests:
   positive_process_names:
   - /tmp/rclone
   - C:\ProgramData\rclone.exe
   negative_process_names:
   - rsync
+  positive_cmdlines:
+  - C:\ProgramData\sync64.exe copy D:\Shares remote:exfil --multi-thread-streams 12
+  negative_cmdlines:
+  - rsync -avz /data backup@10.0.0.5:/srv/backup

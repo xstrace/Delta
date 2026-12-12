@@ -243,7 +243,7 @@ def main() -> int:
             hit_summary = ", ".join(sorted({f"{h['entity']}:{h['type']}" for h in st_d["hits"]})) or "-"
             print(f"      {tag:19s} {st_d['stage']:18s} | {st_d['label']} (hits: {hit_summary})")
 
-    print("\n=== 3. KB Rename-Fragility Audit (320 Entities) ===")
+    print(f"\n=== 3. KB Rename-Fragility Audit ({fragility['total_entities']} Entities) ===")
     print(
         f"  Rename-Resilient (domain/url/ua/cmdline/driver): {fragility['resilient_count']}/{fragility['total_entities']}\n"
         f"  Rename-Fragile (process_name-ONLY)             : {fragility['fragile_proc_only_count']}/{fragility['total_entities']} "

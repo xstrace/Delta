@@ -29,6 +29,19 @@ indicators:
     source: https://github.com/jpillora/chisel/blob/master/main.go#L13
     evidence_ref: main.go:L13
     evidence_quote: chclient "github.com/jpillora/chisel/client"
+  cmdlines:
+  - value: '*r:socks*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L27
+    evidence_ref: share/settings/remote.go:L27
+    evidence_quote: '//     remote socks'
+  - value: '*:udpsocks*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L28
+    evidence_ref: share/settings/remote.go:L28
+    evidence_quote: '//   127.0.0.1:1080:udpsocks'
 tests:
   positive_process_names:
   - /tmp/chisel
@@ -36,3 +49,7 @@ tests:
   negative_process_names:
   - ssh
   - sshd
+  positive_cmdlines:
+  - /tmp/.kworker client 198.51.100.10:8000 R:socks
+  negative_cmdlines:
+  - ssh -D 1080 admin@bastion
