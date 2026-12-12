@@ -1,0 +1,27 @@
+id: slack_webhook
+name: Slack Incoming Webhooks
+category: exfil_webhook
+summary: Slack Incoming Webhook endpoints (hooks.slack.com/services/*); legitimately used by internal alerting tools, so tagged as tag_only for correlation against unauthorized workspaces or unexpected build/supply-chain processes.
+homepage: https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks
+confidence: official
+action: tag_only
+tags: [exfil_webhook, supply_chain, slack, context]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  urls:
+    - value: "hooks.slack.com/services/*"
+      evidence_type: official_docs
+      source: https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks
+      evidence_ref: Slack Developer Docs — Sending Messages Using Incoming Webhooks
+      evidence_quote: "POST https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX"
+      notes: Action=tag_only to prevent FPs on authorized corporate alerting; alert when Workspace ID (T...) is external or initiated by npm/pip install scripts.
+
+tests:
+  positive_urls:
+    - "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX"
+  negative_urls:
+    - "https://slack.com/"
+    - "https://app.slack.com/client/T123/C456"
+    - "https://example.com/services/T123"

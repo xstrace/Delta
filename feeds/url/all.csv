@@ -2,6 +2,11 @@ indicator,category,entity,confidence,action,evidence_type,source,first_seen,last
 */nikto-test-*.html,attack_tool,nikto,official,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_put_del_test.plugin#L23,2026-12-12,2026-12-12
 */*9876sfi*,attack_tool,skipfish,official,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L115,2026-12-12,2026-12-12
 */sfi9876*,attack_tool,skipfish,official,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L113,2026-12-12,2026-12-12
+discord.com/api/webhooks/*,exfil_webhook,discord_webhook,official,alert_outbound,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
+discordapp.com/api/webhooks/*,exfil_webhook,discord_webhook,official,alert_outbound,official_docs,https://docs.discord.com/developers/resources/webhook,2026-12-12,2026-12-12
+hooks.slack.com/services/*,exfil_webhook,slack_webhook,official,tag_only,official_docs,https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks,2026-12-12,2026-12-12
+api.telegram.org/bot*/sendDocument*,exfil_webhook,telegram_bot_api,official,alert_outbound,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
+api.telegram.org/bot*/sendMessage*,exfil_webhook,telegram_bot_api,official,alert_outbound,official_docs,https://core.telegram.org/bots/api,2026-12-12,2026-12-12
 callback.red/api/ai/v1/mcp,oast,alphalog,official,alert_outbound,official_docs,http://callback.red/api/ai/v1/mcp,2026-12-12,2026-12-12
 callback.red/sh4ll/*,oast,alphalog,official,alert_outbound,official_docs,http://callback.red/api/ai/v1/mcp,2026-12-12,2026-12-12
 callback.red/ssrf/*,oast,alphalog,official,alert_outbound,official_docs,http://callback.red/api/ai/v1/mcp,2026-12-12,2026-12-12

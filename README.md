@@ -16,6 +16,7 @@ Delta/
 │   ├── wildcard_dns/        # 5 live-DNS IP-encoding / loopback wildcard DNS services (5 Domain indicators, tag_only)
 │   ├── temp_drops/          # 19 live-verified anonymous paste & ephemeral file-drop platforms (24 Domain + 18 URL indicators)
 │   ├── rmm/                 # 15 live-verified legitimate RMM / remote-control tools (23 Domain indicators; global + APAC)
+│   ├── exfil_webhooks/      # 9 supply-chain / stealer exfiltration webhook & catcher services (8 Domain + 5 URL indicators)
 │   ├── excluded_tools.csv   # Audit log of 25 checked tools (incl. chisel/frp/ligolo-ng/suo5/neo-regeorg protocol notes)
 │   └── excluded_domains.csv # Audit log of 46 audited domains excluded (hijacked/parked/dead/high-FP/non-OAST)
 ├── src/                     # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
@@ -39,12 +40,14 @@ Delta/
     │   ├── wildcard_dns.csv        # IP-encoding / loopback wildcard DNS (sslip.io, nip.io, traefik.me, lvh.me, localtest.me)
     │   ├── temp_drops.csv          # Anonymous paste & ephemeral file-drop payload staging hosts (24 indicators)
     │   ├── rmm.csv                 # Legitimate RMM / remote-access tools (AnyDesk, TeamViewer, ScreenConnect, RustDesk, Sunlogin, ToDesk...) (23 indicators)
-    │   └── all.csv                 # Rollup of all Domain feeds (555 indicators)
+    │   ├── exfil_webhooks.csv      # HTTP webhook / request catcher exfiltration domains (webhook.site, m.pipedream.net, beeceptor, smee.io...) (8 indicators)
+    │   └── all.csv                 # Rollup of all Domain feeds (563 indicators)
     └── url/
         ├── attack_tools.csv        # Hardcoded scanner probe URIs (Nikto /nikto-test-*.html, Skipfish /sfi9876*, *9876sfi*)
+        ├── exfil_webhooks.csv      # Surgical IM/Bot webhook exfil URLs (discord.com/api/webhooks/*, api.telegram.org/bot*/send*, hooks.slack.com/services/*) (5 indicators)
         ├── oast.csv                # OAST platform API & payload-staging endpoints (AlphaLog /sh4ll/*, CEYE, DNSLog, dig.pm)
         ├── temp_drops.csv          # Surgical raw-payload & CLI-upload URLs (pastebin.com/raw/*, rentry.co/*/raw, 0x0.st/s/*, pasteme, catbox...)
-        └── all.csv                 # Rollup of all URL feeds (29 scheme-agnostic indicators)
+        └── all.csv                 # Rollup of all URL feeds (34 scheme-agnostic indicators)
 ```
 
 ## Unified CSV Schema (9 Columns)

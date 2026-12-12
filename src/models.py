@@ -35,6 +35,7 @@ VALID_CATEGORIES = {
     "tunnel",
     "wildcard_dns",
     "temp_drop",
+    "exfil_webhook",
     "free_ddns",
     "rmm",
     "mining_pool",
@@ -55,6 +56,7 @@ DOMAIN_CATEGORY_TO_FILE = {
     "tunnel": "tunnels.csv",
     "wildcard_dns": "wildcard_dns.csv",
     "temp_drop": "temp_drops.csv",
+    "exfil_webhook": "exfil_webhooks.csv",
     "free_ddns": "free_ddns.csv",
     "rmm": "rmm.csv",
     "mining_pool": "mining_pools.csv",
@@ -66,6 +68,7 @@ URL_CATEGORY_TO_FILE = {
     "oast": "oast.csv",
     "tunnel": "tunnels.csv",
     "temp_drop": "temp_drops.csv",
+    "exfil_webhook": "exfil_webhooks.csv",
     "rmm": "rmm.csv",
 }
 

@@ -1,0 +1,33 @@
+id: webhook_site
+name: Webhook.site
+category: exfil_webhook
+summary: Registration-free instant HTTP webhook request catcher widely abused in supply-chain malicious packages, Blind XSS, SSRF, and CI/CD secret exfiltration.
+homepage: https://docs.webhook.site/api/requests.html
+confidence: official
+action: alert_outbound
+tags: [exfil_webhook, supply_chain, http_catcher, ssrf, exfiltration]
+first_seen: "2026-12-12"
+last_verified: "2026-12-12"
+
+indicators:
+  domains:
+    - value: "webhook.site"
+      evidence_type: official_docs
+      source: https://docs.webhook.site/api/requests.html
+      evidence_ref: Webhook.site Official Docs — Requests API
+      evidence_quote: "Requests - Webhook.site Docs"
+      notes: Primary Webhook.site HTTP capture host (live wildcard DNS verified).
+    - value: "*.webhook.site"
+      evidence_type: official_docs
+      source: https://docs.webhook.site/api/requests.html
+      evidence_ref: Webhook.site Official Docs — Subdomain Webhook Endpoints
+      evidence_quote: "Requests - Webhook.site Docs"
+      notes: Covers per-token subdomain webhook endpoints (<uuid>.webhook.site, live wildcard DNS verified).
+
+tests:
+  positive_domains:
+    - "webhook.site"
+    - "a1b2c3d4-e5f6-7890-abcd-ef1234567890.webhook.site"
+  negative_domains:
+    - "mywebhook.site"
+    - "webhook.site.example.com"
