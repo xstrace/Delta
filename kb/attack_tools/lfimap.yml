@@ -1,0 +1,24 @@
+id: lfimap
+name: LFImap
+category: attack_tool
+summary: Local File Inclusion (LFI) discovery and exploitation tool.
+homepage: https://github.com/hansmach1ne/LFImap
+repo: https://github.com/hansmach1ne/LFImap
+tags:
+- lfi
+- web_exploitation
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: LFImap
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA token verified in OWASP CRS v4 913100.
+tests:
+  positive_ua:
+  - LFImap/1.4
+  negative_ua:
+  - Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Mobile/15E148
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

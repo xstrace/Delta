@@ -1,0 +1,24 @@
+id: wfuzz
+name: Wfuzz
+category: attack_tool
+summary: Web application brute-forcer and HTTP fuzzer.
+homepage: https://github.com/xmendez/wfuzz
+repo: https://github.com/xmendez/wfuzz
+tags:
+- fuzzer
+- dirbusting
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Wfuzz/
+    match_type: substring
+    source: https://github.com/xmendez/wfuzz
+    notes: 'Default Wfuzz CLI User-Agent format: Wfuzz/<version>.'
+tests:
+  positive_ua:
+  - Wfuzz/3.1.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

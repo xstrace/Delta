@@ -1,0 +1,24 @@
+id: whatwaf
+name: WhatWaf
+category: attack_tool
+summary: WAF detection and automated bypass fingerprinting tool.
+homepage: https://github.com/Ekultek/WhatWaf
+repo: https://github.com/Ekultek/WhatWaf
+tags:
+- waf_bypass
+- recon
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: whatwaf/
+    match_type: substring
+    source: https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py
+    notes: 'Default UA format: whatwaf/<version>.'
+tests:
+  positive_ua:
+  - whatwaf/2.0.1
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Safari/537.36
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,25 @@
+id: sqlmap
+name: sqlmap
+category: attack_tool
+summary: Automated SQL injection and database takeover tool.
+homepage: https://sqlmap.org/
+repo: https://github.com/sqlmapproject/sqlmap
+tags:
+- sqli
+- web_exploitation
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: sqlmap/
+    match_type: substring
+    source: https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py
+    notes: 'Default UA format: sqlmap/<ver>#<type> (https://sqlmap.org); spoofable via --random-agent.'
+tests:
+  positive_ua:
+  - sqlmap/1.8.4#stable (https://sqlmap.org)
+  - sqlmap/1.9#dev (https://sqlmap.org)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

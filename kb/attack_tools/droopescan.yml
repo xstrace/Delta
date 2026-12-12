@@ -1,0 +1,24 @@
+id: droopescan
+name: droopescan
+category: attack_tool
+summary: Plugin-based scanner for Drupal, SilverStripe, WordPress, and Moodle.
+homepage: https://github.com/SamJoan/droopescan
+repo: https://github.com/SamJoan/droopescan
+tags:
+- cms_scanner
+- drupal
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: droopescan
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA token used by droopescan.
+tests:
+  positive_ua:
+  - droopescan/1.45.1
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

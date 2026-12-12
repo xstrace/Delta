@@ -1,0 +1,25 @@
+id: httpx
+name: ProjectDiscovery httpx
+category: attack_tool
+summary: Fast multi-purpose HTTP probing and web recon toolkit by ProjectDiscovery.
+homepage: https://github.com/projectdiscovery/httpx
+repo: https://github.com/projectdiscovery/httpx
+tags:
+- recon
+- http_probing
+- modern_go
+confidence: high
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: httpx - Open-source project
+    match_type: substring
+    source: https://github.com/projectdiscovery/httpx
+    notes: Anchored to full ProjectDiscovery banner so it never collides with Python's python-httpx library.
+tests:
+  positive_ua:
+  - httpx - Open-source project (github.com/projectdiscovery/httpx)
+  negative_ua:
+  - python-httpx/0.27.2
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

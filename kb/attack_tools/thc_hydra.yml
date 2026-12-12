@@ -1,0 +1,39 @@
+id: thc_hydra
+name: THC-Hydra
+category: attack_tool
+summary: Parallelized network login cracker supporting HTTP Basic, Form, and Proxy auth brute-forcing.
+homepage: https://github.com/vanhauser-thc/thc-hydra
+repo: https://github.com/vanhauser-thc/thc-hydra
+tags:
+- bruteforce
+- credential_access
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Mozilla/4.0 (Hydra)
+    match_type: substring
+    source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c
+    notes: Hardcoded UA in hydra-http.c.
+  - value: Mozilla/5.0 (Hydra)
+    match_type: substring
+    source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c
+    notes: Hardcoded UA in hydra-http-form.c (often missed by older lists).
+  - value: Mozilla/5.0 (Hydra Proxy)
+    match_type: substring
+    source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c
+    notes: Hardcoded UA in hydra-http-form.c proxy mode.
+  - value: Mozilla 5.0 (Hydra Proxy Auth)
+    match_type: substring
+    source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c
+    notes: Hardcoded UA with space typo in hydra-http-form.c proxy-auth mode.
+tests:
+  positive_ua:
+  - Mozilla/4.0 (Hydra)
+  - Mozilla/5.0 (Hydra)
+  - Mozilla/5.0 (Hydra Proxy)
+  - Mozilla 5.0 (Hydra Proxy Auth)
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

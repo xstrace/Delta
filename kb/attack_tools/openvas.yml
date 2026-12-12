@@ -1,0 +1,23 @@
+id: openvas
+name: Greenbone OpenVAS
+category: attack_tool
+summary: Open-source enterprise vulnerability scanner (Greenbone Vulnerability Management).
+homepage: https://www.openvas.org/
+repo: https://github.com/greenbone/openvas-scanner
+tags:
+- vuln_scanner
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: OpenVAS
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default OpenVAS HTTP VT User-Agent identifier.
+tests:
+  positive_ua:
+  - Mozilla/5.0 [en] (X11, U; OpenVAS-VT 22.4.1)
+  negative_ua:
+  - Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

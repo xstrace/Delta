@@ -1,0 +1,25 @@
+id: feroxbuster
+name: feroxbuster
+category: attack_tool
+summary: Fast, recursive content discovery and directory brute-forcing tool written in Rust.
+homepage: https://github.com/epi052/feroxbuster
+repo: https://github.com/epi052/feroxbuster
+tags:
+- dirbusting
+- fuzzer
+- modern_rust
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: feroxbuster/
+    match_type: substring
+    source: https://github.com/epi052/feroxbuster/blob/main/src/config/container.rs
+    notes: 'Default UA: feroxbuster/<version>.'
+tests:
+  positive_ua:
+  - feroxbuster/2.11.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,24 @@
+id: appspider
+name: Rapid7 AppSpider
+category: attack_tool
+summary: Commercial DAST web vulnerability scanner by Rapid7.
+homepage: https://docs.rapid7.com/appspider/
+repo: https://github.com/coreruleset/coreruleset
+tags:
+- commercial_scanner
+- vuln_scanner
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: AppSpider
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default Rapid7 AppSpider User-Agent identifier.
+tests:
+  positive_ua:
+  - Mozilla/5.0 (compatible; AppSpider/7.0)
+  negative_ua:
+  - Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

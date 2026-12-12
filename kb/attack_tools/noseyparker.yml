@@ -1,0 +1,24 @@
+id: noseyparker
+name: Nosey Parker
+category: attack_tool
+summary: High-performance secrets and sensitive-information scanner by Praetorian.
+homepage: https://github.com/praetorian-inc/noseyparker
+repo: https://github.com/praetorian-inc/noseyparker
+tags:
+- secret_scanner
+- modern_rust
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: noseyparker
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Identifier used by Praetorian Nosey Parker.
+tests:
+  positive_ua:
+  - noseyparker/0.22.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

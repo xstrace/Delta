@@ -1,0 +1,25 @@
+id: zgrab
+name: ZGrab / ZGrab2
+category: attack_tool
+summary: Fast application-layer banner grabber from the ZMap project widely used for internet-scale recon.
+homepage: https://github.com/zmap/zgrab2
+repo: https://github.com/zmap/zgrab2
+tags:
+- banner_grabber
+- recon
+- modern_go
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: zgrab/0.
+    match_type: substring
+    source: https://github.com/zmap/zgrab2/blob/master/modules/http/scanner.go
+    notes: 'Hardcoded default UA in modules/http/scanner.go: Mozilla/5.0 zgrab/0.x.'
+tests:
+  positive_ua:
+  - Mozilla/5.0 zgrab/0.x
+  negative_ua:
+  - Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,24 @@
+id: nmap
+name: Nmap Scripting Engine (NSE)
+category: attack_tool
+summary: Network scanner and HTTP NSE vulnerability/discovery scripts.
+homepage: https://nmap.org/
+repo: https://github.com/nmap/nmap
+tags:
+- port_scanner
+- recon
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: Nmap Scripting Engine
+    match_type: substring
+    source: https://github.com/nmap/nmap/blob/master/nselib/http.lua
+    notes: 'Default NSE UA: Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html).'
+tests:
+  positive_ua:
+  - Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)
+  negative_ua:
+  - Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

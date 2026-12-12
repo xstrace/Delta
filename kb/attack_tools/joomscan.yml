@@ -1,0 +1,24 @@
+id: joomscan
+name: OWASP JoomScan
+category: attack_tool
+summary: OWASP Joomla vulnerability scanner.
+homepage: https://owasp.org/www-project-joomla-vulnerability-scanner/
+repo: https://github.com/OWASP/joomscan
+tags:
+- cms_scanner
+- joomla
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: JoomScan
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA token emitted by OWASP JoomScan.
+tests:
+  positive_ua:
+  - Mozilla/5.0 (compatible; JoomScan/0.0.7)
+  negative_ua:
+  - Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,25 @@
+id: ffuf
+name: ffuf
+category: attack_tool
+summary: Fast web fuzzer written in Go (Fuzz Faster U Fool).
+homepage: https://github.com/ffuf/ffuf
+repo: https://github.com/ffuf/ffuf
+tags:
+- fuzzer
+- dirbusting
+- modern_go
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Fuzz Faster U Fool
+    match_type: substring
+    source: https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go
+    notes: 'Hardcoded default UA in pkg/runner/simple.go: Fuzz Faster U Fool v<version>.'
+tests:
+  positive_ua:
+  - Fuzz Faster U Fool v2.1.0-dev
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

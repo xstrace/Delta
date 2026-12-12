@@ -1,0 +1,25 @@
+id: sstimap
+name: SSTImap
+category: attack_tool
+summary: Automatic Server-Side Template Injection (SSTI) scanner and exploitation tool.
+homepage: https://github.com/vladko312/SSTImap
+repo: https://github.com/vladko312/SSTImap
+tags:
+- ssti
+- rce
+- web_exploitation
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: SSTImap/
+    match_type: substring
+    source: https://github.com/vladko312/SSTImap/blob/master/utils/config.py
+    notes: 'Default UA configured in utils/config.py: SSTImap/{version}.'
+tests:
+  positive_ua:
+  - SSTImap/1.2.0
+  negative_ua:
+  - Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

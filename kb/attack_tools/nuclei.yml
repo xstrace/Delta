@@ -1,0 +1,24 @@
+id: nuclei
+name: Nuclei
+category: attack_tool
+summary: Fast template-based vulnerability scanner by ProjectDiscovery.
+homepage: https://projectdiscovery.io/nuclei
+repo: https://github.com/projectdiscovery/nuclei
+tags:
+- vuln_scanner
+- modern_go
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Nuclei - Open-source project
+    match_type: substring
+    source: https://github.com/projectdiscovery/nuclei/blob/main/pkg/protocols/http/build_request_test.go
+    notes: Classic ProjectDiscovery Nuclei UA (v2/early v3 and specific templates; newer versions rotate browser UAs).
+tests:
+  positive_ua:
+  - Nuclei - Open-source project (github.com/projectdiscovery/nuclei)
+  negative_ua:
+  - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

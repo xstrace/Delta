@@ -1,0 +1,24 @@
+id: w3af
+name: w3af
+category: attack_tool
+summary: Web Application Attack and Audit Framework.
+homepage: https://github.com/andresriancho/w3af
+repo: https://github.com/andresriancho/w3af
+tags:
+- vuln_scanner
+- web_scanner
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: w3af.org
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA includes w3af.org identifier.
+tests:
+  positive_ua:
+  - w3af.org
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

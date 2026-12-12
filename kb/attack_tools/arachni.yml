@@ -1,0 +1,24 @@
+id: arachni
+name: Arachni
+category: attack_tool
+summary: Ruby-based web application security scanner framework.
+homepage: https://github.com/Arachni/arachni
+repo: https://github.com/Arachni/arachni
+tags:
+- vuln_scanner
+- web_scanner
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Arachni/
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: 'Default UA format: Arachni/v<version>.'
+tests:
+  positive_ua:
+  - Arachni/v1.6.1.3
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

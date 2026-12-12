@@ -1,0 +1,24 @@
+id: tinja
+name: TInjA
+category: attack_tool
+summary: Template Injection Analyzer for detecting SSTI and CSTI vulnerabilities.
+homepage: https://github.com/Hackmanit/TInjA
+repo: https://github.com/Hackmanit/TInjA
+tags:
+- ssti
+- web_exploitation
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: TInjA
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default scanner identifier included in OWASP CRS v4 913100.
+tests:
+  positive_ua:
+  - TInjA/1.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,25 @@
+id: commix
+name: Commix
+category: attack_tool
+summary: Automated OS command injection and exploitation tool.
+homepage: https://commixproject.com/
+repo: https://github.com/commixproject/commix
+tags:
+- rce
+- command_injection
+- web_exploitation
+confidence: official
+action: block_candidate
+indicators:
+  user_agents:
+  - value: commix/
+    match_type: substring
+    source: https://github.com/commixproject/commix/blob/master/src/utils/settings.py
+    notes: 'Default UA format: commix/<ver> (https://commixproject.com).'
+tests:
+  positive_ua:
+  - commix/v4.0-dev (https://commixproject.com)
+  negative_ua:
+  - Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,24 @@
+id: sqlninja
+name: sqlninja
+category: attack_tool
+summary: SQL Server (MSSQL) injection exploitation tool.
+homepage: https://github.com/xxgrunge/sqlninja
+repo: https://github.com/xxgrunge/sqlninja
+tags:
+- sqli
+- web_exploitation
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: sqlninja
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA string for sqlninja.
+tests:
+  positive_ua:
+  - sqlninja/0.2.999-alpha1
+  negative_ua:
+  - Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

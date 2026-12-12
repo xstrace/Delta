@@ -1,0 +1,25 @@
+id: trufflehog
+name: TruffleHog
+category: attack_tool
+summary: Credential and secret discovery/verification scanner.
+homepage: https://github.com/trufflesecurity/trufflehog
+repo: https://github.com/trufflesecurity/trufflehog
+tags:
+- secret_scanner
+- credential_access
+- modern_go
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: TruffleHog
+    match_type: substring
+    source: https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go
+    notes: Sent during live credential verification requests.
+tests:
+  positive_ua:
+  - TruffleHog 3.82.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

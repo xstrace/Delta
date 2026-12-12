@@ -1,0 +1,24 @@
+id: acunetix
+name: Acunetix WVS
+category: attack_tool
+summary: Commercial web vulnerability scanner (Invicti/Acunetix), also frequently abused via cracked copies.
+homepage: https://www.acunetix.com/
+repo: https://github.com/coreruleset/coreruleset
+tags:
+- commercial_scanner
+- vuln_scanner
+confidence: official
+action: alert_inbound
+indicators:
+  user_agents:
+  - value: Acunetix
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Observed in Acunetix WVS probes and headers.
+tests:
+  positive_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Acunetix/15.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

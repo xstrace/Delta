@@ -1,0 +1,25 @@
+id: wpprobe
+name: WPProbe
+category: attack_tool
+summary: Fast modern WordPress plugin enumeration and vulnerability scanner.
+homepage: https://github.com/Chocapikk/wpprobe
+repo: https://github.com/Chocapikk/wpprobe
+tags:
+- cms_scanner
+- wordpress
+- modern_go
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: WPProbe
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default scanner identifier verified in OWASP CRS v4 913100.
+tests:
+  positive_ua:
+  - WPProbe/1.5.0
+  negative_ua:
+  - kube-probe/1.31
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

@@ -1,0 +1,23 @@
+id: cmsmap
+name: CMSmap
+category: attack_tool
+summary: Open-source CMS vulnerability scanner for WordPress, Joomla, and Drupal.
+homepage: https://github.com/dionach/CMSmap
+repo: https://github.com/dionach/CMSmap
+tags:
+- cms_scanner
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: CMSmap
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA token used by CMSmap.
+tests:
+  positive_ua:
+  - CMSmap/1.0
+  negative_ua:
+  - Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) Safari/605.1.15
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'

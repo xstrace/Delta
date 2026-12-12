@@ -1,0 +1,24 @@
+id: nettacker
+name: OWASP Nettacker
+category: attack_tool
+summary: Automated penetration testing and vulnerability scanning framework.
+homepage: https://owasp.org/www-project-nettacker/
+repo: https://github.com/OWASP/Nettacker
+tags:
+- vuln_scanner
+- recon
+confidence: high
+action: block_candidate
+indicators:
+  user_agents:
+  - value: Nettacker
+    match_type: substring
+    source: https://github.com/coreruleset/coreruleset/blob/main/regex-assembly/913100.ra
+    notes: Default UA string used by OWASP Nettacker.
+tests:
+  positive_ua:
+  - Nettacker 0.4.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
