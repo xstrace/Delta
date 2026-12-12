@@ -166,8 +166,10 @@ def main() -> int:
         etype = "source_code" if ent == "interactsh_selfhosted" else "official_docs"
         rows.append([
             f"*.{base}",
+            "domain",
             "oast_selfhosted",
             ent,
+            "any",
             "critical",
             "high",
             "alert_outbound",
@@ -178,7 +180,7 @@ def main() -> int:
             TODAY,
         ])
 
-    rows.sort(key=lambda r: (r[2], r[0]))
+    rows.sort(key=lambda r: (r[3], r[0]))
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with OUT_FILE.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

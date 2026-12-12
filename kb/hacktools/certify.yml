@@ -1,0 +1,41 @@
+id: certify
+name: Certify
+category: hacktool
+platform: windows
+summary: GhostPack C# tool for Active Directory Certificate Services (ADCS) enumeration and abuse
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/GhostPack/Certify
+tags:
+- adcs
+- privilege-escalation
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: certify.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/GhostPack/Certify/blob/main/Certify/Certify.csproj#L10
+    evidence_ref: Certify/Certify.csproj:L10
+    evidence_quote: <AssemblyName>Certify</AssemblyName>
+  cmdlines:
+  - value: '*--filter-vulnerable*'
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/GhostPack/Certify/blob/main/Certify/Commands/EnumTemplates.cs#L46
+    evidence_ref: Certify/Commands/EnumTemplates.cs:L46
+    evidence_quote: '[Option("filter-vulnerable", HelpText = "Show only vulnerable templates")]'
+tests:
+  positive_process_names:
+  - C:\Temp\Certify.exe
+  negative_process_names:
+  - certutil.exe
+  positive_cmdlines:
+  - c.exe find --filter-vulnerable
+  negative_cmdlines:
+  - certutil.exe -verify -urlfetch C:\certs\corp.cer

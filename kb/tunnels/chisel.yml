@@ -1,0 +1,38 @@
+id: chisel
+name: Chisel
+category: tunnel
+platform: windows|linux|macos
+summary: Fast TCP/UDP tunnel over HTTP/WebSocket secured via SSH, widely abused for intranet pivoting
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/jpillora/chisel
+tags:
+- tunnel
+- socks-proxy
+- pivoting
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: chisel
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/jpillora/chisel/blob/master/main.go#L13
+    evidence_ref: main.go:L13
+    evidence_quote: chclient "github.com/jpillora/chisel/client"
+  - value: chisel.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/jpillora/chisel/blob/master/main.go#L13
+    evidence_ref: main.go:L13
+    evidence_quote: chclient "github.com/jpillora/chisel/client"
+tests:
+  positive_process_names:
+  - /tmp/chisel
+  - C:\Temp\chisel.exe
+  negative_process_names:
+  - ssh
+  - sshd

@@ -18,10 +18,34 @@ indicators:
     evidence_ref: src/config/utils.rs:L148
     evidence_quote: format!("feroxbuster/{VERSION}")
     notes: Default User-Agent unless -A (--random-agent) or -a is specified.
+  process_names:
+  - value: feroxbuster
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/epi052/feroxbuster/blob/main/Cargo.toml#L2
+    evidence_ref: Cargo.toml:L2
+    evidence_quote: name = "feroxbuster"
+  - value: feroxbuster.exe
+    platform: windows
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/epi052/feroxbuster/blob/main/Cargo.toml#L2
+    evidence_ref: Cargo.toml:L2
+    evidence_quote: name = "feroxbuster"
 tests:
   positive_ua:
   - feroxbuster/2.11.0
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
+  positive_process_names:
+  - /usr/bin/feroxbuster
+  - C:\Tools\feroxbuster.exe
+  negative_process_names:
+  - cargo
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

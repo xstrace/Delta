@@ -1,42 +1,69 @@
 id: cpolar
 name: cpolar Intranet Tunnel
 category: tunnel
-summary: Popular APAC/China reverse-tunneling platform exposing internal HTTP, HTTPS, TCP, SSH, and RDP ports to public *.cpolar.top, *.cpolar.cn, and *.cpolar.io endpoints.
+summary: Popular APAC/China reverse-tunneling platform exposing internal HTTP, HTTPS, TCP, SSH, and RDP ports to public *.cpolar.top, *.cpolar.cn,
+  and *.cpolar.io endpoints.
 homepage: https://www.cpolar.com/docs
 confidence: official
 action: alert_outbound
-tags: [tunnel, reverse_proxy, cpolar, apac]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- tunnel
+- reverse_proxy
+- cpolar
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.cpolar.top"
-      evidence_type: official_docs
-      source: https://www.cpolar.com/docs
-      evidence_ref: cpolar Official Docs — TCP Tunnel Quickstart
-      evidence_quote: "6.tcp.cpolar.top:10577"
-      notes: Active cpolar public HTTP/TCP tunnel wildcard zone (live wildcard DNS verified).
-    - value: "*.cpolar.cn"
-      evidence_type: official_docs
-      source: https://www.cpolar.com/docs
-      evidence_ref: cpolar Official Docs — FTP/TCP Tunnel
-      evidence_quote: "2.tcp.vip.cpolar.cn:28440"
-      notes: Active cpolar China VIP/standard tunnel wildcard zone (live wildcard DNS verified).
-    - value: "*.cpolar.io"
-      evidence_type: official_docs
-      source: https://www.cpolar.com/docs
-      evidence_ref: cpolar Official Docs — HTTP Forwarding Example
-      evidence_quote: "Forwarding http://92832de0.cpolar.io -> localhost:80"
-      notes: Active cpolar global HTTP tunnel wildcard zone (live wildcard DNS verified).
-
+  - value: '*.cpolar.top'
+    evidence_type: official_docs
+    source: https://www.cpolar.com/docs
+    evidence_ref: cpolar Official Docs — TCP Tunnel Quickstart
+    evidence_quote: 6.tcp.cpolar.top:10577
+    notes: Active cpolar public HTTP/TCP tunnel wildcard zone (live wildcard DNS verified).
+  - value: '*.cpolar.cn'
+    evidence_type: official_docs
+    source: https://www.cpolar.com/docs
+    evidence_ref: cpolar Official Docs — FTP/TCP Tunnel
+    evidence_quote: 2.tcp.vip.cpolar.cn:28440
+    notes: Active cpolar China VIP/standard tunnel wildcard zone (live wildcard DNS verified).
+  - value: '*.cpolar.io'
+    evidence_type: official_docs
+    source: https://www.cpolar.com/docs
+    evidence_ref: cpolar Official Docs — HTTP Forwarding Example
+    evidence_quote: Forwarding http://92832de0.cpolar.io -> localhost:80
+    notes: Active cpolar global HTTP tunnel wildcard zone (live wildcard DNS verified).
+  process_names:
+  - value: cpolar
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://www.cpolar.com/docs
+    evidence_ref: cpolar Official Documentation
+    evidence_quote: cpolar client binary (cpolar / cpolar.exe) for intranet penetration
+  - value: cpolar.exe
+    platform: windows
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: official_docs
+    source: https://www.cpolar.com/docs
+    evidence_ref: cpolar Official Documentation
+    evidence_quote: cpolar client binary (cpolar / cpolar.exe) for intranet penetration
 tests:
   positive_domains:
-    - "6.tcp.cpolar.top"
-    - "2.tcp.vip.cpolar.cn"
-    - "92832de0.cpolar.io"
+  - 6.tcp.cpolar.top
+  - 2.tcp.vip.cpolar.cn
+  - 92832de0.cpolar.io
   negative_domains:
-    - "cpolar.com"
-    - "cpolar.top"
-    - "mycpolar.cn"
-    - "cpolar.io.example.com"
+  - cpolar.com
+  - cpolar.top
+  - mycpolar.cn
+  - cpolar.io.example.com
+  positive_process_names:
+  - /usr/local/bin/cpolar
+  - C:\Program Files\cpolar\cpolar.exe
+  negative_process_names:
+  - curl

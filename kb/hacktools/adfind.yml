@@ -1,0 +1,32 @@
+id: adfind
+name: AdFind
+category: hacktool
+platform: windows
+summary: Command-line Active Directory query utility heavily abused by ransomware affiliates for rapid AD recon
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+homepage: https://www.joeware.net/freetools/tools/adfind/index.htm
+tags:
+- ad-recon
+- discovery
+- ransomware-ttp
+- windows
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: adfind.exe
+    platform: windows
+    evidence_type: official_docs
+    source: https://www.joeware.net/freetools/tools/adfind/index.htm
+    evidence_ref: JoeWare official AdFind tool page
+    evidence_quote: AdFind - Command line Active Directory query tool (AdFind.exe)
+tests:
+  positive_process_names:
+  - C:\Temp\AdFind.exe
+  negative_process_names:
+  - dsquery.exe
+  - findstr.exe

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delta Intelligence Compiler: validates kb/ profiles and builds tiered 11-column CSV feeds/."""
+"""Delta Intelligence Compiler: validates kb/ profiles and builds unified 13-column CSV feeds/ + master feeds/all.csv."""
 
 from __future__ import annotations
 
@@ -9,15 +9,17 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.models import (
+    CMDLINE_CATEGORY_TO_FILE,
     CSV_HEADERS,
     DOMAIN_CATEGORY_TO_FILE,
     EntityProfile,
+    PROCESS_CATEGORY_TO_FILE,
     UA_CATEGORY_TO_FILE,
     URL_CATEGORY_TO_FILE,
 )
@@ -26,6 +28,7 @@ from src.validator import run_all_gates
 FEEDS_DIR = ROOT / "feeds"
 TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+TYPE_ORDER = {"useragent": 0, "domain": 1, "url": 2, "process_name": 3, "cmdline": 4}
 
 
 def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
@@ -39,16 +42,23 @@ def write_csv(path: Path, headers: List[str], rows: List[List[str]]) -> str:
 
 
 def _sort_key_all(row: List[str]):
-    # Sort all.csv by severity tier first (critical -> high -> medium -> low -> info), then category, entity, indicator
-    return (SEVERITY_ORDER.get(row[3], 9), row[1], row[2], row[0].lower())
+    # CSV columns: 0=indicator, 1=indicator_type, 2=category, 3=entity, 4=platform, 5=severity
+    return (
+        SEVERITY_ORDER.get(row[5], 9),
+        TYPE_ORDER.get(row[1], 9),
+        row[2],
+        row[3],
+        row[0].lower(),
+    )
 
 
 def _compile_group(
     entities: List[EntityProfile],
     group_name: str,
+    indicator_type: str,
     cat_to_file: Dict[str, str],
     attr_name: str,
-) -> List[List[str]]:
+) -> Tuple[List[List[str]], List[List[str]]]:
     group_dir = FEEDS_DIR / group_name
     by_cat: Dict[str, List[List[str]]] = defaultdict(list)
     all_rows: List[List[str]] = []
@@ -59,8 +69,10 @@ def _compile_group(
         for ind in getattr(ent, attr_name):
             row = [
                 ind.value,
+                indicator_type,
                 ent.category,
                 ent.id,
+                ind.platform or ent.platform or "any",
                 ind.severity or ent.severity,
                 ind.confidence or ent.confidence,
                 ind.dc_action or ent.dc_action,
@@ -75,10 +87,10 @@ def _compile_group(
 
     manifest_rows: List[List[str]] = []
     if not all_rows:
-        return manifest_rows
+        return manifest_rows, []
 
     for cat, filename in sorted(cat_to_file.items()):
-        rows = sorted(by_cat.get(cat, []), key=lambda r: (SEVERITY_ORDER.get(r[3], 9), r[2], r[0].lower()))
+        rows = sorted(by_cat.get(cat, []), key=lambda r: (SEVERITY_ORDER.get(r[5], 9), r[3], r[0].lower()))
         if not rows:
             continue
         out_path = group_dir / filename
@@ -128,7 +140,7 @@ def _compile_group(
         "ok",
         all_sha,
     ])
-    return manifest_rows
+    return manifest_rows, all_rows_sorted
 
 
 def main() -> int:
@@ -146,25 +158,39 @@ def main() -> int:
     u_host = sum(1 for v in url_vals if not v.startswith("*/"))
     u_path = sum(1 for v in url_vals if v.startswith("*/"))
 
+    proc_vals = [p.value for e in entities for p in e.process_names]
+    p_exact = sum(1 for v in proc_vals if not v.endswith("*"))
+    p_pref = sum(1 for v in proc_vals if v.endswith("*"))
+
+    fx = summary["fixtures"]
+
     print("=== Delta Quality Gates Report ===")
-    print(f"  KB Entities Loaded         : {summary['entity_count']}")
-    print(f"  UA Indicators              : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
-    print(f"  Domain Indicators          : {summary['domain_indicator_count']} (*.wildcard={d_sub}, exact={d_exact})")
-    print(f"  URL Indicators             : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")
-    print(f"  Gate 2 Benign UA Corpus    : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
+    print(f"  KB Entities Loaded          : {summary['entity_count']}")
+    print(f"  UA Indicators               : {summary['ua_indicator_count']} (exact={n_exact}, prefix*={n_pref}, leading-wildcard={n_lead})")
+    print(f"  Domain Indicators           : {summary['domain_indicator_count']} (*.wildcard={d_sub}, exact={d_exact})")
+    print(f"  URL Indicators              : {summary['url_indicator_count']} (host/path={u_host}, */probe-path={u_path})")
+    print(f"  Process Name Indicators     : {summary['process_indicator_count']} (exact={p_exact}, prefix*={p_pref})")
+    print(f"  Cmdline Indicators          : {summary['cmdline_indicator_count']} (single-token, zero-regex)")
+    print(f"  Gate 2 Benign UA Corpus     : {summary['benign_ua_corpus_size']:,} real browser/app UAs checked")
     if summary["benign_domain_corpus_size"]:
-        print(f"  Gate 2 Benign Domain Corpus: {summary['benign_domain_corpus_size']:,} Tranco Top domains checked")
+        print(f"  Gate 2 Benign Domain Corpus : {summary['benign_domain_corpus_size']:,} Tranco Top domains checked")
+    if summary["benign_process_corpus_size"]:
+        print(f"  Gate 2 Benign Process Corpus: {summary['benign_process_corpus_size']:,} standard OS binaries checked")
+    if summary["benign_cmdline_corpus_size"]:
+        print(f"  Gate 2 Benign Cmdline Corpus: {summary['benign_cmdline_corpus_size']:,} real admin/dev commands checked")
     print(
-        f"  Gate 3 Fixture Tests       : UA {summary['ua_positive_tests']} TP / {summary['ua_negative_tests']} FP"
-        + (f" | Domain {summary['domain_positive_tests']} TP / {summary['domain_negative_tests']} FP" if summary["domain_indicator_count"] else "")
-        + (f" | URL {summary['url_positive_tests']} TP / {summary['url_negative_tests']} FP" if summary["url_indicator_count"] else "")
+        f"  Gate 3 Fixture Tests        : UA {fx['ua_pos']} TP/{fx['ua_neg']} FP"
+        + (f" | Dom {fx['dom_pos']} TP/{fx['dom_neg']} FP" if summary["domain_indicator_count"] else "")
+        + (f" | URL {fx['url_pos']} TP/{fx['url_neg']} FP" if summary["url_indicator_count"] else "")
+        + (f" | Proc {fx['proc_pos']} TP/{fx['proc_neg']} FP" if summary["process_indicator_count"] else "")
+        + (f" | Cmd {fx['cmd_pos']} TP/{fx['cmd_neg']} FP" if summary["cmdline_indicator_count"] else "")
     )
 
     crs = summary["crs_benchmark"]
     ev_str = ", ".join(f"{k}={v}" for k, v in sorted(crs.get("evidence_breakdown", {}).items()))
-    print(f"  Gate 1B Primary Evidence   : {ev_str}")
+    print(f"  Gate 1B Primary Evidence    : {ev_str}")
     if crs.get("available"):
-        print(f"  Gate 4 OWASP CRS v4 Ref    : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
+        print(f"  Gate 4 OWASP CRS v4 Ref     : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
 
     if not ok:
         print(f"\n[FAIL] {len(summary['errors'])} quality gate error(s) detected; build aborted:")
@@ -174,10 +200,33 @@ def main() -> int:
 
     print("\n[PASS] All quality gates passed with ZERO errors and ZERO benign collisions!")
 
-    manifest_rows = []
-    manifest_rows.extend(_compile_group(entities, "useragent", UA_CATEGORY_TO_FILE, "user_agents"))
-    manifest_rows.extend(_compile_group(entities, "domain", DOMAIN_CATEGORY_TO_FILE, "domains"))
-    manifest_rows.extend(_compile_group(entities, "url", URL_CATEGORY_TO_FILE, "urls"))
+    manifest_rows: List[List[str]] = []
+    master_rows: List[List[str]] = []
+
+    for group_name, ind_type, cat_map, attr in [
+        ("useragent", "useragent", UA_CATEGORY_TO_FILE, "user_agents"),
+        ("domain", "domain", DOMAIN_CATEGORY_TO_FILE, "domains"),
+        ("url", "url", URL_CATEGORY_TO_FILE, "urls"),
+        ("process", "process_name", PROCESS_CATEGORY_TO_FILE, "process_names"),
+        ("cmdline", "cmdline", CMDLINE_CATEGORY_TO_FILE, "cmdlines"),
+    ]:
+        m_rows, g_rows = _compile_group(entities, group_name, ind_type, cat_map, attr)
+        manifest_rows.extend(m_rows)
+        master_rows.extend(g_rows)
+
+    master_sorted = sorted(master_rows, key=_sort_key_all)
+    master_path = FEEDS_DIR / "all.csv"
+    master_sha = write_csv(master_path, CSV_HEADERS, master_sorted)
+    manifest_rows.append([
+        str(master_path.relative_to(ROOT)),
+        "all",
+        "all",
+        str(len(master_sorted)),
+        "master_rollup",
+        TODAY,
+        "ok",
+        master_sha,
+    ])
 
     manifest_path = FEEDS_DIR / "manifest.csv"
     write_csv(

@@ -18,11 +18,35 @@ indicators:
     evidence_ref: pkg/common/http.go:L94-L96
     evidence_quote: return "TruffleHog " + feature.UserAgentSuffix.Load() / return "TruffleHog"
     notes: Sent during live credential verification requests; prefix match handles both bare and suffixed forms.
+  process_names:
+  - value: trufflehog
+    platform: linux|macos
+    severity: medium
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/trufflesecurity/trufflehog/blob/main/main.go#L26
+    evidence_ref: main.go:L26
+    evidence_quote: '"github.com/trufflesecurity/trufflehog/v3/pkg/analyzer"'
+  - value: trufflehog.exe
+    platform: windows
+    severity: medium
+    dc_action: alert_host
+    office_action: tag_only
+    evidence_type: source_code
+    source: https://github.com/trufflesecurity/trufflehog/blob/main/main.go#L26
+    evidence_ref: main.go:L26
+    evidence_quote: '"github.com/trufflesecurity/trufflehog/v3/pkg/analyzer"'
 tests:
   positive_ua:
   - TruffleHog
   - TruffleHog 3.82.0
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+  positive_process_names:
+  - /usr/local/bin/trufflehog
+  - C:\Tools\trufflehog.exe
+  negative_process_names:
+  - git
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

@@ -1,0 +1,49 @@
+id: sliver
+name: Sliver C2
+category: hacktool
+platform: windows|linux|macos
+summary: Open-source cross-platform adversary emulation and Command & Control (C2) framework
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/BishopFox/sliver
+tags:
+- c2
+- post-exploitation
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: sliver-server
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/BishopFox/sliver/blob/master/Makefile#L120
+    evidence_ref: Makefile:L120
+    evidence_quote: -o sliver-server ./server
+  - value: sliver-client
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/BishopFox/sliver/blob/master/Makefile#L116
+    evidence_ref: Makefile:L116
+    evidence_quote: -o sliver-client ./client
+  - value: sliver-server.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/BishopFox/sliver/blob/master/Makefile#L120
+    evidence_ref: Makefile:L120
+    evidence_quote: Windows sliver-server build target from Makefile
+  - value: sliver-client.exe
+    platform: windows
+    evidence_type: source_code
+    source: https://github.com/BishopFox/sliver/blob/master/Makefile#L116
+    evidence_ref: Makefile:L116
+    evidence_quote: Windows sliver-client build target from Makefile
+tests:
+  positive_process_names:
+  - /usr/local/bin/sliver-server
+  - C:\Tools\sliver-client.exe
+  negative_process_names:
+  - sshd
+  - server

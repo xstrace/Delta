@@ -17,10 +17,24 @@ indicators:
     evidence_ref: src/modsrc/http.c:L321
     evidence_quote: sprintf(_psSessionData->szUserAgent, "Mozilla/1.22 (compatible; MSIE 10.0; Windows 3.1)");
     notes: Hardcoded impossible browser combination (Mozilla/1.22 + MSIE 10.0 + Windows 3.1) used as Medusa HTTP default UA.
+  process_names:
+  - value: medusa
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/jmk-foofus/medusa/blob/master/src/medusa.c#L2
+    evidence_ref: src/medusa.c:L2
+    evidence_quote: '* Medusa Parallel Login Auditor'
 tests:
   positive_ua:
   - Mozilla/1.22 (compatible; MSIE 10.0; Windows 3.1)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36
+  positive_process_names:
+  - /usr/bin/medusa
+  negative_process_names:
+  - ssh
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

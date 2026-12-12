@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Union
 
 CSV_HEADERS = [
     "indicator",
+    "indicator_type",
     "category",
     "entity",
+    "platform",
     "severity",
     "confidence",
     "dc_action",
@@ -20,9 +22,21 @@ CSV_HEADERS = [
     "last_verified",
 ]
 
+VALID_INDICATOR_TYPES = {
+    "useragent",
+    "domain",
+    "url",
+    "process_name",
+    "cmdline",
+}
+
+PLATFORM_ORDER = ("windows", "linux", "macos")
+VALID_PLATFORM_TOKENS = {"any", "windows", "linux", "macos"}
+
 VALID_CATEGORIES = {
-    # useragent
+    # useragent / host attack tools
     "attack_tool",
+    "hacktool",
     "offensive_ai_agent",
     "scanner_crawler",
     "script_client",
@@ -31,7 +45,7 @@ VALID_CATEGORIES = {
     "commercial_vpn",
     "known_scanner",
     "cloud_egress",
-    # domain / url
+    # domain / url / host
     "oast",
     "oast_selfhosted",
     "tunnel",
@@ -46,6 +60,7 @@ VALID_CATEGORIES = {
 
 UA_CATEGORY_TO_FILE = {
     "attack_tool": "attack_tools.csv",
+    "hacktool": "hacktools.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
     "tunnel": "tunnel_tools.csv",
     "rmm": "rmm.csv",
@@ -68,6 +83,7 @@ DOMAIN_CATEGORY_TO_FILE = {
 
 URL_CATEGORY_TO_FILE = {
     "attack_tool": "attack_tools.csv",
+    "hacktool": "hacktools.csv",
     "offensive_ai_agent": "offensive_ai_agents.csv",
     "oast": "oast.csv",
     "tunnel": "tunnels.csv",
@@ -76,15 +92,29 @@ URL_CATEGORY_TO_FILE = {
     "rmm": "rmm.csv",
 }
 
+PROCESS_CATEGORY_TO_FILE = {
+    "hacktool": "hacktools.csv",
+    "attack_tool": "attack_tools.csv",
+    "tunnel": "tunnels.csv",
+    "rmm": "rmm.csv",
+}
+
+CMDLINE_CATEGORY_TO_FILE = {
+    "hacktool": "hacktools.csv",
+    "attack_tool": "attack_tools.csv",
+    "tunnel": "tunnels.csv",
+}
+
 VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
 VALID_CONFIDENCE = {"official", "high", "medium"}
-VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "hunt", "tag_only"}
+VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "alert_host", "hunt", "tag_only"}
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 
 # Category policy defaults: (severity, dc_action, office_action)
 # Applied automatically when a KB profile omits explicit severity/dc_action/office_action.
 CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
     "attack_tool": ("critical", "block_candidate", "block_candidate"),
+    "hacktool": ("critical", "alert_host", "alert_host"),
     "offensive_ai_agent": ("critical", "block_candidate", "block_candidate"),
     "oast": ("critical", "alert_outbound", "alert_outbound"),
     "oast_selfhosted": ("critical", "alert_outbound", "alert_outbound"),
@@ -100,6 +130,33 @@ CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
 }
 
 
+def normalize_platform(raw: Union[str, List[str], None], default: str = "") -> Tuple[str, bool]:
+    """Canonicalize platform spec into 'any' or pipe-joined 'windows|linux|macos'.
+
+    Returns (normalized_value, is_valid).
+    """
+    if raw is None or raw == "" or raw == []:
+        return (default, bool(default))
+    if isinstance(raw, list):
+        tokens = [str(x).strip().lower() for x in raw if str(x).strip()]
+    else:
+        s = str(raw).strip().lower().replace(",", "|")
+        tokens = [t.strip() for t in s.split("|") if t.strip()]
+    if not tokens:
+        return (default, bool(default))
+    # Normalize common aliases
+    alias_map = {"mac": "macos", "osx": "macos", "darwin": "macos", "win": "windows"}
+    norm_tokens = [alias_map.get(t, t) for t in tokens]
+    if any(t not in VALID_PLATFORM_TOKENS for t in norm_tokens):
+        return ("|".join(norm_tokens), False)
+    if "any" in norm_tokens:
+        if len(set(norm_tokens)) > 1:
+            return ("|".join(norm_tokens), False)
+        return ("any", True)
+    ordered = [p for p in PLATFORM_ORDER if p in set(norm_tokens)]
+    return ("|".join(ordered), True)
+
+
 def resolve_policy(
     category: str,
     legacy_action: str,
@@ -110,7 +167,6 @@ def resolve_policy(
     """Resolve (severity, dc_action, office_action) cleanly from explicit fields or category policy."""
     def_sev, def_dc, def_off = CATEGORY_POLICY_DEFAULTS.get(category, ("medium", legacy_action or "tag_only", "tag_only"))
 
-    # Respect explicit entity-level action=tag_only or alert_inbound (e.g. Tailscale, Slack, commercial scanners)
     if legacy_action == "tag_only":
         eff_sev = severity or ("low" if def_sev in ("critical", "high", "medium") else def_sev)
         eff_dc = dc_action or "tag_only"
@@ -119,6 +175,10 @@ def resolve_policy(
         eff_sev = severity or "high"
         eff_dc = dc_action or "alert_inbound"
         eff_off = office_action or "alert_inbound"
+    elif legacy_action == "alert_host":
+        eff_sev = severity or def_sev
+        eff_dc = dc_action or "alert_host"
+        eff_off = office_action or def_off
     else:
         eff_sev = severity or def_sev
         eff_dc = dc_action or legacy_action or def_dc
@@ -128,13 +188,14 @@ def resolve_policy(
 
 
 @dataclass
-class UAIndicator:
+class BaseIndicator:
     value: str
     evidence_type: str
     source: str
     evidence_ref: str
     evidence_quote: str
     notes: str = ""
+    platform: str = "any"
     severity: str = ""
     confidence: str = ""
     action: str = ""
@@ -145,37 +206,28 @@ class UAIndicator:
 
 
 @dataclass
-class DomainIndicator:
-    value: str
-    evidence_type: str
-    source: str
-    evidence_ref: str
-    evidence_quote: str
-    notes: str = ""
-    severity: str = ""
-    confidence: str = ""
-    action: str = ""
-    dc_action: str = ""
-    office_action: str = ""
-    first_seen: str = ""
-    last_verified: str = ""
+class UAIndicator(BaseIndicator):
+    pass
 
 
 @dataclass
-class URLIndicator:
-    value: str
-    evidence_type: str
-    source: str
-    evidence_ref: str
-    evidence_quote: str
-    notes: str = ""
-    severity: str = ""
-    confidence: str = ""
-    action: str = ""
-    dc_action: str = ""
-    office_action: str = ""
-    first_seen: str = ""
-    last_verified: str = ""
+class DomainIndicator(BaseIndicator):
+    pass
+
+
+@dataclass
+class URLIndicator(BaseIndicator):
+    pass
+
+
+@dataclass
+class ProcessNameIndicator(BaseIndicator):
+    pass
+
+
+@dataclass
+class CmdlineIndicator(BaseIndicator):
+    pass
 
 
 @dataclass
@@ -187,6 +239,7 @@ class EntityProfile:
     confidence: str
     action: str
     file_path: str
+    platform: str = "any"
     severity: str = ""
     dc_action: str = ""
     office_action: str = ""
@@ -196,12 +249,18 @@ class EntityProfile:
     user_agents: List[UAIndicator] = field(default_factory=list)
     domains: List[DomainIndicator] = field(default_factory=list)
     urls: List[URLIndicator] = field(default_factory=list)
+    process_names: List[ProcessNameIndicator] = field(default_factory=list)
+    cmdlines: List[CmdlineIndicator] = field(default_factory=list)
     positive_ua: List[str] = field(default_factory=list)
     negative_ua: List[str] = field(default_factory=list)
     positive_domains: List[str] = field(default_factory=list)
     negative_domains: List[str] = field(default_factory=list)
     positive_urls: List[str] = field(default_factory=list)
     negative_urls: List[str] = field(default_factory=list)
+    positive_process_names: List[str] = field(default_factory=list)
+    negative_process_names: List[str] = field(default_factory=list)
+    positive_cmdlines: List[str] = field(default_factory=list)
+    negative_cmdlines: List[str] = field(default_factory=list)
     first_seen: str = ""
     last_verified: str = ""
 
@@ -249,6 +308,34 @@ def match_url(candidate: str, pattern: str) -> bool:
             c = c[len(scheme):]
             break
     p = pattern.strip().lower()
+    if not c or not p:
+        return False
+    return _glob_match(c, p)
+
+
+def extract_process_basename(candidate: str) -> str:
+    """Extract executable basename cleanly from Linux/macOS/Windows paths."""
+    c = candidate.strip().strip('"').strip("'")
+    if not c:
+        return ""
+    return c.replace("\\", "/").rsplit("/", 1)[-1].lower()
+
+
+def match_process_name(candidate: str, pattern: str) -> bool:
+    """Case-insensitive executable basename exact/prefix matching (zero regex)."""
+    base = extract_process_basename(candidate)
+    p = pattern.strip().lower()
+    if not base or not p:
+        return False
+    if p.endswith("*") and "*" not in p[:-1]:
+        return base.startswith(p[:-1])
+    return base == p
+
+
+def match_cmdline(candidate: str, pattern: str) -> bool:
+    """Case-insensitive single-token wildcard command-line matching (zero regex)."""
+    c = candidate.strip()
+    p = pattern.strip()
     if not c or not p:
         return False
     return _glob_match(c, p)

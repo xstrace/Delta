@@ -17,10 +17,24 @@ indicators:
     evidence_ref: whatweb:L98
     evidence_quote: --user-agent, -U=AGENT\tIdentify as AGENT instead of WhatWeb/#{WhatWeb::VERSION}.
     notes: Default User-Agent format WhatWeb/<version> unless overridden with -U.
+  process_names:
+  - value: whatweb
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/urbanadventurer/WhatWeb/blob/master/whatweb#L13
+    evidence_ref: whatweb:L13
+    evidence_quote: '# WhatWeb - Next generation web scanner.'
 tests:
   positive_ua:
   - WhatWeb/0.6.4
   negative_ua:
   - Mozilla/5.0 (Linux; Android 14) Chrome/131.0.0.0
+  positive_process_names:
+  - /usr/bin/whatweb
+  negative_process_names:
+  - wget
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

@@ -1,0 +1,4 @@
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+*--os-shell*,cmdline,attack_tool,sqlmap,windows|linux|macos,critical,official,alert_host,alert_host,source_code,https://github.com/sqlmapproject/sqlmap/blob/master/lib/parse/cmdline.py#L631,2026-12-12,2026-12-12
+*--sql-shell*,cmdline,attack_tool,sqlmap,windows|linux|macos,critical,official,alert_host,alert_host,source_code,https://github.com/sqlmapproject/sqlmap/blob/master/lib/parse/cmdline.py#L586,2026-12-12,2026-12-12
+*--tamper=*,cmdline,attack_tool,sqlmap,windows|linux|macos,critical,official,alert_host,alert_host,source_code,https://github.com/sqlmapproject/sqlmap/blob/master/lib/parse/cmdline.py#L391,2026-12-12,2026-12-12

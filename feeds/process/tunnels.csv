@@ -1,0 +1,15 @@
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+bore,process_name,tunnel,bore,linux|macos,high,official,alert_host,hunt,source_code,https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15,2026-12-12,2026-12-12
+bore.exe,process_name,tunnel,bore,windows,high,official,alert_host,hunt,source_code,https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15,2026-12-12,2026-12-12
+chisel,process_name,tunnel,chisel,linux|macos,high,official,alert_host,hunt,source_code,https://github.com/jpillora/chisel/blob/master/main.go#L13,2026-12-12,2026-12-12
+chisel.exe,process_name,tunnel,chisel,windows,high,official,alert_host,hunt,source_code,https://github.com/jpillora/chisel/blob/master/main.go#L13,2026-12-12,2026-12-12
+cloudflared,process_name,tunnel,cloudflare_tunnel,linux|macos,high,official,alert_host,hunt,source_code,https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/main.go#L13,2026-12-12,2026-12-12
+cloudflared.exe,process_name,tunnel,cloudflare_tunnel,windows,high,official,alert_host,hunt,source_code,https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/main.go#L13,2026-12-12,2026-12-12
+cpolar,process_name,tunnel,cpolar,linux|macos,high,official,alert_host,hunt,official_docs,https://www.cpolar.com/docs,2026-12-12,2026-12-12
+cpolar.exe,process_name,tunnel,cpolar,windows,high,official,alert_host,hunt,official_docs,https://www.cpolar.com/docs,2026-12-12,2026-12-12
+frpc,process_name,tunnel,frp,linux|macos,high,official,alert_host,hunt,source_code,https://github.com/fatedier/frp/blob/dev/Makefile#L12,2026-12-12,2026-12-12
+frpc.exe,process_name,tunnel,frp,windows,high,official,alert_host,hunt,source_code,https://github.com/fatedier/frp/blob/dev/Makefile#L12,2026-12-12,2026-12-12
+frps,process_name,tunnel,frp,linux|macos,high,official,alert_host,hunt,source_code,https://github.com/fatedier/frp/blob/dev/Makefile#L12,2026-12-12,2026-12-12
+frps.exe,process_name,tunnel,frp,windows,high,official,alert_host,hunt,source_code,https://github.com/fatedier/frp/blob/dev/Makefile#L12,2026-12-12,2026-12-12
+ngrok,process_name,tunnel,ngrok,linux|macos,high,official,alert_host,hunt,official_docs,https://ngrok.com/docs/agent/,2026-12-12,2026-12-12
+ngrok.exe,process_name,tunnel,ngrok,windows,high,official,alert_host,hunt,official_docs,https://ngrok.com/docs/agent/,2026-12-12,2026-12-12

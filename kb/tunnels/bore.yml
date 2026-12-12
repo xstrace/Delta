@@ -1,28 +1,54 @@
 id: bore
 name: bore TCP Tunnel
 category: tunnel
-summary: Minimal single-binary Rust TCP reverse tunnel (`bore local <port> --to bore.pub`) exposing local TCP ports directly on the public bore.pub relay server without authentication.
+summary: Minimal single-binary Rust TCP reverse tunnel (`bore local <port> --to bore.pub`) exposing local TCP ports directly on the public bore.pub
+  relay server without authentication.
 homepage: https://github.com/ekzhang/bore
 repo: https://github.com/ekzhang/bore
 confidence: official
 action: alert_outbound
-tags: [tunnel, tcp_tunnel, bore]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+tags:
+- tunnel
+- tcp_tunnel
+- bore
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "bore.pub"
-      evidence_type: source_code
-      source: https://github.com/ekzhang/bore/blob/main/README.md#L15
-      evidence_ref: README.md:L15
-      evidence_quote: "bore local 8000 --to bore.pub"
-      notes: Official public bore TCP relay server (live A 159.223.110.159 verified; control port TCP/7835).
-
+  - value: bore.pub
+    evidence_type: source_code
+    source: https://github.com/ekzhang/bore/blob/main/README.md#L15
+    evidence_ref: README.md:L15
+    evidence_quote: bore local 8000 --to bore.pub
+    notes: Official public bore TCP relay server (live A 159.223.110.159 verified; control port TCP/7835).
+  process_names:
+  - value: bore
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15
+    evidence_ref: Cargo.toml:L15
+    evidence_quote: name = "bore"
+  - value: bore.exe
+    platform: windows
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15
+    evidence_ref: Cargo.toml:L15
+    evidence_quote: name = "bore"
 tests:
   positive_domains:
-    - "bore.pub"
+  - bore.pub
   negative_domains:
-    - "mybore.pub"
-    - "bore.pub.example.com"
-    - "sub.bore.pub"
+  - mybore.pub
+  - bore.pub.example.com
+  - sub.bore.pub
+  positive_process_names:
+  - /tmp/bore
+  - C:\Temp\bore.exe
+  negative_process_names:
+  - borg

@@ -16,12 +16,36 @@ indicators:
     source: https://github.com/projectdiscovery/nuclei/blob/main/pkg/protocols/http/build_request_test.go#L103
     evidence_ref: pkg/protocols/http/build_request_test.go:L103
     evidence_quote: 'User-Agent: Nuclei - Open-source project (github.com/projectdiscovery/nuclei)'
-    notes: Classic ProjectDiscovery Nuclei UA banner (still observed in v2/early v3 and specific templates; modern v3 rotates
-      browser UAs by default).
+    notes: Classic ProjectDiscovery Nuclei UA banner (still observed in v2/early v3 and specific templates; modern v3 rotates browser UAs by default).
+  process_names:
+  - value: nuclei
+    platform: linux|macos
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/nuclei/blob/main/cmd/nuclei/main.go#L17
+    evidence_ref: cmd/nuclei/main.go:L17
+    evidence_quote: _pdcp "github.com/projectdiscovery/nuclei/v3/internal/pdcp"
+  - value: nuclei.exe
+    platform: windows
+    severity: high
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/nuclei/blob/main/cmd/nuclei/main.go#L17
+    evidence_ref: cmd/nuclei/main.go:L17
+    evidence_quote: _pdcp "github.com/projectdiscovery/nuclei/v3/internal/pdcp"
 tests:
   positive_ua:
   - Nuclei - Open-source project (github.com/projectdiscovery/nuclei)
   negative_ua:
   - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131.0.0.0
+  positive_process_names:
+  - /usr/local/bin/nuclei
+  - C:\Tools\nuclei.exe
+  negative_process_names:
+  - curl
+  - wget
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

@@ -1,9 +1,11 @@
 """Quality Assurance & Strict Provenance Engine for Delta KB.
 
-Wildcard indicators:
+Wildcard indicators (zero regex):
   - User-Agent: `foo*` (prefix), `foo` (exact), `*foo*` (contains)
   - Domain: `*.base.tld` (any subdomain at DNS dot-boundary), `base.tld` (exact FQDN), `*.tld` (risky_tld only)
   - URL: scheme-agnostic `host/path*` or `*/unique-probe-path*`
+  - Process Name: exact executable basename (`mimikatz.exe`, `nmap`, `fscan`) or safe trailing prefix (`linpeas*`)
+  - Cmdline: single high-signal token wildcard (`*sekurlsa::*`, `*--os-shell*`) — no multi-arg combos, no regex
 
 Every indicator MUST provide verifiable primary evidence:
   - `source_code`: exact code file URL with `#L<line>` anchor + `evidence_ref` + verbatim `evidence_quote`
@@ -22,21 +24,23 @@ from urllib.parse import urlparse
 import yaml
 
 from .models import (
-    DOMAIN_CATEGORY_TO_FILE,
+    CmdlineIndicator,
     DomainIndicator,
     EntityProfile,
-    UA_CATEGORY_TO_FILE,
+    ProcessNameIndicator,
     UAIndicator,
-    URL_CATEGORY_TO_FILE,
     URLIndicator,
     VALID_ACTIONS,
     VALID_CATEGORIES,
     VALID_CONFIDENCE,
     VALID_EVIDENCE_TYPES,
     VALID_SEVERITIES,
+    match_cmdline,
     match_domain,
+    match_process_name,
     match_ua,
     match_url,
+    normalize_platform,
     resolve_policy,
 )
 
@@ -45,6 +49,8 @@ KB_DIR = ROOT / "kb"
 ALLOWLIST_DIR = ROOT / "src" / "allowlists"
 BENIGN_UA_FILE = ALLOWLIST_DIR / "benign_user_agents.txt"
 BENIGN_DOMAIN_FILE = ALLOWLIST_DIR / "benign_domains.txt"
+BENIGN_PROCESS_FILE = ALLOWLIST_DIR / "benign_processes.txt"
+BENIGN_CMDLINE_FILE = ALLOWLIST_DIR / "benign_cmdlines.txt"
 OWASP_CRS_FILE = ALLOWLIST_DIR / "owasp_crs_913100.txt"
 
 HARDCODED_PATCH_VER_RE = re.compile(r"/\d+\.\d+(\.\d+)?")
@@ -52,11 +58,18 @@ LINE_ANCHOR_RE = re.compile(r"#L\d+(?:-L\d+)?$")
 REF_LINE_RE = re.compile(r":L\d+(?:-L?\d+)?$")
 BARE_GITHUB_REPO_RE = re.compile(r"^https?://github\.com/[^/]+/[^/]+/?$")
 DNS_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+PROC_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}\*?$")
 
 BROAD_CORES = {"", "mozilla/5.0", "mozilla/4.0", "mozilla/", "http/", "python", "java", "go", "bot", "scan"}
 
 BANNED_GENERIC_URL_PATHS = {
     "/admin", "/login", "/wp-login.php", "/.env", "/.git", "/api", "/index.html", "/robots.txt", "/test", "/",
+}
+
+BANNED_GENERIC_CMDLINE_CORES = {
+    "-h", "-p", "-t", "-u", "-v", "-c", "-s", "-o", "-i", "-l", "-r", "-a", "-m",
+    "client", "server", "scan", "dump", "exec", "shell", "proxy", "socks", "reverse",
+    "http://", "https://", "--help", "--version", "--output", "--config", "--target", "--threads",
 }
 
 BANNED_SECONDARY_SOURCE_SUBSTRINGS = (
@@ -129,6 +142,8 @@ def _parse_indicators(
     default_sev: str,
     default_dc: str,
     default_off: str,
+    default_platform: str,
+    is_host_kind: bool,
     doc: dict,
     errors: List[str],
 ) -> list:
@@ -161,6 +176,12 @@ def _parse_indicators(
         if not equote.strip():
             errors.append(f"[PROVENANCE] {rel}: {kind}[{idx}] missing required 'evidence_quote'")
 
+        raw_plat = item.get("platform")
+        fallback_plat = default_platform if is_host_kind else "any"
+        norm_plat, plat_ok = normalize_platform(raw_plat, default=fallback_plat)
+        if not plat_ok:
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid platform '{raw_plat}'")
+
         item_act = str(item.get("action", "") or default_act)
         item_sev = str(item.get("severity", "") or default_sev)
         item_dc = str(item.get("dc_action", "") or default_dc)
@@ -182,6 +203,7 @@ def _parse_indicators(
                 evidence_ref=eref,
                 evidence_quote=equote,
                 notes=str(item.get("notes", "")),
+                platform=norm_plat,
                 severity=eff_sev,
                 confidence=str(item.get("confidence", "") or default_conf),
                 action=item_act,
@@ -227,6 +249,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
         raw_sev = str(doc.get("severity", ""))
         raw_dc = str(doc.get("dc_action", ""))
         raw_off = str(doc.get("office_action", ""))
+        ent_plat, ent_plat_ok = normalize_platform(doc.get("platform"), default="any")
 
         if cat not in VALID_CATEGORIES:
             errors.append(f"[SCHEMA] {rel}: invalid category '{cat}'")
@@ -234,13 +257,17 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             errors.append(f"[SCHEMA] {rel}: invalid confidence '{conf}'")
         if act not in VALID_ACTIONS:
             errors.append(f"[SCHEMA] {rel}: invalid action '{act}'")
+        if not ent_plat_ok:
+            errors.append(f"[SCHEMA] {rel}: invalid platform '{doc.get('platform')}'")
 
         eff_sev, eff_dc, eff_off = resolve_policy(cat, act, raw_sev, raw_dc, raw_off)
 
         ind_block = doc.get("indicators") or {}
-        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
-        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
-        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, cat, conf, act, eff_sev, eff_dc, eff_off, doc, errors)
+        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        proc_list = _parse_indicators(ind_block.get("process_names"), ProcessNameIndicator, "process_names", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
+        cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
 
         tests = doc.get("tests") or {}
         entities.append(
@@ -252,6 +279,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 confidence=conf,
                 action=act,
                 file_path=rel,
+                platform=ent_plat,
                 severity=eff_sev,
                 dc_action=eff_dc,
                 office_action=eff_off,
@@ -261,12 +289,18 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 user_agents=ua_list,
                 domains=dom_list,
                 urls=url_list,
+                process_names=proc_list,
+                cmdlines=cmd_list,
                 positive_ua=[str(x) for x in (tests.get("positive_ua") or [])],
                 negative_ua=[str(x) for x in (tests.get("negative_ua") or [])],
                 positive_domains=[str(x) for x in (tests.get("positive_domains") or [])],
                 negative_domains=[str(x) for x in (tests.get("negative_domains") or [])],
                 positive_urls=[str(x) for x in (tests.get("positive_urls") or [])],
                 negative_urls=[str(x) for x in (tests.get("negative_urls") or [])],
+                positive_process_names=[str(x) for x in (tests.get("positive_process_names") or [])],
+                negative_process_names=[str(x) for x in (tests.get("negative_process_names") or [])],
+                positive_cmdlines=[str(x) for x in (tests.get("positive_cmdlines") or [])],
+                negative_cmdlines=[str(x) for x in (tests.get("negative_cmdlines") or [])],
                 first_seen=str(doc.get("first_seen", "")),
                 last_verified=str(doc.get("last_verified", "")),
             )
@@ -382,16 +416,62 @@ def _validate_url_hygiene(file_path: str, value: str, errors: List[str]) -> None
         errors.append(f"[URL_HYGIENE] {file_path}: invalid host {host_part!r} in URL {value!r}")
 
 
+def _validate_process_name_hygiene(file_path: str, ind: ProcessNameIndicator, errors: List[str]) -> None:
+    val = ind.value
+    if val != val.lower() or val != val.strip():
+        errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must be lowercase with no whitespace")
+        return
+    if "/" in val or "\\" in val or " " in val:
+        errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must be bare executable basename (no path/space)")
+        return
+    if val.startswith("*"):
+        errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must not have leading wildcard")
+        return
+    if not PROC_NAME_RE.match(val):
+        errors.append(f"[PROC_HYGIENE] {file_path}: invalid process_name {val!r}")
+        return
+    if val.endswith("*") and len(val[:-1]) < 5:
+        errors.append(f"[PROC_HYGIENE] {file_path}: prefix process_name {val!r} stem too short (<5 chars)")
+    if ind.platform == "any":
+        errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must specify explicit OS platform (not 'any')")
+    if val.endswith(".exe") and ind.platform != "windows":
+        errors.append(f"[PROC_HYGIENE] {file_path}: Windows .exe process_name {val!r} must use platform='windows', got {ind.platform!r}")
+    if val.endswith(".sh") and "windows" in ind.platform:
+        errors.append(f"[PROC_HYGIENE] {file_path}: shell script process_name {val!r} must not include 'windows' platform")
+
+
+def _validate_cmdline_hygiene(file_path: str, ind: CmdlineIndicator, errors: List[str]) -> None:
+    val = ind.value
+    if val != val.strip():
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} must not have leading/trailing whitespace outside wildcards")
+    if "&&" in val or "||" in val:
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} must be a single-token pattern (no multi-arg && / || combos)")
+    if not (val.startswith("*") and val.endswith("*")):
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} must use '*token*' wildcard format")
+        return
+    core = val.strip("*")
+    core_stripped = core.strip().lower()
+    if core_stripped in BANNED_GENERIC_CMDLINE_CORES:
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} is overly generic")
+    has_strong_syntax = any(tok in core for tok in ("::", "--", "/", "="))
+    if len(core_stripped) < 5 or (len(core_stripped) < 6 and not has_strong_syntax):
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} core too short (high FP risk)")
+    if ind.platform == "any":
+        errors.append(f"[CMD_HYGIENE] {file_path}: cmdline {val!r} must specify explicit OS platform (e.g. 'windows' or 'windows|linux|macos')")
+
+
 def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
-    """Enforce strict primary provenance + wildcard pattern hygiene for UA, Domain, and URL indicators."""
+    """Enforce strict primary provenance + wildcard pattern hygiene across all 5 indicator types."""
     errors: List[str] = []
     seen_ua: Dict[str, str] = {}
     seen_dom: Dict[str, str] = {}
     seen_url: Dict[str, str] = {}
+    seen_proc: Dict[str, str] = {}
+    seen_cmd: Dict[str, str] = {}
     wildcard_bases: List[Tuple[str, str, str, str]] = []  # (base, full_val, file_path, category)
 
     for ent in entities:
-        if not ent.user_agents and not ent.domains and not ent.urls:
+        if not (ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines):
             errors.append(f"[HYGIENE] {ent.file_path}: entity has no indicators")
 
         for ua in ent.user_agents:
@@ -436,7 +516,22 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
             _validate_provenance(ent.file_path, u, errors)
             _validate_url_hygiene(ent.file_path, u.value, errors)
 
-    # Check redundant nested wildcards ONLY within the same category (e.g. oast *.log.dnslog.pp.ua legitimately sits underneath free_ddns *.pp.ua!)
+        for pn in ent.process_names:
+            low = pn.value.lower().strip()
+            if low in seen_proc:
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: process_name {pn.value!r} already defined in {seen_proc[low]}")
+            seen_proc[low] = ent.file_path
+            _validate_provenance(ent.file_path, pn, errors)
+            _validate_process_name_hygiene(ent.file_path, pn, errors)
+
+        for cmd in ent.cmdlines:
+            low = cmd.value.lower().strip()
+            if low in seen_cmd:
+                errors.append(f"[DUPLICATE_INDICATOR] {ent.file_path}: cmdline {cmd.value!r} already defined in {seen_cmd[low]}")
+            seen_cmd[low] = ent.file_path
+            _validate_provenance(ent.file_path, cmd, errors)
+            _validate_cmdline_hygiene(ent.file_path, cmd, errors)
+
     for base_a, val_a, fp_a, cat_a in wildcard_bases:
         for base_b, val_b, fp_b, cat_b in wildcard_bases:
             if cat_a == cat_b and base_a != base_b and base_a.endswith("." + base_b):
@@ -447,8 +542,8 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
     return errors
 
 
-def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str], int, int]:
-    """Test UA against benign UA corpus, Domain against Tranco benign domains, URL against benign URL sanity corpus."""
+def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str], int, int, int, int]:
+    """Zero-FP collision check against benign UAs, Tranco domains, benign OS binaries, and benign cmdlines."""
     errors: List[str] = []
 
     ua_count = 0
@@ -514,31 +609,79 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
                     f"[URL_FP_COLLISION] {ent.file_path}: URL indicator {u.value!r} collided with benign URL(s): {hits[:3]}"
                 )
 
-    return errors, ua_count, dom_count
+    proc_count = 0
+    if any(e.process_names for e in entities):
+        if not BENIGN_PROCESS_FILE.exists():
+            errors.append(f"[BENIGN_CORPUS_MISSING] {BENIGN_PROCESS_FILE} not found")
+        else:
+            benign_procs = [
+                line.strip().lower()
+                for line in BENIGN_PROCESS_FILE.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")
+            ]
+            proc_count = len(benign_procs)
+            for ent in entities:
+                for pn in ent.process_names:
+                    hits = [b for b in benign_procs if match_process_name(b, pn.value)]
+                    if hits:
+                        errors.append(
+                            f"[PROC_FP_COLLISION] {ent.file_path}: process_name {pn.value!r} collided with "
+                            f"benign OS binary(ies): {hits[:5]}"
+                        )
+
+    cmd_count = 0
+    if any(e.cmdlines for e in entities):
+        if not BENIGN_CMDLINE_FILE.exists():
+            errors.append(f"[BENIGN_CORPUS_MISSING] {BENIGN_CMDLINE_FILE} not found")
+        else:
+            benign_cmds = [
+                line.strip()
+                for line in BENIGN_CMDLINE_FILE.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")
+            ]
+            cmd_count = len(benign_cmds)
+            for ent in entities:
+                for cmd in ent.cmdlines:
+                    hits = [b for b in benign_cmds if match_cmdline(b, cmd.value)]
+                    if hits:
+                        errors.append(
+                            f"[CMD_FP_COLLISION] {ent.file_path}: cmdline {cmd.value!r} collided with "
+                            f"benign command(s): {hits[:3]}"
+                        )
+
+    return errors, ua_count, dom_count, proc_count, cmd_count
 
 
-def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[List[str], int, int, int, int, int, int]:
-    """Verify positive/negative UA, Domain & URL fixtures and same-category disjointness."""
+def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[List[str], Dict[str, int]]:
+    """Verify positive/negative fixtures and cross-entity disjointness across all 5 indicator types."""
     errors: List[str] = []
-    ua_pos = ua_neg = dom_pos = dom_neg = url_pos = url_neg = 0
+    counts = {
+        "ua_pos": 0, "ua_neg": 0,
+        "dom_pos": 0, "dom_neg": 0,
+        "url_pos": 0, "url_neg": 0,
+        "proc_pos": 0, "proc_neg": 0,
+        "cmd_pos": 0, "cmd_neg": 0,
+    }
 
     all_ua_rules = [(ent.id, ent.category, ua) for ent in entities for ua in ent.user_agents]
     all_dom_rules = [(ent.id, ent.category, dom) for ent in entities for dom in ent.domains]
     all_url_rules = [(ent.id, ent.category, u) for ent in entities for u in ent.urls]
+    all_proc_rules = [(ent.id, ent.category, pn) for ent in entities for pn in ent.process_names]
+    all_cmd_rules = [(ent.id, ent.category, cmd) for ent in entities for cmd in ent.cmdlines]
 
     for ent in entities:
         if ent.user_agents:
             if not ent.positive_ua:
                 errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_ua test sample")
             for sample in ent.positive_ua:
-                ua_pos += 1
+                counts["ua_pos"] += 1
                 if not any(match_ua(sample, ua.value) for ua in ent.user_agents):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_ua {sample!r} did NOT match own indicators")
                 other_hits = [f"{oid}({oua.value!r})" for oid, _oc, oua in all_ua_rules if oid != ent.id and match_ua(sample, oua.value)]
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_ua {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_ua:
-                ua_neg += 1
+                counts["ua_neg"] += 1
                 bad_hits = [f"{oid}({oua.value!r})" for oid, _oc, oua in all_ua_rules if match_ua(sample, oua.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_ua {sample!r} matched {', '.join(bad_hits)}")
@@ -549,10 +692,9 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
             if not ent.negative_domains:
                 errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_domains boundary test sample")
             for sample in ent.positive_domains:
-                dom_pos += 1
+                counts["dom_pos"] += 1
                 if not any(match_domain(sample, d.value) for d in ent.domains):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_domains {sample!r} did NOT match own indicators")
-                # Same-category disjointness (higher-priority oast *.log.dnslog.pp.ua may legitimately fall under lower-priority free_ddns *.pp.ua)
                 other_hits = [
                     f"{oid}({od.value!r})"
                     for oid, ocat, od in all_dom_rules
@@ -561,7 +703,7 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_domains {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_domains:
-                dom_neg += 1
+                counts["dom_neg"] += 1
                 bad_hits = [
                     f"{oid}({od.value!r})"
                     for oid, ocat, od in all_dom_rules
@@ -576,19 +718,55 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
             if not ent.negative_urls:
                 errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_urls boundary test sample")
             for sample in ent.positive_urls:
-                url_pos += 1
+                counts["url_pos"] += 1
                 if not any(match_url(sample, u.value) for u in ent.urls):
                     errors.append(f"[TP_MISS] {ent.file_path}: positive_urls {sample!r} did NOT match own indicators")
                 other_hits = [f"{oid}({ou.value!r})" for oid, _oc, ou in all_url_rules if oid != ent.id and match_url(sample, ou.value)]
                 if other_hits:
                     errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_urls {sample!r} also matched {', '.join(other_hits)}")
             for sample in ent.negative_urls:
-                url_neg += 1
+                counts["url_neg"] += 1
                 bad_hits = [f"{oid}({ou.value!r})" for oid, _oc, ou in all_url_rules if match_url(sample, ou.value)]
                 if bad_hits:
                     errors.append(f"[NEG_FP] {ent.file_path}: negative_urls {sample!r} matched {', '.join(bad_hits)}")
 
-    return errors, ua_pos, ua_neg, dom_pos, dom_neg, url_pos, url_neg
+        if ent.process_names:
+            if not ent.positive_process_names:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_process_names test sample")
+            if not ent.negative_process_names:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_process_names test sample")
+            for sample in ent.positive_process_names:
+                counts["proc_pos"] += 1
+                if not any(match_process_name(sample, pn.value) for pn in ent.process_names):
+                    errors.append(f"[TP_MISS] {ent.file_path}: positive_process_names {sample!r} did NOT match own indicators")
+                other_hits = [f"{oid}({opn.value!r})" for oid, _oc, opn in all_proc_rules if oid != ent.id and match_process_name(sample, opn.value)]
+                if other_hits:
+                    errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_process_names {sample!r} also matched {', '.join(other_hits)}")
+            for sample in ent.negative_process_names:
+                counts["proc_neg"] += 1
+                bad_hits = [f"{oid}({opn.value!r})" for oid, _oc, opn in all_proc_rules if match_process_name(sample, opn.value)]
+                if bad_hits:
+                    errors.append(f"[NEG_FP] {ent.file_path}: negative_process_names {sample!r} matched {', '.join(bad_hits)}")
+
+        if ent.cmdlines:
+            if not ent.positive_cmdlines:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_cmdlines test sample")
+            if not ent.negative_cmdlines:
+                errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 negative_cmdlines test sample")
+            for sample in ent.positive_cmdlines:
+                counts["cmd_pos"] += 1
+                if not any(match_cmdline(sample, c.value) for c in ent.cmdlines):
+                    errors.append(f"[TP_MISS] {ent.file_path}: positive_cmdlines {sample!r} did NOT match own indicators")
+                other_hits = [f"{oid}({ocmd.value!r})" for oid, _oc, ocmd in all_cmd_rules if oid != ent.id and match_cmdline(sample, ocmd.value)]
+                if other_hits:
+                    errors.append(f"[CROSS_ENTITY_OVERLAP] {ent.file_path}: positive_cmdlines {sample!r} also matched {', '.join(other_hits)}")
+            for sample in ent.negative_cmdlines:
+                counts["cmd_neg"] += 1
+                bad_hits = [f"{oid}({ocmd.value!r})" for oid, _oc, ocmd in all_cmd_rules if match_cmdline(sample, ocmd.value)]
+                if bad_hits:
+                    errors.append(f"[NEG_FP] {ent.file_path}: negative_cmdlines {sample!r} matched {', '.join(bad_hits)}")
+
+    return errors, counts
 
 
 def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object]:
@@ -596,9 +774,11 @@ def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object
     all_uas = [(ent.id, ua) for ent in entities for ua in ent.user_agents]
     all_doms = [(ent.id, d) for ent in entities for d in ent.domains]
     all_urls = [(ent.id, u) for ent in entities for u in ent.urls]
+    all_procs = [(ent.id, p) for ent in entities for p in ent.process_names]
+    all_cmds = [(ent.id, c) for ent in entities for c in ent.cmdlines]
 
     by_ev_type: Dict[str, int] = {}
-    for _, ind in all_uas + all_doms + all_urls:
+    for _, ind in all_uas + all_doms + all_urls + all_procs + all_cmds:
         by_ev_type[ind.evidence_type] = by_ev_type.get(ind.evidence_type, 0) + 1
 
     if not OWASP_CRS_FILE.exists():
@@ -634,8 +814,8 @@ def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object
 def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
     entities, load_errors = load_kb_entities()
     g1_errors = gate1_pattern_and_provenance(entities)
-    g2_errors, ua_benign_count, dom_benign_count = gate2_benign_fp_collision(entities)
-    g3_errors, ua_pos, ua_neg, dom_pos, dom_neg, url_pos, url_neg = gate3_fixture_and_disjoint_tests(entities)
+    g2_errors, ua_benign, dom_benign, proc_benign, cmd_benign = gate2_benign_fp_collision(entities)
+    g3_errors, fixture_counts = gate3_fixture_and_disjoint_tests(entities)
     g4_report = gate4_owasp_crs_benchmark(entities)
 
     all_errors = load_errors + g1_errors + g2_errors + g3_errors
@@ -644,14 +824,13 @@ def run_all_gates() -> Tuple[bool, List[EntityProfile], Dict[str, object]]:
         "ua_indicator_count": sum(len(e.user_agents) for e in entities),
         "domain_indicator_count": sum(len(e.domains) for e in entities),
         "url_indicator_count": sum(len(e.urls) for e in entities),
-        "benign_ua_corpus_size": ua_benign_count,
-        "benign_domain_corpus_size": dom_benign_count,
-        "ua_positive_tests": ua_pos,
-        "ua_negative_tests": ua_neg,
-        "domain_positive_tests": dom_pos,
-        "domain_negative_tests": dom_neg,
-        "url_positive_tests": url_pos,
-        "url_negative_tests": url_neg,
+        "process_indicator_count": sum(len(e.process_names) for e in entities),
+        "cmdline_indicator_count": sum(len(e.cmdlines) for e in entities),
+        "benign_ua_corpus_size": ua_benign,
+        "benign_domain_corpus_size": dom_benign,
+        "benign_process_corpus_size": proc_benign,
+        "benign_cmdline_corpus_size": cmd_benign,
+        "fixtures": fixture_counts,
         "errors": all_errors,
         "crs_benchmark": g4_report,
     }

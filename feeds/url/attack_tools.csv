@@ -1,4 +1,4 @@
-indicator,category,entity,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
-*/nikto-test-*.html,attack_tool,nikto,critical,official,block_candidate,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_put_del_test.plugin#L23,2026-12-12,2026-12-12
-*/*9876sfi*,attack_tool,skipfish,critical,official,block_candidate,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L115,2026-12-12,2026-12-12
-*/sfi9876*,attack_tool,skipfish,critical,official,block_candidate,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L113,2026-12-12,2026-12-12
+indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,evidence_type,source,first_seen,last_verified
+*/nikto-test-*.html,url,attack_tool,nikto,any,critical,official,block_candidate,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_put_del_test.plugin#L23,2026-12-12,2026-12-12
+*/*9876sfi*,url,attack_tool,skipfish,any,critical,official,block_candidate,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L115,2026-12-12,2026-12-12
+*/sfi9876*,url,attack_tool,skipfish,any,critical,official,block_candidate,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/config.h#L113,2026-12-12,2026-12-12
