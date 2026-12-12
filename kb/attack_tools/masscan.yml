@@ -11,8 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: masscan/
-    match_type: substring
+  - value: '*masscan/*'
     evidence_type: source_code
     source: https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391
     evidence_ref: src/proto-http.c:L389-L391

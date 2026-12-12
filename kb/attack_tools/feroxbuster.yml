@@ -12,8 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: feroxbuster/
-    match_type: substring
+  - value: '*feroxbuster/*'
     evidence_type: source_code
     source: https://github.com/epi052/feroxbuster/blob/main/src/config/utils.rs#L148
     evidence_ref: src/config/utils.rs:L148

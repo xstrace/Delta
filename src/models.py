@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 from typing import List
 
 CSV_HEADERS = [
     "indicator",
-    "match_type",
     "category",
     "entity",
     "confidence",
@@ -43,7 +43,6 @@ UA_CATEGORY_TO_FILE = {
     "script_client": "script_clients.csv",
 }
 
-VALID_UA_MATCH_TYPES = {"exact", "prefix", "substring"}
 VALID_CONFIDENCE = {"official", "high", "medium"}
 VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "tag_only"}
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
@@ -51,8 +50,7 @@ VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 
 @dataclass
 class UAIndicator:
-    value: str
-    match_type: str
+    value: str  # Wildcard pattern: *contains*, prefix*, *suffix, or exact
     evidence_type: str
     source: str
     evidence_ref: str
@@ -83,14 +81,29 @@ class EntityProfile:
     last_verified: str = ""
 
 
-def match_ua(candidate: str, pattern: str, match_type: str) -> bool:
-    """Case-insensitive deterministic UA matching (zero regex)."""
+def match_ua(candidate: str, pattern: str) -> bool:
+    """Case-insensitive wildcard UA matching (zero regex).
+
+    Semantics:
+      - `*foo*` -> substring contains
+      - `foo*`  -> prefix match
+      - `*foo`  -> suffix match
+      - `foo`   -> exact match
+      - internal `*` -> glob match via fnmatchcase (literals escaped for ? and [])
+    """
     c = candidate.lower()
     p = pattern.lower()
-    if match_type == "exact":
-        return c == p
-    if match_type == "prefix":
-        return c.startswith(p)
-    if match_type == "substring":
-        return p in c
-    raise ValueError(f"Unsupported UA match_type: {match_type}")
+    core = p.strip("*")
+    if "*" not in core:
+        starts = p.startswith("*")
+        ends = p.endswith("*")
+        if starts and ends:
+            return core in c
+        if ends:
+            return c.startswith(core)
+        if starts:
+            return c.endswith(core)
+        return c == core
+    # Escape fnmatch special chars other than '*' so brackets like [en] match literally
+    escaped = "".join(f"[{ch}]" if ch in ("?", "[", "]") else ch for ch in p)
+    return fnmatchcase(c, escaped)

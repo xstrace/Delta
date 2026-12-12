@@ -11,29 +11,25 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: Mozilla/4.0 (Hydra)
-    match_type: substring
+  - value: '*Mozilla/4.0 (Hydra)*'
     evidence_type: source_code
     source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c#L110
     evidence_ref: hydra-http.c:L110
     evidence_quote: '"%s\r\nUser-Agent: Mozilla/4.0 (Hydra)\r\n%s\r\n",'
     notes: Hardcoded UA in hydra-http.c.
-  - value: Mozilla/5.0 (Hydra)
-    match_type: substring
+  - value: '*Mozilla/5.0 (Hydra)*'
     evidence_type: source_code
     source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1685
     evidence_ref: hydra-http-form.c:L1685
     evidence_quote: add_header(&ptr_head, "User-Agent", "Mozilla/5.0 (Hydra)", HEADER_TYPE_DEFAULT);
     notes: Hardcoded UA in hydra-http-form.c.
-  - value: Mozilla/5.0 (Hydra Proxy)
-    match_type: substring
+  - value: '*Mozilla/5.0 (Hydra Proxy)*'
     evidence_type: source_code
     source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1672
     evidence_ref: hydra-http-form.c:L1672
     evidence_quote: add_header(&ptr_head, "User-Agent", "Mozilla/5.0 (Hydra Proxy)", HEADER_TYPE_DEFAULT);
     notes: Hardcoded UA in hydra-http-form.c proxy mode.
-  - value: Mozilla 5.0 (Hydra Proxy Auth)
-    match_type: substring
+  - value: '*Mozilla 5.0 (Hydra Proxy Auth)*'
     evidence_type: source_code
     source: https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1649
     evidence_ref: hydra-http-form.c:L1649

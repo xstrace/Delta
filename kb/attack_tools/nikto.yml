@@ -11,8 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: Nikto/
-    match_type: substring
+  - value: '*Nikto/*'
     evidence_type: source_code
     source: https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788
     evidence_ref: program/plugins/nikto_core.plugin:L3788

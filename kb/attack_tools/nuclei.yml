@@ -11,8 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: Nuclei - Open-source project
-    match_type: substring
+  - value: '*Nuclei - Open-source project*'
     evidence_type: source_code
     source: https://github.com/projectdiscovery/nuclei/blob/main/pkg/protocols/http/build_request_test.go#L103
     evidence_ref: pkg/protocols/http/build_request_test.go:L103

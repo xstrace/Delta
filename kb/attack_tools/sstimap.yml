@@ -12,8 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: SSTImap/
-    match_type: substring
+  - value: '*SSTImap/*'
     evidence_type: source_code
     source: https://github.com/vladko312/SSTImap/blob/master/utils/config.py#L24
     evidence_ref: utils/config.py:L24

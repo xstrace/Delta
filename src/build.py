@@ -42,7 +42,6 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
         for ua in ent.user_agents:
             row = [
                 ua.value,
-                ua.match_type,
                 ent.category,
                 ent.id,
                 ua.confidence or ent.confidence,
@@ -58,7 +57,7 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
     manifest_rows: List[List[str]] = []
 
     for cat, filename in sorted(UA_CATEGORY_TO_FILE.items()):
-        rows = sorted(by_cat.get(cat, []), key=lambda r: (r[3], r[0].lower(), r[1]))
+        rows = sorted(by_cat.get(cat, []), key=lambda r: (r[2], r[0].lower()))
         if not rows:
             continue
         out_path = ua_dir / filename
@@ -74,7 +73,7 @@ def build_useragent_feeds(entities: List[EntityProfile]) -> List[List[str]]:
             sha,
         ])
 
-    all_rows_sorted = sorted(all_rows, key=lambda r: (r[2], r[3], r[0].lower(), r[1]))
+    all_rows_sorted = sorted(all_rows, key=lambda r: (r[1], r[2], r[0].lower()))
     all_path = ua_dir / "all.csv"
     all_sha = write_csv(all_path, CSV_HEADERS, all_rows_sorted)
     manifest_rows.append([

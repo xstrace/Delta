@@ -12,8 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: gobuster/
-    match_type: substring
+  - value: '*gobuster/*'
     evidence_type: source_code
     source: https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go#L124
     evidence_ref: libgobuster/helpers.go:L124

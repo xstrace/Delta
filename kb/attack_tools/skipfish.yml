@@ -11,8 +11,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: Mozilla/5.0 SF/
-    match_type: prefix
+  - value: Mozilla/5.0 SF/*
     evidence_type: source_code
     source: https://github.com/spinkham/skipfish/blob/master/src/http_client.c#L983
     evidence_ref: src/http_client.c:L983

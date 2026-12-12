@@ -1,4 +1,7 @@
-"""5-Gate Quality Assurance & Strict Provenance Engine for Delta KB.
+"""Quality Assurance & Strict Provenance Engine for Delta KB.
+
+Wildcard indicators:
+  - `*foo*` (contains), `foo*` (prefix), `*foo` (suffix), `foo` (exact)
 
 Every indicator MUST provide verifiable primary evidence:
   - `source_code`: exact code file URL with `#L<line>` anchor + `evidence_ref` + verbatim `evidence_quote`
@@ -23,7 +26,6 @@ from .models import (
     VALID_CATEGORIES,
     VALID_CONFIDENCE,
     VALID_EVIDENCE_TYPES,
-    VALID_UA_MATCH_TYPES,
     match_ua,
 )
 
@@ -38,9 +40,8 @@ LINE_ANCHOR_RE = re.compile(r"#L\d+(?:-L\d+)?$")
 REF_LINE_RE = re.compile(r":L\d+(?:-L?\d+)?$")
 BARE_GITHUB_REPO_RE = re.compile(r"^https?://github\.com/[^/]+/[^/]+/?$")
 
-BROAD_PREFIXES = {"mozilla/5.0", "mozilla/4.0", "mozilla/", "http/", "python", "java", "go", "bot", "scan"}
+BROAD_CORES = {"", "mozilla/5.0", "mozilla/4.0", "mozilla/", "http/", "python", "java", "go", "bot", "scan"}
 
-# Secondary aggregators & generic lists cannot be used as sole primary provenance
 BANNED_SECONDARY_SOURCE_SUBSTRINGS = (
     "coreruleset/coreruleset",
     "mthcht/awesome-lists",
@@ -92,8 +93,11 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             if not isinstance(item, dict):
                 errors.append(f"[SCHEMA] {rel}: user_agents[{idx}] must be mapping")
                 continue
+            if "match_type" in item:
+                errors.append(
+                    f"[SCHEMA] {rel}: user_agents[{idx}] must not use 'match_type'; encode wildcards directly in 'value' (e.g. *foo*, foo*)"
+                )
             val = str(item.get("value", ""))
-            mt = str(item.get("match_type", ""))
             etype = str(item.get("evidence_type", ""))
             src = str(item.get("source", ""))
             eref = str(item.get("evidence_ref", ""))
@@ -101,8 +105,6 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
 
             if not val:
                 errors.append(f"[SCHEMA] {rel}: user_agents[{idx}] empty value")
-            if mt not in VALID_UA_MATCH_TYPES:
-                errors.append(f"[SCHEMA] {rel}: user_agents[{idx}] invalid match_type '{mt}'")
             if etype not in VALID_EVIDENCE_TYPES:
                 errors.append(
                     f"[PROVENANCE] {rel}: user_agents[{idx}] invalid/missing evidence_type '{etype}' "
@@ -118,7 +120,6 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             ua_list.append(
                 UAIndicator(
                     value=val,
-                    match_type=mt,
                     evidence_type=etype,
                     source=src,
                     evidence_ref=eref,
@@ -156,9 +157,9 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
 
 
 def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
-    """Enforce strict primary provenance + pattern hygiene."""
+    """Enforce strict primary provenance + wildcard pattern hygiene."""
     errors: List[str] = []
-    seen_patterns: Dict[Tuple[str, str], str] = {}
+    seen_patterns: Dict[str, str] = {}
 
     for ent in entities:
         if not ent.user_agents:
@@ -166,12 +167,11 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
 
         for ua in ent.user_agents:
             low = ua.value.lower().strip()
-            key = (low, ua.match_type)
-            if key in seen_patterns:
+            if low in seen_patterns:
                 errors.append(
-                    f"[DUPLICATE_INDICATOR] {ent.file_path}: ({ua.value!r}, {ua.match_type}) already defined in {seen_patterns[key]}"
+                    f"[DUPLICATE_INDICATOR] {ent.file_path}: {ua.value!r} already defined in {seen_patterns[low]}"
                 )
-            seen_patterns[key] = ent.file_path
+            seen_patterns[low] = ent.file_path
 
             # --- Strict Primary Provenance Rules ---
             src_low = ua.source.lower()
@@ -210,19 +210,21 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
                     f"[PROVENANCE] {ent.file_path}: evidence_quote is too short ({ua.evidence_quote!r}); include verbatim code/doc excerpt"
                 )
 
-            # --- Pattern Hygiene Rules ---
-            if low in BROAD_PREFIXES:
+            # --- Wildcard Pattern Hygiene Rules ---
+            core = ua.value.strip("*")
+            core_low = core.lower().strip()
+            if core_low in BROAD_CORES:
                 errors.append(f"[HYGIENE] {ent.file_path}: overly broad UA indicator {ua.value!r}")
 
-            if ua.match_type == "substring":
-                has_delim = any(ch in ua.value for ch in ("/", "(", ")", ";", " ", "-", "."))
-                if len(ua.value) < 4 or (len(ua.value) < 5 and not has_delim):
+            if ua.value.startswith("*") and ua.value.endswith("*"):
+                has_delim = any(ch in core for ch in ("/", "(", ")", ";", " ", "-", "."))
+                if len(core) < 4 or (len(core) < 5 and not has_delim):
                     errors.append(
-                        f"[HYGIENE] {ent.file_path}: short bare substring {ua.value!r} risks false positives; add delimiter or use exact/prefix"
+                        f"[HYGIENE] {ent.file_path}: short bare contains pattern {ua.value!r} risks false positives; add delimiter or anchor as prefix*"
                     )
 
-            if HARDCODED_PATCH_VER_RE.search(ua.value) and not any(
-                allowed in low for allowed in ("mozilla/4.0", "mozilla/5.0", "zgrab/0.")
+            if HARDCODED_PATCH_VER_RE.search(core) and not any(
+                allowed in core_low for allowed in ("mozilla/4.0", "mozilla/5.0", "zgrab/0.")
             ):
                 errors.append(
                     f"[HYGIENE] {ent.file_path}: hardcoded version in {ua.value!r}; generalize to prefix/delimiter"
@@ -247,11 +249,11 @@ def gate2_benign_fp_collision(entities: List[EntityProfile]) -> Tuple[List[str],
         if ent.category == "script_client":
             continue
         for ua in ent.user_agents:
-            hits = [b for b in benign_uas if match_ua(b, ua.value, ua.match_type)]
+            hits = [b for b in benign_uas if match_ua(b, ua.value)]
             if hits:
                 sample = hits[0][:100]
                 errors.append(
-                    f"[FP_COLLISION] {ent.file_path}: indicator {ua.value!r} ({ua.match_type}) collided with "
+                    f"[FP_COLLISION] {ent.file_path}: indicator {ua.value!r} collided with "
                     f"{len(hits)}/{len(benign_uas)} benign UAs! Example: {sample!r}"
                 )
     return errors, len(benign_uas)
@@ -273,13 +275,13 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
             errors.append(f"[TESTS] {ent.file_path}: must provide at least 1 positive_ua test sample")
         for sample in ent.positive_ua:
             pos_count += 1
-            own_hit = any(match_ua(sample, ua.value, ua.match_type) for ua in ent.user_agents)
+            own_hit = any(match_ua(sample, ua.value) for ua in ent.user_agents)
             if not own_hit:
                 errors.append(f"[TP_MISS] {ent.file_path}: positive_ua {sample!r} did NOT match own indicators")
             other_hits = [
                 f"{oid}({oua.value!r})"
                 for oid, _ocat, oua in all_rules
-                if oid != ent.id and match_ua(sample, oua.value, oua.match_type)
+                if oid != ent.id and match_ua(sample, oua.value)
             ]
             if other_hits:
                 errors.append(
@@ -291,7 +293,7 @@ def gate3_fixture_and_disjoint_tests(entities: List[EntityProfile]) -> Tuple[Lis
             bad_hits = [
                 f"{oid}({oua.value!r})"
                 for oid, _ocat, oua in all_rules
-                if match_ua(sample, oua.value, oua.match_type)
+                if match_ua(sample, oua.value)
             ]
             if bad_hits:
                 errors.append(
@@ -314,11 +316,11 @@ def gate4_owasp_crs_benchmark(entities: List[EntityProfile]) -> Dict[str, object
     for raw in crs_entries:
         probe = raw.replace("^", "").replace("$", "").replace("\\.", ".").replace("\\(", "(").replace("\\)", ")")
         hit = any(
-            match_ua(probe, ua.value, ua.match_type)
-            or match_ua(probe + "/1.0", ua.value, ua.match_type)
-            or match_ua(probe + " 1.0", ua.value, ua.match_type)
-            or match_ua(probe + " v1.0", ua.value, ua.match_type)
-            or match_ua(probe + "-VT 1.0", ua.value, ua.match_type)
+            match_ua(probe, ua.value)
+            or match_ua(probe + "/1.0", ua.value)
+            or match_ua(probe + " 1.0", ua.value)
+            or match_ua(probe + " v1.0", ua.value)
+            or match_ua(probe + "-VT 1.0", ua.value)
             for _eid, ua in all_uas
         )
         if hit:

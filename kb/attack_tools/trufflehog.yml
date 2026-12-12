@@ -12,8 +12,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: TruffleHog
-    match_type: prefix
+  - value: TruffleHog*
     evidence_type: source_code
     source: https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go#L94-L96
     evidence_ref: pkg/common/http.go:L94-L96

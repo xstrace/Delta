@@ -12,8 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: commix/
-    match_type: substring
+  - value: '*commix/*'
     evidence_type: source_code
     source: https://github.com/commixproject/commix/blob/master/src/utils/settings.py#L542
     evidence_ref: src/utils/settings.py:L542

@@ -11,8 +11,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: cadaver/
-    match_type: prefix
+  - value: cadaver/*
     evidence_type: source_code
     source: https://github.com/notroj/cadaver/blob/master/src/cadaver.c#L363
     evidence_ref: src/cadaver.c:L363

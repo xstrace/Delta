@@ -11,8 +11,7 @@ confidence: official
 action: alert_inbound
 indicators:
   user_agents:
-  - value: Mozilla/5.0 (compatible; Detectify
-    match_type: prefix
+  - value: Mozilla/5.0 (compatible; Detectify*
     evidence_type: official_docs
     source: https://docs.detectify.com/web-application-security-testing/settings/scanner-identification
     evidence_ref: 'Detectify Docs: Scanner identification / User-Agent'

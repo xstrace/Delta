@@ -1,32 +1,32 @@
-indicator,match_type,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
-Arachni/,substring,attack_tool,arachni,official,block_candidate,source_code,https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254,2026-12-12,2026-12-12
-BFAC ,prefix,attack_tool,bfac,official,block_candidate,source_code,https://github.com/mazen160/bfac/blob/master/bfac#L258,2026-12-12,2026-12-12
-cadaver/,prefix,attack_tool,cadaver,official,alert_inbound,source_code,https://github.com/notroj/cadaver/blob/master/src/cadaver.c#L363,2026-12-12,2026-12-12
-commix/,substring,attack_tool,commix,official,block_candidate,source_code,https://github.com/commixproject/commix/blob/master/src/utils/settings.py#L542,2026-12-12,2026-12-12
-Mozilla/5.0 (compatible; Detectify,prefix,attack_tool,detectify,official,alert_inbound,official_docs,https://docs.detectify.com/web-application-security-testing/settings/scanner-identification,2026-12-12,2026-12-12
-feroxbuster/,substring,attack_tool,feroxbuster,official,block_candidate,source_code,https://github.com/epi052/feroxbuster/blob/main/src/config/utils.rs#L148,2026-12-12,2026-12-12
-Fuzz Faster U Fool,substring,attack_tool,ffuf,official,block_candidate,source_code,https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go#L207,2026-12-12,2026-12-12
-gobuster/,substring,attack_tool,gobuster,official,block_candidate,source_code,https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go#L124,2026-12-12,2026-12-12
-graphql-cop/,substring,attack_tool,graphql_cop,official,block_candidate,source_code,https://github.com/dolevf/graphql-cop/blob/main/config.py#L5,2026-12-12,2026-12-12
-masscan/,substring,attack_tool,masscan,official,block_candidate,source_code,https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391,2026-12-12,2026-12-12
-Nettacker ,prefix,attack_tool,nettacker,official,block_candidate,source_code,https://github.com/OWASP/Nettacker/blob/master/nettacker/config.py#L188,2026-12-12,2026-12-12
-Nikto/,substring,attack_tool,nikto,official,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788,2026-12-12,2026-12-12
-Nmap Scripting Engine,substring,attack_tool,nmap,official,alert_inbound,source_code,https://github.com/nmap/nmap/blob/master/nselib/http.lua#L160,2026-12-12,2026-12-12
-Nuclei - Open-source project,substring,attack_tool,nuclei,official,block_candidate,source_code,https://github.com/projectdiscovery/nuclei/blob/main/pkg/protocols/http/build_request_test.go#L103,2026-12-12,2026-12-12
-OpenVAS-VT ,substring,attack_tool,openvas,official,alert_inbound,source_code,https://github.com/greenbone/openvas-scanner/blob/main/misc/user_agent.c#L67,2026-12-12,2026-12-12
-Mozilla/5.0 SF/,prefix,attack_tool,skipfish,official,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/http_client.c#L983,2026-12-12,2026-12-12
-sqlmap/,substring,attack_tool,sqlmap,official,block_candidate,source_code,https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py#L28,2026-12-12,2026-12-12
-SSTImap/,substring,attack_tool,sstimap,official,block_candidate,source_code,https://github.com/vladko312/SSTImap/blob/master/utils/config.py#L24,2026-12-12,2026-12-12
-Mozilla 5.0 (Hydra Proxy Auth),substring,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1649,2026-12-12,2026-12-12
-Mozilla/4.0 (Hydra),substring,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c#L110,2026-12-12,2026-12-12
-Mozilla/5.0 (Hydra Proxy),substring,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1672,2026-12-12,2026-12-12
-Mozilla/5.0 (Hydra),substring,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1685,2026-12-12,2026-12-12
-TInjA ,prefix,attack_tool,tinja,official,block_candidate,source_code,https://github.com/Hackmanit/TInjA/blob/main/cmd/root.go#L39,2026-12-12,2026-12-12
-TruffleHog,prefix,attack_tool,trufflehog,official,alert_inbound,source_code,https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go#L94-L96,2026-12-12,2026-12-12
-TsunamiSecurityScanner,substring,attack_tool,tsunami,official,alert_inbound,source_code,https://github.com/google/tsunami-security-scanner/blob/master/common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java#L26,2026-12-12,2026-12-12
-w3af.org,substring,attack_tool,w3af,official,block_candidate,source_code,https://github.com/andresriancho/w3af/blob/master/w3af/core/data/url/opener_settings.py#L104,2026-12-12,2026-12-12
-Wfuzz/,substring,attack_tool,wfuzz,official,block_candidate,source_code,https://github.com/xmendez/wfuzz/blob/master/src/wfuzz/facade.py#L43,2026-12-12,2026-12-12
-whatwaf/,substring,attack_tool,whatwaf,official,block_candidate,source_code,https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py#L244,2026-12-12,2026-12-12
-WhatWeb/,substring,attack_tool,whatweb,official,block_candidate,source_code,https://github.com/urbanadventurer/WhatWeb/blob/master/whatweb#L98,2026-12-12,2026-12-12
-WPScan v,substring,attack_tool,wpscan,official,block_candidate,source_code,https://github.com/wpscanteam/wpscan/blob/master/lib/wpscan/browser.rb#L32,2026-12-12,2026-12-12
-zgrab/0.,substring,attack_tool,zgrab,official,alert_inbound,source_code,https://github.com/zmap/zgrab2/blob/master/modules/http/scanner.go#L61,2026-12-12,2026-12-12
+indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
+*Arachni/*,attack_tool,arachni,official,block_candidate,source_code,https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254,2026-12-12,2026-12-12
+BFAC *,attack_tool,bfac,official,block_candidate,source_code,https://github.com/mazen160/bfac/blob/master/bfac#L258,2026-12-12,2026-12-12
+cadaver/*,attack_tool,cadaver,official,alert_inbound,source_code,https://github.com/notroj/cadaver/blob/master/src/cadaver.c#L363,2026-12-12,2026-12-12
+*commix/*,attack_tool,commix,official,block_candidate,source_code,https://github.com/commixproject/commix/blob/master/src/utils/settings.py#L542,2026-12-12,2026-12-12
+Mozilla/5.0 (compatible; Detectify*,attack_tool,detectify,official,alert_inbound,official_docs,https://docs.detectify.com/web-application-security-testing/settings/scanner-identification,2026-12-12,2026-12-12
+*feroxbuster/*,attack_tool,feroxbuster,official,block_candidate,source_code,https://github.com/epi052/feroxbuster/blob/main/src/config/utils.rs#L148,2026-12-12,2026-12-12
+*Fuzz Faster U Fool*,attack_tool,ffuf,official,block_candidate,source_code,https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go#L207,2026-12-12,2026-12-12
+*gobuster/*,attack_tool,gobuster,official,block_candidate,source_code,https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go#L124,2026-12-12,2026-12-12
+*graphql-cop/*,attack_tool,graphql_cop,official,block_candidate,source_code,https://github.com/dolevf/graphql-cop/blob/main/config.py#L5,2026-12-12,2026-12-12
+*masscan/*,attack_tool,masscan,official,block_candidate,source_code,https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391,2026-12-12,2026-12-12
+Nettacker *,attack_tool,nettacker,official,block_candidate,source_code,https://github.com/OWASP/Nettacker/blob/master/nettacker/config.py#L188,2026-12-12,2026-12-12
+*Nikto/*,attack_tool,nikto,official,block_candidate,source_code,https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788,2026-12-12,2026-12-12
+*Nmap Scripting Engine*,attack_tool,nmap,official,alert_inbound,source_code,https://github.com/nmap/nmap/blob/master/nselib/http.lua#L160,2026-12-12,2026-12-12
+*Nuclei - Open-source project*,attack_tool,nuclei,official,block_candidate,source_code,https://github.com/projectdiscovery/nuclei/blob/main/pkg/protocols/http/build_request_test.go#L103,2026-12-12,2026-12-12
+*OpenVAS-VT *,attack_tool,openvas,official,alert_inbound,source_code,https://github.com/greenbone/openvas-scanner/blob/main/misc/user_agent.c#L67,2026-12-12,2026-12-12
+Mozilla/5.0 SF/*,attack_tool,skipfish,official,block_candidate,source_code,https://github.com/spinkham/skipfish/blob/master/src/http_client.c#L983,2026-12-12,2026-12-12
+*sqlmap/*,attack_tool,sqlmap,official,block_candidate,source_code,https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py#L28,2026-12-12,2026-12-12
+*SSTImap/*,attack_tool,sstimap,official,block_candidate,source_code,https://github.com/vladko312/SSTImap/blob/master/utils/config.py#L24,2026-12-12,2026-12-12
+*Mozilla 5.0 (Hydra Proxy Auth)*,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1649,2026-12-12,2026-12-12
+*Mozilla/4.0 (Hydra)*,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c#L110,2026-12-12,2026-12-12
+*Mozilla/5.0 (Hydra Proxy)*,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1672,2026-12-12,2026-12-12
+*Mozilla/5.0 (Hydra)*,attack_tool,thc_hydra,official,block_candidate,source_code,https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c#L1685,2026-12-12,2026-12-12
+TInjA *,attack_tool,tinja,official,block_candidate,source_code,https://github.com/Hackmanit/TInjA/blob/main/cmd/root.go#L39,2026-12-12,2026-12-12
+TruffleHog*,attack_tool,trufflehog,official,alert_inbound,source_code,https://github.com/trufflesecurity/trufflehog/blob/main/pkg/common/http.go#L94-L96,2026-12-12,2026-12-12
+*TsunamiSecurityScanner*,attack_tool,tsunami,official,alert_inbound,source_code,https://github.com/google/tsunami-security-scanner/blob/master/common/src/main/java/com/google/tsunami/common/net/http/HttpClient.java#L26,2026-12-12,2026-12-12
+*w3af.org*,attack_tool,w3af,official,block_candidate,source_code,https://github.com/andresriancho/w3af/blob/master/w3af/core/data/url/opener_settings.py#L104,2026-12-12,2026-12-12
+*Wfuzz/*,attack_tool,wfuzz,official,block_candidate,source_code,https://github.com/xmendez/wfuzz/blob/master/src/wfuzz/facade.py#L43,2026-12-12,2026-12-12
+*whatwaf/*,attack_tool,whatwaf,official,block_candidate,source_code,https://github.com/Ekultek/WhatWaf/blob/master/lib/settings.py#L244,2026-12-12,2026-12-12
+*WhatWeb/*,attack_tool,whatweb,official,block_candidate,source_code,https://github.com/urbanadventurer/WhatWeb/blob/master/whatweb#L98,2026-12-12,2026-12-12
+*WPScan v*,attack_tool,wpscan,official,block_candidate,source_code,https://github.com/wpscanteam/wpscan/blob/master/lib/wpscan/browser.rb#L32,2026-12-12,2026-12-12
+*zgrab/0.*,attack_tool,zgrab,official,alert_inbound,source_code,https://github.com/zmap/zgrab2/blob/master/modules/http/scanner.go#L61,2026-12-12,2026-12-12

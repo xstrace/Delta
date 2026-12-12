@@ -12,7 +12,7 @@ Delta/
 │   └── attack_tools/        # 100% primary-verified security tool profiles (28 entities, 31 indicators)
 ├── src/                     # Validation & compilation engine (zero heavy dependencies)
 │   ├── allowlists/          # 14,325 real benign browser/app UAs (uap-core) + OWASP CRS v4 reference
-│   ├── models.py            # Unified 10-column schema & deterministic matching helpers
+│   ├── models.py            # Unified 9-column schema & wildcard matching helpers
 │   ├── validator.py         # Automated quality & strict primary-provenance gates
 │   └── build.py             # Validates kb/ and compiles deterministic CSVs into feeds/
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
@@ -22,13 +22,17 @@ Delta/
         └── all.csv          # Rollup of all User-Agent feeds
 ```
 
-## Unified CSV Schema (10 Columns)
+## Unified CSV Schema (9 Columns)
 
 ```csv
-indicator,match_type,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
+indicator,category,entity,confidence,action,evidence_type,source,first_seen,last_verified
 ```
 
-- **`match_type`**: `exact` | `prefix` | `substring` (explicit matching semantics, zero regex).
+- **`indicator`**: Wildcard pattern directly encoded with `*` (Splunk `WILDCARD(indicator)` ready, zero regex):
+  - `*foo*` = contains (e.g. `*sqlmap/*`, `*Fuzz Faster U Fool*`)
+  - `foo*` = prefix (e.g. `BFAC *`, `TInjA *`, `cadaver/*`)
+  - `*foo` = suffix (e.g. `*.oast.pro`)
+  - `foo` = exact match
 - **`evidence_type`**: `source_code` | `official_docs` | `research_article` (enforced by validator).
 - **`source`**: Direct clickable primary proof — exact GitHub file + `#L<line>` anchor (for `source_code`) or exact vendor doc / analyst write-up URL (never a bare repo root or secondary aggregator list).
 - **`action`**:

@@ -12,8 +12,7 @@ confidence: official
 action: block_candidate
 indicators:
   user_agents:
-  - value: 'TInjA '
-    match_type: prefix
+  - value: TInjA *
     evidence_type: source_code
     source: https://github.com/Hackmanit/TInjA/blob/main/cmd/root.go#L39
     evidence_ref: cmd/root.go:L39
