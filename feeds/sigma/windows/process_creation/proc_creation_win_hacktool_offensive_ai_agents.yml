@@ -1,0 +1,39 @@
+title: Offensive AI Pentesting Agents and Autonomous Bypass Flags Execution (Windows)
+id: 5775c148-73e0-5680-bd37-530b1c2e4dbf
+status: test
+description: 'Auto-compiled from Delta KB (4 entities, 1 process names, 6 cmdline signatures): detects offensive ai pentesting agents and autonomous bypass flags execution on Windows.'
+references:
+- https://github.com/xstrace/Delta
+- https://docs.anthropic.com/en/docs/claude-code/cli-reference
+- https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+- https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
+- https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L18
+- https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
+- https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_mcp.py#L16
+- https://github.com/GH05TCREW/pentestagent/blob/main/pyproject.toml#L94
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-13'
+tags:
+- attack.execution
+- attack.reconnaissance
+- attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - \pentestagent.exe
+  selection_cmdline:
+    CommandLine|contains:
+    - --approval-mode=yolo
+    - --dangerously-bypass-approvals-and-sandbox
+    - --dangerously-skip-permissions
+    - :OSPROBE_%OS%:END
+    - hexstrike_mcp.py
+    - hexstrike_server.py
+  condition: selection_image_exact or selection_cmdline
+falsepositives:
+- Authorized AppSec/red-team hosts or developer workstations intentionally running autonomous coding CLIs.
+level: critical

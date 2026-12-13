@@ -1,0 +1,27 @@
+title: Reverse Tunnel Client HTTP User-Agents
+id: 828006e9-7f9c-5887-a771-3671420d6aeb
+status: test
+description: 'Auto-compiled from Delta KB (2 entities, 3 User-Agent + 0 URL signatures): detects reverse tunnel client http user-agents.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/cliutil/build_info.go#L57
+- https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64
+- https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.command_and_control
+- attack.t1572
+logsource:
+  category: proxy
+detection:
+  selection_ua_prefix:
+    c-useragent|startswith:
+    - Dev-Tunnels-Service-CSharp-SDK/
+    - Dev-Tunnels-Service-Go-SDK/
+    - cloudflared/
+  condition: selection_ua_prefix
+falsepositives:
+- Developers legitimately running cloudflared or VS Code Dev Tunnels on office networks.
+level: high

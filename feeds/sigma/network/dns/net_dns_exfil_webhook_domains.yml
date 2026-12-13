@@ -1,0 +1,37 @@
+title: Abused Webhook and Instant-Messaging Exfiltration Domains (DNS)
+id: 81d06bad-9cc2-5796-af77-028d207ae722
+status: test
+description: 'Auto-compiled from Delta KB (6 entities, 8 verified domains): detects outbound DNS queries to abused webhook and instant-messaging exfiltration domains.'
+references:
+- https://github.com/xstrace/Delta
+- https://beeceptor.com/docs/
+- https://pipedream.com/docs/workflows/building-workflows/triggers
+- https://www.toptal.com/developers/postbin
+- https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L280
+- https://github.com/probot/smee.io/blob/master/README.md#L23
+- https://docs.webhook.site/api/requests.html
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.exfiltration
+- attack.t1567
+logsource:
+  category: dns
+detection:
+  selection_exact:
+    query:
+    - postb.in
+    - smee.io
+    - webhook.site
+    - www.postb.in
+  selection_subdomains:
+    query|endswith:
+    - .free.beeceptor.com
+    - .m.pipedream.net
+    - .requestcatcher.com
+    - .webhook.site
+  condition: selection_exact or selection_subdomains
+falsepositives:
+- Legitimate ChatOps/alerting integrations (Discord, Telegram, Slack, DingTalk, Feishu) from approved servers.
+level: high

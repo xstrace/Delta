@@ -1,0 +1,43 @@
+title: Linux Reverse Shell via /dev/tcp or /dev/udp Network Redirection
+id: a1b4e207-9c31-4f82-8d54-10c6e9a41b21
+status: test
+description: Detects Linux shell reverse shells using Bash/Zsh/Ksh built-in /dev/tcp/ or /dev/udp/ pseudo-devices combined with interactive shell I/O redirection (such as >&, 0>&1, 0<&1, exec N<>/dev/tcp, or zsh ztcp).
+references:
+- https://www.gnu.org/software/bash/manual/html_node/Redirections.html
+- https://swisskyrepo.github.io/InternalAllTheThings/cheatsheets/shell-reverse-cheatsheet/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.execution
+- attack.command_and_control
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_dev_net:
+    CommandLine|contains:
+    - /dev/tcp/
+    - /dev/udp/
+  selection_shell_redir:
+    CommandLine|contains:
+    - '>&'
+    - 0>&1
+    - 0<&
+    - 1>&0
+    - <&
+    - 'exec '
+    - bash -i
+    - sh -i
+    - zsh -i
+    - while read
+  selection_zsh_ztcp:
+    CommandLine|contains|all:
+    - zmodload
+    - zsh/net/tcp
+    - ztcp
+  condition: (selection_dev_net and selection_shell_redir) or selection_zsh_ztcp
+falsepositives:
+- Rare custom shell-based TCP healthcheck scripts using exec 3<>/dev/tcp/127.0.0.1 without spawning an interactive shell; tune against loopback/known monitoring scripts if needed.
+level: critical

@@ -1,0 +1,63 @@
+title: Public OAST / Blind Vulnerability Callback Domains (DNS)
+id: 88f3e771-97ca-5d9a-a777-740ed42679d9
+status: test
+description: 'Auto-compiled from Delta KB (17 entities, 28 verified domains): detects outbound DNS queries to public oast / blind vulnerability callback domains. For the 446 live-fingerprinted self-hosted OAST domains, see feeds/domain/oast_selfhosted.csv.'
+references:
+- https://github.com/xstrace/Delta
+- https://www.acunetix.com/support/docs/whitelisting-for-acunetix-on-premises/
+- http://callback.red/api/ai/v1/mcp
+- https://github.com/fastly/xcelerate-threat-hunt/blob/main/oob-domains.ipynb#L174
+- https://portswigger.net/burp/documentation/desktop/tools/collaborator
+- https://docs.canarytokens.org/guide/dns-token.html
+- https://github.com/knownsec/pocsuite3/blob/master/pocsuite3/modules/ceye/__init__.py#L153
+- https://dig.pm/get_domain
+- https://github.com/zan8in/afrog/blob/main/pkg/config/config.go#L407
+- https://dnslog.org/get_domain
+- https://github.com/gobysec/GobyExtension/blob/master/samples/Ysoserial/src/assets/js/request.js#L6
+- https://github.com/bebiksior/httpworkbench/blob/main/.env.example#L3
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.initial_access
+- attack.exfiltration
+- attack.t1190
+logsource:
+  category: dns
+detection:
+  selection_exact:
+    query:
+    - bxss.me
+    - xss.report
+  selection_subdomains:
+    query|endswith:
+    - .1u.ms
+    - .burpcollaborator.net
+    - .bxss.me
+    - .callback.red
+    - .canarytokens.com
+    - .ceye.io
+    - .dnslog.cn
+    - .gobygo.net
+    - .instances.httpworkbench.com
+    - .like.cobaltstrike.cn
+    - .like.ju.ru.net
+    - .log.dnslog.pp.ua
+    - .log.dnslog.qzz.io
+    - .log.dnslogs.dpdns.org
+    - .log.nat.cloudns.ph
+    - .oast.fun
+    - .oast.live
+    - .oast.me
+    - .oast.online
+    - .oast.pro
+    - .oast.site
+    - .oastify.com
+    - .ptst.io
+    - .r87.me
+    - .requestrepo.com
+    - .xss.ht
+  condition: selection_exact or selection_subdomains
+falsepositives:
+- Authorized AppSec DAST/pentest scanning infrastructure.
+level: critical

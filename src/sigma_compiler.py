@@ -411,18 +411,18 @@ def compile_kb_sigma_rules(
                             or pval.replace("\\", "/").rsplit("/", 1)[-1].lower() == p.value.lower()
                             for p in e.process_names if _platform_matches(p.platform, target_os)
                         ):
-                            errors.append(f"[SIGMA_COMPILED_FN] {bucket}/delta_proc_{os_short}_{gslug}.yml missed positive proc {pval!r}")
+                            errors.append(f"[SIGMA_COMPILED_FN] {bucket}/proc_creation_{os_short}_hacktool_{gslug}.yml missed positive proc {pval!r}")
                 for nval in e.negative_process_names:
                     img_ev = nval if sep in nval else (sep + nval)
                     neg_c += 1
                     stats["neg_tests"] += 1
                     if evaluate_sigma_detection(det, {"Image": img_ev, "CommandLine": ""}):
-                        errors.append(f"[SIGMA_COMPILED_FP] {bucket}/delta_proc_{os_short}_{gslug}.yml false-positive on negative proc {nval!r}")
+                        errors.append(f"[SIGMA_COMPILED_FP] {bucket}/proc_creation_{os_short}_hacktool_{gslug}.yml false-positive on negative proc {nval!r}")
                 for cval in e.negative_cmdlines:
                     neg_c += 1
                     stats["neg_tests"] += 1
                     if evaluate_sigma_detection(det, {"Image": "", "CommandLine": cval}):
-                        errors.append(f"[SIGMA_COMPILED_FP] {bucket}/delta_proc_{os_short}_{gslug}.yml false-positive on negative cmdline {cval!r}")
+                        errors.append(f"[SIGMA_COMPILED_FP] {bucket}/proc_creation_{os_short}_hacktool_{gslug}.yml false-positive on negative cmdline {cval!r}")
 
             ent_ids = [e.id for e in contrib_ents]
             desc = (
@@ -432,9 +432,9 @@ def compile_kb_sigma_rules(
             )
             records.append(
                 _make_record(
-                    slug=f"delta_proc_{os_short}_{gslug}",
+                    slug=f"proc_creation_{os_short}_hacktool_{gslug}",
                     bucket=bucket,
-                    title=f"Delta KB: {glabel} ({os_label})",
+                    title=f"{glabel} Execution ({os_label})",
                     description=desc,
                     logsource={"category": "process_creation", "product": target_os},
                     detection=det,
@@ -500,12 +500,12 @@ def compile_kb_sigma_rules(
                 pos_c += 1
                 stats["pos_tests"] += 1
                 if not evaluate_sigma_detection(det, {"query": dval}):
-                    errors.append(f"[SIGMA_COMPILED_FN] network/dns/delta_dns_{cat}.yml missed positive domain {dval!r}")
+                    errors.append(f"[SIGMA_COMPILED_FN] network/dns/net_dns_{cat}_domains.yml missed positive domain {dval!r}")
             for dval in e.negative_domains:
                 neg_c += 1
                 stats["neg_tests"] += 1
                 if evaluate_sigma_detection(det, {"query": dval}):
-                    errors.append(f"[SIGMA_COMPILED_FP] network/dns/delta_dns_{cat}.yml false-positive on negative domain {dval!r}")
+                    errors.append(f"[SIGMA_COMPILED_FP] network/dns/net_dns_{cat}_domains.yml false-positive on negative domain {dval!r}")
 
         extra_note = " For the 446 live-fingerprinted self-hosted OAST domains, see feeds/domain/oast_selfhosted.csv." if cat == "oast" else ""
         desc = (
@@ -515,9 +515,9 @@ def compile_kb_sigma_rules(
         )
         records.append(
             _make_record(
-                slug=f"delta_dns_{cat}",
+                slug=f"net_dns_{cat}_domains",
                 bucket="network/dns",
-                title=f"Delta KB: {glabel} (DNS)",
+                title=f"{glabel} (DNS)",
                 description=desc,
                 logsource={"category": "dns"},
                 detection=det,
@@ -622,22 +622,22 @@ def compile_kb_sigma_rules(
                 pos_c += 1
                 stats["pos_tests"] += 1
                 if not evaluate_sigma_detection(det, {"c-useragent": v, "cs-uri": ""}):
-                    errors.append(f"[SIGMA_COMPILED_FN] network/http/delta_http_{cat}.yml missed positive UA {v!r}")
+                    errors.append(f"[SIGMA_COMPILED_FN] network/http/net_http_{cat}_indicators.yml missed positive UA {v!r}")
             for v in e.negative_ua:
                 neg_c += 1
                 stats["neg_tests"] += 1
                 if evaluate_sigma_detection(det, {"c-useragent": v, "cs-uri": ""}):
-                    errors.append(f"[SIGMA_COMPILED_FP] network/http/delta_http_{cat}.yml false-positive on negative UA {v!r}")
+                    errors.append(f"[SIGMA_COMPILED_FP] network/http/net_http_{cat}_indicators.yml false-positive on negative UA {v!r}")
             for v in e.positive_urls:
                 pos_c += 1
                 stats["pos_tests"] += 1
                 if not evaluate_sigma_detection(det, {"c-useragent": "", "cs-uri": v}):
-                    errors.append(f"[SIGMA_COMPILED_FN] network/http/delta_http_{cat}.yml missed positive URL {v!r}")
+                    errors.append(f"[SIGMA_COMPILED_FN] network/http/net_http_{cat}_indicators.yml missed positive URL {v!r}")
             for v in e.negative_urls:
                 neg_c += 1
                 stats["neg_tests"] += 1
                 if evaluate_sigma_detection(det, {"c-useragent": "", "cs-uri": v}):
-                    errors.append(f"[SIGMA_COMPILED_FP] network/http/delta_http_{cat}.yml false-positive on negative URL {v!r}")
+                    errors.append(f"[SIGMA_COMPILED_FP] network/http/net_http_{cat}_indicators.yml false-positive on negative URL {v!r}")
 
         ua_total = len(ua_exact_or_wc) + len(ua_prefix) + len(ua_contains)
         url_total = len(url_contains) + len(url_wildcard)
@@ -648,9 +648,9 @@ def compile_kb_sigma_rules(
         )
         records.append(
             _make_record(
-                slug=f"delta_http_{cat}",
+                slug=f"net_http_{cat}_indicators",
                 bucket="network/http",
-                title=f"Delta KB: {glabel}",
+                title=f"{glabel}",
                 description=desc,
                 logsource={"category": ls_cat},
                 detection=det,

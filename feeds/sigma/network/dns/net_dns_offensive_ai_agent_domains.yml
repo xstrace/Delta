@@ -1,0 +1,26 @@
+title: Offensive AI Agent Control and Telemetry Domains (DNS)
+id: c2419982-743b-5651-b61e-54116be3426c
+status: test
+description: 'Auto-compiled from Delta KB (2 entities, 2 verified domains): detects outbound DNS queries to offensive ai agent control and telemetry domains.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/vxcontrol/pentagi/blob/main/backend/pkg/config/config.go#L282
+- https://github.com/0sec-labs/0security/blob/main/docs/src/content/docs/data-flow.md#L68
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-13'
+tags:
+- attack.command_and_control
+- attack.reconnaissance
+- attack.t1071.004
+logsource:
+  category: dns
+detection:
+  selection_exact:
+    query:
+    - cloud.0.security
+    - update.pentagi.com
+  condition: selection_exact
+falsepositives:
+- Authorized AppSec servers running PentAGI or ZeroSecurity.
+level: critical

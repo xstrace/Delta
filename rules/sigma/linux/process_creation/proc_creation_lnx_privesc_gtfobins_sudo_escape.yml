@@ -1,0 +1,95 @@
+title: Linux Sudo GTFOBins Shell Escape Privilege Escalation
+id: 2e7a9c41-8d35-4f12-a617-94c2e8b35f26
+status: test
+description: >-
+  Detects privilege escalation via GTFOBins sudo shell-escape patterns where a
+  user abuses sudo permissions on editors, pagers, archivers, interpreters, or
+  file utilities (vim, less, man, find, awk, tar, zip, git, env, python, perl,
+  ruby, php, lua, nmap) to spawn an interactive root shell.
+references:
+  - https://gtfobins.github.io/#+sudo
+  - https://attack.mitre.org/techniques/T1548/003/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_sudo:
+    Image|endswith:
+      - /sudo
+  selection_gtfo_shell_escape:
+    CommandLine|contains:
+      - '--checkpoint-action=exec='
+      - '-exec /bin/sh'
+      - '-exec /bin/bash'
+      - '-c '':!'
+      - '-c ":!'
+      - 'system("/bin/sh")'
+      - 'system("/bin/bash")'
+      - "system('/bin/sh')"
+      - "system('/bin/bash')"
+      - 'os.system("/bin/'
+      - "os.system('/bin/"
+      - 'pty.spawn("/bin/'
+      - "pty.spawn('/bin/"
+      - 'os.execl("/bin/'
+      - ' -TT /bin/sh'
+      - ' -TT /bin/bash'
+      - 'env /bin/sh'
+      - 'env /bin/bash'
+      - ' --interactive'
+  selection_sudo_interp_shell:
+    CommandLine|contains:
+      - 'python'
+      - 'perl'
+      - 'ruby'
+      - 'php'
+      - 'lua'
+      - 'awk'
+      - 'gawk'
+      - 'vim'
+      - 'nmap'
+    CommandLine|contains|all:
+      - '/bin/sh'
+  selection_sudo_interp_bash:
+    CommandLine|contains:
+      - 'python'
+      - 'perl'
+      - 'ruby'
+      - 'php'
+      - 'lua'
+      - 'awk'
+      - 'gawk'
+      - 'vim'
+      - 'nmap'
+    CommandLine|contains|all:
+      - '/bin/bash'
+  condition: selection_sudo and (selection_gtfo_shell_escape or selection_sudo_interp_shell or selection_sudo_interp_bash)
+falsepositives:
+  - Rare administrative wrappers intentionally running sudo env /bin/bash; review user and parent session.
+level: critical
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: alert
+  entities: []
+  tests:
+    positive:
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo find . -exec /bin/sh \; -quit'
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo tar -cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh'
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo vim -c '':!/bin/bash'''
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo python3 -c ''import os; os.system("/bin/bash")'''
+    negative:
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo systemctl restart nginx'
+      - Image: /usr/bin/sudo
+        CommandLine: 'sudo tar -czf /backup/app.tar.gz /var/www/html'

@@ -1,0 +1,52 @@
+title: Outbound HTTP Staging or Exfiltration via Temp Drop Services
+id: 14fe8d5f-4269-55f4-bfb2-5297c9916708
+status: test
+description: 'Auto-compiled from Delta KB (12 entities, 0 User-Agent + 18 URL signatures): detects outbound http staging or exfiltration via temp drop services.'
+references:
+- https://github.com/xstrace/Delta
+- https://catbox.moe/tools.php
+- https://litterbox.catbox.moe/tools.php
+- https://dpaste.com/api/v2/
+- https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
+- https://pastebin.com/doc_api
+- https://github.com/pastee/pastee/blob/master/README.md#L1
+- https://github.com/LucienShui/PasteMe/blob/master/README.md#L41
+- https://pixeldrain.com/api
+- https://pomf2.lain.la/faq.html
+- https://rentry.co/how
+- https://temp.sh/upload
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.exfiltration
+- attack.t1567.002
+logsource:
+  category: proxy
+detection:
+  selection_uri_contains:
+    cs-uri|contains:
+    - 0x0.st/s/
+    - api.gofile.io/
+    - api.pasteme.cn/
+    - catbox.moe/user/api.php
+    - dpaste.com/api/v2/
+    - files.catbox.moe/
+    - litterbox.catbox.moe/resources/internals/api.php
+    - paste.ee/r/
+    - pastebin.com/raw/
+    - pastee.dev/r/
+    - pixeldrain.com/api/file/
+    - pomf2.lain.la/upload.php
+    - temp.sh/upload
+    - tmpfiles.org/api/v1/upload
+    - tmpfiles.org/dl/
+  selection_uri_wildcard:
+    cs-uri:
+    - '*dpaste.com/*.txt'
+    - '*rentry.co/*/raw'
+    - '*rentry.org/*/raw'
+  condition: selection_uri_contains or selection_uri_wildcard
+falsepositives:
+- Office users accessing paste or temporary file-sharing sites; alert strictly on production DC egress.
+level: high

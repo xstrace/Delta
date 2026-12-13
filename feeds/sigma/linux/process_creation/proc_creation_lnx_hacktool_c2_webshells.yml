@@ -1,0 +1,36 @@
+title: C2 Frameworks and WebShell Management Tooling Execution (Linux)
+id: e4a19c02-4197-54fe-bfb4-e157f871fe86
+status: test
+description: 'Auto-compiled from Delta KB (4 entities, 4 process names, 1 cmdline signatures): detects c2 frameworks and webshell management tooling execution on Linux.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/BC-SECURITY/Empire/blob/main/pyproject.toml#L2
+- https://github.com/HavocFramework/Havoc/blob/main/makefile#L5
+- https://github.com/BishopFox/sliver/blob/master/Makefile#L120
+- https://github.com/BishopFox/sliver/blob/master/Makefile#L116
+- https://github.com/AntSwordProject/antSword/blob/master/source/modules/terminal/index.js#L501
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.command_and_control
+- attack.persistence
+- attack.t1071
+- attack.t1505.003
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - /havoc
+    - /ps-empire
+    - /sliver-client
+    - /sliver-server
+  selection_cmdline:
+    CommandLine|contains:
+    - ';pwd;echo '
+  condition: selection_image_exact or selection_cmdline
+falsepositives:
+- Authorized red-team infrastructure only.
+level: critical

@@ -1,0 +1,26 @@
+title: Residential Proxyware and Bandwidth-Sharing Clients Execution (Windows)
+id: 3b8c1265-11f3-54fc-ba0f-5fc7faafc6af
+status: test
+description: 'Auto-compiled from Delta KB (2 entities, 2 process names, 0 cmdline signatures): detects residential proxyware and bandwidth-sharing clients execution on Windows.'
+references:
+- https://github.com/xstrace/Delta
+- https://help.earnapp.com/hc/en-us
+- https://support.honeygain.com/hc/en-us
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.command_and_control
+- attack.t1090
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - \earnapp.exe
+    - \honeygain.exe
+  condition: selection_image_exact
+falsepositives:
+- Unauthorized personal software on corporate workstations; highly anomalous on production servers.
+level: high

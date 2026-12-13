@@ -174,7 +174,7 @@ def _eval_condition(condition: str, results: Dict[str, bool]) -> bool:
         val = all(results[n] for n in names) if quant == "all" else any(results[n] for n in names)
         return "True" if val else "False"
 
-    expr = re.sub(r"\b(1|all)\s+of\s+([A-Za-z0-9_*]+)\b", _expand_quantifier, expr)
+    expr = re.sub(r"\b(1|all)\s+of\s+([A-Za-z0-9_*]+)(?![A-Za-z0-9_*])", _expand_quantifier, expr)
 
     # Tokenize safely
     raw_tokens = re.findall(r"\(|\)|\band\b|\bor\b|\bnot\b|True|False|[A-Za-z0-9_]+", expr)

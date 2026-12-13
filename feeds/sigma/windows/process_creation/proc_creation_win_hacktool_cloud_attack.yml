@@ -1,0 +1,35 @@
+title: Cloud, Entra ID and Kubernetes Attack Tools Execution (Windows)
+id: a4fa957d-ebc6-50ee-8555-70a5780bd7e5
+status: test
+description: 'Auto-compiled from Delta KB (3 entities, 2 process names, 3 cmdline signatures): detects cloud, entra id and kubernetes attack tools execution on Windows.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L330
+- https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L140
+- https://github.com/dafthack/MailSniper/blob/master/MailSniper.ps1#L721
+- https://github.com/dirkjanm/ROADtools/blob/master/roadrecon/setup.py#L2
+- https://github.com/dirkjanm/ROADtools/blob/master/roadtx/setup.py#L2
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.discovery
+- attack.credential_access
+- attack.t1526
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - \roadrecon.exe
+    - \roadtx.exe
+  selection_cmdline:
+    CommandLine|contains:
+    - get-aadint
+    - invoke-aadint
+    - invoke-globalmailsearch
+  condition: selection_image_exact or selection_cmdline
+falsepositives:
+- Authorized cloud security auditing or CSPM tooling on dedicated security hosts.
+level: high

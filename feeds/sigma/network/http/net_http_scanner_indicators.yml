@@ -1,0 +1,66 @@
+title: Web Vulnerability Scanners and Reconnaissance Probes (HTTP)
+id: 43fd0d0e-5de8-5312-8102-ee57dea726e2
+status: test
+description: 'Auto-compiled from Delta KB (23 entities, 25 User-Agent + 3 URL signatures): detects web vulnerability scanners and reconnaissance probes (http).'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/Arachni/arachni/blob/master/lib/arachni/option_groups/http.rb#L254
+- https://github.com/mazen160/bfac/blob/master/bfac#L258
+- https://docs.detectify.com/web-application-security-testing/settings/scanner-identification
+- https://github.com/epi052/feroxbuster/blob/main/src/config/utils.rs#L148
+- https://github.com/ffuf/ffuf/blob/master/pkg/runner/simple.go#L207
+- https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go#L124
+- https://github.com/dolevf/graphql-cop/blob/main/config.py#L5
+- https://github.com/robertdavidgraham/masscan/blob/1.3.2/src/proto-http.c#L123
+- https://github.com/robertdavidgraham/masscan/blob/master/src/proto-http.c#L389-L391
+- https://github.com/OWASP/Nettacker/blob/master/nettacker/config.py#L188
+- https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-13'
+tags:
+- attack.reconnaissance
+- attack.t1595.002
+logsource:
+  category: webserver
+detection:
+  selection_ua_prefix:
+    c-useragent|startswith:
+    - 'BFAC '
+    - Fuzz Faster U Fool
+    - Mozilla/5.0 (Gecko) Arachni/
+    - Mozilla/5.0 (compatible; Detectify
+    - Mozilla/5.0 (compatible; Nmap Scripting Engine
+    - Mozilla/5.0 SF/
+    - 'Mozilla/5.0 [en] (X11, U; OpenVAS-VT '
+    - Mozilla/5.0 zgrab/
+    - Mozilla/5.00 (Nikto/
+    - 'Nettacker '
+    - Nikto/
+    - Nuclei - Open-source project
+    - 'TInjA '
+    - TruffleHog
+    - WPScan v
+    - Wfuzz/
+    - WhatWeb/
+    - feroxbuster/
+    - gobuster/
+    - graphql-cop/
+    - ivre-masscan/
+    - masscan/
+    - w3af.org
+    - whatwaf/
+  selection_ua_exact:
+    c-useragent:
+    - TsunamiSecurityScanner
+  selection_uri_contains:
+    cs-uri|contains:
+    - /sfi9876
+    - 9876sfi
+  selection_uri_wildcard:
+    cs-uri:
+    - '*/nikto-test-*.html'
+  condition: selection_ua_prefix or selection_ua_exact or selection_uri_contains or selection_uri_wildcard
+falsepositives:
+- Routine Internet background scanning on public WAF/ingress; escalate to alert when initiated from internal hosts.
+level: medium

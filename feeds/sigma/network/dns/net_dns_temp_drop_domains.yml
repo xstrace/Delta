@@ -1,0 +1,73 @@
+title: Anonymous Paste, Ephemeral Drop and Exfil Cloud Domains (DNS)
+id: 106badaa-9a41-50ff-9148-2098a77fa6ff
+status: test
+description: 'Auto-compiled from Delta KB (28 entities, 38 verified domains): detects outbound DNS queries to anonymous paste, ephemeral drop and exfil cloud domains.'
+references:
+- https://github.com/xstrace/Delta
+- https://www.backblaze.com/docs/cloud-storage-b2-native-api
+- https://catbox.moe/tools.php
+- https://litterbox.catbox.moe/tools.php
+- https://cl1p.net/about/
+- https://dpaste.com/api/v2/
+- https://www.dropbox.com/developers/documentation/http/documentation
+- https://www.file.io/about
+- https://filebin.net/about
+- https://filetransfer.io/faq
+- https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
+- https://justpaste.it/about
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.exfiltration
+- attack.command_and_control
+- attack.t1567.002
+logsource:
+  category: dns
+detection:
+  selection_exact:
+    query:
+    - 0x0.st
+    - api.dropboxapi.com
+    - api.pasteme.cn
+    - cl1p.net
+    - content.dropboxapi.com
+    - dpaste.com
+    - file.io
+    - filebin.net
+    - files.catbox.moe
+    - filetransfer.io
+    - gofile.io
+    - justpaste.it
+    - litterbox.catbox.moe
+    - paste.ee
+    - paste.rs
+    - pastebin.com
+    - pastee.dev
+    - pasteme.cn
+    - pixeldrain.com
+    - pomf2.lain.la
+    - rentry.co
+    - rentry.org
+    - temp.sh
+    - tmpfiles.org
+    - transfer.zip
+    - ufile.io
+    - we.tl
+    - wormhole.app
+  selection_subdomains:
+    query|endswith:
+    - .backblazeb2.com
+    - .filetransfer.io
+    - .gofile.io
+    - .mediafire.com
+    - .mega.co.nz
+    - .mega.nz
+    - .sendspace.com
+    - .wasabisys.com
+    - .wetransfer.com
+    - .wetransfer.net
+  condition: selection_exact or selection_subdomains
+falsepositives:
+- Developers sharing snippets on Pastebin or uploading temporary files from office endpoints; alert on production DC egress.
+level: high

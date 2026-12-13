@@ -1,0 +1,44 @@
+title: Cloud Storage and SFTP Data Exfiltration Clients Execution (macOS)
+id: 048025ab-2baa-55cb-8a99-34b6b3c6aafe
+status: test
+description: 'Auto-compiled from Delta KB (9 entities, 9 process names, 1 cmdline signatures): detects cloud storage and sftp data exfiltration clients execution on macOS.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/Azure/azure-storage-azcopy/blob/main/main.go#L26
+- https://github.com/tencentyun/coscli/blob/master/main.go#L19
+- https://github.com/glotlabs/gdrive/blob/main/Cargo.toml#L2
+- https://github.com/meganz/MEGAcmd/blob/master/CMakeLists.txt#L1
+- https://github.com/huaweicloud/huaweicloud-obs-obsutil/blob/master/README.md#L14
+- https://github.com/aliyun/ossutil/blob/master/ossutil.go#L8
+- https://github.com/rclone/rclone/blob/master/rclone.go#L8
+- https://github.com/rclone/rclone/blob/master/fs/config/configflags/configflags.go#L186
+- https://github.com/s3tools/s3cmd/blob/master/setup.py#L29
+- https://github.com/peak/s5cmd/blob/master/main.go#L9
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.exfiltration
+- attack.t1567
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - /azcopy
+    - /coscli
+    - /gdrive
+    - /mega-put
+    - /obsutil
+    - /ossutil
+    - /rclone
+    - /s3cmd
+    - /s5cmd
+  selection_cmdline:
+    CommandLine|contains:
+    - --multi-thread-streams
+  condition: selection_image_exact or selection_cmdline
+falsepositives:
+- Legitimate backup/sync jobs or developer workstations using rclone, azcopy, ossutil, or WinSCP; baseline approved hosts.
+level: high
