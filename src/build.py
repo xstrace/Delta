@@ -8,6 +8,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -133,6 +134,7 @@ def write_pages_data(
         entity_cards.append({
             "id": e.id,
             "name": e.name,
+            "group": "services" if e.file_path.startswith("kb/services/") else "tools",
             "category": e.category,
             "stage": e.stage,
             "ioc_status": "has_iocs" if total_iocs > 0 else "kb_only",
@@ -187,7 +189,19 @@ def write_pages_data(
         "rows": master_rows,
     }
     js = "window.DELTA_DATA = " + json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    return _write_bytes(DOCS_DIR / "data.js", js.encode("utf-8"), check_only=check_only, drift=drift)
+    digest = _write_bytes(DOCS_DIR / "data.js", js.encode("utf-8"), check_only=check_only, drift=drift)
+    index_path = DOCS_DIR / "index.html"
+    if index_path.exists():
+        html = index_path.read_text(encoding="utf-8")
+        updated_html = re.sub(
+            r'src="data\.js(?:\?v=[0-9a-f]+)?"',
+            f'src="data.js?v={digest}"',
+            html,
+            count=1,
+        )
+        if updated_html != html:
+            _write_bytes(index_path, updated_html.encode("utf-8"), check_only=check_only, drift=drift)
+    return digest
 
 
 def _latest_date(rows: List[List[str]]) -> str:

@@ -34,7 +34,7 @@
 2. **核验一手证据**：
    - 开源工具：定位上游代码仓库具体行号（如 UA 常量、CLI `flag`/`argparse`、Makefile/csproj 二进制名）；
    - 域名/服务：确认官方文档 + 线上 DNS 存活（未过期、未停放、未被劫持）。
-3. **编辑 YAML 档案**：在对应目录 `kb/<category_dir>/<entity_id>.yml` 新增或修改（模板见下文），务必填写 `first_seen`、`last_verified`、清晰的 `summary` 以及对应的 `tests.positive_*` 和 `tests.negative_*` 边界样本。
+3. **编辑 YAML 档案**：在对应目录 `kb/tools/<category_dir>/<entity_id>.yml`（进攻工具）或 `kb/services/<category_dir>/<entity_id>.yml`（基础设施/被滥用服务）新增或修改（模板见下文），务必填写 `first_seen`、`last_verified`、清晰的 `summary` 以及对应的 `tests.positive_*` 和 `tests.negative_*` 边界样本。
 4. **记录排除项（如有）**：若调研发现某工具默认伪装浏览器 UA、某域名已停放/高误报，**不要静默跳过**，必须追加到 `kb/excluded_tools.csv`（标明 `excluded_indicator_type`）或 `kb/excluded_domains.csv`，防止后续重复踩坑。
 5. **本地编译与校验**：
    ```bash

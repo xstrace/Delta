@@ -3,61 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delta — Threat Knowledge Base &amp; Analyst Workbench</title>
+  <title>Delta — Threat Knowledge Base</title>
   <style>
     :root {
-      --bg: #0c1017;
-      --bg-panel: #111722;
-      --bg-elev: #161e2e;
-      --bg-hover: #1c273b;
-      --bg-active: #1d304d;
-      --border: #233044;
-      --border-strong: #32445f;
-      --text: #e2e8f0;
-      --text-dim: #94a3b8;
-      --text-faint: #64748b;
-      --accent: #38bdf8;
-      --accent-dim: rgba(56, 189, 248, 0.14);
-      --crit: #f87171;
-      --crit-bg: rgba(248, 113, 113, 0.14);
-      --high: #fb923c;
-      --high-bg: rgba(251, 146, 60, 0.14);
-      --med: #facc15;
-      --med-bg: rgba(250, 204, 21, 0.13);
-      --low: #60a5fa;
-      --low-bg: rgba(96, 165, 250, 0.14);
-      --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.14);
-      --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.14);
+      --bg: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #eef2f6;
+      --bg-active: #e0ecff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #334155;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --crit: #b91c1c;
+      --crit-bg: #fef2f2;
+      --crit-bd: #fecaca;
+      --high: #c2410c;
+      --high-bg: #fff7ed;
+      --high-bd: #fed7aa;
+      --med: #a16207;
+      --med-bg: #fefce8;
+      --med-bd: #fde68a;
+      --low: #1d4ed8;
+      --low-bg: #eff6ff;
+      --low-bd: #bfdbfe;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #a7f3d0;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-    [data-theme="light"] {
-      --bg: #f3f5f8;
-      --bg-panel: #ffffff;
-      --bg-elev: #f8fafc;
-      --bg-hover: #eef2f7;
-      --bg-active: #e0effe;
-      --border: #d5dde8;
-      --border-strong: #b6c4d6;
-      --text: #0f172a;
-      --text-dim: #475569;
-      --text-faint: #64748b;
-      --accent: #0369a1;
-      --accent-dim: rgba(3, 105, 161, 0.1);
-      --crit: #b91c1c;
-      --crit-bg: rgba(185, 28, 28, 0.1);
-      --high: #c2410c;
-      --high-bg: rgba(194, 65, 12, 0.1);
-      --med: #a16207;
-      --med-bg: rgba(161, 98, 7, 0.12);
-      --low: #1d4ed8;
-      --low-bg: rgba(29, 78, 216, 0.1);
-      --ok: #047857;
-      --ok-bg: rgba(4, 120, 87, 0.1);
-      --purple: #7e22ce;
-      --purple-bg: rgba(126, 34, 206, 0.1);
+    [data-theme="dark"] {
+      --bg: #0f141c;
+      --bg-sidebar: #141a24;
+      --bg-subtle: #1a2230;
+      --bg-hover: #1e293b;
+      --bg-active: #1e3a5f;
+      --border: #263244;
+      --border-strong: #37475e;
+      --text: #e2e8f0;
+      --text-2: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --crit: #f87171;
+      --crit-bg: rgba(248, 113, 113, 0.12);
+      --crit-bd: rgba(248, 113, 113, 0.28);
+      --high: #fb923c;
+      --high-bg: rgba(251, 146, 60, 0.12);
+      --high-bd: rgba(251, 146, 60, 0.28);
+      --med: #facc15;
+      --med-bg: rgba(250, 204, 21, 0.12);
+      --med-bd: rgba(250, 204, 21, 0.28);
+      --low: #60a5fa;
+      --low-bg: rgba(96, 165, 250, 0.12);
+      --low-bd: rgba(96, 165, 250, 0.28);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --ok-bd: rgba(52, 211, 153, 0.28);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; padding: 0; }
@@ -65,8 +71,8 @@
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      font-size: 13px;
-      line-height: 1.45;
+      font-size: 14px;
+      line-height: 1.55;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -75,301 +81,228 @@
     a:hover { text-decoration: underline; }
     code, .mono { font-family: var(--mono); }
 
-    /* Top Bar */
+    /* Header */
     .topbar {
-      height: 48px;
-      min-height: 48px;
-      background: var(--bg-panel);
+      height: 54px;
+      min-height: 54px;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 0 14px;
-      z-index: 30;
+      padding: 0 20px;
+      gap: 16px;
+      z-index: 20;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
+      font-size: 15px;
+      color: var(--text);
       cursor: pointer;
+      white-space: nowrap;
     }
     .brand-mark {
-      width: 24px; height: 24px;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      background: var(--accent-dim);
-      border-radius: 4px;
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
       display: grid;
       place-items: center;
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
     }
-    .brand-sub {
-      color: var(--text-faint);
-      font-weight: 500;
-      font-size: 11.5px;
-      font-family: var(--mono);
-    }
-    .nav-tabs {
+    .tabs {
       display: flex;
       align-items: center;
-      gap: 2px;
-      margin-left: 6px;
+      gap: 4px;
+      margin-left: 8px;
     }
-    .nav-tab {
+    .tab-btn {
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-dim);
-      padding: 6px 11px;
-      border-radius: 5px;
-      font-size: 12.5px;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .nav-tab:hover { color: var(--text); background: var(--bg-hover); }
-    .nav-tab.active {
-      color: var(--accent);
-      background: var(--accent-dim);
-      border-color: rgba(56, 189, 248, 0.3);
-    }
-    .topbar-spacer { flex: 1; }
-    .global-search-wrap {
+    .tab-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .spacer { flex: 1; }
+    .search-wrap {
       position: relative;
       width: 280px;
-      max-width: 32vw;
+      max-width: 36vw;
     }
-    .global-search {
+    .search-input {
       width: 100%;
-      background: var(--bg);
+      background: var(--bg-sidebar);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 5px 28px 5px 9px;
-      font-size: 12.5px;
-      font-family: var(--mono);
+      border-radius: 6px;
+      padding: 7px 30px 7px 11px;
+      font-size: 13px;
       outline: none;
     }
-    .global-search:focus { border-color: var(--accent); }
-    .kbd-hint {
+    .search-input:focus { border-color: var(--accent); background: var(--bg); }
+    .kbd {
       position: absolute;
-      right: 7px;
+      right: 8px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--text-faint);
+      font-size: 11px;
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0 4px;
+      border-radius: 4px;
+      padding: 0 5px;
       pointer-events: none;
     }
-    .search-dropdown {
+    .search-drop {
       position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 6px);
       right: 0;
-      width: 440px;
+      width: 400px;
       max-width: 90vw;
-      max-height: 420px;
+      max-height: 380px;
       overflow-y: auto;
-      background: var(--bg-panel);
+      background: var(--bg);
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
       display: none;
-      z-index: 60;
+      z-index: 50;
     }
-    .search-dropdown.open { display: block; }
-    .sd-item {
-      padding: 7px 10px;
+    .search-drop.open { display: block; }
+    .sd-row {
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-    .sd-item:hover { background: var(--bg-hover); }
-    .sd-title { font-weight: 600; font-size: 12.5px; }
-    .sd-sub { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
-    .stat-strip {
-      display: flex;
       align-items: center;
       gap: 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text-dim);
-      white-space: nowrap;
     }
-    .stat-strip b { color: var(--text); }
-    .btn {
-      background: var(--bg-elev);
-      color: var(--text);
+    .sd-row:last-child { border-bottom: none; }
+    .sd-row:hover { background: var(--bg-hover); }
+    .sd-name { font-weight: 600; font-size: 13.5px; }
+    .sd-sub { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+    .icon-btn {
+      background: transparent;
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 500;
+      color: var(--text-2);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12.5px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       white-space: nowrap;
     }
-    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
-    .btn-primary {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .btn-xs { padding: 2px 7px; font-size: 11px; }
+    .icon-btn:hover { background: var(--bg-hover); }
+    .mobile-menu-btn { display: none; }
 
-    /* Main Workspace */
-    .workspace {
+    /* Shell */
+    .shell {
       flex: 1;
       min-height: 0;
       display: flex;
       overflow: hidden;
     }
 
-    /* Left Taxonomy Tree */
+    /* Left Tree Sidebar */
     .sidebar {
-      width: 300px;
+      width: 280px;
       min-width: 260px;
-      max-width: 340px;
-      background: var(--bg-panel);
+      background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .sidebar.hidden { display: none; }
-    .sidebar-head {
-      padding: 8px 10px;
+    .sidebar-top {
+      padding: 12px 12px 10px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
     }
-    .seg-row {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
-    .seg-btn {
-      flex: 1;
-      background: var(--bg);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 4px 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-    }
-    .seg-btn.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .tree-input {
+    .tree-filter {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-family: var(--mono);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
       outline: none;
     }
-    .tree-input:focus { border-color: var(--accent); }
-    .tree-filters {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .chip {
-      background: var(--bg);
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 2px 6px;
-      font-size: 10.5px;
-      font-family: var(--mono);
-      cursor: pointer;
-    }
-    .chip.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.4);
-    }
-    .tree-body {
+    .tree-filter:focus { border-color: var(--accent); }
+    .tree-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 6px 0 24px;
+      padding: 10px 8px 28px;
       user-select: none;
     }
-    .tree-domain-hdr {
-      padding: 6px 10px 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-faint);
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      margin-top: 4px;
-    }
-    .tree-domain-hdr:first-child { border-top: none; margin-top: 0; }
-    .tree-branch-row {
+    .tree-root-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+      gap: 6px;
+      padding: 7px 8px;
+      margin-top: 6px;
+      border-radius: 6px;
       cursor: pointer;
-      font-size: 12.5px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .tree-root-row:first-child { margin-top: 0; }
+    .tree-root-row:hover { background: var(--bg-hover); color: var(--text); }
+    .tree-root-row.active { background: var(--bg-active); color: var(--accent); }
+    .tree-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13.5px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-2);
     }
-    .tree-branch-row:hover { background: var(--bg-hover); }
-    .tree-branch-row.active { background: var(--bg-active); color: var(--accent); }
-    .tree-caret {
+    .tree-cat-row:hover { background: var(--bg-hover); color: var(--text); }
+    .tree-cat-row.active { background: var(--bg-active); color: var(--accent); }
+    .caret {
       width: 14px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-faint);
-      display: inline-block;
       text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
     }
-    .tree-count {
+    .cnt {
       margin-left: auto;
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-faint);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
     }
     .tree-leaves {
+      margin-left: 24px;
+      padding-left: 8px;
       border-left: 1px solid var(--border);
-      margin-left: 16px;
-      padding-left: 4px;
+      margin-top: 2px;
+      margin-bottom: 6px;
     }
     .tree-leaf {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 3.5px 8px;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
       cursor: pointer;
-      font-size: 12px;
-      color: var(--text-dim);
-      border-radius: 3px;
-      margin: 1px 4px 1px 0;
+      font-size: 13px;
+      color: var(--text-2);
     }
     .tree-leaf:hover { background: var(--bg-hover); color: var(--text); }
     .tree-leaf.active {
@@ -377,669 +310,443 @@
       color: var(--accent);
       font-weight: 600;
     }
-    .tree-leaf-name {
+    .leaf-name {
+      flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      flex: 1;
     }
-    .dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .dot-critical { background: var(--crit); }
-    .dot-high { background: var(--high); }
-    .dot-medium { background: var(--med); }
-    .dot-low { background: var(--low); }
-    .dot-info { background: var(--text-faint); }
-    .leaf-meta {
+    .leaf-cnt {
       font-family: var(--mono);
-      font-size: 10px;
-      color: var(--text-faint);
-      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    /* Right Main Content */
-    .main-pane {
+    /* Main Content */
+    .main {
       flex: 1;
       min-width: 0;
       overflow-y: auto;
-      padding: 16px 22px 48px;
+      padding: 28px 40px 64px;
     }
-    .view-section { display: none; }
-    .view-section.active { display: block; }
-
-    /* Breadcrumb & Dossier Header */
-    .crumb-bar {
+    .content-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .crumb {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
     }
-    .crumbs {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .crumbs a { color: var(--text-dim); cursor: pointer; }
-    .crumbs a:hover { color: var(--accent); }
-    .dossier-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 18px;
-      align-items: start;
-    }
-    @media (max-width: 1120px) {
-      .dossier-grid { grid-template-columns: 1fr; }
-    }
-    .dossier-title {
-      margin: 0 0 6px;
-      font-size: 21px;
+    .crumb-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .crumb-links a { color: var(--text-muted); cursor: pointer; }
+    .crumb-links a:hover { color: var(--accent); }
+    .crumb-actions { display: flex; gap: 12px; font-size: 13px; align-items: center; }
+
+    h1.page-title {
+      margin: 0 0 10px;
+      font-size: 26px;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .dossier-summary {
-      margin: 0 0 14px;
-      color: var(--text-dim);
-      font-size: 13.5px;
-      line-height: 1.55;
+    .summary {
+      margin: 0 0 22px;
+      font-size: 15px;
+      color: var(--text-2);
+      line-height: 1.65;
     }
 
-    /* Badges */
-    .badge {
+    /* Pills */
+    .pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 1.5px 7px;
-      border-radius: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-2);
       white-space: nowrap;
     }
-    .b-critical { color: var(--crit); background: var(--crit-bg); border-color: rgba(248,113,113,0.3); }
-    .b-high { color: var(--high); background: var(--high-bg); border-color: rgba(251,146,60,0.3); }
-    .b-medium { color: var(--med); background: var(--med-bg); border-color: rgba(250,204,21,0.3); }
-    .b-low { color: var(--low); background: var(--low-bg); border-color: rgba(96,165,250,0.3); }
-    .b-info { color: var(--text-dim); background: var(--bg-elev); border-color: var(--border); }
-    .b-ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(52,211,153,0.3); }
-    .b-purple { color: var(--purple); background: var(--purple-bg); border-color: rgba(192,132,252,0.3); }
-    .b-type { color: var(--accent); background: var(--accent-dim); border-color: rgba(56,189,248,0.28); }
-    .b-tag { color: var(--text-dim); background: var(--bg-elev); border-color: var(--border); font-weight: 500; }
+    .p-critical { color: var(--crit); background: var(--crit-bg); border-color: var(--crit-bd); }
+    .p-high { color: var(--high); background: var(--high-bg); border-color: var(--high-bd); }
+    .p-medium { color: var(--med); background: var(--med-bg); border-color: var(--med-bd); }
+    .p-low { color: var(--low); background: var(--low-bg); border-color: var(--low-bd); }
+    .p-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
 
-    /* ATT&CK Style Infobox */
-    .infobox {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .infobox-hdr {
-      background: var(--bg-elev);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 11px;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-dim);
-    }
-    .infobox-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .infobox-table tr { border-bottom: 1px solid var(--border); }
-    .infobox-table tr:last-child { border-bottom: none; }
-    .infobox-table th {
-      text-align: left;
-      padding: 6px 10px;
-      color: var(--text-faint);
-      font-weight: 600;
-      width: 108px;
-      vertical-align: top;
-      white-space: nowrap;
-    }
-    .infobox-table td {
-      padding: 6px 10px;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    /* Callouts */
-    .callout {
-      padding: 9px 12px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--bg-panel);
-      margin-bottom: 14px;
-      font-size: 12.5px;
-    }
-    .callout-warn {
-      border-left: 3px solid var(--med);
-      background: var(--med-bg);
-    }
-    .callout-info {
-      border-left: 3px solid var(--accent);
-      background: var(--accent-dim);
-    }
-
-    /* Section Headings & Tables */
-    .sec-hdr {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 18px 0 8px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sec-hdr h3 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-dim);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      overflow: hidden;
-      font-size: 12px;
-    }
-    .data-table th {
-      background: var(--bg-elev);
-      color: var(--text-dim);
-      font-weight: 600;
-      text-align: left;
-      padding: 7px 9px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-      font-size: 11.5px;
-    }
-    .data-table td {
-      padding: 7px 9px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    .data-table tr:last-child td { border-bottom: none; }
-    .data-table tbody tr:hover { background: var(--bg-hover); }
-    .ioc-val {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text);
-      font-weight: 600;
-      word-break: break-all;
-    }
-    .quote-line {
-      margin-top: 4px;
-      padding: 3px 7px;
-      border-left: 2px solid var(--border-strong);
-      background: var(--bg);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-dim);
-      word-break: break-all;
-    }
-    .note-line {
-      margin-top: 3px;
-      font-size: 11.5px;
-      color: var(--text-faint);
-    }
-
-    /* SIEM Query Box */
-    .query-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .query-tabs {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      background: var(--bg-elev);
-      border-bottom: 1px solid var(--border);
-    }
-    .q-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-dim);
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 11.5px;
-      font-family: var(--mono);
-      cursor: pointer;
-    }
-    .q-tab.active {
-      background: var(--bg-active);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.3);
-    }
-    .query-pre {
-      margin: 0;
-      padding: 10px 12px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text);
-      background: var(--bg);
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-      line-height: 1.5;
-    }
-
-    /* Overview KPI Strip */
-    .kpi-grid {
+    /* Metadata Grid */
+    .meta-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .kpi {
-      background: var(--bg-panel);
+      gap: 12px;
+      padding: 16px 18px;
+      background: var(--bg-sidebar);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 24px;
     }
-    .kpi-label {
-      font-size: 11px;
+    .meta-k {
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-faint);
+      color: var(--text-muted);
+      margin-bottom: 4px;
     }
-    .kpi-val {
-      font-family: var(--mono);
-      font-size: 20px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 2px;
-      font-family: var(--mono);
+    .meta-v {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
     }
 
-    /* ATT&CK Style Coverage Matrix */
-    .matrix-scroll {
-      overflow-x: auto;
-      padding-bottom: 12px;
+    /* Callout */
+    .callout {
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--med-bd);
+      background: var(--med-bg);
+      color: var(--text);
+      margin-bottom: 24px;
+      font-size: 13.5px;
     }
-    .matrix-cols {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      min-width: max-content;
-    }
-    .matrix-col {
-      width: 196px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .matrix-col-hdr {
-      background: var(--bg-elev);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 9px;
+
+    /* Section & Tables */
+    .sec-title {
+      font-size: 16px;
       font-weight: 700;
-      font-size: 11.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .matrix-col-hdr:hover { color: var(--accent); }
-    .matrix-cell {
-      padding: 5px 8px;
+      margin: 26px 0 12px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      font-size: 11.5px;
     }
-    .matrix-cell:last-child { border-bottom: none; }
-    .matrix-cell:hover { background: var(--bg-hover); }
-    .matrix-cell.is-kb-only { opacity: 0.65; }
-    .matrix-cell-name {
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       overflow: hidden;
-      text-overflow: ellipsis;
+      background: var(--bg);
+    }
+    table.tbl th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--bg-sidebar);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
+    table.tbl td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tbody tr:hover { background: var(--bg-hover); }
 
-    /* Filter Toolbars */
-    .toolbar {
+    .code-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 5px;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .copy-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .quote {
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-left: 3px solid var(--border-strong);
+      background: var(--bg-sidebar);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-2);
+      word-break: break-all;
+    }
+    .note {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Overview Cards */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 860px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .group-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .group-card-hdr {
+      padding: 12px 16px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .group-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .group-item:last-child { border-bottom: none; }
+    .group-item:hover { background: var(--bg-hover); }
+
+    /* Controls */
+    .filter-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 5px;
+      margin-bottom: 14px;
     }
-    .toolbar input, .toolbar select {
-      background: var(--bg);
+    .filter-bar input {
+      background: var(--bg-sidebar);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 5px 8px;
-      font-size: 12px;
-      font-family: var(--mono);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
       outline: none;
     }
-    .toolbar input:focus, .toolbar select:focus { border-color: var(--accent); }
-
-    /* Triage Matcher */
-    .triage-area {
-      width: 100%;
-      min-height: 150px;
-      background: var(--bg-panel);
+    .filter-bar input:focus { border-color: var(--accent); background: var(--bg); }
+    .btn {
+      background: var(--bg-sidebar);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 10px 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      resize: vertical;
-      outline: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
     }
-    .triage-area:focus { border-color: var(--accent); }
+    .btn:hover { background: var(--bg-hover); text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.92; color: #ffffff; }
 
-    /* Toast */
+    details.fixtures {
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: var(--bg-sidebar);
+    }
+    details.fixtures summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
     .toast {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: var(--bg-active);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 7px 12px;
-      border-radius: 5px;
-      font-family: var(--mono);
-      font-size: 12px;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.18s;
+      transition: opacity 0.16s;
       z-index: 100;
     }
     .toast.show { opacity: 1; }
 
     @media (max-width: 820px) {
-      .stat-strip, .brand-sub { display: none; }
-      .sidebar { position: fixed; top: 48px; bottom: 0; left: 0; z-index: 40; box-shadow: 8px 0 24px rgba(0,0,0,0.45); }
+      .mobile-menu-btn { display: inline-flex; }
+      .main { padding: 20px 16px 48px; }
+      .sidebar { position: fixed; top: 54px; bottom: 0; left: 0; z-index: 30; box-shadow: 6px 0 24px rgba(0,0,0,0.18); }
       .sidebar.mobile-closed { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <button class="btn btn-xs" id="toggleSidebarBtn" title="Toggle Taxonomy Tree">☰</button>
-    <div class="brand" id="brandHome" title="Delta Overview">
+    <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    <div class="brand" id="brandHome">
       <span class="brand-mark">Δ</span>
-      <span>DELTA</span>
-      <span class="brand-sub">// THREAT KB</span>
+      <span>Delta</span>
     </div>
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-view="kb">KB Tree</button>
-      <button class="nav-tab" data-view="matrix">ATT&amp;CK Matrix</button>
-      <button class="nav-tab" data-view="indicators">Indicators</button>
-      <button class="nav-tab" data-view="triage">Log Triage</button>
-      <button class="nav-tab" data-view="feeds">Feeds &amp; Gates</button>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="kb">KB</button>
+      <button class="tab-btn" data-tab="indicators">Indicators</button>
     </nav>
-    <div class="topbar-spacer"></div>
-    <div class="global-search-wrap">
-      <input class="global-search" id="globalSearch" type="text" placeholder="Jump entity / IOC / tag..." autocomplete="off" />
-      <span class="kbd-hint">/</span>
-      <div class="search-dropdown" id="searchDropdown"></div>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <input class="search-input" id="globalSearch" type="text" placeholder="Search tools, services, IOCs..." autocomplete="off" />
+      <span class="kbd">/</span>
+      <div class="search-drop" id="searchDrop"></div>
     </div>
-    <div class="stat-strip" id="topStats"></div>
-    <button class="btn btn-xs" id="themeBtn" title="Switch Theme">☀/☾</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle Light / Dark">Theme</button>
   </header>
 
-  <div class="workspace">
-    <!-- Left Collapsible Taxonomy Tree -->
+  <div class="shell">
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head">
-        <div class="seg-row">
-          <button class="seg-btn active" data-treemode="category">By Category</button>
-          <button class="seg-btn" data-treemode="stage">By Kill-Chain Stage</button>
-        </div>
-        <input class="tree-input" id="treeSearch" type="text" placeholder="Filter tree..." autocomplete="off" />
-        <div class="tree-filters">
-          <button class="chip active" data-tfilter="all">All</button>
-          <button class="chip" data-tfilter="resilient">Resilient</button>
-          <button class="chip" data-tfilter="proc_only">Proc-Only</button>
-          <button class="chip" data-tfilter="kb_only">KB-Only</button>
-          <button class="chip" id="expandAllBtn" style="margin-left:auto" title="Expand/Collapse all">±</button>
-        </div>
+      <div class="sidebar-top">
+        <input class="tree-filter" id="treeFilter" type="text" placeholder="Filter tree..." autocomplete="off" />
       </div>
-      <div class="tree-body" id="treeBody"></div>
+      <div class="tree-scroll" id="treeBody"></div>
     </aside>
 
-    <!-- Right Main Workbench Pane -->
-    <main class="main-pane" id="mainPane">
-      <!-- 1. KB Tree Overview / Category / Entity Dossier -->
-      <section class="view-section active" id="view-kb"></section>
-
-      <!-- 2. ATT&CK Style Coverage Matrix -->
-      <section class="view-section" id="view-matrix">
-        <div class="toolbar">
-          <strong style="font-size:12.5px">Coverage Matrix</strong>
-          <select id="matrixGroupBy">
-            <option value="stage">Columns = Kill-Chain Stage (ATT&amp;CK Order)</option>
-            <option value="category">Columns = Entity Category</option>
-          </select>
-          <select id="matrixFilter">
-            <option value="all">All Entities</option>
-            <option value="has_iocs">Has Static IOCs Only</option>
-            <option value="resilient">Rename-Resilient Only</option>
-            <option value="proc_only">Proc-Only (Rename-Fragile)</option>
-            <option value="kb_only">KB-Only (Behavioral Boundary)</option>
-          </select>
-          <span style="margin-left:auto;font-size:11.5px;color:var(--text-dim);font-family:var(--mono)">
-            Dot = Severity · Badge = IOC count · Click cell → Dossier
-          </span>
-        </div>
-        <div class="matrix-scroll" id="matrixBody"></div>
-      </section>
-
-      <!-- 3. Indicators Explorer & Bulk Export -->
-      <section class="view-section" id="view-indicators">
-        <div class="toolbar">
-          <input id="indQuery" type="text" placeholder="Search indicator / entity / description..." style="min-width:240px;flex:1" />
-          <select id="indType"><option value="">All Types</option></select>
-          <select id="indCat"><option value="">All Categories</option></select>
-          <select id="indSev">
-            <option value="">All Severities</option>
-            <option value="critical">critical</option>
-            <option value="high">high</option>
-            <option value="medium">medium</option>
-            <option value="low">low</option>
-            <option value="info">info</option>
-          </select>
-          <select id="indDc">
-            <option value="">All DC Actions</option>
-            <option value="block_candidate">block_candidate</option>
-            <option value="alert_host">alert_host</option>
-            <option value="alert_outbound">alert_outbound</option>
-            <option value="alert_inbound">alert_inbound</option>
-            <option value="hunt">hunt</option>
-            <option value="tag_only">tag_only</option>
-          </select>
-          <button class="btn btn-primary" id="exportCsvBtn">CSV</button>
-          <button class="btn" id="exportTxtBtn">TXT</button>
-          <button class="btn" id="exportJsonBtn">JSON</button>
-          <button class="btn" id="copySplBtn">Copy SPL</button>
-        </div>
-        <div id="indCountBar" style="margin-bottom:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim)"></div>
-        <div style="overflow-x:auto">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Indicator</th>
-                <th>Type</th>
-                <th>Entity</th>
-                <th>Platform</th>
-                <th>Sev</th>
-                <th>DC / Office Policy</th>
-                <th>Description &amp; Provenance</th>
-              </tr>
-            </thead>
-            <tbody id="indTableBody"></tbody>
-          </table>
-        </div>
-        <div id="indPager" style="margin-top:10px;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12px"></div>
-      </section>
-
-      <!-- 4. Batch Log Triage Matcher -->
-      <section class="view-section" id="view-triage">
-        <div class="toolbar">
-          <strong style="font-size:12.5px">Zero-Regex Batch Log Triage</strong>
-          <select id="triageType">
-            <option value="auto">Auto-Detect Per Line (Recommended)</option>
-            <option value="process_name">process_name (exe / path)</option>
-            <option value="cmdline">cmdline (full command line)</option>
-            <option value="driver_name">driver_name (.sys driver)</option>
-            <option value="domain">domain (DNS query / SNI / host)</option>
-            <option value="url">url (HTTP/HTTPS URL)</option>
-            <option value="useragent">useragent (HTTP User-Agent)</option>
-          </select>
-          <button class="btn btn-primary" id="runTriageBtn">Run Triage Match</button>
-          <button class="btn" id="loadSampleTriageBtn">Load Real Attack Samples</button>
-          <button class="btn" id="clearTriageBtn">Clear</button>
-        </div>
-        <textarea class="triage-area" id="triageInput" placeholder="Paste one artifact per line (process paths, cmdlines, DNS domains, URLs, User-Agents, or .sys drivers)..."></textarea>
-        <div id="triageResults" style="margin-top:14px"></div>
-      </section>
-
-      <!-- 5. Feeds & Quality Gates Manifest -->
-      <section class="view-section" id="view-feeds">
-        <div class="kpi-grid" id="feedsKpis"></div>
-        <div class="sec-hdr"><h3>Compiled CSV Feeds Manifest</h3><span class="mono" style="font-size:11.5px;color:var(--text-faint)">Zero-Regex · 14-Column Unified Schema</span></div>
-        <div style="overflow-x:auto">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Feed Path</th>
-                <th>Indicator Group</th>
-                <th>Category</th>
-                <th>Rows</th>
-                <th>Update Mode</th>
-                <th>Updated</th>
-                <th>SHA256 (12)</th>
-              </tr>
-            </thead>
-            <tbody id="feedsTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+    <main class="main" id="mainPane">
+      <div class="content-wrap" id="mainContent"></div>
     </main>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js"></script>
+  <script src="data.js?v=45fc46d472cb"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { entities: [], rows: [], feeds: [], stats: {} };
     const GITHUB_BASE = "https://github.com/xstrace/Delta/blob/main/";
     const RAW_BASE = "https://raw.githubusercontent.com/xstrace/Delta/main/";
 
-    const OFFENSIVE_CATS = [
+    const TOOLS_CATS = [
       "scanner", "exploit", "credential", "lateral", "c2",
       "webshell", "cloud_attack", "exfil_tool", "offensive_ai_agent"
     ];
-    const INFRA_CATS = [
+    const SERVICES_CATS = [
       "oast", "tunnel", "rmm", "temp_drop", "exfil_webhook",
       "proxyware", "free_ddns", "wildcard_dns", "risky_tld"
     ];
-    const STAGE_ORDER = [
-      "recon", "oast", "exploitation", "credential_access",
-      "privilege_escalation", "defense_evasion", "lateral_movement",
-      "tunneling", "c2", "webshell", "cloud_k8s", "exfiltration",
-      "temp_staging", "rmm", "proxyware", "infrastructure"
-    ];
     const CAT_LABELS = {
       scanner: "Scanners & Recon",
-      exploit: "Exploits / PrivEsc / EDR Evasion",
+      exploit: "Exploits & EDR Evasion",
       credential: "Credential Access",
       lateral: "Lateral Movement",
       c2: "C2 Frameworks",
-      webshell: "Webshells & HTTP Tunnels",
-      cloud_attack: "Cloud / Entra / K8s Attack",
-      exfil_tool: "Exfiltration CLIs & Clients",
-      offensive_ai_agent: "Offensive AI Agents & MCP",
-      oast: "OAST / OOB Platforms",
-      tunnel: "Reverse Tunnels & Mesh VPN",
-      rmm: "BYO-RMM Software",
+      webshell: "Webshells",
+      cloud_attack: "Cloud / Entra / K8s",
+      exfil_tool: "Exfiltration Tools",
+      offensive_ai_agent: "Offensive AI Agents",
+      oast: "OAST Platforms",
+      tunnel: "Tunnels & Mesh VPN",
+      rmm: "RMM Software",
       temp_drop: "Temp Drops & Exfil Clouds",
-      exfil_webhook: "Exfil Webhooks & Catchers",
-      proxyware: "Proxyware Networks",
-      free_ddns: "Abused Free DDNS",
-      wildcard_dns: "Wildcard Loopback DNS",
-      risky_tld: "High-Abuse Risky TLDs"
+      exfil_webhook: "Exfil Webhooks",
+      proxyware: "Proxyware",
+      free_ddns: "Free DDNS",
+      wildcard_dns: "Wildcard DNS",
+      risky_tld: "Risky TLDs"
     };
-    const STAGE_LABELS = {
-      recon: "01 · Recon & Discovery",
-      oast: "02 · OAST / OOB Callback",
-      exploitation: "03 · Exploitation",
-      credential_access: "04 · Credential Access",
-      privilege_escalation: "05 · Privilege Escalation",
-      defense_evasion: "06 · Defense Evasion / EDR",
-      lateral_movement: "07 · Lateral Movement",
-      tunneling: "08 · Tunneling & Proxying",
-      c2: "09 · Command & Control",
-      webshell: "10 · Webshells",
-      cloud_k8s: "11 · Cloud / Identity / K8s",
-      exfiltration: "12 · Exfiltration",
-      temp_staging: "13 · Temp Staging / Drops",
-      rmm: "14 · RMM Persistence",
-      proxyware: "15 · Proxyware Hijack",
-      infrastructure: "16 · Threat Infrastructure"
+    const IND_GROUP_ORDER = ["useragent", "domain", "url", "process", "cmdline", "driver"];
+    const IND_GROUP_TO_TYPE = {
+      useragent: "useragent",
+      domain: "domain",
+      url: "url",
+      process: "process_name",
+      cmdline: "cmdline",
+      driver: "driver_name"
     };
+    const IND_GROUP_LABELS = {
+      useragent: "User-Agent (useragent/)",
+      domain: "Domain (domain/)",
+      url: "URL (url/)",
+      process: "Process Name (process/)",
+      cmdline: "Command Line (cmdline/)",
+      driver: "BYOVD Driver (driver/)"
+    };
+
+    // Index entities + safe fallback if an older cached data.js is ever loaded
+    const rowsByEntity = new Map();
+    (D.rows || []).forEach(r => {
+      if (!rowsByEntity.has(r[3])) rowsByEntity.set(r[3], []);
+      rowsByEntity.get(r[3]).push(r);
+    });
 
     const entityById = new Map();
-    D.entities.forEach(e => entityById.set(e.id, e));
+    (D.entities || []).forEach(e => {
+      if (!e.group) e.group = TOOLS_CATS.includes(e.category) ? "tools" : "services";
+      if (!Array.isArray(e.iocs)) {
+        const fallbackRows = rowsByEntity.get(e.id) || [];
+        e.iocs = fallbackRows.map(r => ({
+          t: r[1], v: r[0], p: r[4], sev: r[5], dc: r[7], off: r[8],
+          et: r[10], src: r[11], ref: r[11], q: "", n: ""
+        }));
+      }
+      entityById.set(e.id, e);
+    });
+
+    // Index feeds by indicator group
+    const feedsByGroup = new Map();
+    const feedByPath = new Map();
+    (D.feeds || []).forEach(f => {
+      feedByPath.set(f.path, f);
+      if (f.group === "all" || f.category === "all") return;
+      if (!feedsByGroup.has(f.group)) feedsByGroup.set(f.group, []);
+      feedsByGroup.get(f.group).push(f);
+    });
 
     // State
-    let currentView = "kb";
-    let treeMode = "category";
-    let treeFilter = "all";
+    let activeTab = "kb"; // "kb" | "indicators"
     let treeQuery = "";
-    let expandedBranches = new Set(["exploit", "rmm", "tunnel", "offensive_ai_agent", "exfil_tool"]);
-    let selectedKind = "overview"; // "overview" | "branch" | "entity"
-    let selectedId = "";
+    // KB tree state
+    let expandedKbRoots = new Set(["tools", "services"]);
+    let expandedKbCats = new Set();
+    let kbSelectedKind = "overview"; // "overview" | "category" | "entity"
+    let kbSelectedId = "";
+    // Indicator tree state
+    let expandedIndGroups = new Set(["process", "domain"]);
+    let indSelectedKind = "all"; // "all" | "group" | "feed"
+    let indSelectedId = "";
+    let indSearchQuery = "";
     let indPage = 1;
-    const IND_PAGE_SIZE = 100;
-    let activeQueryTab = "splunk";
+    const IND_PAGE_SIZE = 80;
 
-    // Helpers
     function esc(s) {
       return String(s == null ? "" : s)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -1050,596 +757,550 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1600);
     }
     function copyText(txt, label) {
-      navigator.clipboard.writeText(txt).then(() => toast("Copied " + (label || "to clipboard")));
+      navigator.clipboard.writeText(txt).then(() => toast("Copied " + (label || "")));
     }
-    function sevBadge(sev) {
+    function sevPill(sev) {
       const s = (sev || "info").toLowerCase();
-      return `<span class="badge b-${esc(s)}">${esc(s)}</span>`;
+      return `<span class="pill p-${esc(s)}">${esc(s)}</span>`;
     }
-    function actBadge(act) {
-      const cls = (act === "block_candidate" || act === "alert_host") ? "b-high"
-        : (act === "alert_outbound" || act === "alert_inbound") ? "b-med"
-        : (act === "hunt") ? "b-low" : "b-info";
-      return `<span class="badge ${cls}">${esc(act || "-")}</span>`;
-    }
-    function resBadge(r) {
-      if (r === "resilient") return `<span class="badge b-ok" title="Has domain, URL, UA, cmdline, or driver IOC that survives binary renaming">Resilient</span>`;
-      if (r === "proc_only") return `<span class="badge b-medium" title="process_name-only; evadable if attacker renames binary">Proc-Only</span>`;
-      return `<span class="badge b-purple" title="Knowledge profile only; requires behavioral detection">KB-Only</span>`;
-    }
-    function totalCount(e) {
-      return Object.values(e.counts || {}).reduce((a, b) => a + b, 0);
+    function iocCount(e) { return (e.iocs || []).length; }
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
-    // Zero-regex matchers mirroring src/models.py
-    function wildcardToRegExp(pat) {
-      const escaped = pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
-      return new RegExp("^" + escaped + "$", "i");
-    }
-    function matchUA(sample, pat) {
-      return wildcardToRegExp(pat).test(sample.trim());
-    }
-    function matchDomain(sample, pat) {
-      const s = sample.trim().toLowerCase().replace(/\.$/, "");
-      const p = pat.trim().toLowerCase().replace(/\.$/, "");
-      if (p.startsWith("*.")) {
-        const base = p.slice(2);
-        return s.endsWith("." + base) && s.length > base.length + 1;
-      }
-      return s === p;
-    }
-    function matchUrl(sample, pat) {
-      const s = sample.trim().toLowerCase().replace(/^https?:\/\//, "");
-      const p = pat.trim().toLowerCase().replace(/^https?:\/\//, "");
-      return wildcardToRegExp(p).test(s);
-    }
-    function matchProc(sample, pat) {
-      const norm = sample.trim().replace(/\\/g, "/");
-      const base = norm.split("/").pop().toLowerCase();
-      return wildcardToRegExp(pat.toLowerCase()).test(base);
-    }
-    function matchCmd(sample, pat) {
-      return wildcardToRegExp(pat).test(sample.trim());
-    }
-    function matchIndicator(sample, type, pat) {
-      if (type === "useragent") return matchUA(sample, pat);
-      if (type === "domain") return matchDomain(sample, pat);
-      if (type === "url") return matchUrl(sample, pat);
-      if (type === "process_name" || type === "driver_name") return matchProc(sample, pat);
-      if (type === "cmdline") return matchCmd(sample, pat);
-      return false;
-    }
-    function guessType(line) {
-      const s = line.trim();
-      if (/^https?:\/\//i.test(s)) return "url";
-      if (/\.sys$/i.test(s) && !/\s/.test(s)) return "driver_name";
-      if (/^mozilla\/|\/[0-9]+\.[0-9]+/i.test(s) && !s.includes("\\") && !s.startsWith("/")) return "useragent";
-      if (/\s/.test(s)) return "cmdline";
-      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s) && !/\.(exe|com|dll|ps1|py|sh|bat)$/i.test(s)) return "domain";
-      return "process_name";
-    }
-
-    // Theme
-    const savedTheme = localStorage.getItem("delta_theme") || "dark";
-    if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+    // Theme (light default)
+    const savedTheme = localStorage.getItem("delta_theme_v2") || "light";
+    if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
     document.getElementById("themeBtn").onclick = () => {
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
-      localStorage.setItem("delta_theme", isLight ? "dark" : "light");
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("delta_theme_v2", isDark ? "light" : "dark");
+    };
+    document.getElementById("mobileMenuBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("mobile-closed");
     };
 
-    // Sidebar toggle
-    document.getElementById("toggleSidebarBtn").onclick = () => {
-      const sb = document.getElementById("sidebar");
-      if (window.innerWidth <= 820) sb.classList.toggle("mobile-closed");
-      else sb.classList.toggle("hidden");
-    };
-
-    // Top stats
-    document.getElementById("topStats").innerHTML =
-      `<span><b>${D.stats.total_entities || D.entities.length}</b> Entities</span>` +
-      `<span><b>${D.stats.total_indicators || D.rows.length}</b> IOCs</span>` +
-      `<span>Updated <b>${esc(D.last_updated || "-")}</b></span>`;
-
-    // View switching
-    function setView(v) {
-      currentView = v;
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-      if (v === "matrix") renderMatrix();
-      if (v === "indicators") renderIndicators();
-      if (v === "feeds") renderFeeds();
+    // Tab switch (KB <-> Indicators, both with symmetric left tree!)
+    function switchTab(tab) {
+      activeTab = tab;
+      treeQuery = "";
+      document.getElementById("treeFilter").value = "";
+      document.getElementById("treeFilter").placeholder =
+        tab === "kb" ? "Filter KB tree..." : "Filter indicator feeds...";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderSidebar();
+      renderMain();
+      document.getElementById("mainPane").scrollTop = 0;
     }
-    document.querySelectorAll(".nav-tab").forEach(b => b.onclick = () => setView(b.dataset.view));
+    document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     document.getElementById("brandHome").onclick = () => {
-      selectedKind = "overview"; selectedId = "";
-      history.replaceState(null, "", "#overview");
-      setView("kb");
-      renderTree();
-      renderKBMain();
+      kbSelectedKind = "overview"; kbSelectedId = "";
+      history.replaceState(null, "", "#");
+      switchTab("kb");
     };
 
-    // Tree Rendering
-    function filteredTreeEntities() {
-      const q = treeQuery.trim().toLowerCase();
-      return D.entities.filter(e => {
-        if (treeFilter === "resilient" && e.resilience !== "resilient") return false;
-        if (treeFilter === "proc_only" && e.resilience !== "proc_only") return false;
-        if (treeFilter === "kb_only" && e.resilience !== "kb_only") return false;
-        if (!q) return true;
-        if (e.id.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)) return true;
-        if ((e.tags || []).some(t => t.toLowerCase().includes(q))) return true;
-        if ((e.iocs || []).some(i => i.v.toLowerCase().includes(q))) return true;
-        return false;
-      });
+    document.getElementById("treeFilter").oninput = (ev) => {
+      treeQuery = ev.target.value;
+      renderSidebar();
+    };
+
+    // ==================== LEFT TREE ====================
+    function renderSidebar() {
+      if (activeTab === "kb") renderKbTree();
+      else renderIndicatorTree();
     }
 
-    function renderTree() {
-      const list = filteredTreeEntities();
-      const qActive = treeQuery.trim().length > 0;
-      const body = document.getElementById("treeBody");
-      let html = "";
+    function renderKbTree() {
+      const q = treeQuery.trim().toLowerCase();
+      const filtered = D.entities.filter(e => {
+        if (!q) return true;
+        return e.name.toLowerCase().includes(q)
+          || e.id.toLowerCase().includes(q)
+          || (e.iocs || []).some(i => i.v.toLowerCase().includes(q));
+      });
+      const byCat = new Map();
+      filtered.forEach(e => {
+        if (!byCat.has(e.category)) byCat.set(e.category, []);
+        byCat.get(e.category).push(e);
+      });
 
-      if (treeMode === "category") {
-        const byCat = new Map();
-        list.forEach(e => {
-          if (!byCat.has(e.category)) byCat.set(e.category, []);
-          byCat.get(e.category).push(e);
-        });
-        const renderGroup = (title, cats) => {
-          const present = cats.filter(c => byCat.has(c));
-          if (!present.length) return "";
-          const grpTotal = present.reduce((s, c) => s + byCat.get(c).length, 0);
-          let out = `<div class="tree-domain-hdr"><span>${esc(title)}</span><span>${grpTotal}</span></div>`;
-          present.forEach(cat => {
-            const ents = byCat.get(cat);
-            const open = qActive || expandedBranches.has(cat);
-            const isActiveBranch = selectedKind === "branch" && selectedId === "cat:" + cat;
-            out += `<div class="tree-branch-row ${isActiveBranch ? "active" : ""}" data-branch="cat:${esc(cat)}">
-              <span class="tree-caret" data-toggle="${esc(cat)}">${open ? "▾" : "▸"}</span>
-              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(CAT_LABELS[cat] || cat)}</span>
-              <span class="tree-count">${ents.length}</span>
-            </div>`;
-            if (open) {
-              out += `<div class="tree-leaves">`;
-              ents.forEach(e => {
-                const act = selectedKind === "entity" && selectedId === e.id;
-                const cnt = totalCount(e);
-                out += `<div class="tree-leaf ${act ? "active" : ""}" data-entity="${esc(e.id)}" title="${esc(e.name)} (${cnt} IOCs)">
-                  <span class="dot dot-${esc(e.severity)}"></span>
-                  <span class="tree-leaf-name">${esc(e.name)}</span>
-                  <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
-                </div>`;
-              });
-              out += `</div>`;
-            }
-          });
-          return out;
-        };
-        html += renderGroup("Offensive Tooling", OFFENSIVE_CATS);
-        html += renderGroup("Threat Infra & Abused Services", INFRA_CATS);
-      } else {
-        const byStage = new Map();
-        list.forEach(e => {
-          const st = e.stage || "recon";
-          if (!byStage.has(st)) byStage.set(st, []);
-          byStage.get(st).push(e);
-        });
-        STAGE_ORDER.filter(s => byStage.has(s)).forEach(st => {
-          const ents = byStage.get(st);
-          const open = qActive || expandedBranches.has("st:" + st);
-          const isActiveBranch = selectedKind === "branch" && selectedId === "stage:" + st;
-          html += `<div class="tree-branch-row ${isActiveBranch ? "active" : ""}" data-branch="stage:${esc(st)}">
-            <span class="tree-caret" data-toggle="st:${esc(st)}">${open ? "▾" : "▸"}</span>
-            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(STAGE_LABELS[st] || st)}</span>
-            <span class="tree-count">${ents.length}</span>
+      const renderRoot = (rootKey, rootTitle, catList) => {
+        const present = catList.filter(c => byCat.has(c));
+        if (!present.length) return "";
+        const total = present.reduce((s, c) => s + byCat.get(c).length, 0);
+        const rootOpen = q.length > 0 || expandedKbRoots.has(rootKey);
+        let html = `<div class="tree-root-row" data-root="${esc(rootKey)}">
+          <span class="caret">${rootOpen ? "▾" : "▸"}</span>
+          <span>${esc(rootTitle)}</span>
+          <span class="cnt">${total}</span>
+        </div>`;
+        if (!rootOpen) return html;
+
+        present.forEach(cat => {
+          const ents = byCat.get(cat);
+          const open = q.length > 0 || expandedKbCats.has(cat);
+          const isActive = kbSelectedKind === "category" && kbSelectedId === cat;
+          html += `<div class="tree-cat-row ${isActive ? "active" : ""}" data-cat="${esc(cat)}">
+            <span class="caret">${open ? "▾" : "▸"}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(CAT_LABELS[cat] || cat)}</span>
+            <span class="cnt">${ents.length}</span>
           </div>`;
           if (open) {
             html += `<div class="tree-leaves">`;
             ents.forEach(e => {
-              const act = selectedKind === "entity" && selectedId === e.id;
-              const cnt = totalCount(e);
-              html += `<div class="tree-leaf ${act ? "active" : ""}" data-entity="${esc(e.id)}">
-                <span class="dot dot-${esc(e.severity)}"></span>
-                <span class="tree-leaf-name">${esc(e.name)}</span>
-                <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
+              const cnt = iocCount(e);
+              const activeLeaf = kbSelectedKind === "entity" && kbSelectedId === e.id;
+              html += `<div class="tree-leaf ${activeLeaf ? "active" : ""}" data-ent="${esc(e.id)}">
+                <span class="leaf-name">${esc(e.name)}</span>
+                <span class="leaf-cnt">${cnt > 0 ? cnt : "kb"}</span>
               </div>`;
             });
             html += `</div>`;
           }
         });
-      }
+        return html;
+      };
 
-      body.innerHTML = html || `<div style="padding:14px;color:var(--text-faint);font-family:var(--mono)">No matching entities.</div>`;
+      const body = document.getElementById("treeBody");
+      body.innerHTML =
+        renderRoot("tools", "Tools (kb/tools)", TOOLS_CATS) +
+        renderRoot("services", "Services (kb/services)", SERVICES_CATS) ||
+        `<div style="padding:16px;color:var(--text-muted);font-size:13px">No matches.</div>`;
 
-      body.querySelectorAll(".tree-branch-row").forEach(row => {
-        row.onclick = (ev) => {
-          const branch = row.dataset.branch;
-          const toggleKey = branch.startsWith("cat:") ? branch.slice(4) : "st:" + branch.slice(6);
-          if (ev.target.classList.contains("tree-caret")) {
-            if (expandedBranches.has(toggleKey)) expandedBranches.delete(toggleKey);
-            else expandedBranches.add(toggleKey);
-            renderTree();
-            return;
-          }
-          expandedBranches.add(toggleKey);
-          openBranch(branch);
+      // Click anywhere on root -> toggle expand/collapse
+      body.querySelectorAll(".tree-root-row").forEach(row => {
+        row.onclick = () => {
+          const rk = row.dataset.root;
+          if (expandedKbRoots.has(rk)) expandedKbRoots.delete(rk);
+          else expandedKbRoots.add(rk);
+          renderKbTree();
         };
       });
+
+      // Click anywhere on category -> click expands & opens list; click again collapses immediately!
+      body.querySelectorAll(".tree-cat-row").forEach(row => {
+        row.onclick = () => {
+          const cat = row.dataset.cat;
+          if (expandedKbCats.has(cat)) {
+            expandedKbCats.delete(cat);
+            renderKbTree();
+          } else {
+            expandedKbCats.add(cat);
+            kbSelectedKind = "category";
+            kbSelectedId = cat;
+            history.replaceState(null, "", "#category/" + encodeURIComponent(cat));
+            renderKbTree();
+            renderMain();
+            document.getElementById("mainPane").scrollTop = 0;
+          }
+        };
+      });
+
       body.querySelectorAll(".tree-leaf").forEach(leaf => {
-        leaf.onclick = () => openEntity(leaf.dataset.entity);
+        leaf.onclick = () => openEntity(leaf.dataset.ent);
       });
     }
 
-    document.querySelectorAll(".seg-btn").forEach(b => {
-      b.onclick = () => {
-        treeMode = b.dataset.treemode;
-        document.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
-        renderTree();
-      };
-    });
-    document.querySelectorAll(".chip[data-tfilter]").forEach(c => {
-      c.onclick = () => {
-        treeFilter = c.dataset.tfilter;
-        document.querySelectorAll(".chip[data-tfilter]").forEach(x => x.classList.toggle("active", x === c));
-        renderTree();
-      };
-    });
-    document.getElementById("treeSearch").oninput = (e) => { treeQuery = e.target.value; renderTree(); };
-    document.getElementById("expandAllBtn").onclick = () => {
-      const allKeys = treeMode === "category"
-        ? [...OFFENSIVE_CATS, ...INFRA_CATS]
-        : STAGE_ORDER.map(s => "st:" + s);
-      const anyClosed = allKeys.some(k => !expandedBranches.has(k));
-      expandedBranches = anyClosed ? new Set(allKeys) : new Set();
-      renderTree();
-    };
+    function renderIndicatorTree() {
+      const q = treeQuery.trim().toLowerCase();
+      let html = `<div class="tree-root-row ${indSelectedKind === "all" ? "active" : ""}" data-ind-all="1" style="text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text)">
+        <span class="caret">◈</span>
+        <span>All Indicators (all.csv)</span>
+        <span class="cnt">${D.rows.length}</span>
+      </div>`;
 
-    // Open handlers
+      IND_GROUP_ORDER.forEach(grp => {
+        const allFeeds = feedsByGroup.get(grp) || [];
+        const matchedFeeds = q
+          ? allFeeds.filter(f => f.path.toLowerCase().includes(q) || f.category.toLowerCase().includes(q) || grp.includes(q))
+          : allFeeds;
+        if (!matchedFeeds.length) return;
+        const grpTotal = allFeeds.reduce((s, f) => s + f.rows, 0);
+        const open = q.length > 0 || expandedIndGroups.has(grp);
+        const isActiveGrp = indSelectedKind === "group" && indSelectedId === grp;
+
+        html += `<div class="tree-cat-row ${isActiveGrp ? "active" : ""}" style="padding-left:8px;margin-top:4px" data-ind-grp="${esc(grp)}">
+          <span class="caret">${open ? "▾" : "▸"}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(IND_GROUP_LABELS[grp] || grp)}</span>
+          <span class="cnt">${grpTotal}</span>
+        </div>`;
+
+        if (open) {
+          html += `<div class="tree-leaves" style="margin-left:16px">`;
+          matchedFeeds.forEach(f => {
+            const fname = f.path.split("/").pop();
+            const activeLeaf = indSelectedKind === "feed" && indSelectedId === f.path;
+            html += `<div class="tree-leaf ${activeLeaf ? "active" : ""}" data-ind-feed="${esc(f.path)}">
+              <span class="leaf-name mono" style="font-size:12.5px">${esc(fname)}</span>
+              <span class="leaf-cnt">${f.rows}</span>
+            </div>`;
+          });
+          html += `</div>`;
+        }
+      });
+
+      const body = document.getElementById("treeBody");
+      body.innerHTML = html;
+
+      body.querySelector("[data-ind-all]").onclick = () => {
+        indSelectedKind = "all"; indSelectedId = ""; indPage = 1;
+        history.replaceState(null, "", "#indicators");
+        renderIndicatorTree();
+        renderMain();
+        document.getElementById("mainPane").scrollTop = 0;
+      };
+
+      // Click anywhere on indicator group -> click expands & shows group indicators; click again collapses!
+      body.querySelectorAll(".tree-cat-row[data-ind-grp]").forEach(row => {
+        row.onclick = () => {
+          const grp = row.dataset.indGrp;
+          if (expandedIndGroups.has(grp)) {
+            expandedIndGroups.delete(grp);
+            renderIndicatorTree();
+          } else {
+            expandedIndGroups.add(grp);
+            indSelectedKind = "group";
+            indSelectedId = grp;
+            indPage = 1;
+            history.replaceState(null, "", "#indicators/" + encodeURIComponent(grp));
+            renderIndicatorTree();
+            renderMain();
+            document.getElementById("mainPane").scrollTop = 0;
+          }
+        };
+      });
+
+      body.querySelectorAll(".tree-leaf[data-ind-feed]").forEach(leaf => {
+        leaf.onclick = () => {
+          indSelectedKind = "feed";
+          indSelectedId = leaf.dataset.indFeed;
+          indPage = 1;
+          history.replaceState(null, "", "#feed/" + encodeURIComponent(indSelectedId));
+          renderIndicatorTree();
+          renderMain();
+          document.getElementById("mainPane").scrollTop = 0;
+          if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
+        };
+      });
+    }
+
+    // ==================== NAVIGATION HELPERS ====================
     function openEntity(id) {
       const e = entityById.get(id);
       if (!e) return;
-      selectedKind = "entity";
-      selectedId = id;
-      expandedBranches.add(e.category);
-      expandedBranches.add("st:" + e.stage);
+      kbSelectedKind = "entity";
+      kbSelectedId = id;
+      expandedKbRoots.add(e.group || "tools");
+      expandedKbCats.add(e.category);
       history.replaceState(null, "", "#entity/" + encodeURIComponent(id));
-      setView("kb");
-      renderTree();
-      renderKBMain();
+      if (activeTab !== "kb") switchTab("kb");
+      else { renderSidebar(); renderMain(); }
+      document.getElementById("mainPane").scrollTop = 0;
+      if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
+    }
+    function openCategory(cat) {
+      const isTool = TOOLS_CATS.includes(cat);
+      expandedKbRoots.add(isTool ? "tools" : "services");
+      expandedKbCats.add(cat);
+      kbSelectedKind = "category";
+      kbSelectedId = cat;
+      history.replaceState(null, "", "#category/" + encodeURIComponent(cat));
+      if (activeTab !== "kb") switchTab("kb");
+      else { renderSidebar(); renderMain(); }
       document.getElementById("mainPane").scrollTop = 0;
     }
-    function openBranch(branchKey) {
-      selectedKind = "branch";
-      selectedId = branchKey;
-      history.replaceState(null, "", "#" + branchKey.replace(":", "/"));
-      setView("kb");
-      renderTree();
-      renderKBMain();
-      document.getElementById("mainPane").scrollTop = 0;
+
+    // ==================== MAIN PANE ====================
+    function renderMain() {
+      const box = document.getElementById("mainContent");
+      if (activeTab === "kb") {
+        if (kbSelectedKind === "entity" && entityById.has(kbSelectedId)) renderEntity(box, entityById.get(kbSelectedId));
+        else if (kbSelectedKind === "category") renderCategory(box, kbSelectedId);
+        else renderOverview(box);
+      } else {
+        renderIndicatorsView(box);
+      }
     }
 
-    // SIEM Query Generator for an Entity
-    function buildSiemQuery(e, mode) {
-      const iocs = e.iocs || [];
-      if (!iocs.length) return "# KB-Only entity (no static single-field IOCs).\n# Use behavioral detection: " + (e.no_ioc_reason || e.summary);
-      const byType = {};
-      iocs.forEach(i => { (byType[i.t] = byType[i.t] || []).push(i.v); });
+    function renderOverview(box) {
+      const toolsEnts = D.entities.filter(e => e.group === "tools");
+      const svcEnts = D.entities.filter(e => e.group === "services");
+      const iocEnts = D.entities.filter(e => iocCount(e) > 0).length;
 
-      if (mode === "plain") {
-        return iocs.map(i => i.v).join("\n");
-      }
-      if (mode === "splunk") {
-        const parts = [];
-        if (byType.process_name) parts.push("process_name IN (" + byType.process_name.map(v => `"${v}"`).join(", ") + ")");
-        if (byType.cmdline) parts.push("process IN (" + byType.cmdline.map(v => `"${v}"`).join(", ") + ")");
-        if (byType.driver_name) parts.push("ImageLoaded IN (" + byType.driver_name.map(v => `"*\\${v}"`).join(", ") + ")");
-        if (byType.domain) parts.push("query IN (" + byType.domain.map(v => `"${v}"`).join(", ") + ")");
-        if (byType.url) parts.push("url IN (" + byType.url.map(v => `"${v}"`).join(", ") + ")");
-        if (byType.useragent) parts.push("http_user_agent IN (" + byType.useragent.map(v => `"${v}"`).join(", ") + ")");
-        return `/* Delta Zero-Regex Detection — ${e.name} (${e.id}) */\n` + parts.join("\nOR ");
-      }
-      if (mode === "kql_elastic") {
-        const parts = [];
-        if (byType.process_name) parts.push("process.name : (" + byType.process_name.map(v => `"${v}"`).join(" or ") + ")");
-        if (byType.cmdline) parts.push("process.command_line : (" + byType.cmdline.map(v => `"${v}"`).join(" or ") + ")");
-        if (byType.driver_name) parts.push("file.name : (" + byType.driver_name.map(v => `"${v}"`).join(" or ") + ")");
-        if (byType.domain) parts.push("dns.question.name : (" + byType.domain.map(v => `"${v}"`).join(" or ") + ")");
-        if (byType.url) parts.push("url.full : (" + byType.url.map(v => `"${v}"`).join(" or ") + ")");
-        if (byType.useragent) parts.push("user_agent.original : (" + byType.useragent.map(v => `"${v}"`).join(" or ") + ")");
-        return parts.join("\nor ");
-      }
-      if (mode === "kql_sentinel") {
-        const lines = [`// Delta Detection — ${e.name} (${e.id})`];
-        if (byType.process_name) {
-          lines.push("DeviceProcessEvents | where FileName in~ (" + byType.process_name.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
-        }
-        if (byType.cmdline) {
-          lines.push("DeviceProcessEvents | where ProcessCommandLine has_any (" + byType.cmdline.map(v => `"${v.replace(/^\*|\*$/g, "")}"`).join(", ") + ")");
-        }
-        if (byType.driver_name) {
-          lines.push("DeviceImageLoadEvents | where FileName in~ (" + byType.driver_name.map(v => `"${v}"`).join(", ") + ")");
-        }
-        if (byType.domain) {
-          lines.push("DnsEvents | where Name has_any (" + byType.domain.map(v => `"${v.replace(/^\*\./, "")}"`).join(", ") + ")");
-        }
-        if (byType.url) {
-          lines.push("DeviceNetworkEvents | where RemoteUrl has_any (" + byType.url.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
-        }
-        if (byType.useragent) {
-          lines.push("CommonSecurityLog | where RequestClientApplication has_any (" + byType.useragent.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
-        }
-        return lines.join("\n");
-      }
-      return "";
-    }
-
-    // KB Main Pane Renderer
-    function renderKBMain() {
-      const container = document.getElementById("view-kb");
-      if (selectedKind === "entity") {
-        const e = entityById.get(selectedId);
-        if (e) { renderDossier(container, e); return; }
-      }
-      if (selectedKind === "branch") {
-        renderBranchTable(container, selectedId);
-        return;
-      }
-      renderOverview(container);
-    }
-
-    function renderOverview(container) {
-      const resilient = D.entities.filter(e => e.resilience === "resilient").length;
-      const procOnly = D.entities.filter(e => e.resilience === "proc_only").length;
-      const kbOnly = D.entities.filter(e => e.resilience === "kb_only").length;
-      const byType = {};
-      D.rows.forEach(r => { byType[r[1]] = (byType[r[1]] || 0) + 1; });
-
-      const catRows = [...OFFENSIVE_CATS, ...INFRA_CATS].map(cat => {
-        const ents = D.entities.filter(e => e.category === cat);
+      const listFor = (cats) => cats.map(c => {
+        const ents = D.entities.filter(e => e.category === c);
         if (!ents.length) return "";
-        const iocCnt = ents.reduce((s, e) => s + totalCount(e), 0);
-        const resCnt = ents.filter(e => e.resilience === "resilient").length;
-        const grp = OFFENSIVE_CATS.includes(cat) ? "Offensive Tooling" : "Threat Infra";
-        return `<tr style="cursor:pointer" data-open-branch="cat:${esc(cat)}">
-          <td><strong>${esc(CAT_LABELS[cat] || cat)}</strong> <span class="mono" style="color:var(--text-faint);font-size:11px">(${esc(cat)})</span></td>
-          <td><span class="badge b-tag">${esc(grp)}</span></td>
-          <td class="mono">${ents.length}</td>
-          <td class="mono">${iocCnt}</td>
-          <td class="mono">${resCnt}/${ents.length}</td>
-        </tr>`;
+        const iocs = ents.reduce((s, e) => s + iocCount(e), 0);
+        return `<div class="group-item" data-cat="${esc(c)}">
+          <span><strong>${esc(CAT_LABELS[c] || c)}</strong></span>
+          <span class="mono" style="font-size:12px;color:var(--text-muted)">${ents.length} · ${iocs} IOCs</span>
+        </div>`;
       }).join("");
 
-      container.innerHTML = `
-        <div class="crumb-bar">
-          <div class="crumbs"><span>DELTA</span> / <strong>Knowledge Base Overview</strong></div>
-          <div style="display:flex;gap:6px">
-            <a class="btn btn-xs" href="${RAW_BASE}feeds/all.csv" target="_blank">Download all.csv ↗</a>
-            <a class="btn btn-xs" href="https://github.com/xstrace/Delta" target="_blank">GitHub Repo ↗</a>
+      box.innerHTML = `
+        <h1 class="page-title">Delta Threat Knowledge Base</h1>
+        <p class="summary">
+          Primary-source-verified, zero-regex threat entity profiles (<code>kb/</code>) and compiled detection feeds (<code>feeds/</code>) focused on post-compromise detection.
+        </p>
+        <div class="meta-strip">
+          <div><div class="meta-k">KB Entities</div><div class="meta-v mono">${D.entities.length} (${iocEnts} IOC)</div></div>
+          <div><div class="meta-k">Zero-FP Indicators</div><div class="meta-v mono">${D.rows.length}</div></div>
+          <div><div class="meta-k">Offensive Tools</div><div class="meta-v mono">${toolsEnts.length}</div></div>
+          <div><div class="meta-k">Infra &amp; Services</div><div class="meta-v mono">${svcEnts.length}</div></div>
+          <div><div class="meta-k">Last Updated</div><div class="meta-v mono">${esc(D.last_updated || "-")}</div></div>
+        </div>
+        <div class="split-grid">
+          <div class="group-card">
+            <div class="group-card-hdr"><span>Tools (kb/tools/)</span><span class="mono">${toolsEnts.length}</span></div>
+            ${listFor(TOOLS_CATS)}
+          </div>
+          <div class="group-card">
+            <div class="group-card-hdr"><span>Services (kb/services/)</span><span class="mono">${svcEnts.length}</span></div>
+            ${listFor(SERVICES_CATS)}
           </div>
         </div>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">KB Entities</div><div class="kpi-val">${D.entities.length}</div><div class="kpi-sub">${D.entities.length - kbOnly} IOC · ${kbOnly} KB-Only</div></div>
-          <div class="kpi"><div class="kpi-label">Zero-FP Indicators</div><div class="kpi-val">${D.rows.length}</div><div class="kpi-sub">${byType.domain||0} dom · ${byType.process_name||0} proc · ${byType.cmdline||0} cmd</div></div>
-          <div class="kpi"><div class="kpi-label">Rename-Resilient</div><div class="kpi-val" style="color:var(--ok)">${resilient}</div><div class="kpi-sub">${procOnly} proc-only · ${kbOnly} behavioral</div></div>
-          <div class="kpi"><div class="kpi-label">Network &amp; Drivers</div><div class="kpi-val">${(byType.useragent||0) + (byType.url||0) + (byType.driver_name||0)}</div><div class="kpi-sub">${byType.useragent||0} UA · ${byType.url||0} URL · ${byType.driver_name||0} BYOVD</div></div>
-          <div class="kpi"><div class="kpi-label">Zero-FP Gates</div><div class="kpi-val" style="color:var(--ok)">0 FP</div><div class="kpi-sub">${(D.stats.benign_corpora?.domain||0).toLocaleString()} dom · ${(D.stats.benign_corpora?.useragent||0).toLocaleString()} UA</div></div>
-        </div>
-        <div class="callout callout-info">
-          <strong>Analyst Workbench Navigation:</strong> Use the left taxonomy tree (<strong>By Category</strong> or <strong>By Kill-Chain Stage</strong>) or press <code>/</code> to jump straight to any entity dossier, primary source <code>#Lxx</code> evidence quote, and one-click Splunk/Elastic/Sentinel queries.
-        </div>
-        <div class="sec-hdr"><h3>Taxonomy Breakdown (Click any category to inspect entities)</h3></div>
-        <table class="data-table">
-          <thead><tr><th>Category</th><th>Domain</th><th>Entities</th><th>Curated IOCs</th><th>Rename-Resilient</th></tr></thead>
-          <tbody>${catRows}</tbody>
-        </table>
       `;
-      container.querySelectorAll("tr[data-open-branch]").forEach(tr => {
-        tr.onclick = () => openBranch(tr.dataset.openBranch);
-      });
+      box.querySelectorAll(".group-item").forEach(el => el.onclick = () => openCategory(el.dataset.cat));
     }
 
-    function renderBranchTable(container, branchKey) {
-      const isCat = branchKey.startsWith("cat:");
-      const key = isCat ? branchKey.slice(4) : branchKey.slice(6);
-      const title = isCat ? (CAT_LABELS[key] || key) : (STAGE_LABELS[key] || key);
-      const ents = D.entities.filter(e => (isCat ? e.category === key : e.stage === key));
+    function renderCategory(box, cat) {
+      const ents = D.entities.filter(e => e.category === cat);
+      const grpLabel = TOOLS_CATS.includes(cat) ? "Tools" : "Services";
       const rows = ents.map(e => {
-        const cnt = totalCount(e);
-        const types = Object.entries(e.counts || {}).filter(([,v]) => v > 0).map(([k,v]) => `${k}:${v}`).join(" ");
-        return `<tr style="cursor:pointer" data-open-ent="${esc(e.id)}">
-          <td><strong>${esc(e.name)}</strong><div class="mono" style="font-size:11px;color:var(--text-faint)">${esc(e.id)}</div></td>
-          <td>${sevBadge(e.severity)}</td>
-          <td>${resBadge(e.resilience)}</td>
-          <td>${actBadge(e.dc_action)} / ${actBadge(e.office_action)}</td>
-          <td class="mono" style="font-size:11px">${cnt > 0 ? esc(types) : "<span style='color:var(--text-faint)'>kb_only</span>"}</td>
-          <td style="color:var(--text-dim);max-width:360px">${esc(e.summary)}</td>
+        const cnt = iocCount(e);
+        return `<tr style="cursor:pointer" data-ent="${esc(e.id)}">
+          <td><strong>${esc(e.name)}</strong><div class="mono" style="font-size:12px;color:var(--text-muted)">${esc(e.id)}</div></td>
+          <td>${sevPill(e.severity)}</td>
+          <td class="mono" style="white-space:nowrap">${esc(e.dc_action)} / ${esc(e.office_action)}</td>
+          <td class="mono">${cnt > 0 ? cnt : "kb_only"}</td>
+          <td style="color:var(--text-2)">${esc(e.summary)}</td>
         </tr>`;
       }).join("");
 
-      container.innerHTML = `
-        <div class="crumb-bar">
-          <div class="crumbs">
-            <a data-home>DELTA</a> / <span>${isCat ? "Category" : "Stage"}</span> / <strong>${esc(title)}</strong>
+      box.innerHTML = `
+        <div class="crumb">
+          <div class="crumb-links">
+            <a data-home>KB</a> / <span>${esc(grpLabel)}</span> / <strong>${esc(CAT_LABELS[cat] || cat)}</strong>
           </div>
-          <span class="mono" style="font-size:12px;color:var(--text-dim)">${ents.length} entities</span>
+          <span class="mono">${ents.length} entities</span>
         </div>
-        <table class="data-table">
-          <thead><tr><th>Entity</th><th>Sev</th><th>Resilience</th><th>DC / Office Policy</th><th>Indicator Breakdown</th><th>Summary</th></tr></thead>
+        <h1 class="page-title">${esc(CAT_LABELS[cat] || cat)}</h1>
+        <table class="tbl">
+          <thead><tr><th>Entity</th><th>Severity</th><th>DC / Office Policy</th><th>IOCs</th><th>Summary</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
-      container.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
-      container.querySelectorAll("tr[data-open-ent]").forEach(tr => {
-        tr.onclick = () => openEntity(tr.dataset.openEnt);
-      });
+      box.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
+      box.querySelectorAll("tr[data-ent]").forEach(tr => tr.onclick = () => openEntity(tr.dataset.ent));
     }
 
-    function renderDossier(container, e) {
-      const cnt = totalCount(e);
-      const isOff = OFFENSIVE_CATS.includes(e.category);
+    function renderEntity(box, e) {
+      const iocs = e.iocs || [];
+      const grpLabel = e.group === "services" ? "Services" : "Tools";
       const yamlUrl = e.file_path ? GITHUB_BASE + e.file_path : "";
 
-      let callout = "";
-      if (e.resilience === "kb_only") {
-        callout = `<div class="callout callout-warn"><strong>KB-Only Entity (Static Feed Boundary):</strong> ${esc(e.no_ioc_reason || "No low-FP static single-field indicators; detect via behavioral/correlation telemetry.")}</div>`;
-      } else if (e.resilience === "proc_only") {
-        callout = `<div class="callout callout-warn"><strong>Rename-Fragile Notice:</strong> Currently detected via <code>process_name</code> only. If an adversary renames the binary on disk, pair with behavioral/parent-process/network hunting.</div>`;
-      }
-
-      // Group IOCs by type
-      const typeOrder = ["process_name", "cmdline", "driver_name", "domain", "url", "useragent"];
-      let iocSections = "";
-      typeOrder.forEach(t => {
-        const list = (e.iocs || []).filter(x => x.t === t);
-        if (!list.length) return;
-        const trs = list.map((i, idx) => `<tr>
-          <td style="min-width:210px">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span class="ioc-val">${esc(i.v)}</span>
-              <button class="btn btn-xs copy-ioc-btn" data-val="${esc(i.v)}">Copy</button>
+      let bodyHtml = "";
+      if (iocs.length === 0) {
+        bodyHtml = `<div class="callout">
+          <strong>KB-Only Entity:</strong> ${esc(e.no_ioc_reason || "No low-FP static single-field indicators; detect via behavioral or correlation rules.")}
+        </div>`;
+      } else {
+        const trs = iocs.map(i => `<tr>
+          <td style="min-width:220px">
+            <div>
+              <span class="code-pill">${esc(i.v)}</span>
+              <button class="copy-btn" data-copy="${esc(i.v)}">Copy</button>
             </div>
-            ${i.q ? `<div class="quote-line">${esc(i.q)}</div>` : ""}
-            ${i.n ? `<div class="note-line">${esc(i.n)}</div>` : ""}
+            ${i.q ? `<div class="quote">${esc(i.q)}</div>` : ""}
+            ${i.n ? `<div class="note">${esc(i.n)}</div>` : ""}
           </td>
-          <td class="mono" style="white-space:nowrap">${esc(i.p)}</td>
-          <td style="white-space:nowrap">${actBadge(i.dc)}<div style="height:3px"></div>${actBadge(i.off)}</td>
-          <td>
-            <span class="badge b-tag">${esc(i.et)}</span>
-            <div style="margin-top:4px;font-size:11.5px;word-break:break-all">
-              <a href="${esc(i.src)}" target="_blank" rel="noopener">${esc(i.ref || i.src)} ↗</a>
-            </div>
+          <td class="mono" style="white-space:nowrap">${esc(i.t)}<div style="font-size:11.5px;color:var(--text-muted)">${esc(i.p)}</div></td>
+          <td class="mono" style="white-space:nowrap;font-size:12.5px">DC: ${esc(i.dc)}<br/>Off: ${esc(i.off)}</td>
+          <td style="font-size:12.5px;word-break:break-word">
+            <span class="pill" style="margin-bottom:4px">${esc(i.et)}</span><br/>
+            <a href="${esc(i.src)}" target="_blank" rel="noopener">${esc(i.ref || i.src)} ↗</a>
           </td>
         </tr>`).join("");
-        iocSections += `
-          <div class="sec-hdr">
-            <h3>${esc(t)} (${list.length})</h3>
-            <button class="btn btn-xs copy-group-btn" data-gtype="${esc(t)}">Copy all ${esc(t)}</button>
+
+        bodyHtml = `
+          <div class="sec-title">
+            <span>Indicators (${iocs.length})</span>
+            <button class="copy-btn" id="copyAllIocsBtn">Copy all</button>
           </div>
-          <table class="data-table">
-            <thead><tr><th>Indicator &amp; Verbatim Evidence Quote</th><th>OS</th><th>DC / Office</th><th>Primary Source Provenance</th></tr></thead>
+          <table class="tbl">
+            <thead><tr><th>Indicator &amp; Evidence Quote</th><th>Type / OS</th><th>Policy</th><th>Primary Source</th></tr></thead>
             <tbody>${trs}</tbody>
           </table>
         `;
-      });
+      }
 
-      const fixturesHtml = ((e.pos && e.pos.length) || (e.neg && e.neg.length)) ? `
-        <div class="sec-hdr"><h3>Validated Test Fixtures (Gate 3 Disjointness)</h3></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="infobox">
-            <div class="infobox-hdr" style="color:var(--ok)">Positive (Must Match)</div>
-            <div style="padding:8px 10px;font-family:var(--mono);font-size:11.5px">
-              ${(e.pos || []).map(x => `<div style="margin-bottom:4px;word-break:break-all">+ ${esc(x)}</div>`).join("") || "<span style='color:var(--text-faint)'>-</span>"}
-            </div>
+      const fixtures = ((e.pos && e.pos.length) || (e.neg && e.neg.length)) ? `
+        <details class="fixtures">
+          <summary>Validation Fixtures (${(e.pos||[]).length} positive · ${(e.neg||[]).length} negative)</summary>
+          <div style="margin-top:10px;font-family:var(--mono);font-size:12px;line-height:1.6">
+            ${(e.pos||[]).map(x => `<div style="color:var(--ok)">+ ${esc(x)}</div>`).join("")}
+            ${(e.neg||[]).map(x => `<div style="color:var(--crit)">- ${esc(x)}</div>`).join("")}
           </div>
-          <div class="infobox">
-            <div class="infobox-hdr" style="color:var(--crit)">Negative (Must Not Match)</div>
-            <div style="padding:8px 10px;font-family:var(--mono);font-size:11.5px">
-              ${(e.neg || []).map(x => `<div style="margin-bottom:4px;word-break:break-all">- ${esc(x)}</div>`).join("") || "<span style='color:var(--text-faint)'>-</span>"}
-            </div>
-          </div>
-        </div>` : "";
+        </details>` : "";
 
-      const tagsHtml = (e.tags || []).map(t => `<span class="badge b-tag">${esc(t)}</span>`).join(" ");
-
-      container.innerHTML = `
-        <div class="crumb-bar">
-          <div class="crumbs">
-            <a data-home>DELTA</a> /
-            <span>${isOff ? "Offensive Tooling" : "Threat Infra"}</span> /
-            <a data-open-branch="cat:${esc(e.category)}">${esc(CAT_LABELS[e.category] || e.category)}</a> /
-            <strong>${esc(e.id)}</strong>
+      box.innerHTML = `
+        <div class="crumb">
+          <div class="crumb-links">
+            <a data-home>KB</a> /
+            <span>${esc(grpLabel)}</span> /
+            <a data-cat="${esc(e.category)}">${esc(CAT_LABELS[e.category] || e.category)}</a> /
+            <strong class="mono">${esc(e.id)}</strong>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${yamlUrl ? `<a class="btn btn-xs" href="${esc(yamlUrl)}" target="_blank">YAML Source ↗</a>` : ""}
-            ${e.repo ? `<a class="btn btn-xs" href="${esc(e.repo)}" target="_blank">Upstream Repo ↗</a>` : ""}
-            ${e.homepage && e.homepage !== e.repo ? `<a class="btn btn-xs" href="${esc(e.homepage)}" target="_blank">Docs / Site ↗</a>` : ""}
-            <button class="btn btn-xs" id="copyDeepLinkBtn">Copy Link</button>
-            <button class="btn btn-xs" id="exportEntityJsonBtn">JSON</button>
+          <div class="crumb-actions">
+            ${yamlUrl ? `<a href="${esc(yamlUrl)}" target="_blank" rel="noopener">YAML Source ↗</a>` : ""}
+            ${e.repo ? `<a href="${esc(e.repo)}" target="_blank" rel="noopener">Upstream Repo ↗</a>` : ""}
+            ${e.homepage && e.homepage !== e.repo ? `<a href="${esc(e.homepage)}" target="_blank" rel="noopener">Docs ↗</a>` : ""}
           </div>
         </div>
 
-        <div class="dossier-grid">
-          <div>
-            <h1 class="dossier-title">
-              <span>${esc(e.name)}</span>
-              ${sevBadge(e.severity)}
-              ${resBadge(e.resilience)}
-            </h1>
-            <p class="dossier-summary">${esc(e.summary)}</p>
-            ${callout}
+        <h1 class="page-title">
+          <span>${esc(e.name)}</span>
+          ${sevPill(e.severity)}
+          ${iocs.length === 0 ? `<span class="pill">kb_only</span>` : ""}
+        </h1>
+        <p class="summary">${esc(e.summary)}</p>
 
-            <div class="sec-hdr"><h3>One-Click SIEM Query Generator</h3></div>
-            <div class="query-box">
-              <div class="query-tabs">
-                <button class="q-tab ${activeQueryTab === "splunk" ? "active" : ""}" data-qtab="splunk">Splunk SPL</button>
-                <button class="q-tab ${activeQueryTab === "kql_elastic" ? "active" : ""}" data-qtab="kql_elastic">Elastic KQL</button>
-                <button class="q-tab ${activeQueryTab === "kql_sentinel" ? "active" : ""}" data-qtab="kql_sentinel">Sentinel KQL</button>
-                <button class="q-tab ${activeQueryTab === "plain" ? "active" : ""}" data-qtab="plain">Plain IOCs</button>
-                <button class="btn btn-xs btn-primary" id="copyQueryBtn" style="margin-left:auto">Copy Query</button>
-              </div>
-              <pre class="query-pre" id="siemQueryPre">${esc(buildSiemQuery(e, activeQueryTab))}</pre>
-            </div>
+        <div class="meta-strip">
+          <div><div class="meta-k">Platform</div><div class="meta-v mono">${esc(e.platform)}</div></div>
+          <div><div class="meta-k">Stage</div><div class="meta-v mono">${esc(e.stage)}</div></div>
+          <div><div class="meta-k">DC Policy</div><div class="meta-v mono">${esc(e.dc_action)}</div></div>
+          <div><div class="meta-k">Office Policy</div><div class="meta-v mono">${esc(e.office_action)}</div></div>
+          <div><div class="meta-k">Last Verified</div><div class="meta-v mono">${esc(e.last_verified || "-")}</div></div>
+        </div>
 
-            ${iocSections}
-            ${fixturesHtml}
+        ${bodyHtml}
+        ${fixtures}
+      `;
+
+      box.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
+      box.querySelector("a[data-cat]").onclick = () => openCategory(e.category);
+      box.querySelectorAll(".copy-btn[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy, "indicator"));
+      const allBtn = document.getElementById("copyAllIocsBtn");
+      if (allBtn) allBtn.onclick = () => copyText(iocs.map(i => i.v).join("\n"), `${iocs.length} indicators`);
+    }
+
+    // ==================== INDICATORS MAIN VIEW ====================
+    function renderIndicatorsView(box) {
+      let title = "All Indicators";
+      let crumb = `<strong>Indicators</strong> / <span class="mono">feeds/all.csv</span>`;
+      let csvPath = "feeds/all.csv";
+      let feedMeta = feedByPath.get("feeds/all.csv");
+      let baseRows = D.rows;
+
+      if (indSelectedKind === "group") {
+        const indType = IND_GROUP_TO_TYPE[indSelectedId];
+        title = IND_GROUP_LABELS[indSelectedId] || indSelectedId;
+        csvPath = `feeds/${indSelectedId}/all.csv`;
+        feedMeta = feedByPath.get(csvPath);
+        crumb = `<a data-ind-home>Indicators</a> / <strong class="mono">${esc(indSelectedId)}/</strong>`;
+        baseRows = D.rows.filter(r => r[1] === indType);
+      } else if (indSelectedKind === "feed") {
+        feedMeta = feedByPath.get(indSelectedId);
+        if (feedMeta) {
+          const indType = IND_GROUP_TO_TYPE[feedMeta.group];
+          title = indSelectedId;
+          csvPath = indSelectedId;
+          crumb = `<a data-ind-home>Indicators</a> / <a data-ind-grp="${esc(feedMeta.group)}">${esc(feedMeta.group)}</a> / <strong class="mono">${esc(indSelectedId.split("/").pop())}</strong>`;
+          baseRows = D.rows.filter(r => r[1] === indType && r[2] === feedMeta.category);
+        }
+      }
+
+      const q = indSearchQuery.trim().toLowerCase();
+      const filtered = q
+        ? baseRows.filter(r => r[0].toLowerCase().includes(q) || r[3].toLowerCase().includes(q) || r[9].toLowerCase().includes(q))
+        : baseRows;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / IND_PAGE_SIZE));
+      if (indPage > totalPages) indPage = totalPages;
+      const slice = filtered.slice((indPage - 1) * IND_PAGE_SIZE, indPage * IND_PAGE_SIZE);
+
+      const trs = slice.map(r => `<tr>
+        <td>
+          <span class="code-pill">${esc(r[0])}</span>
+          <button class="copy-btn" data-copy="${esc(r[0])}">Copy</button>
+        </td>
+        <td class="mono">${esc(r[1])}</td>
+        <td class="mono">${entityById.has(r[3]) ? `<a data-jump="${esc(r[3])}" style="cursor:pointer">${esc(r[3])}</a>` : esc(r[3])}</td>
+        <td>${sevPill(r[5])}</td>
+        <td class="mono" style="white-space:nowrap;font-size:12px">${esc(r[7])} / ${esc(r[8])}</td>
+        <td style="color:var(--text-2);font-size:13px">${esc(r[9])}</td>
+      </tr>`).join("");
+
+      box.innerHTML = `
+        <div class="crumb">
+          <div class="crumb-links">${crumb}</div>
+          <div class="crumb-actions">
+            ${feedMeta ? `<span class="mono" style="font-size:12px;color:var(--text-muted)">sha256: ${esc(feedMeta.sha256)}</span>` : ""}
+            <a class="btn btn-primary" href="${RAW_BASE + esc(csvPath)}" target="_blank" rel="noopener">Download CSV ↗</a>
           </div>
+        </div>
 
-          <aside class="infobox">
-            <div class="infobox-hdr">Entity Profile Metadata</div>
-            <table class="infobox-table">
-              <tr><th>ID</th><td class="mono">${esc(e.id)}</td></tr>
-              <tr><th>Category</th><td><a data-open-branch="cat:${esc(e.category)}" style="cursor:pointer">${esc(e.category)}</a></td></tr>
-              <tr><th>Stage</th><td><a data-open-branch="stage:${esc(e.stage)}" style="cursor:pointer">${esc(e.stage)}</a></td></tr>
-              <tr><th>Platform</th><td class="mono">${esc(e.platform)}</td></tr>
-              <tr><th>Severity</th><td>${sevBadge(e.severity)}</td></tr>
-              <tr><th>Confidence</th><td class="mono">${esc(e.confidence || "official")}</td></tr>
-              <tr><th>Resilience</th><td>${resBadge(e.resilience)}</td></tr>
-              <tr><th>DC Action</th><td>${actBadge(e.dc_action)}</td></tr>
-              <tr><th>Office Action</th><td>${actBadge(e.office_action)}</td></tr>
-              <tr><th>IOC Count</th><td class="mono">${cnt}</td></tr>
-              <tr><th>Verified</th><td class="mono">${esc(e.last_verified || "-")}</td></tr>
-              <tr><th>YAML File</th><td class="mono" style="font-size:11px">${esc(e.file_path || "-")}</td></tr>
-              <tr><th>Tags</th><td style="display:flex;gap:4px;flex-wrap:wrap">${tagsHtml || "-"}</td></tr>
-            </table>
-          </aside>
+        <h1 class="page-title">${esc(title)} <span class="pill mono">${filtered.length}</span></h1>
+
+        <div class="filter-bar">
+          <input id="indFilterInput" type="text" value="${esc(indSearchQuery)}" placeholder="Filter within this feed..." style="flex:1;min-width:220px" />
+          <button class="btn" id="expCsvBtn">Export Filtered CSV</button>
+          <button class="btn" id="expTxtBtn">Export TXT</button>
+        </div>
+
+        <table class="tbl">
+          <thead><tr><th>Indicator</th><th>Type</th><th>Entity</th><th>Sev</th><th>DC / Office</th><th>Description</th></tr></thead>
+          <tbody>${trs || `<tr><td colspan="6" style="color:var(--text-muted)">No indicators match.</td></tr>`}</tbody>
+        </table>
+
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;font-size:13px">
+          <button class="btn" id="pPrev" ${indPage <= 1 ? "disabled" : ""}>Prev</button>
+          <span class="mono" style="color:var(--text-muted)">Page ${indPage} / ${totalPages} (${filtered.length} rows)</span>
+          <button class="btn" id="pNext" ${indPage >= totalPages ? "disabled" : ""}>Next</button>
         </div>
       `;
 
-      container.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
-      container.querySelectorAll("[data-open-branch]").forEach(a => a.onclick = () => openBranch(a.dataset.openBranch));
-      container.querySelectorAll(".copy-ioc-btn").forEach(b => b.onclick = () => copyText(b.dataset.val, "indicator"));
-      container.querySelectorAll(".copy-group-btn").forEach(b => {
-        b.onclick = () => {
-          const vals = (e.iocs || []).filter(x => x.t === b.dataset.gtype).map(x => x.v).join("\n");
-          copyText(vals, b.dataset.gtype + " list");
-        };
-      });
-      container.querySelectorAll(".q-tab").forEach(t => {
-        t.onclick = () => {
-          activeQueryTab = t.dataset.qtab;
-          container.querySelectorAll(".q-tab").forEach(x => x.classList.toggle("active", x === t));
-          document.getElementById("siemQueryPre").textContent = buildSiemQuery(e, activeQueryTab);
-        };
-      });
-      document.getElementById("copyQueryBtn").onclick = () => copyText(document.getElementById("siemQueryPre").textContent, "SIEM query");
-      document.getElementById("copyDeepLinkBtn").onclick = () => copyText(window.location.href, "deep link");
-      document.getElementById("exportEntityJsonBtn").onclick = () => {
-        downloadFile(e.id + ".json", JSON.stringify(e, null, 2), "application/json");
+      const homeLink = box.querySelector("[data-ind-home]");
+      if (homeLink) homeLink.onclick = () => { indSelectedKind = "all"; indSelectedId = ""; indPage = 1; renderSidebar(); renderMain(); };
+      const grpLink = box.querySelector("[data-ind-grp]");
+      if (grpLink) grpLink.onclick = () => { indSelectedKind = "group"; indSelectedId = grpLink.dataset.indGrp; expandedIndGroups.add(indSelectedId); indPage = 1; renderSidebar(); renderMain(); };
+
+      const inp = document.getElementById("indFilterInput");
+      inp.oninput = () => {
+        indSearchQuery = inp.value; indPage = 1;
+        renderIndicatorsView(box);
+        const f = document.getElementById("indFilterInput");
+        f.focus(); f.setSelectionRange(f.value.length, f.value.length);
       };
+      document.getElementById("pPrev").onclick = () => { if (indPage > 1) { indPage--; renderIndicatorsView(box); } };
+      document.getElementById("pNext").onclick = () => { if (indPage < totalPages) { indPage++; renderIndicatorsView(box); } };
+      document.getElementById("expCsvBtn").onclick = () => {
+        const csvEsc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const out = [D.schema.join(","), ...filtered.map(r => r.map(csvEsc).join(","))].join("\n");
+        downloadFile(csvPath.replace(/\//g, "_"), out, "text/csv;charset=utf-8");
+      };
+      document.getElementById("expTxtBtn").onclick = () => {
+        downloadFile(csvPath.replace(/\//g, "_").replace(/\.csv$/, ".txt"), filtered.map(r => r[0]).join("\n"), "text/plain;charset=utf-8");
+      };
+      box.querySelectorAll(".copy-btn[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy, "indicator"));
+      box.querySelectorAll("a[data-jump]").forEach(a => a.onclick = () => openEntity(a.dataset.jump));
     }
 
-    // Global Quick Jump Search (/)
+    // ==================== GLOBAL QUICK SEARCH (/) ====================
     const gSearch = document.getElementById("globalSearch");
-    const gDrop = document.getElementById("searchDropdown");
+    const gDrop = document.getElementById("searchDrop");
     document.addEventListener("keydown", (ev) => {
-      if ((ev.key === "/" || (ev.key === "k" && (ev.metaKey || ev.ctrlKey))) && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      if (ev.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
         ev.preventDefault();
         gSearch.focus();
-        gSearch.select();
       } else if (ev.key === "Escape") {
         gDrop.classList.remove("open");
         gSearch.blur();
@@ -1650,293 +1311,80 @@
       if (!q) { gDrop.classList.remove("open"); return; }
       const hits = [];
       for (const e of D.entities) {
-        let matchReason = "";
-        if (e.id.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)) matchReason = e.category;
+        let sub = "";
+        if (e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)) sub = `${e.group} / ${e.category}`;
         else {
-          const hitIoc = (e.iocs || []).find(i => i.v.toLowerCase().includes(q));
-          if (hitIoc) matchReason = `${hitIoc.t}: ${hitIoc.v}`;
-          else if ((e.tags || []).some(t => t.toLowerCase().includes(q))) matchReason = "tag match";
+          const hit = (e.iocs || []).find(i => i.v.toLowerCase().includes(q));
+          if (hit) sub = `${hit.t}: ${hit.v}`;
         }
-        if (matchReason) hits.push({ e, matchReason });
-        if (hits.length >= 20) break;
+        if (sub) hits.push({ e, sub });
+        if (hits.length >= 16) break;
       }
-      gDrop.innerHTML = hits.length ? hits.map(h => `
-        <div class="sd-item" data-jump="${esc(h.e.id)}">
-          <div>
-            <div class="sd-title">${esc(h.e.name)}</div>
-            <div class="sd-sub">${esc(h.matchReason)}</div>
-          </div>
-          ${sevBadge(h.e.severity)}
-        </div>
-      `).join("") : `<div style="padding:10px;color:var(--text-faint);font-family:var(--mono)">No matches for "${esc(q)}"</div>`;
+      gDrop.innerHTML = hits.length
+        ? hits.map(h => `<div class="sd-row" data-jump="${esc(h.e.id)}">
+            <div><div class="sd-name">${esc(h.e.name)}</div><div class="sd-sub">${esc(h.sub)}</div></div>
+            ${sevPill(h.e.severity)}
+          </div>`).join("")
+        : `<div style="padding:12px;color:var(--text-muted);font-size:13px">No results.</div>`;
       gDrop.classList.add("open");
-      gDrop.querySelectorAll(".sd-item").forEach(item => {
-        item.onclick = () => {
-          gDrop.classList.remove("open");
-          gSearch.value = "";
-          openEntity(item.dataset.jump);
-        };
+      gDrop.querySelectorAll(".sd-row").forEach(r => {
+        r.onclick = () => { gDrop.classList.remove("open"); gSearch.value = ""; openEntity(r.dataset.jump); };
       });
     };
     document.addEventListener("click", (ev) => {
-      if (!ev.target.closest(".global-search-wrap")) gDrop.classList.remove("open");
+      if (!ev.target.closest(".search-wrap")) gDrop.classList.remove("open");
     });
 
-    // ATT&CK Matrix Renderer
-    function renderMatrix() {
-      const groupBy = document.getElementById("matrixGroupBy").value;
-      const filt = document.getElementById("matrixFilter").value;
-      const ents = D.entities.filter(e => {
-        if (filt === "has_iocs") return e.ioc_status === "has_iocs";
-        if (filt === "resilient") return e.resilience === "resilient";
-        if (filt === "proc_only") return e.resilience === "proc_only";
-        if (filt === "kb_only") return e.resilience === "kb_only";
-        return true;
-      });
-      const order = groupBy === "stage" ? STAGE_ORDER : [...OFFENSIVE_CATS, ...INFRA_CATS];
-      const labels = groupBy === "stage" ? STAGE_LABELS : CAT_LABELS;
-      const groups = new Map();
-      ents.forEach(e => {
-        const k = groupBy === "stage" ? e.stage : e.category;
-        if (!groups.has(k)) groups.set(k, []);
-        groups.get(k).push(e);
-      });
-      const colsHtml = order.filter(k => groups.has(k)).map(k => {
-        const list = groups.get(k);
-        const branchKey = (groupBy === "stage" ? "stage:" : "cat:") + k;
-        const cells = list.map(e => {
-          const cnt = totalCount(e);
-          return `<div class="matrix-cell ${cnt === 0 ? "is-kb-only" : ""}" data-open-ent="${esc(e.id)}" title="${esc(e.name)} — ${esc(e.summary)}">
-            <span class="dot dot-${esc(e.severity)}"></span>
-            <span class="matrix-cell-name">${esc(e.name)}</span>
-            <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
-          </div>`;
-        }).join("");
-        return `<div class="matrix-col">
-          <div class="matrix-col-hdr" data-open-branch="${esc(branchKey)}">
-            <span>${esc(labels[k] || k)}</span>
-            <span class="mono" style="color:var(--text-faint)">${list.length}</span>
-          </div>
-          ${cells}
-        </div>`;
-      }).join("");
-      const body = document.getElementById("matrixBody");
-      body.innerHTML = `<div class="matrix-cols">${colsHtml}</div>`;
-      body.querySelectorAll("[data-open-ent]").forEach(el => el.onclick = () => openEntity(el.dataset.openEnt));
-      body.querySelectorAll("[data-open-branch]").forEach(el => el.onclick = () => openBranch(el.dataset.openBranch));
-    }
-    document.getElementById("matrixGroupBy").onchange = renderMatrix;
-    document.getElementById("matrixFilter").onchange = renderMatrix;
-
-    // Indicators Explorer
-    function initIndicatorFilters() {
-      const types = [...new Set(D.rows.map(r => r[1]))].sort();
-      const cats = [...new Set(D.rows.map(r => r[2]))].sort();
-      const tSel = document.getElementById("indType");
-      const cSel = document.getElementById("indCat");
-      types.forEach(t => tSel.innerHTML += `<option value="${esc(t)}">${esc(t)}</option>`);
-      cats.forEach(c => cSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`);
-    }
-    function getFilteredIndicators() {
-      const q = document.getElementById("indQuery").value.trim().toLowerCase();
-      const t = document.getElementById("indType").value;
-      const c = document.getElementById("indCat").value;
-      const s = document.getElementById("indSev").value;
-      const dc = document.getElementById("indDc").value;
-      return D.rows.filter(r => {
-        if (t && r[1] !== t) return false;
-        if (c && r[2] !== c) return false;
-        if (s && r[5] !== s) return false;
-        if (dc && r[7] !== dc) return false;
-        if (q && !(r[0].toLowerCase().includes(q) || r[3].toLowerCase().includes(q) || r[9].toLowerCase().includes(q))) return false;
-        return true;
-      });
-    }
-    function renderIndicators() {
-      const rows = getFilteredIndicators();
-      const totalPages = Math.max(1, Math.ceil(rows.length / IND_PAGE_SIZE));
-      if (indPage > totalPages) indPage = totalPages;
-      const slice = rows.slice((indPage - 1) * IND_PAGE_SIZE, indPage * IND_PAGE_SIZE);
-      document.getElementById("indCountBar").textContent =
-        `Showing ${slice.length} of ${rows.length} matching indicators (page ${indPage}/${totalPages} · total ${D.rows.length})`;
-      const tbody = document.getElementById("indTableBody");
-      tbody.innerHTML = slice.map(r => {
-        const hasEnt = entityById.has(r[3]);
-        return `<tr>
-          <td><span class="ioc-val">${esc(r[0])}</span></td>
-          <td><span class="badge b-type">${esc(r[1])}</span></td>
-          <td class="mono">${hasEnt ? `<a data-open-ent="${esc(r[3])}" style="cursor:pointer">${esc(r[3])}</a>` : esc(r[3])}</td>
-          <td class="mono">${esc(r[4])}</td>
-          <td>${sevBadge(r[5])}</td>
-          <td style="white-space:nowrap">${actBadge(r[7])} / ${actBadge(r[8])}</td>
-          <td>
-            <div style="color:var(--text-dim)">${esc(r[9])}</div>
-            <div style="margin-top:2px;font-size:11px"><span class="badge b-tag">${esc(r[10])}</span> <a href="${esc(r[11])}" target="_blank" rel="noopener">source ↗</a></div>
-          </td>
-        </tr>`;
-      }).join("");
-      tbody.querySelectorAll("a[data-open-ent]").forEach(a => a.onclick = () => openEntity(a.dataset.openEnt));
-
-      const pager = document.getElementById("indPager");
-      pager.innerHTML = `
-        <button class="btn btn-xs" id="pgPrev" ${indPage <= 1 ? "disabled" : ""}>← Prev</button>
-        <span>Page ${indPage} / ${totalPages}</span>
-        <button class="btn btn-xs" id="pgNext" ${indPage >= totalPages ? "disabled" : ""}>Next →</button>
-      `;
-      document.getElementById("pgPrev").onclick = () => { if (indPage > 1) { indPage--; renderIndicators(); } };
-      document.getElementById("pgNext").onclick = () => { if (indPage < totalPages) { indPage++; renderIndicators(); } };
-    }
-    ["indQuery", "indType", "indCat", "indSev", "indDc"].forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener(id === "indQuery" ? "input" : "change", () => { indPage = 1; renderIndicators(); });
-    });
-
-    function downloadFile(name, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-    document.getElementById("exportCsvBtn").onclick = () => {
-      const rows = getFilteredIndicators();
-      const csvEsc = v => `"${String(v).replace(/"/g, '""')}"`;
-      const out = [D.schema.join(","), ...rows.map(r => r.map(csvEsc).join(","))].join("\n");
-      downloadFile("delta_indicators.csv", out, "text/csv;charset=utf-8");
-    };
-    document.getElementById("exportTxtBtn").onclick = () => {
-      const rows = getFilteredIndicators();
-      downloadFile("delta_indicators.txt", rows.map(r => r[0]).join("\n"), "text/plain;charset=utf-8");
-    };
-    document.getElementById("exportJsonBtn").onclick = () => {
-      const rows = getFilteredIndicators().map(r => Object.fromEntries(D.schema.map((k, i) => [k, r[i]])));
-      downloadFile("delta_indicators.json", JSON.stringify(rows, null, 2), "application/json");
-    };
-    document.getElementById("copySplBtn").onclick = () => {
-      const rows = getFilteredIndicators().slice(0, 200);
-      const spl = "indicator IN (" + rows.map(r => `"${r[0]}"`).join(", ") + ")";
-      copyText(spl, `SPL (${rows.length} IOCs)`);
-    };
-
-    // Batch Log Triage Matcher
-    function runTriage() {
-      const lines = document.getElementById("triageInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const forced = document.getElementById("triageType").value;
-      const out = document.getElementById("triageResults");
-      if (!lines.length) { out.innerHTML = ""; return; }
-
-      let hitLines = 0;
-      const trs = lines.map(line => {
-        const t = forced === "auto" ? guessType(line) : forced;
-        const matches = D.rows.filter(r => r[1] === t && matchIndicator(line, t, r[0]));
-        if (matches.length) hitLines++;
-        const first = matches[0];
-        if (!first) {
-          return `<tr>
-            <td class="mono" style="word-break:break-all">${esc(line)}</td>
-            <td><span class="badge b-tag">${esc(t)}</span></td>
-            <td><span class="badge b-info">CLEAN</span></td>
-            <td colspan="3" style="color:var(--text-faint)">No zero-FP Delta match</td>
-          </tr>`;
-        }
-        const entLink = entityById.has(first[3])
-          ? `<a data-open-ent="${esc(first[3])}" style="cursor:pointer"><strong>${esc(first[3])}</strong></a>`
-          : esc(first[3]);
-        return `<tr>
-          <td class="mono" style="word-break:break-all">${esc(line)}</td>
-          <td><span class="badge b-type">${esc(t)}</span></td>
-          <td>${sevBadge(first[5])}</td>
-          <td>${entLink}<div class="mono" style="font-size:11px;color:var(--text-faint)">${esc(first[0])}</div></td>
-          <td style="white-space:nowrap">${actBadge(first[7])} / ${actBadge(first[8])}</td>
-          <td style="color:var(--text-dim)">${esc(first[9])}${matches.length > 1 ? ` <span class="badge b-tag">+${matches.length - 1} more</span>` : ""}</td>
-        </tr>`;
-      }).join("");
-
-      out.innerHTML = `
-        <div class="sec-hdr"><h3>Triage Verdict: ${hitLines} / ${lines.length} Lines Matched</h3></div>
-        <table class="data-table">
-          <thead><tr><th>Input Artifact</th><th>Type</th><th>Sev</th><th>Matched Entity &amp; IOC</th><th>DC / Office Policy</th><th>Description</th></tr></thead>
-          <tbody>${trs}</tbody>
-        </table>
-      `;
-      out.querySelectorAll("a[data-open-ent]").forEach(a => a.onclick = () => openEntity(a.dataset.openEnt));
-    }
-    document.getElementById("runTriageBtn").onclick = runTriage;
-    document.getElementById("clearTriageBtn").onclick = () => {
-      document.getElementById("triageInput").value = "";
-      document.getElementById("triageResults").innerHTML = "";
-    };
-    document.getElementById("loadSampleTriageBtn").onclick = () => {
-      document.getElementById("triageType").value = "auto";
-      document.getElementById("triageInput").value = [
-        'C:\\Users\\Public\\EDRSilencer.exe',
-        'cmd.exe /Q /c whoami 1> \\\\127.0.0.1\\ADMIN$\\__1726000.1 2>&1',
-        'C:\\ProgramData\\sync64.exe copy D:\\Shares b2:exfil --multi-thread-streams 12',
-        's3.us-east-1.wasabisys.com',
-        'relay.raylink.live',
-        'C:\\Windows\\Temp\\RTCore64.sys',
-        'HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)',
-        'claude --dangerously-skip-permissions -p "scan subnet"',
-        'https://pastebin.com/raw/AbCd1234',
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0'
-      ].join("\n");
-      runTriage();
-    };
-
-    // Feeds & Gates View
-    function renderFeeds() {
-      const bc = D.stats.benign_corpora || {};
-      document.getElementById("feedsKpis").innerHTML = `
-        <div class="kpi"><div class="kpi-label">Master Rollup</div><div class="kpi-val">${D.rows.length}</div><div class="kpi-sub">feeds/all.csv</div></div>
-        <div class="kpi"><div class="kpi-label">Benign UA Gate</div><div class="kpi-val">${(bc.useragent||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
-        <div class="kpi"><div class="kpi-label">Tranco Domain Gate</div><div class="kpi-val">${(bc.domain||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
-        <div class="kpi"><div class="kpi-label">OS Binary Gate</div><div class="kpi-val">${(bc.process_name||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
-        <div class="kpi"><div class="kpi-label">Admin Cmdline Gate</div><div class="kpi-val">${(bc.cmdline||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
-      `;
-      document.getElementById("feedsTableBody").innerHTML = (D.feeds || []).map(f => `
-        <tr>
-          <td class="mono"><a href="${RAW_BASE + esc(f.path)}" target="_blank" rel="noopener">${esc(f.path)} ↗</a></td>
-          <td><span class="badge b-type">${esc(f.group)}</span></td>
-          <td class="mono">${esc(f.category)}</td>
-          <td class="mono">${f.rows}</td>
-          <td><span class="badge b-tag">${esc(f.mode)}</span></td>
-          <td class="mono">${esc(f.updated)}</td>
-          <td class="mono" style="color:var(--text-faint)">${esc(f.sha256)}</td>
-        </tr>
-      `).join("");
-    }
-
-    // URL Hash Router (#entity/<id>, #cat/<cat>, #stage/<stage>)
+    // ==================== HASH ROUTER ====================
     function applyHash() {
       const h = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
       if (h.startsWith("entity/")) {
         const id = h.slice(7);
-        if (entityById.has(id)) {
-          selectedKind = "entity"; selectedId = id;
-          const e = entityById.get(id);
-          expandedBranches.add(e.category);
-          expandedBranches.add("st:" + e.stage);
+        const e = entityById.get(id);
+        if (e) {
+          activeTab = "kb";
+          kbSelectedKind = "entity"; kbSelectedId = id;
+          expandedKbRoots.add(e.group || "tools");
+          expandedKbCats.add(e.category);
           return;
         }
-      } else if (h.startsWith("cat/")) {
-        selectedKind = "branch"; selectedId = "cat:" + h.slice(4);
-        expandedBranches.add(h.slice(4));
+      } else if (h.startsWith("category/")) {
+        const cat = h.slice(9);
+        activeTab = "kb";
+        kbSelectedKind = "category"; kbSelectedId = cat;
+        expandedKbRoots.add(TOOLS_CATS.includes(cat) ? "tools" : "services");
+        expandedKbCats.add(cat);
         return;
-      } else if (h.startsWith("stage/")) {
-        selectedKind = "branch"; selectedId = "stage:" + h.slice(6);
-        expandedBranches.add("st:" + h.slice(6));
+      } else if (h === "indicators") {
+        activeTab = "indicators";
+        indSelectedKind = "all"; indSelectedId = "";
+        return;
+      } else if (h.startsWith("indicators/")) {
+        activeTab = "indicators";
+        indSelectedKind = "group"; indSelectedId = h.slice(11);
+        expandedIndGroups.add(indSelectedId);
+        return;
+      } else if (h.startsWith("feed/")) {
+        activeTab = "indicators";
+        indSelectedKind = "feed"; indSelectedId = h.slice(5);
+        const f = feedByPath.get(indSelectedId);
+        if (f) expandedIndGroups.add(f.group);
         return;
       }
-      selectedKind = "overview"; selectedId = "";
+      activeTab = "kb";
+      kbSelectedKind = "overview"; kbSelectedId = "";
     }
-    window.addEventListener("hashchange", () => { applyHash(); renderTree(); renderKBMain(); });
+    window.addEventListener("hashchange", () => {
+      applyHash();
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      renderSidebar();
+      renderMain();
+    });
 
-    // Init
-    initIndicatorFilters();
     applyHash();
-    renderTree();
-    renderKBMain();
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+    renderSidebar();
+    renderMain();
   })();
   </script>
 </body>
