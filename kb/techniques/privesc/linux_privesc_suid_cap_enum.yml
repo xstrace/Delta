@@ -1,0 +1,120 @@
+id: linux_privesc_suid_cap_enum
+name: Linux PrivEsc Enumeration (SUID, Capabilities, Writable, Sudo)
+category: privesc
+stage: privilege_escalation
+summary: Local privilege escalation vector discovery via recursive SUID/SGID searches (find -perm -4000 / -u=s), recursive POSIX capability scans (getcap -r /), world-writable directory hunts, and web-spawned sudo -l.
+homepage: https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/
+platform: linux
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Uses standard OS utilities (find, getcap, sudo) in specific PrivEsc reconnaissance combinations; detected via Sigma rule (proc_creation_lnx_privesc_suid_cap_enum.yml).
+tags:
+- privesc
+- enumeration
+- suid
+- capabilities
+- linux
+- behavioral-sigma
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+indicators: {}
+sigma_rules:
+- filename: proc_creation_lnx_privesc_suid_cap_enum.yml
+  bucket: linux/process_creation
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  linked_entities:
+  - linpeas
+  title: Linux Privilege Escalation Vector Enumeration (SUID, Capabilities, Writable Root, Sudo)
+  id: 1c5e8a34-6f29-4b71-9d08-35b4c9e12a25
+  status: test
+  description: 'Detects common Linux privilege escalation reconnaissance commands used to discover local escalation paths: recursive SUID/SGID binary searches via find (-perm -4000 / -u=s), recursive POSIX capability scans via getcap -r /, filesystem-wide world-writable searches, and sudo privilege listing (sudo -l) spawned from web/application runtimes or paired with error suppression.'
+  references:
+  - https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/
+  - https://gtfobins.github.io/
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.discovery
+  - attack.privilege_escalation
+  - attack.t1548.001
+  - attack.t1083
+  logsource:
+    category: process_creation
+    product: linux
+  detection:
+    selection_find_suid:
+      Image|endswith:
+      - /find
+      CommandLine|contains:
+      - -perm -4000
+      - -perm /4000
+      - -perm -u=s
+      - -perm -u+s
+      - -perm /6000
+      - -perm -6000
+      - -perm -04000
+      - -perm /u=s
+    selection_getcap_root:
+      Image|endswith:
+      - /getcap
+      CommandLine|contains|all:
+      - -r
+      - ' /'
+    selection_find_writable_root:
+      Image|endswith:
+      - /find
+      CommandLine|contains:
+      - -writable
+      - -perm -o+w
+      - '-perm -2 '
+      CommandLine|contains|all:
+      - ' / '
+    selection_web_parent_exact:
+      ParentImage|endswith:
+      - /nginx
+      - /apache2
+      - /httpd
+      - /java
+      - /node
+      - /gunicorn
+      - /uvicorn
+      - /caddy
+      - /ruby
+      - /dotnet
+    selection_web_parent_ver:
+      ParentImage|contains:
+      - /php-fpm
+      - /php-cgi
+      - /python
+    selection_sudo_enum:
+      CommandLine|contains:
+      - sudo -l
+      - sudo -ll
+    condition: selection_find_suid or selection_getcap_root or selection_find_writable_root or ((selection_web_parent_exact or selection_web_parent_ver) and selection_sudo_enum)
+  falsepositives:
+  - Scheduled CIS/Lynis compliance auditing tools (exclude known compliance scanner parent processes or service accounts).
+  level: high
+  tests:
+    positive:
+    - Image: /usr/bin/find
+      CommandLine: find / -perm -4000 -type f 2>/dev/null
+    - Image: /usr/sbin/getcap
+      CommandLine: getcap -r / 2>/dev/null
+    - ParentImage: /usr/sbin/php-fpm8.3
+      Image: /usr/bin/sudo
+      CommandLine: sudo -l
+    - Image: /usr/bin/find
+      CommandLine: find / -writable -type d 2>/dev/null
+    negative:
+    - Image: /usr/bin/find
+      CommandLine: find /var/log/nginx -mtime +14 -delete
+    - Image: /usr/sbin/getcap
+      CommandLine: getcap /usr/bin/ping
+    - ParentImage: /bin/bash
+      Image: /usr/bin/sudo
+      CommandLine: sudo -l

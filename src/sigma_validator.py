@@ -7,9 +7,9 @@ Strictly constrains Delta's Sigma feed to 5 canonical logsource buckets:
   - network/dns              (category: dns)
   - network/http             (category: webserver | proxy)
 
-Authoring source lives under `rules/sigma/<bucket>/*.yml` (with `x_delta` policy +
-unit-test fixtures). Compiled outputs in `feeds/sigma/<bucket>/*.yml` strip `x_delta`
-so downstream `pySigma` / `sigma-cli` / SIEM pipelines consume 100% pure Sigma YAML.
+Single Source of Truth: behavioral Sigma rules live directly inside their owning
+`kb/` entity YAML under `sigma_rules:` (with inline `tests:` fixtures). Compiled
+outputs in `feeds/sigma/<bucket>/*.yml` emit 100% pure, spec-compliant Sigma YAML.
 """
 
 from __future__ import annotations
@@ -211,6 +211,193 @@ def _render_clean_sigma_yaml(doc: Dict[str, Any]) -> str:
             continue
         ordered[k] = v
     return yaml.safe_dump(ordered, sort_keys=False, allow_unicode=True, width=1000)
+
+
+def validate_kb_sigma_rules(
+    entities: List[Any],
+) -> Tuple[List[SigmaRuleRecord], List[str], Dict[str, int]]:
+    """Validate all behavioral Sigma rules embedded in kb/ EntityProfile.sigma_rules."""
+    records: List[SigmaRuleRecord] = []
+    errors: List[str] = []
+    stats = {"rule_count": 0, "pos_tests": 0, "neg_tests": 0}
+    valid_entity_ids = {e.id for e in entities}
+
+    seen_ids: Dict[str, str] = {}
+    seen_titles: Dict[str, str] = {}
+    seen_feed_paths: Dict[str, str] = {}
+
+    for ent in entities:
+        for idx_r, doc in enumerate(ent.sigma_rules or []):
+            loc = f"{ent.file_path}:sigma_rules[{idx_r}]"
+            if not isinstance(doc, dict):
+                errors.append(f"[SIGMA_SCHEMA] {loc}: entry must be a YAML mapping")
+                continue
+
+            bucket = str(doc.get("bucket", "")).strip()
+            if bucket not in SIGMA_ALLOWED_BUCKETS:
+                errors.append(
+                    f"[SIGMA_BUCKET] {loc}: bucket {bucket!r} is not allowed "
+                    f"(allowed: {sorted(SIGMA_ALLOWED_BUCKETS)})"
+                )
+                continue
+
+            fname = str(doc.get("filename", "")).strip()
+            if not fname.endswith(".yml") or "/" in fname or "\\" in fname:
+                errors.append(f"[SIGMA_SCHEMA] {loc}: invalid filename {fname!r} (must be bare '<name>.yml')")
+                continue
+            feed_path = f"feeds/sigma/{bucket}/{fname}"
+            if feed_path in seen_feed_paths:
+                errors.append(f"[SIGMA_DUP] {loc}: duplicate feed_path {feed_path!r} (also in {seen_feed_paths[feed_path]})")
+            seen_feed_paths[feed_path] = loc
+
+            for req in ("title", "id", "status", "description", "references", "author", "date", "modified", "tags", "logsource", "detection", "falsepositives", "level"):
+                if req not in doc or doc[req] in (None, "", []):
+                    errors.append(f"[SIGMA_SCHEMA] {loc}: missing required Sigma field '{req}'")
+
+            rid = str(doc.get("id", "")).strip()
+            try:
+                uuid.UUID(rid)
+            except Exception:
+                errors.append(f"[SIGMA_SCHEMA] {loc}: 'id' must be a valid UUID, got {rid!r}")
+            if rid in seen_ids:
+                errors.append(f"[SIGMA_DUP] {loc}: duplicate rule id {rid!r} (also in {seen_ids[rid]})")
+            seen_ids[rid] = loc
+
+            title = str(doc.get("title", "")).strip()
+            if title.lower() in seen_titles:
+                errors.append(f"[SIGMA_DUP] {loc}: duplicate rule title {title!r} (also in {seen_titles[title.lower()]})")
+            seen_titles[title.lower()] = loc
+
+            status = str(doc.get("status", "")).strip().lower()
+            if status not in VALID_SIGMA_STATUS:
+                errors.append(f"[SIGMA_SCHEMA] {loc}: invalid status {status!r} (allowed: {sorted(VALID_SIGMA_STATUS)})")
+
+            level = str(doc.get("level", "")).strip().lower()
+            if level not in VALID_SIGMA_LEVELS:
+                errors.append(f"[SIGMA_SCHEMA] {loc}: invalid level {level!r} (allowed: {sorted(VALID_SIGMA_LEVELS)})")
+
+            desc = " ".join(str(doc.get("description", "")).split())
+            if len(desc) < 25:
+                errors.append(f"[SIGMA_SCHEMA] {loc}: description too short (<25 chars)")
+
+            refs = [str(r) for r in (doc.get("references") or [])]
+            if not refs or any(not r.startswith(("http://", "https://")) for r in refs):
+                errors.append(f"[SIGMA_PROVENANCE] {loc}: references must contain valid http(s) primary URLs")
+
+            ls = doc.get("logsource") or {}
+            if not isinstance(ls, dict) or ls not in SIGMA_ALLOWED_BUCKETS[bucket]:
+                errors.append(
+                    f"[SIGMA_LOGSOURCE] {loc}: logsource {ls!r} does not match bucket {bucket!r} "
+                    f"(expected one of {SIGMA_ALLOWED_BUCKETS[bucket]})"
+                )
+
+            det = doc.get("detection") or {}
+            if not isinstance(det, dict) or not str(det.get("condition", "")).strip():
+                errors.append(f"[SIGMA_DETECTION] {loc}: detection must define a non-empty 'condition'")
+            else:
+                allowed_flds = SIGMA_ALLOWED_FIELDS[bucket]
+                for sel_name, sel_val in det.items():
+                    if sel_name in ("condition", "timeframe"):
+                        continue
+                    maps = sel_val if isinstance(sel_val, list) else [sel_val]
+                    for m in maps:
+                        if not isinstance(m, dict):
+                            errors.append(f"[SIGMA_DETECTION] {loc}: selection {sel_name!r} entries must be field mappings")
+                            continue
+                        for fexpr in m.keys():
+                            fparts = str(fexpr).split("|")
+                            fname_fld, mods = fparts[0], fparts[1:]
+                            if fname_fld not in allowed_flds:
+                                errors.append(
+                                    f"[SIGMA_FIELD] {loc}: field {fname_fld!r} in {sel_name!r} is not in allowed standard fields "
+                                    f"for {bucket!r} ({sorted(allowed_flds)})"
+                                )
+                            for mod in mods:
+                                if mod not in VALID_MODIFIERS:
+                                    errors.append(f"[SIGMA_MODIFIER] {loc}: unsupported modifier {mod!r} in {fexpr!r}")
+
+            dc_act = str(doc.get("dc_action", "") or ent.dc_action).strip().lower()
+            off_act = str(doc.get("office_action", "") or ent.office_action).strip().lower()
+            default_dir = "host" if bucket.endswith("/process_creation") else ("outbound" if bucket == "network/dns" else "all")
+            direction = str(doc.get("direction", "") or default_dir).strip().lower()
+            linked = [ent.id] + [str(x).strip() for x in (doc.get("linked_entities") or []) if str(x).strip()]
+            linked = list(dict.fromkeys(linked))
+
+            if dc_act not in VALID_ACTIONS:
+                errors.append(f"[SIGMA_POLICY] {loc}: invalid dc_action {dc_act!r}")
+            if off_act not in VALID_ACTIONS:
+                errors.append(f"[SIGMA_POLICY] {loc}: invalid office_action {off_act!r}")
+            if direction not in VALID_DIRECTIONS:
+                errors.append(f"[SIGMA_POLICY] {loc}: invalid direction {direction!r}")
+            if bucket.endswith("/process_creation") and direction != "host":
+                errors.append(f"[SIGMA_POLICY] {loc}: process_creation rule must use direction='host', got {direction!r}")
+            if bucket == "network/dns" and direction != "outbound":
+                errors.append(f"[SIGMA_POLICY] {loc}: network/dns rule must use direction='outbound', got {direction!r}")
+            if bucket == "network/http" and direction == "host":
+                errors.append(f"[SIGMA_POLICY] {loc}: network/http rule cannot use direction='host'")
+
+            for eid in linked:
+                if eid not in valid_entity_ids:
+                    errors.append(f"[SIGMA_ENTITY] {loc}: linked_entities references unknown KB entity {eid!r}")
+
+            tests = doc.get("tests") or {}
+            pos_events = tests.get("positive") or []
+            neg_events = tests.get("negative") or []
+            if len(pos_events) < 2:
+                errors.append(f"[SIGMA_TESTS] {loc}: must provide at least 2 positive test events in tests.positive")
+            if len(neg_events) < 2:
+                errors.append(f"[SIGMA_TESTS] {loc}: must provide at least 2 negative test events in tests.negative")
+
+            for tidx, ev in enumerate(pos_events):
+                try:
+                    matched = evaluate_sigma_detection(det, ev)
+                except Exception as exc:
+                    errors.append(f"[SIGMA_EVAL] {loc}: error evaluating positive[{tidx}]: {exc}")
+                    continue
+                if not matched:
+                    errors.append(f"[SIGMA_TEST_FN] {loc}: positive[{tidx}] FAILED to match rule: {ev!r}")
+                stats["pos_tests"] += 1
+
+            for tidx, ev in enumerate(neg_events):
+                try:
+                    matched = evaluate_sigma_detection(det, ev)
+                except Exception as exc:
+                    errors.append(f"[SIGMA_EVAL] {loc}: error evaluating negative[{tidx}]: {exc}")
+                    continue
+                if matched:
+                    errors.append(f"[SIGMA_TEST_FP] {loc}: negative[{tidx}] FALSE POSITIVE matched rule: {ev!r}")
+                stats["neg_tests"] += 1
+
+            clean_doc = {k: doc[k] for k in SIGMA_KEY_ORDER if k in doc}
+            clean_yaml = _render_clean_sigma_yaml(clean_doc)
+            records.append(
+                SigmaRuleRecord(
+                    rule_id=rid,
+                    title=title,
+                    bucket=bucket,
+                    filename=fname,
+                    src_path=ent.file_path,
+                    feed_path=feed_path,
+                    status=status,
+                    level=level,
+                    direction=direction,
+                    dc_action=dc_act,
+                    office_action=off_act,
+                    entities=linked,
+                    tags=[str(t) for t in (doc.get("tags") or [])],
+                    description=desc,
+                    date=str(doc.get("date", "")),
+                    modified=str(doc.get("modified", "")),
+                    references=refs,
+                    clean_yaml=clean_yaml,
+                    pos_count=len(pos_events),
+                    neg_count=len(neg_events),
+                    origin="curated",
+                )
+            )
+
+    stats["rule_count"] = len(records)
+    return records, errors, stats
 
 
 def validate_sigma_rules(

@@ -10,7 +10,7 @@
 
 ```text
 Delta/
-├── kb/                        # Single Source of Truth: 1 entity = 1 YAML profile (335 entities: 291 has_iocs + 44 kb_only)
+├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (346 entities)
 │   ├── tools/                 # Offensive Tooling (9 categories, 188 entities)
 │   │   ├── scanners/          # 49 recon, AD/ADWS, port/web/vuln & ransomware-abused GUI scanners
 │   │   ├── exploits/          # 41 exploit, PrivEsc, non-BYOVD EDR evasion & 14 BYOVD .sys drivers
@@ -31,23 +31,20 @@ Delta/
 │   │   ├── free_ddns/         # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars
 │   │   ├── wildcard_dns/      # 5 IP-encoding / loopback wildcard DNS services
 │   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
+│   ├── techniques/            # Behavioral Post-Compromise Techniques (3 categories, 11 entities with embedded Sigma rules)
+│   │   ├── reverse_shells/    # 4 Linux reverse shell & TTY upgrade technique profiles
+│   │   ├── privesc/           # 4 Linux PrivEsc enumeration, GTFOBins sudo, container escape & tampering profiles
+│   │   └── agentic_behavior/  # 3 LLM/Agentic behavioral profiles (WebShell recon, heredoc/tmp scripts, LLM API egress)
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
-├── rules/                     # Curated multi-condition detection rules (SSOT, zero overlap with CSV feeds)
-│   └── sigma/                 # Behavioral Sigma rules strictly scoped to 5 logsource buckets (17 rules: Agent/LLM, Linux Reverse Shell & PrivEsc)
-│       ├── linux/process_creation/
-│       ├── windows/process_creation/
-│       ├── macos/process_creation/
-│       ├── network/dns/
-│       └── network/http/
 ├── src/                       # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
 │   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
-│   ├── sigma_validator.py     # Gate 5: Sigma 5-bucket schema, standard fields & behavioral TP/FP fixture replay
+│   ├── sigma_validator.py     # Gate 5: validates embedded kb/ sigma_rules across 5 buckets + TP/FP fixture replay
 │   ├── sigma_compiler.py      # Auto-compiles category-merged tool & service Sigma rules directly from kb/
-│   ├── build.py               # Validates kb/ & rules/sigma/, compiles feeds/, feeds/sigma/, docs/data.js
+│   ├── build.py               # Validates kb/ and compiles ALL feeds/ (CSV + Sigma) and docs/data.js
 │   ├── doh.py                 # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
 │   ├── verify_dns.py          # DoH-only domain health & parking auditor with multi-day strike cooldown
 │   └── eval_coverage.py       # Attacker-perspective kill-chain replay, DFIR blind tests & rename-fragility audit

@@ -47,3 +47,113 @@ tests:
   - cmd.exe /c echo :OSPROBE_%OS%:END
   negative_cmdlines:
   - echo "healthcheck OK"
+sigma_rules:
+- filename: proc_creation_macos_cyberstrikeai_launchagent_persistence.yml
+  bucket: macos/process_creation
+  direction: host
+  dc_action: alert
+  office_action: alert
+  title: CyberStrikeAI macOS Spoofed com.apple.systemupdate LaunchAgent Persistence
+  id: 4b95d2e1-7c38-4a6f-9e12-3a6d8f024c08
+  status: experimental
+  description: Detects macOS persistence targeting the spoofed LaunchAgent/LaunchDaemon label 'com.apple.systemupdate' used by CyberStrikeAI (legitimate Apple update agents use com.apple.softwareupdate*), either via launchctl registration or shell plist creation inside LaunchAgents/LaunchDaemons.
+  references:
+  - https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.persistence
+  - attack.t1543.001
+  logsource:
+    category: process_creation
+    product: macos
+  detection:
+    selection_launchagent_plist:
+      CommandLine|contains:
+      - com.apple.systemupdate
+      CommandLine|contains|all:
+      - Launch
+    selection_launchctl:
+      Image|endswith:
+      - /launchctl
+      CommandLine|contains:
+      - com.apple.systemupdate
+    condition: selection_launchagent_plist or selection_launchctl
+  falsepositives:
+  - None expected; Apple's legitimate macOS update daemon uses com.apple.softwareupdate, not com.apple.systemupdate.
+  level: critical
+  tests:
+    positive:
+    - Image: /bin/launchctl
+      CommandLine: launchctl load -w /Users/victim/Library/LaunchAgents/com.apple.systemupdate.plist
+    - Image: /bin/sh
+      CommandLine: sh -c "cat << EOF > ~/Library/LaunchAgents/com.apple.systemupdate.plist"
+    negative:
+    - Image: /bin/launchctl
+      CommandLine: launchctl list com.apple.softwareupdate_notify_agent
+    - Image: /bin/sh
+      CommandLine: sh -c "sw_vers"
+- filename: net_http_agentic_webshell_post_and_probe.yml
+  bucket: network/http
+  direction: all
+  dc_action: alert
+  office_action: alert
+  linked_entities:
+  - artex
+  title: Agentic Offensive WebShell HTTP POST Control and OS Probe Channel
+  id: 3d84f1b6-9c25-4e3a-8f57-4b02a6e91c13
+  status: experimental
+  description: Detects multi-condition HTTP POST webshell command execution traffic from autonomous offensive AI frameworks (CyberStrikeAI WebShell Manager and ARTEX webshell drivers) targeting dynamic script endpoints (.php, .jsp, .jspx, .asp, .aspx) or leaking CyberStrikeAI's hardcoded OS probe (:OSPROBE_%OS%:END) over HTTP requests.
+  references:
+  - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+  - https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+  - https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L93
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.persistence
+  - attack.command_and_control
+  - attack.t1505.003
+  logsource:
+    category: webserver
+  detection:
+    selection_post_webshell_ua:
+      cs-method: POST
+      c-useragent|contains:
+      - CyberStrikeAI-WebShell/
+      - Mozilla/5.0 (ARTEX)
+    selection_script_osprobe:
+      cs-uri|contains:
+      - .php
+      - .jsp
+      - .jspx
+      - .asp
+      - .aspx
+      cs-uri-query|contains:
+      - OSPROBE_%OS%
+      - OSPROBE_%25OS%25
+    condition: selection_post_webshell_ua or selection_script_osprobe
+  falsepositives:
+  - None expected in normal production web traffic; validate immediately as active post-exploitation.
+  level: critical
+  tests:
+    positive:
+    - cs-method: POST
+      c-useragent: Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)
+      cs-uri: /uploads/shell.php
+      cs-uri-query: ''
+    - cs-method: GET
+      c-useragent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+      cs-uri: /uploads/cmd.jsp
+      cs-uri-query: c=echo+:OSPROBE_%25OS%25:END
+    negative:
+    - cs-method: POST
+      c-useragent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+      cs-uri: /api/login
+      cs-uri-query: ''
+    - cs-method: GET
+      c-useragent: Mozilla/5.0 (compatible; Googlebot/2.1)
+      cs-uri: /robots.txt
+      cs-uri-query: ''

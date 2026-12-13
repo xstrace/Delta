@@ -1,6 +1,6 @@
 # Delta 标准化更新与维护流程 (SOP)
 
-本仓库遵循 **Single Source of Truth（单一事实源）** 原则：所有手工实体档案在 `kb/`，所有行为型 Sigma 规则源码在 `rules/sigma/`（严格限定 5 类日志源：`linux/process_creation`、`windows/process_creation`、`macos/process_creation`、`network/dns`、`network/http`），所有自动化动态情报在 `src/collectors/`，所有 `feeds/` 产物（含 CSV 与纯净 Sigma YAML）均由编译器 `src/build.py` 确定性生成，**严禁手工编辑 `feeds/` 下的任何文件**。
+本仓库遵循 **Single Source of Truth（唯一事实源）** 原则：**`feeds/` 下所有产物（CSV 指标表 + 全部 5 类日志源 Sigma 规则）均由 `kb/` 唯一编译生成**（`kb/tools/`、`kb/services/`、`kb/techniques/`，行为型 Sigma 规则直接写在对应 KB 档案的 `sigma_rules:` 字段内，不再设独立的 `rules/` 目录）；所有自动化动态情报在 `src/collectors/`，**严禁手工编辑 `feeds/` 下的任何文件**。
 
 ---
 
@@ -26,7 +26,7 @@
    - 主机层指标（`process_name`/`cmdline`/`driver_name`）必须指定明确 OS（如 `windows`、`linux|macos`、`windows|linux|macos`）且 `direction: host`。
 5. **CSV Feed 与 Sigma 规则职责边界（严禁重复造轮子与易变字面量）**：
    - **单字段原子特征一律进 `kb/` → CSV Feeds**（`useragent`/`domain`/`url`/`process_name`/`cmdline`/`driver_name`）；**严禁在 Sigma 规则里把已有 `feeds/process/` 扫描器清单、`feeds/useragent/` UA 清单或 `feeds/domain/` 域名清单再抄一遍**；
-   - **Sigma 规则（`rules/sigma/`）仅用于单字段 CSV 表达不了的多字段组合/父子进程谱系/拓扑上下文行为检测**（例如 Web 父进程派生 LLM 打包侦察、MCP 父进程拉起系统侦察 Shell、非 AI 生产机房异常解析公网 LLM API 等）；**严禁硬编码易变默认端口号（如 `8888`）、单次实战中 LLM 现场随机词，以及硬写版本号枚举（如 `/php-fpm8.1/8.2/8.3`、`tomcat9.exe`，一律用 `/php-fpm`、`\tomcat`、`/python` 前缀包含匹配覆盖全版本）**。
+   - **行为型 Sigma 规则直接写在对应 `kb/` 档案的 `sigma_rules:` 中**（工具专属行为写在 `kb/tools/`，通用攻击手法写在 `kb/techniques/`），严格限定 5 类日志源，仅用于单字段 CSV 表达不了的多字段组合/父子进程谱系/拓扑上下文检测；**严禁硬编码易变默认端口号（如 `8888`）、单次实战中 LLM 现场随机词，以及硬写版本号枚举（如 `/php-fpm8.1/8.2/8.3`、`tomcat9.exe`，一律用 `/php-fpm`、`\tomcat`、`/python` 前缀包含匹配覆盖全版本）**。
 
 ---
 

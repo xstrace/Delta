@@ -751,7 +751,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=d77d96e4d02a"></script>
+  <script src="data.js?v=3625e1d85ff3"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
@@ -771,6 +771,9 @@
       "oast", "tunnel", "rmm", "temp_drop", "exfil_webhook",
       "proxyware", "free_ddns", "wildcard_dns", "risky_tld"
     ];
+    const TECHNIQUES_CATS = [
+      "reverse_shell", "privesc", "agentic_behavior"
+    ];
     const CAT_LABELS = {
       scanner: "Scanners & Recon",
       exploit: "Exploits & EDR Evasion",
@@ -789,7 +792,10 @@
       proxyware: "Proxyware",
       free_ddns: "Free DDNS",
       wildcard_dns: "Wildcard DNS",
-      risky_tld: "Risky TLDs"
+      risky_tld: "Risky TLDs",
+      reverse_shell: "Reverse Shells",
+      privesc: "Privilege Escalation",
+      agentic_behavior: "Agentic / LLM Behavior"
     };
     const IND_GROUP_ORDER = ["useragent", "domain", "url", "process", "cmdline", "driver"];
     const IND_GROUP_TO_TYPE = {
@@ -839,7 +845,7 @@
 
     const entityById = new Map();
     (D.entities || []).forEach(e => {
-      if (!e.group) e.group = TOOLS_CATS.includes(e.category) ? "tools" : "services";
+      if (!e.group) e.group = TECHNIQUES_CATS.includes(e.category) ? "techniques" : (TOOLS_CATS.includes(e.category) ? "tools" : "services");
       if (!Array.isArray(e.iocs)) {
         const fallbackRows = rowsByEntity.get(e.id) || [];
         e.iocs = fallbackRows.map(r => ({
@@ -874,7 +880,7 @@
     let activeTab = "kb"; // "kb" | "indicators"
     let treeQuery = "";
     // KB tree state
-    let expandedKbRoots = new Set(["tools", "services"]);
+    let expandedKbRoots = new Set(["tools", "services", "techniques"]);
     let expandedKbCats = new Set();
     let kbSelectedKind = "overview"; // "overview" | "category" | "entity"
     let kbSelectedId = "";
@@ -1029,10 +1035,12 @@
             html += `<div class="tree-leaves">`;
             ents.forEach(e => {
               const cnt = iocCount(e);
+              const sigCnt = (sigmaByEntity.get(e.id) || []).length;
               const activeLeaf = kbSelectedKind === "entity" && kbSelectedId === e.id;
+              const badge = cnt > 0 ? cnt : (sigCnt > 0 ? `${sigCnt}σ` : "kb");
               html += `<div class="tree-leaf ${activeLeaf ? "active" : ""}" data-ent="${esc(e.id)}">
                 <span class="leaf-name">${esc(e.name)}</span>
-                <span class="leaf-cnt">${cnt > 0 ? cnt : "kb"}</span>
+                <span class="leaf-cnt">${badge}</span>
               </div>`;
             });
             html += `</div>`;
@@ -1044,7 +1052,8 @@
       const body = document.getElementById("treeBody");
       body.innerHTML =
         renderRoot("tools", "Tools", "kb/tools", TOOLS_CATS) +
-        renderRoot("services", "Services", "kb/services", SERVICES_CATS) ||
+        renderRoot("services", "Services", "kb/services", SERVICES_CATS) +
+        renderRoot("techniques", "Techniques", "kb/techniques", TECHNIQUES_CATS) ||
         `<div style="padding:16px;color:var(--text-muted);font-size:13px">No matches.</div>`;
 
       body.querySelectorAll(".tree-root-row").forEach(row => {
@@ -1249,8 +1258,8 @@
       if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
     }
     function openCategory(cat) {
-      const isTool = TOOLS_CATS.includes(cat);
-      expandedKbRoots.add(isTool ? "tools" : "services");
+      const grp = TECHNIQUES_CATS.includes(cat) ? "techniques" : (TOOLS_CATS.includes(cat) ? "tools" : "services");
+      expandedKbRoots.add(grp);
       expandedKbCats.add(cat);
       kbSelectedKind = "category";
       kbSelectedId = cat;
@@ -1275,7 +1284,9 @@
     function renderOverview(box) {
       const toolsEnts = D.entities.filter(e => e.group === "tools");
       const svcEnts = D.entities.filter(e => e.group === "services");
+      const techEnts = D.entities.filter(e => e.group === "techniques");
       const iocEnts = D.entities.filter(e => iocCount(e) > 0).length;
+      const sigmaOnlyEnts = D.entities.filter(e => iocCount(e) === 0 && (sigmaByEntity.get(e.id) || []).length > 0).length;
       const curatedCount = D.entities.reduce((s, e) => s + iocCount(e), 0);
       const liveOastCount = Math.max(0, D.rows.length - curatedCount);
 
@@ -1283,23 +1294,25 @@
         const ents = D.entities.filter(e => e.category === c);
         if (!ents.length) return "";
         const iocs = ents.reduce((s, e) => s + iocCount(e), 0);
+        const sigs = new Set(ents.flatMap(e => (sigmaByEntity.get(e.id) || []).map(r => r.id))).size;
         const extra = c === "oast" && liveOastCount > 0 ? ` (+${liveOastCount} live)` : "";
+        const rightMeta = iocs > 0 ? `${ents.length} · ${iocs} IOCs${extra}` : `${ents.length} · ${sigs} Sigma`;
         return `<div class="group-item" data-cat="${esc(c)}">
           <span><strong>${esc(CAT_LABELS[c] || c)}</strong></span>
-          <span class="mono" style="font-size:12px;color:var(--text-muted)">${ents.length} · ${iocs} IOCs${extra}</span>
+          <span class="mono" style="font-size:12px;color:var(--text-muted)">${rightMeta}</span>
         </div>`;
       }).join("");
 
       box.innerHTML = `
         <h1 class="page-title">Delta Threat Knowledge Base</h1>
         <p class="summary">
-          Primary-source-verified, zero-regex threat entity profiles (<code>kb/</code>) and compiled 15-column detection feeds (<code>feeds/</code>) focused on post-compromise detection.
+          Single-Source-of-Truth threat knowledge base (<code>kb/</code>) compiling zero-regex CSV feeds and standard Sigma rules (<code>feeds/</code>) focused on post-compromise detection.
         </p>
         <div class="meta-strip">
           <div>
             <div class="meta-k">KB Entities</div>
             <div class="meta-v mono">${fmtNum(D.entities.length)}</div>
-            <div class="meta-sub">${iocEnts} with IOCs · ${D.entities.length - iocEnts} KB-only</div>
+            <div class="meta-sub">${iocEnts} IOC · ${sigmaOnlyEnts} Sigma · ${D.entities.length - iocEnts - sigmaOnlyEnts} ref</div>
           </div>
           <div>
             <div class="meta-k">Zero-FP Indicators</div>
@@ -1312,9 +1325,9 @@
             <div class="meta-sub">${SIGMA_RULES.filter(r => r.origin !== "compiled_kb").length} behavioral · ${SIGMA_RULES.filter(r => r.origin === "compiled_kb").length} KB-compiled</div>
           </div>
           <div>
-            <div class="meta-k">Tools / Services</div>
-            <div class="meta-v mono">${toolsEnts.length} / ${svcEnts.length}</div>
-            <div class="meta-sub">18 categories in kb/</div>
+            <div class="meta-k">Pillars (kb/)</div>
+            <div class="meta-v mono">${toolsEnts.length} / ${svcEnts.length} / ${techEnts.length}</div>
+            <div class="meta-sub">tools · services · techniques</div>
           </div>
           <div>
             <div class="meta-k">Last Updated</div>
@@ -1332,20 +1345,29 @@
             ${listFor(SERVICES_CATS)}
           </div>
         </div>
+        ${techEnts.length ? `
+        <div class="group-card" style="margin-top:20px">
+          <div class="group-card-hdr"><span>Techniques <span class="mono" style="font-weight:500;font-size:12px;color:var(--text-muted)">kb/techniques/</span></span><span class="mono">${techEnts.length}</span></div>
+          ${listFor(TECHNIQUES_CATS)}
+        </div>` : ""}
       `;
       box.querySelectorAll(".group-item").forEach(el => el.onclick = () => openCategory(el.dataset.cat));
     }
 
     function renderCategory(box, cat) {
       const ents = D.entities.filter(e => e.category === cat);
-      const grpLabel = TOOLS_CATS.includes(cat) ? "Tools" : "Services";
+      const grpLabel = TECHNIQUES_CATS.includes(cat) ? "Techniques" : (TOOLS_CATS.includes(cat) ? "Tools" : "Services");
       const rows = ents.map(e => {
         const cnt = iocCount(e);
+        const sigCnt = (sigmaByEntity.get(e.id) || []).length;
+        const detBadge = cnt > 0
+          ? cnt
+          : (sigCnt > 0 ? `<span class="pill p-ok">${sigCnt} sigma</span>` : `<span class="pill">kb-only</span>`);
         return `<tr style="cursor:pointer" data-ent="${esc(e.id)}">
           <td style="min-width:170px"><strong>${esc(e.name)}</strong><div class="mono" style="font-size:12px;color:var(--text-muted)">${esc(e.id)}</div></td>
           <td>${sevPill(e.severity)}</td>
           <td><span class="policy-pair">${actPill(e.dc_action)}<span class="policy-sep">/</span>${actPill(e.office_action)}</span></td>
-          <td class="mono" style="white-space:nowrap">${cnt > 0 ? cnt : `<span class="pill">kb-only</span>`}</td>
+          <td class="mono" style="white-space:nowrap">${detBadge}</td>
           <td style="color:var(--text-2)">${esc(e.summary)}</td>
         </tr>`;
       }).join("");
@@ -1371,15 +1393,16 @@
 
     function renderEntity(box, e) {
       const iocs = e.iocs || [];
-      const grpLabel = e.group === "services" ? "Services" : "Tools";
+      const relSigma = sigmaByEntity.get(e.id) || [];
+      const grpLabel = e.group === "techniques" ? "Techniques" : (e.group === "services" ? "Services" : "Tools");
       const yamlUrl = e.file_path ? GITHUB_BASE + e.file_path : "";
 
       let bodyHtml = "";
-      if (iocs.length === 0) {
+      if (iocs.length === 0 && relSigma.length === 0) {
         bodyHtml = `<div class="callout">
           <strong>KB-Only Entity:</strong> ${esc(e.no_ioc_reason || "No low-FP static single-field indicators; detect via behavioral or correlation rules.")}
         </div>`;
-      } else {
+      } else if (iocs.length > 0) {
         const trs = iocs.map(i => `<tr>
           <td style="min-width:280px">
             <div class="ind-head">
@@ -1421,9 +1444,8 @@
         `;
       }
 
-      const relSigma = sigmaByEntity.get(e.id) || [];
       const sigmaHtml = relSigma.length ? `
-        <div class="sec-title"><span>Related Sigma Rules (${relSigma.length})</span></div>
+        <div class="sec-title"><span>Detection Sigma Rules (${relSigma.length})</span></div>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead><tr><th>Rule Title</th><th>Bucket</th><th>Level</th><th>DC / Office</th></tr></thead>
@@ -1465,7 +1487,7 @@
         <h1 class="page-title">
           <span>${esc(e.name)}</span>
           ${sevPill(e.severity)}
-          ${iocs.length === 0 ? `<span class="pill">kb-only</span>` : ""}
+          ${iocs.length === 0 && relSigma.length > 0 ? `<span class="pill p-ok">sigma-detected</span>` : (iocs.length === 0 ? `<span class="pill">kb-only</span>` : "")}
         </h1>
         <p class="summary">${esc(e.summary)}</p>
 
@@ -1532,7 +1554,7 @@
           </div>
         </div>
         <h1 class="page-title">${esc(title)} <span class="pill mono">${rules.length}</span></h1>
-        <p class="summary">Pure standard Sigma rules across 5 logsource buckets — combining hand-authored <strong>behavioral</strong> rules (<code>rules/sigma/</code>) with category-merged <strong>KB-compiled</strong> rules (auto-generated from <code>kb/</code>).</p>
+        <p class="summary">Pure standard Sigma rules across 5 logsource buckets — compiled entirely from <code>kb/</code> (embedded <strong>behavioral</strong> rules + category-merged <strong>KB-compiled</strong> rules).</p>
         <div class="filter-bar">
           <input id="sigFilterInput" type="text" value="${esc(sigmaSearchQuery)}" placeholder="Filter Sigma rules by title, file, entity..." style="flex:1;min-width:220px" />
           <select id="sigOriginSel" title="Filter by rule origin">
@@ -1810,7 +1832,7 @@
         if (CAT_LABELS[cat]) {
           activeTab = "kb";
           kbSelectedKind = "category"; kbSelectedId = cat;
-          expandedKbRoots.add(TOOLS_CATS.includes(cat) ? "tools" : "services");
+          expandedKbRoots.add(TECHNIQUES_CATS.includes(cat) ? "techniques" : (TOOLS_CATS.includes(cat) ? "tools" : "services"));
           expandedKbCats.add(cat);
           return;
         }

@@ -329,6 +329,7 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 process_names=proc_list,
                 cmdlines=cmd_list,
                 driver_names=drv_list,
+                sigma_rules=list(doc.get("sigma_rules") or []),
                 positive_ua=[str(x) for x in (tests.get("positive_ua") or [])],
                 negative_ua=[str(x) for x in (tests.get("negative_ua") or [])],
                 positive_domains=[str(x) for x in (tests.get("positive_domains") or [])],
@@ -516,7 +517,7 @@ def gate1_pattern_and_provenance(entities: List[EntityProfile]) -> List[str]:
 
     for ent in entities:
         has_iocs = bool(ent.user_agents or ent.domains or ent.urls or ent.process_names or ent.cmdlines or ent.driver_names)
-        if not has_iocs:
+        if not has_iocs and not ent.sigma_rules:
             if len(ent.no_ioc_reason) < 15:
                 errors.append(
                     f"[KB_ONLY] {ent.file_path}: entity has no static indicators; must provide concise 'no_ioc_reason' (>=15 chars)"

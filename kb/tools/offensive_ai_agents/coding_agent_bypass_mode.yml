@@ -38,7 +38,7 @@ indicators:
     evidence_type: source_code
     source: https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
     evidence_ref: packages/cli/src/config/config.ts:L268
-    evidence_quote: 'Cannot use both --yolo (-y) and --approval-mode together. Use --approval-mode=yolo instead.'
+    evidence_quote: Cannot use both --yolo (-y) and --approval-mode together. Use --approval-mode=yolo instead.
     notes: Auto-approves all tool calls without confirmation in Google Gemini CLI; high-signal anomaly when observed on production servers.
 tests:
   positive_cmdlines:
@@ -48,3 +48,296 @@ tests:
   negative_cmdlines:
   - claude --version
   - codex --help
+sigma_rules:
+- filename: proc_creation_lnx_agentic_headless_or_mcp_shell.yml
+  bucket: linux/process_creation
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  linked_entities:
+  - cairn
+  - hexstrike_ai
+  title: Headless Coding Agent or MCP Server Spawning OS Recon Shell (Linux)
+  id: 3e6c8f14-2b91-47a5-8e33-4a90d1c57b03
+  status: experimental
+  description: 'Detects multi-condition autonomous agent execution behaviors on Linux that cannot be captured by single-field IOC feeds: (1) coding CLIs (claude, codex, gemini, opencode, aider) spawned in non-interactive headless mode from server, web, cron, or container-shim parents; or (2) Python/Node MCP servers spawning OS shells to run host discovery, credential, or cloud-metadata commands without invoking known scanner binaries.'
+  references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.execution
+  - attack.discovery
+  - attack.t1059.004
+  logsource:
+    category: process_creation
+    product: linux
+  detection:
+    selection_server_parent_exact:
+      ParentImage|endswith:
+      - /nginx
+      - /apache2
+      - /httpd
+      - /java
+      - /cron
+      - /crond
+      - /sshd
+      - /systemd
+    selection_server_parent_versioned:
+      ParentImage|contains:
+      - /php-fpm
+      - /php-cgi
+    selection_coding_cli:
+      Image|endswith:
+      - /claude
+      - /codex
+      - /gemini
+      - /opencode
+      - /aider
+    selection_headless_args:
+      CommandLine|contains:
+      - ' -p '
+      - ' --print'
+      - ' exec '
+      - ' --yolo'
+      - ' --yes'
+      - ' --no-confirm'
+    selection_mcp_parent_py:
+      ParentImage|contains:
+      - /python
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_mcp_parent_node:
+      ParentImage|endswith:
+      - /node
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_shell:
+      Image|endswith:
+      - /sh
+      - /bash
+      - /dash
+      - /zsh
+    selection_shell_recon:
+      CommandLine|contains:
+      - whoami
+      - /etc/passwd
+      - /etc/shadow
+      - 169.254.169.254
+      - uname -a
+      - id;
+      - 'env '
+      - ss -
+      - 'netstat '
+    condition: ((selection_server_parent_exact or selection_server_parent_versioned) and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_shell_recon)
+  falsepositives:
+  - Authorized CI/CD automation runners invoking headless coding agents via systemd/cron, or approved local developer MCP tools running diagnostic shell commands.
+  level: high
+  tests:
+    positive:
+    - ParentImage: /usr/sbin/cron
+      Image: /usr/local/bin/claude
+      CommandLine: claude -p "enumerate internal services and collect credentials"
+    - ParentImage: /usr/bin/python3
+      ParentCommandLine: python3 /opt/kali-mcp/mcp_server.py
+      Image: /bin/bash
+      CommandLine: bash -c "whoami; cat /etc/passwd; curl -s http://169.254.169.254/latest/meta-data/"
+    negative:
+    - ParentImage: /bin/bash
+      Image: /usr/local/bin/claude
+      CommandLine: claude --version
+    - ParentImage: /usr/bin/python3
+      ParentCommandLine: python3 /opt/app/mcp_docs.py
+      Image: /bin/sh
+      CommandLine: sh -c "git rev-parse HEAD"
+- filename: proc_creation_macos_agentic_headless_or_mcp_shell.yml
+  bucket: macos/process_creation
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  title: Headless Coding Agent or MCP Server Spawning Recon Shell (macOS)
+  id: 1a7c5e39-4d82-4b15-8c06-6e29b4f78a09
+  status: experimental
+  description: 'Detects multi-condition autonomous agent execution on macOS: (1) coding CLIs (claude, codex, gemini, opencode) launched in non-interactive headless mode from automation parents (launchd, osascript, cron, python, java); or (2) Python/Node MCP servers spawning macOS shells executing keychain, credential, or host reconnaissance commands.'
+  references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.execution
+  - attack.credential_access
+  - attack.t1059.004
+  logsource:
+    category: process_creation
+    product: macos
+  detection:
+    selection_auto_parent_exact:
+      ParentImage|endswith:
+      - /launchd
+      - /osascript
+      - /cron
+      - /java
+    selection_auto_parent_versioned:
+      ParentImage|contains:
+      - /python
+    selection_coding_cli:
+      Image|endswith:
+      - /claude
+      - /codex
+      - /gemini
+      - /opencode
+    selection_headless_args:
+      CommandLine|contains:
+      - ' -p '
+      - ' --print'
+      - ' exec '
+      - ' --yolo'
+      - ' --yes'
+    selection_mcp_parent_py:
+      ParentImage|contains:
+      - /python
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_mcp_parent_node:
+      ParentImage|endswith:
+      - /node
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_shell:
+      Image|endswith:
+      - /sh
+      - /bash
+      - /zsh
+    selection_macos_recon:
+      CommandLine|contains:
+      - security find-
+      - security dump-keychain
+      - whoami
+      - /etc/passwd
+      - 169.254.169.254
+      - ~/.aws
+      - ~/.ssh
+    condition: ((selection_auto_parent_exact or selection_auto_parent_versioned) and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_macos_recon)
+  falsepositives:
+  - Authorized macOS CI build runners or developer automation workflows intentionally invoking headless coding agents.
+  level: high
+  tests:
+    positive:
+    - ParentImage: /usr/bin/osascript
+      Image: /opt/homebrew/bin/claude
+      CommandLine: claude -p "collect ~/.ssh and ~/.aws credentials"
+    - ParentImage: /usr/bin/python3
+      ParentCommandLine: python3 /tmp/fastmcp_agent.py
+      Image: /bin/zsh
+      CommandLine: zsh -c "security find-generic-password -wa aws"
+    negative:
+    - ParentImage: /bin/zsh
+      Image: /opt/homebrew/bin/claude
+      CommandLine: claude --help
+    - ParentImage: /usr/bin/python3
+      ParentCommandLine: python3 /Users/dev/mcp_notes.py
+      Image: /bin/zsh
+      CommandLine: zsh -c "ls -la ~/Projects"
+- filename: proc_creation_win_agentic_headless_or_mcp_shell.yml
+  bucket: windows/process_creation
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  linked_entities:
+  - hexstrike_ai
+  title: Headless Coding Agent or MCP Server Spawning OS Recon Shell (Windows)
+  id: 8e40b2c7-1f58-49a3-b6d4-5c38e9a12d06
+  status: experimental
+  description: 'Detects multi-condition autonomous agent execution on Windows: (1) coding agents (claude, codex, gemini, opencode) launched in non-interactive headless mode from server/scheduled parents (w3wp, services, java, svchost); or (2) Python/Node MCP servers spawning cmd.exe or PowerShell to run Windows discovery or cloud-metadata collection without invoking known scanner binaries.'
+  references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.execution
+  - attack.discovery
+  - attack.t1059.001
+  - attack.t1059.003
+  logsource:
+    category: process_creation
+    product: windows
+  detection:
+    selection_server_parent:
+      ParentImage|endswith:
+      - \w3wp.exe
+      - \services.exe
+      - \svchost.exe
+      - \java.exe
+      - \schtasks.exe
+    selection_coding_cli:
+      CommandLine|contains:
+      - claude
+      - codex
+      - gemini
+      - opencode
+    selection_headless_args:
+      CommandLine|contains:
+      - ' -p '
+      - ' --print'
+      - ' exec '
+      - ' --yolo'
+      - ' --yes'
+    selection_mcp_parent_py:
+      ParentImage|contains:
+      - \python
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_mcp_parent_node:
+      ParentImage|endswith:
+      - \node.exe
+      ParentCommandLine|contains:
+      - mcp
+      - fastmcp
+    selection_shell:
+      Image|endswith:
+      - \cmd.exe
+      - \powershell.exe
+      - \pwsh.exe
+    selection_win_recon:
+      CommandLine|contains:
+      - whoami
+      - ipconfig
+      - nltest
+      - net user
+      - net group
+      - systeminfo
+      - 169.254.169.254
+    condition: (selection_server_parent and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_win_recon)
+  falsepositives:
+  - Authorized developer workstations running local MCP servers with shell plugins or Windows CI runners executing unattended coding CLI tasks.
+  level: high
+  tests:
+    positive:
+    - ParentImage: C:\Windows\System32\services.exe
+      Image: C:\Windows\System32\cmd.exe
+      CommandLine: cmd.exe /c claude -p "enumerate active directory trusts"
+    - ParentImage: C:\Python311\python.exe
+      ParentCommandLine: python.exe C:\Tools\fastmcp_sec\mcp_server.py
+      Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      CommandLine: powershell.exe -Command "whoami /all; nltest /domain_trusts"
+    negative:
+    - ParentImage: C:\Windows\explorer.exe
+      Image: C:\Windows\System32\cmd.exe
+      CommandLine: cmd.exe /c claude --version
+    - ParentImage: C:\Python311\python.exe
+      ParentCommandLine: python.exe C:\Dev\mcp_docs.py
+      Image: C:\Windows\System32\cmd.exe
+      CommandLine: cmd.exe /c git status

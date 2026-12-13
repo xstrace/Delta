@@ -81,6 +81,10 @@ VALID_CATEGORIES = {
     "free_ddns",
     "wildcard_dns",
     "risky_tld",
+    # Behavioral post-compromise techniques (detected via Sigma rules)
+    "reverse_shell",
+    "privesc",
+    "agentic_behavior",
     # Future / optional categories
     "scanner_crawler",
     "script_client",
@@ -111,6 +115,9 @@ CATEGORY_STAGE_DEFAULTS: Dict[str, str] = {
     "free_ddns": "infrastructure",
     "wildcard_dns": "infrastructure",
     "risky_tld": "infrastructure",
+    "reverse_shell": "c2",
+    "privesc": "privilege_escalation",
+    "agentic_behavior": "recon",
     "scanner_crawler": "recon",
     "script_client": "recon",
 }
@@ -209,6 +216,9 @@ CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
     "free_ddns": ("medium", "alert", "hunting"),
     "wildcard_dns": ("low", "hunting", "hunting"),
     "risky_tld": ("low", "hunting", "hunting"),
+    "reverse_shell": ("critical", "alert", "alert"),
+    "privesc": ("critical", "alert", "alert"),
+    "agentic_behavior": ("high", "alert", "hunting"),
     "scanner_crawler": ("info", "hunting", "hunting"),
     "script_client": ("info", "hunting", "hunting"),
 }
@@ -343,6 +353,7 @@ class EntityProfile:
     process_names: List[ProcessNameIndicator] = field(default_factory=list)
     cmdlines: List[CmdlineIndicator] = field(default_factory=list)
     driver_names: List[DriverNameIndicator] = field(default_factory=list)
+    sigma_rules: List[dict] = field(default_factory=list)
     positive_ua: List[str] = field(default_factory=list)
     negative_ua: List[str] = field(default_factory=list)
     positive_domains: List[str] = field(default_factory=list)

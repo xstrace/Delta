@@ -35,7 +35,7 @@ from src.sigma_validator import (
     SIGMA_ALLOWED_BUCKETS,
     SIGMA_INDEX_HEADERS,
     SigmaRuleRecord,
-    validate_sigma_rules,
+    validate_kb_sigma_rules,
 )
 from src.validator import run_all_gates
 
@@ -145,7 +145,11 @@ def write_pages_data(
         entity_cards.append({
             "id": e.id,
             "name": e.name,
-            "group": "services" if e.file_path.startswith("kb/services/") else "tools",
+            "group": (
+                "techniques" if e.file_path.startswith("kb/techniques/")
+                else "services" if e.file_path.startswith("kb/services/")
+                else "tools"
+            ),
             "category": e.category,
             "stage": e.stage,
             "ioc_status": "has_iocs" if total_iocs > 0 else "kb_only",
@@ -479,8 +483,7 @@ def main() -> int:
     if crs.get("available"):
         print(f"  Gate 4 OWASP CRS v4 Ref     : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
 
-    valid_entity_ids = {e.id for e in entities}
-    curated_sigma, curated_sigma_errors, curated_sigma_stats = validate_sigma_rules(valid_entity_ids=valid_entity_ids)
+    curated_sigma, curated_sigma_errors, curated_sigma_stats = validate_kb_sigma_rules(entities)
     compiled_sigma, compiled_sigma_errors, compiled_sigma_stats = compile_kb_sigma_rules(entities)
     sigma_rules = curated_sigma + compiled_sigma
     sigma_errors = curated_sigma_errors + compiled_sigma_errors
