@@ -1,7 +1,7 @@
 title: 'Delta KB: Reconnaissance and Vulnerability Scanners (Windows)'
 id: 47299dab-f92d-547e-93dc-cfa3b4b94254
 status: test
-description: 'Auto-compiled from Delta KB (26 entities, 29 process names, 12 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Windows.'
+description: 'Auto-compiled from Delta KB (27 entities, 29 process names, 13 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Windows.'
 references:
 - https://github.com/xstrace/Delta
 - https://www.joeware.net/freetools/tools/adfind/index.htm
@@ -17,7 +17,7 @@ references:
 - https://github.com/shadow1ng/fscan/blob/main/common/flag.go#L156
 author: Delta Threat Intelligence (Auto-Compiled from kb/)
 date: '2026-12-12'
-modified: '2026-12-12'
+modified: '2026-12-13'
 tags:
 - attack.discovery
 - attack.t1046
@@ -71,6 +71,7 @@ detection:
     - -sc dclist
     - -sc trustdmp
     - dirsearch.py
+    - nikto.pl
     - objectcategory=person
   condition: selection_image_exact or selection_image_prefix or selection_cmdline
 falsepositives:

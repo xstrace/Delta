@@ -17,7 +17,7 @@ references:
 - https://github.com/sullo/nikto/blob/master/program/plugins/nikto_core.plugin#L3788
 author: Delta Threat Intelligence (Auto-Compiled from kb/)
 date: '2026-12-12'
-modified: '2026-12-12'
+modified: '2026-12-13'
 tags:
 - attack.reconnaissance
 - attack.t1595.002

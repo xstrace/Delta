@@ -57,13 +57,13 @@ Delta/
 │   ├── data.js                # Auto-compiled deterministic data bundle (cache-busted by src/build.py)
 │   └── .nojekyll              # Serves static files directly without Jekyll processing
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
-    ├── all.csv              # MASTER ROLLUP across all 6 CSV indicator types (1,179 indicators, severity-sorted)
+    ├── all.csv              # MASTER ROLLUP across all 6 CSV indicator types (1,165 indicators, severity-sorted)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     ├── useragent/           # scanners.csv, exploits.csv, offensive_ai_agents.csv, tunnel_tools.csv, all.csv (67)
     ├── domain/              # oast.csv, oast_selfhosted.csv (446), tunnels.csv, rmm.csv, temp_drops.csv, proxyware.csv, free_ddns.csv, risky_tlds.csv, exfil_webhooks.csv, wildcard_dns.csv, offensive_ai_agents.csv, all.csv (662)
     ├── url/                 # scanners.csv, oast.csv, temp_drops.csv, exfil_webhooks.csv, offensive_ai_agents.csv, all.csv (36)
-    ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (310)
-    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
+    ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
+    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (91)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
     └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (59 rules: 9 behavioral + 50 KB-compiled)
 ```

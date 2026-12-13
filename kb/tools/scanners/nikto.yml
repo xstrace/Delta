@@ -13,7 +13,7 @@ tags:
 - vuln_scanner
 - web_scanner
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
+last_verified: '2026-12-13'
 indicators:
   user_agents:
   - value: Nikto/*
@@ -48,8 +48,9 @@ indicators:
     source: https://github.com/sullo/nikto/blob/master/program/nikto.pl#L30
     evidence_ref: program/nikto.pl:L30
     evidence_quote: $VARIABLES{'name'}      = "Nikto";
-  - value: nikto.pl
-    platform: linux|macos
+  cmdlines:
+  - value: '*nikto.pl*'
+    platform: windows|linux|macos
     evidence_type: source_code
     source: https://github.com/sullo/nikto/blob/master/program/nikto.pl#L30
     evidence_ref: program/nikto.pl:L30
@@ -68,6 +69,9 @@ tests:
   - https://target.example.com/nikto/docs.html
   positive_process_names:
   - /usr/bin/nikto
-  - /opt/nikto/program/nikto.pl
   negative_process_names:
   - perl
+  positive_cmdlines:
+  - perl /opt/nikto/program/nikto.pl -h http://10.0.0.5
+  negative_cmdlines:
+  - perl -V

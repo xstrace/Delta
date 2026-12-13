@@ -1,7 +1,7 @@
 title: 'Delta KB: Reconnaissance and Vulnerability Scanners (Linux)'
 id: 152e17d9-9c7d-5f3b-952f-8ffd6d4c2e00
 status: test
-description: 'Auto-compiled from Delta KB (24 entities, 30 process names, 5 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Linux.'
+description: 'Auto-compiled from Delta KB (24 entities, 28 process names, 6 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Linux.'
 references:
 - https://github.com/xstrace/Delta
 - https://github.com/zan8in/afrog/blob/main/cmd/afrog/main.go#L16
@@ -17,7 +17,7 @@ references:
 - https://github.com/shadow1ng/fscan/blob/main/common/flag.go#L166
 author: Delta Threat Intelligence (Auto-Compiled from kb/)
 date: '2026-12-12'
-modified: '2026-12-12'
+modified: '2026-12-13'
 tags:
 - attack.discovery
 - attack.t1046
@@ -30,7 +30,6 @@ detection:
     - /afrog
     - /bloodhound-python
     - /dirsearch
-    - /dirsearch.py
     - /feroxbuster
     - /ffuf
     - /fscan
@@ -43,7 +42,6 @@ detection:
     - /naabu
     - /nbtscan
     - /nikto
-    - /nikto.pl
     - /nmap
     - /nuclei
     - /pspy32
@@ -66,6 +64,7 @@ detection:
     - -pocname
     - -pocpath
     - dirsearch.py
+    - nikto.pl
   condition: selection_image_exact or selection_image_prefix or selection_cmdline
 falsepositives:
 - Authorized security scanners or vulnerability management hosts; exclude approved scanner subnets or office SecOps laptops.

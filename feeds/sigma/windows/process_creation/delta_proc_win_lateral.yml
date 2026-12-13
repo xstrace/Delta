@@ -17,7 +17,7 @@ references:
 - https://github.com/fortra/impacket/blob/master/examples/wmiexec.py#L292
 author: Delta Threat Intelligence (Auto-Compiled from kb/)
 date: '2026-12-12'
-modified: '2026-12-12'
+modified: '2026-12-13'
 tags:
 - attack.lateral_movement
 - attack.t1021

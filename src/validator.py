@@ -476,10 +476,10 @@ def _validate_process_name_hygiene(file_path: str, ind: ProcessNameIndicator, er
         errors.append(f"[PROC_HYGIENE] {file_path}: process_name {val!r} must specify explicit OS platform (not 'any')")
     if val.endswith(".exe") and ind.platform != "windows":
         errors.append(f"[PROC_HYGIENE] {file_path}: Windows .exe process_name {val!r} must use platform='windows', got {ind.platform!r}")
-    if val.endswith((".sh", ".py", ".pl")) and "windows" in ind.platform:
+    if val.endswith((".py", ".sh", ".pl", ".rb", ".ps1", ".js", ".php", ".bat", ".cmd")):
         errors.append(
-            f"[PROC_HYGIENE] {file_path}: script process_name {val!r} must not include 'windows' "
-            f"(Windows reports interpreter Image like python.exe; put '*{val}*' in cmdlines for Windows)"
+            f"[PROC_HYGIENE] {file_path}: script filename {val!r} must not be placed in process_names "
+            f"(Linux/macOS/Windows kernels resolve interpreters or #! shebangs in Image/exe; put '*{val}*' in cmdlines instead)"
         )
 
 

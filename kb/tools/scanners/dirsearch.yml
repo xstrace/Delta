@@ -14,16 +14,10 @@ tags:
 - dir-brute
 - python
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
+last_verified: '2026-12-13'
 indicators:
   process_names:
   - value: dirsearch
-    platform: linux|macos
-    evidence_type: source_code
-    source: https://github.com/maurosoria/dirsearch/blob/master/dirsearch.py#L48
-    evidence_ref: dirsearch.py:L48
-    evidence_quote: sys.stderr.write("Sorry, dirsearch requires Python 3.11 or higher\n")
-  - value: dirsearch.py
     platform: linux|macos
     evidence_type: source_code
     source: https://github.com/maurosoria/dirsearch/blob/master/dirsearch.py#L48
@@ -39,7 +33,6 @@ indicators:
 tests:
   positive_process_names:
   - /usr/bin/dirsearch
-  - /opt/dirsearch/dirsearch.py
   negative_process_names:
   - python3
   positive_cmdlines:

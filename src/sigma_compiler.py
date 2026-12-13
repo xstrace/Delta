@@ -342,7 +342,11 @@ def compile_kb_sigma_rules(
                     if not _platform_matches(p.platform, target_os):
                         continue
                     matched_any = True
-                    if p.value.endswith("*"):
+                    # Defensive guard: script files (.py/.sh/.pl/...) are executed by interpreters
+                    # so kernel Image/exe is python/perl/bash, never the script path.
+                    if p.value.rstrip("*").endswith((".py", ".sh", ".pl", ".rb", ".ps1", ".js", ".php", ".bat", ".cmd")):
+                        cmd_tokens.append(p.value.rstrip("*"))
+                    elif p.value.endswith("*"):
                         prefix_imgs.append(sep + p.value[:-1])
                     else:
                         exact_imgs.append(sep + p.value)
