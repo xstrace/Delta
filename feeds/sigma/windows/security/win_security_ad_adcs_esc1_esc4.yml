@@ -1,7 +1,7 @@
-title: ADCS Certificate Request SAN Impersonation (ESC1) or Template Tampering (ESC4)
+title: ADCS Certificate Request UPN/SID SAN Impersonation (ESC1) or Template Tampering (ESC4)
 id: 3f7e19c4-8a2b-4d65-9e01-6c2d4a8f1b52
 status: test
-description: Detects potential Active Directory Certificate Services (ADCS) privilege escalation including ESC1 certificate requests specifying an explicit Subject Alternative Name (EventID 4886/4887), CA template updates (EventID 4899), and ESC4 LDAP modifications to pKICertificateTemplate flags, EKU, or ACLs (EventID 5136).
+description: 'Detects high-confidence Active Directory Certificate Services (ADCS) privilege escalation: ESC1 certificate requests explicitly injecting a user UPN (upn=) or strong-mapping SID (url=tag:microsoft.com,2022-09-14:sid:) into the SAN via EventID 4886/4887 (excluding normal DNS-only WebServer TLS SANs), CA template updates (EventID 4899), and ESC4 LDAP modifications (Value Added) to pKICertificateTemplate flags, EKU, or ACLs (EventID 5136).'
 references:
 - https://attack.mitre.org/techniques/T1649/
 - https://posts.specterops.io/certified-pre-owned-d95910965cd2
@@ -16,19 +16,20 @@ logsource:
   product: windows
   service: security
 detection:
-  selection_esc1_san:
+  selection_esc1_san_identity:
     EventID:
     - 4886
     - 4887
     Attributes|contains:
-    - 'SAN:'
     - upn=
-    - 2.5.29.17
     - 'url=tag:microsoft.com,2022-09-14:sid:'
   selection_ca_template_update:
     EventID: 4899
   selection_esc4_template_modify:
     EventID: 5136
+    OperationType:
+    - '%%14674'
+    - Value Added
     ObjectClass: pKICertificateTemplate
     AttributeLDAPDisplayName:
     - msPKI-Certificate-Name-Flag
@@ -37,5 +38,5 @@ detection:
     - msPKI-Enrollment-Flag
   condition: 1 of selection_*
 falsepositives:
-- Legitimate PKI administrators issuing web-server TLS certificates with SANs or publishing approved certificate template changes during scheduled maintenance.
+- Authorized enrollment-agent or MDM/Intune provisioning accounts requesting user certificates on behalf of others, or change-ticketed PKI template updates; allowlist approved enrollment-agent service accounts.
 level: critical

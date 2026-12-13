@@ -1,15 +1,15 @@
 id: ad_adcs_certificate_abuse
-name: Active Directory Certificate Services (ADCS) ESC1/ESC4 Abuse & Enumeration
+name: Active Directory Certificate Services (ADCS) ESC1 & ESC4 Abuse
 category: ad_attack
 stage: privilege_escalation
-summary: Abuse of misconfigured Active Directory Certificate Services (ADCS) templates (ESC1 Subject Alternative Name impersonation, ESC4 template ACL/attribute tampering) and certutil CA/template reconnaissance used to escalate to Domain Admin.
+summary: High-confidence Active Directory Certificate Services (ADCS) privilege escalation via ESC1 Subject Alternative Name UPN/SID impersonation (EventID 4886/4887) and ESC4 certificate template ACL/flag tampering (EventID 5136/4899).
 homepage: https://attack.mitre.org/techniques/T1649/
 platform: windows
 severity: critical
 confidence: official
 dc_action: alert
 office_action: alert
-no_ioc_reason: ADCS escalation occurs via standard RPC/DCOM/LDAP certificate enrollment and template edits; reliable detection requires CA Security EventIDs 4886/4887/4899, AD Directory Service EventID 5136 on pKICertificateTemplate, and certutil enumeration commandlines.
+no_ioc_reason: ADCS escalation occurs via standard RPC/DCOM/LDAP certificate enrollment and template edits; reliable high-confidence detection requires CA Security EventIDs 4886/4887 (explicit UPN/SID SAN injection), 4899, and AD Directory Service EventID 5136 (Value Added) on pKICertificateTemplate.
 tags:
 - active-directory
 - adcs
@@ -30,14 +30,16 @@ sigma_rules:
   linked_entities:
   - certify
   - certipy
-  title: ADCS Certificate Request SAN Impersonation (ESC1) or Template Tampering (ESC4)
+  title: ADCS Certificate Request UPN/SID SAN Impersonation (ESC1) or Template Tampering (ESC4)
   id: 3f7e19c4-8a2b-4d65-9e01-6c2d4a8f1b52
   status: test
   description: >-
-    Detects potential Active Directory Certificate Services (ADCS) privilege escalation
-    including ESC1 certificate requests specifying an explicit Subject Alternative Name
-    (EventID 4886/4887), CA template updates (EventID 4899), and ESC4 LDAP modifications
-    to pKICertificateTemplate flags, EKU, or ACLs (EventID 5136).
+    Detects high-confidence Active Directory Certificate Services (ADCS) privilege
+    escalation: ESC1 certificate requests explicitly injecting a user UPN (upn=) or
+    strong-mapping SID (url=tag:microsoft.com,2022-09-14:sid:) into the SAN via
+    EventID 4886/4887 (excluding normal DNS-only WebServer TLS SANs), CA template
+    updates (EventID 4899), and ESC4 LDAP modifications (Value Added) to
+    pKICertificateTemplate flags, EKU, or ACLs (EventID 5136).
   references:
   - https://attack.mitre.org/techniques/T1649/
   - https://posts.specterops.io/certified-pre-owned-d95910965cd2
@@ -52,19 +54,20 @@ sigma_rules:
     product: windows
     service: security
   detection:
-    selection_esc1_san:
+    selection_esc1_san_identity:
       EventID:
       - 4886
       - 4887
       Attributes|contains:
-      - 'SAN:'
       - 'upn='
-      - '2.5.29.17'
       - 'url=tag:microsoft.com,2022-09-14:sid:'
     selection_ca_template_update:
       EventID: 4899
     selection_esc4_template_modify:
       EventID: 5136
+      OperationType:
+      - '%%14674'
+      - 'Value Added'
       ObjectClass: 'pKICertificateTemplate'
       AttributeLDAPDisplayName:
       - 'msPKI-Certificate-Name-Flag'
@@ -73,14 +76,18 @@ sigma_rules:
       - 'msPKI-Enrollment-Flag'
     condition: 1 of selection_*
   falsepositives:
-  - Legitimate PKI administrators issuing web-server TLS certificates with SANs or publishing approved certificate template changes during scheduled maintenance.
+  - Authorized enrollment-agent or MDM/Intune provisioning accounts requesting user certificates on behalf of others, or change-ticketed PKI template updates; allowlist approved enrollment-agent service accounts.
   level: critical
   tests:
     positive:
     - EventID: 4886
       Requester: 'CORP\jdoe'
       Attributes: 'CertificateTemplate:VulnESC1\nSAN:upn=administrator@corp.local'
+    - EventID: 4887
+      Requester: 'CORP\WS01$'
+      Attributes: 'CertificateTemplate:SubCA\nSAN:upn=da@corp.local&url=tag:microsoft.com,2022-09-14:sid:S-1-5-21-1000-500'
     - EventID: 5136
+      OperationType: '%%14674'
       SubjectUserName: 'svc_helpdesk'
       ObjectClass: 'pKICertificateTemplate'
       AttributeLDAPDisplayName: 'msPKI-Certificate-Name-Flag'
@@ -89,69 +96,14 @@ sigma_rules:
     negative:
     - EventID: 4886
       Requester: 'CORP\WS01$'
-      Attributes: 'CertificateTemplate:WorkstationAuthentication'
+      Attributes: 'CertificateTemplate:WebServer\nSAN:dns=intranet.corp.local&dns=app.corp.local'
     - EventID: 5136
+      OperationType: '%%14675'
+      SubjectUserName: 'CORP\pki_admin'
+      ObjectClass: 'pKICertificateTemplate'
+      AttributeLDAPDisplayName: 'msPKI-Certificate-Name-Flag'
+    - EventID: 5136
+      OperationType: '%%14674'
       SubjectUserName: 'CORP\ad_admin'
       ObjectClass: 'user'
       AttributeLDAPDisplayName: 'description'
-- filename: proc_creation_win_ad_certutil_template_enum.yml
-  bucket: windows/process_creation
-  direction: host
-  dc_action: hunting
-  office_action: hunting
-  linked_entities:
-  - certify
-  - certipy
-  title: ADCS Certificate Template and CA Enumeration via Certutil
-  id: 8b24d6f1-3c90-4e17-a5d8-1e9f7c3b2a64
-  status: test
-  description: >-
-    Detects execution of Windows built-in certutil.exe with template or CA discovery
-    switches (-template, -dstemplate, -adtemplate, -adca, -ca.cert), commonly used
-    during Active Directory Certificate Services (ADCS) reconnaissance prior to ESC1-ESC8
-    exploitation.
-  references:
-  - https://attack.mitre.org/techniques/T1649/
-  - https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil
-  author: Delta Threat Intelligence
-  date: '2026-12-13'
-  modified: '2026-12-13'
-  tags:
-  - attack.discovery
-  - attack.t1649
-  logsource:
-    category: process_creation
-    product: windows
-  detection:
-    selection_img:
-      Image|endswith: '\certutil.exe'
-    selection_orig:
-      OriginalFileName: 'CertUtil.exe'
-    selection_cli:
-      CommandLine|contains:
-      - '-template'
-      - '/template'
-      - '-dstemplate'
-      - '/dstemplate'
-      - '-adtemplate'
-      - '/adtemplate'
-      - '-adca'
-      - '/adca'
-      - '-ca.cert'
-      - '/ca.cert'
-    condition: (selection_img or selection_orig) and selection_cli
-  falsepositives:
-  - Legitimate PKI administrators auditing certificate templates or exporting CA certificates during troubleshooting.
-  level: medium
-  tests:
-    positive:
-    - Image: 'C:\Windows\System32\certutil.exe'
-      CommandLine: 'certutil.exe -dstemplate'
-    - Image: 'C:\Windows\System32\certutil.exe'
-      OriginalFileName: 'CertUtil.exe'
-      CommandLine: 'certutil -v -template'
-    negative:
-    - Image: 'C:\Windows\System32\certutil.exe'
-      CommandLine: 'certutil -hashfile C:\Temp\installer.msi SHA256'
-    - Image: 'C:\Windows\System32\certutil.exe'
-      CommandLine: 'certutil -verify C:\Temp\server.cer'

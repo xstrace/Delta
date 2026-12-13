@@ -1,7 +1,7 @@
 title: Reconnaissance and Vulnerability Scanners Execution (Windows)
 id: ef5a02b4-de89-52d8-b61a-904adfb555c6
 status: test
-description: 'Auto-compiled from Delta KB (27 entities, 29 process names, 13 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Windows.'
+description: 'Auto-compiled from Delta KB (27 entities, 29 process names, 12 cmdline signatures): detects reconnaissance and vulnerability scanners execution on Windows.'
 references:
 - https://github.com/xstrace/Delta
 - https://www.joeware.net/freetools/tools/adfind/index.htm
@@ -72,7 +72,6 @@ detection:
     - -sc trustdmp
     - dirsearch.py
     - nikto.pl
-    - objectcategory=person
   condition: selection_image_exact or selection_image_prefix or selection_cmdline
 falsepositives:
 - Authorized security scanners or vulnerability management hosts; exclude approved scanner subnets or office SecOps laptops.

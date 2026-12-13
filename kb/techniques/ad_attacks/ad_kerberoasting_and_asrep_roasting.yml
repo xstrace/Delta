@@ -1,15 +1,15 @@
 id: ad_kerberoasting_and_asrep_roasting
-name: Active Directory Kerberoasting & AS-REP Roasting
+name: Active Directory AS-REP Roasting & Kerberoasting SPN Execution
 category: ad_attack
 stage: credential_access
-summary: Offline Kerberos credential attacks requesting RC4-encrypted service tickets (TGS, EventID 4769) for domain SPNs or AS-REP tickets without pre-authentication (EventID 4768, PreAuthType 0), plus SPN enumeration via setspn/PowerShell.
+summary: High-confidence offline Kerberos credential attacks requesting AS-REP tickets without pre-authentication (EventID 4768, PreAuthType 0 + RC4) and host-side SPN enumeration / Kerberoasting via setspn (-Q */*) or PowerShell KerberosRequestorSecurityToken.
 homepage: https://attack.mitre.org/techniques/T1558/003/
 platform: windows
 severity: high
 confidence: official
 dc_action: alert
 office_action: hunting
-no_ioc_reason: Protocol-level Kerberos ticket requests (4769/4768 on Domain Controllers) and built-in setspn/PowerShell SPN discovery; detected via Windows Security EventLog and process_creation Sigma rules.
+no_ioc_reason: Protocol-level AS-REP Roasting (EventID 4768 PreAuthType 0) and built-in setspn/PowerShell Kerberoasting cannot be expressed as single CSV indicators; note that single-event 4769 RC4 TGS detection is intentionally omitted to avoid legacy-AD noise (deploy stateful multi-SPN window correlation in SIEM instead).
 tags:
 - active-directory
 - kerberoasting
@@ -21,76 +21,6 @@ first_seen: '2026-12-13'
 last_verified: '2026-12-13'
 indicators: {}
 sigma_rules:
-- filename: win_security_ad_kerberoasting_rc4.yml
-  bucket: windows/security
-  direction: host
-  dc_action: hunting
-  office_action: hunting
-  linked_entities:
-  - rubeus
-  - impacket
-  title: Active Directory Kerberoasting Suspicious RC4 TGS Ticket Request (EventID 4769)
-  id: 4d83a6c2-1e95-4b70-9c31-62f8e4d15a33
-  status: experimental
-  description: >-
-    Detects RC4-encrypted (0x17) Kerberos TGS service ticket requests (EventID
-    4769) for non-machine, non-krbtgt service principals. Single events serve as
-    hunting signals in legacy RC4 environments; aggregate by IpAddress/
-    TargetUserName requesting multiple SPNs within a short window to escalate
-    directly to critical Kerberoasting alerts.
-  references:
-  - https://attack.mitre.org/techniques/T1558/003/
-  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
-  author: Delta Threat Intelligence
-  date: '2026-12-13'
-  modified: '2026-12-13'
-  tags:
-  - attack.credential_access
-  - attack.t1558.003
-  logsource:
-    product: windows
-    service: security
-  detection:
-    selection:
-      EventID: 4769
-      TicketEncryptionType: '0x17'
-      Status: '0x0'
-    filter_machine_service:
-      ServiceName|endswith:
-      - '$'
-    filter_krbtgt:
-      ServiceName:
-      - 'krbtgt'
-    filter_machine_user:
-      TargetUserName|endswith:
-      - '$'
-    condition: selection and not 1 of filter_*
-  falsepositives:
-  - Legacy applications or service accounts still configured for RC4 encryption instead of AES256; correlate burst requests across multiple distinct ServiceName values per source IP.
-  level: medium
-  tests:
-    positive:
-    - EventID: 4769
-      TargetUserName: 'jdoe@CORP.LOCAL'
-      ServiceName: 'svc_mssql'
-      TicketEncryptionType: '0x17'
-      Status: '0x0'
-    - EventID: 4769
-      TargetUserName: 'intern1@CORP.LOCAL'
-      ServiceName: 'HTTP/erp.corp.local'
-      TicketEncryptionType: '0x17'
-      Status: '0x0'
-    negative:
-    - EventID: 4769
-      TargetUserName: 'jdoe@CORP.LOCAL'
-      ServiceName: 'DC01$'
-      TicketEncryptionType: '0x17'
-      Status: '0x0'
-    - EventID: 4769
-      TargetUserName: 'jdoe@CORP.LOCAL'
-      ServiceName: 'svc_mssql'
-      TicketEncryptionType: '0x12'
-      Status: '0x0'
 - filename: win_security_ad_asrep_roasting.yml
   bucket: windows/security
   direction: host
@@ -105,7 +35,7 @@ sigma_rules:
   description: >-
     Detects Kerberos TGT requests (EventID 4768) issued without Kerberos
     pre-authentication (PreAuthType 0) using RC4 encryption (0x17) for non-machine
-    accounts — the primary DC-side indicator of AS-REP Roasting (T1558.004).
+    accounts — the primary high-confidence DC-side indicator of AS-REP Roasting (T1558.004).
   references:
   - https://attack.mitre.org/techniques/T1558/004/
   - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768
@@ -159,6 +89,9 @@ sigma_rules:
   direction: host
   dc_action: alert
   office_action: hunting
+  linked_entities:
+  - rubeus
+  - powersploit
   title: Active Directory SPN Discovery or PowerShell Kerberoasting Execution
   id: 3f52c8d1-7b40-4e19-a623-91c7d4e63f35
   status: test
@@ -194,7 +127,7 @@ sigma_rules:
       - 'PreauthNotRequired'
     condition: selection_setspn or selection_ps_kerberoast
   falsepositives:
-  - Authorized Active Directory administrators auditing domain SPNs with setspn.exe.
+  - Authorized Active Directory administrators performing rare full-domain SPN audits with setspn.exe -Q */*.
   level: high
   tests:
     positive:

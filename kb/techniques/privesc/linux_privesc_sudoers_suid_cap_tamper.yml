@@ -65,7 +65,8 @@ sigma_rules:
     selection_chmod_target:
       CommandLine|contains:
       - /bash
-      - /sh
+      - /bin/sh
+      - /usr/bin/sh
       - /dash
       - /zsh
       - /python
@@ -73,8 +74,6 @@ sigma_rules:
       - /find
       - /vim
       - /cp
-      - ' bash'
-      - ' sh'
     selection_setcap_priv:
       Image|endswith:
       - /setcap
@@ -118,6 +117,8 @@ sigma_rules:
     negative:
     - Image: /bin/chmod
       CommandLine: chmod 644 /etc/nginx/nginx.conf
+    - Image: /bin/chmod
+      CommandLine: chmod u+s /usr/libexec/shadow-helper
     - Image: /usr/sbin/setcap
       CommandLine: setcap cap_net_bind_service=+ep /usr/bin/caddy
     - Image: /usr/bin/grep

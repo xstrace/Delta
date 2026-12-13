@@ -40,11 +40,11 @@ feeds/cmdline/exfil_tools.csv,cmdline,exfil_tool,1,curated_kb,2026-12-12,ok,f7d0
 feeds/cmdline/exploits.csv,cmdline,exploit,7,curated_kb,2026-12-13,ok,b30393fa96bb
 feeds/cmdline/lateral.csv,cmdline,lateral,15,curated_kb,2026-12-13,ok,f44aafa90012
 feeds/cmdline/offensive_ai_agents.csv,cmdline,offensive_ai_agent,8,curated_kb,2026-12-13,ok,4f7f2ad0dbb7
-feeds/cmdline/scanners.csv,cmdline,scanner,13,curated_kb,2026-12-13,ok,b9cb7a6a0ec3
+feeds/cmdline/scanners.csv,cmdline,scanner,12,curated_kb,2026-12-13,ok,cd440d9d1e34
 feeds/cmdline/tunnels.csv,cmdline,tunnel,13,curated_kb,2026-12-12,ok,42c366f2f06b
 feeds/cmdline/webshells.csv,cmdline,webshell,3,curated_kb,2026-12-12,ok,88ba02ec910c
-feeds/cmdline/all.csv,cmdline,all,91,compiled_rollup,2026-12-13,ok,0ed5cf7dcb30
+feeds/cmdline/all.csv,cmdline,all,90,compiled_rollup,2026-12-13,ok,9183e0d773b9
 feeds/driver/byovd.csv,driver,exploit,14,curated_kb,2026-12-12,ok,4c5aba93eebb
 feeds/driver/all.csv,driver,all,14,compiled_rollup,2026-12-12,ok,4c5aba93eebb
-feeds/all.csv,all,all,1165,master_rollup,2026-12-13,ok,be9fc6e99886
-feeds/sigma/index.csv,sigma,all,84,curated_sigma,2026-12-13,ok,1754ddf4af09
+feeds/all.csv,all,all,1164,master_rollup,2026-12-13,ok,ad748ee7378e
+feeds/sigma/index.csv,sigma,all,82,curated_sigma,2026-12-13,ok,fc6ae60650a4

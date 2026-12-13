@@ -107,9 +107,10 @@ sigma_rules:
   status: test
   description: >-
     Detects critical Active Directory directory-object persistence techniques via Security
-    EventID 5136 (Audit Directory Service Changes): AdminSDHolder nTSecurityDescriptor
-    ACL backdoors (propagated hourly by SDProp), GPO gPCMachineExtensionNames/gPCUserExtensionNames/gPCFileSysPath
-    tampering for domain-wide code execution, and DCShadow nTDSDSA rogue DC registration.
+    EventID 5136 (Value Added): AdminSDHolder nTSecurityDescriptor ACL backdoors
+    (propagated hourly by SDProp), tampering with Default Domain Policy or Default
+    Domain Controllers Policy GPO extensions/paths, and DCShadow nTDSDSA rogue DC
+    registration. Routine non-default OU GPO edits are excluded by design.
   references:
   - https://attack.mitre.org/techniques/T1484/001/
   - https://attack.mitre.org/techniques/T1207/
@@ -128,11 +129,17 @@ sigma_rules:
   detection:
     selection_eid:
       EventID: 5136
+      OperationType:
+      - '%%14674'
+      - 'Value Added'
     selection_target_adminsdholder:
       ObjectDN|contains: 'CN=AdminSDHolder,'
       AttributeLDAPDisplayName: 'nTSecurityDescriptor'
-    selection_target_gpo:
+    selection_target_default_gpo:
       ObjectClass: 'groupPolicyContainer'
+      ObjectDN|contains:
+      - '{31B2F340-016D-11D2-945F-00C04FB984F9}'
+      - '{6AC1786C-016F-11D2-945F-00C04FB984F9}'
       AttributeLDAPDisplayName:
       - 'gPCMachineExtensionNames'
       - 'gPCUserExtensionNames'
@@ -146,28 +153,39 @@ sigma_rules:
   tests:
     positive:
     - EventID: 5136
+      OperationType: '%%14674'
       SubjectUserName: 'jdoe_admin'
       ObjectDN: 'CN=AdminSDHolder,CN=System,DC=corp,DC=local'
       ObjectClass: 'container'
       AttributeLDAPDisplayName: 'nTSecurityDescriptor'
     - EventID: 5136
+      OperationType: 'Value Added'
       SubjectUserName: 'svc_gpo'
       ObjectDN: 'CN={31B2F340-016D-11D2-945F-00C04FB984F9},CN=Policies,CN=System,DC=corp,DC=local'
       ObjectClass: 'groupPolicyContainer'
       AttributeLDAPDisplayName: 'gPCMachineExtensionNames'
     - EventID: 5136
+      OperationType: '%%14674'
       SubjectUserName: 'rogue_admin'
       ObjectDN: 'CN=NTDS Settings,CN=WORKSTATION01,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=local'
       ObjectClass: 'nTDSDSA'
       AttributeLDAPDisplayName: 'options'
     negative:
     - EventID: 5136
+      OperationType: '%%14674'
+      SubjectUserName: 'gpo_ops'
+      ObjectDN: 'CN={AAAA1111-2222-3333-4444-555566667777},CN=Policies,CN=System,DC=corp,DC=local'
+      ObjectClass: 'groupPolicyContainer'
+      AttributeLDAPDisplayName: 'gPCMachineExtensionNames'
+    - EventID: 5136
+      OperationType: '%%14675'
+      SubjectUserName: 'ad_admin'
+      ObjectDN: 'CN=AdminSDHolder,CN=System,DC=corp,DC=local'
+      ObjectClass: 'container'
+      AttributeLDAPDisplayName: 'nTSecurityDescriptor'
+    - EventID: 5136
+      OperationType: '%%14674'
       SubjectUserName: 'it_helpdesk'
       ObjectDN: 'CN=Alice Smith,OU=Users,DC=corp,DC=local'
       ObjectClass: 'user'
       AttributeLDAPDisplayName: 'telephoneNumber'
-    - EventID: 5136
-      SubjectUserName: 'ad_admin'
-      ObjectDN: 'CN=AdminSDHolder,CN=System,DC=corp,DC=local'
-      ObjectClass: 'container'
-      AttributeLDAPDisplayName: 'description'

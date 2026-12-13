@@ -36,7 +36,8 @@ detection:
   selection_chmod_target:
     CommandLine|contains:
     - /bash
-    - /sh
+    - /bin/sh
+    - /usr/bin/sh
     - /dash
     - /zsh
     - /python
@@ -44,8 +45,6 @@ detection:
     - /find
     - /vim
     - /cp
-    - ' bash'
-    - ' sh'
   selection_setcap_priv:
     Image|endswith:
     - /setcap

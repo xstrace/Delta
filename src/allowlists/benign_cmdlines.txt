@@ -59,3 +59,4 @@ gcloud container clusters get-credentials prod-gke --region us-central1
 az aks get-credentials --resource-group prod-rg --name prod-aks
 gh pr create --title 'Upgrade dependencies' --base main
 osqueryi --json 'SELECT pid, name, path FROM processes LIMIT 10;'
+powershell.exe -NoProfile -Command "Get-ADUser -LDAPFilter '(objectCategory=person)'"

@@ -32,8 +32,14 @@ detection:
   selection_esentutl_vss:
     Image|endswith:
     - \esentutl.exe
-    CommandLine|contains:
+    CommandLine|contains|all:
     - /vss
+    - ntds.dit
+  selection_esentutl_copy:
+    Image|endswith:
+    - \esentutl.exe
+    CommandLine|contains|all:
+    - /y
     - ntds.dit
   selection_reg_save_hives:
     Image|endswith:

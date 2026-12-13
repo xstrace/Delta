@@ -17,6 +17,7 @@ logsource:
 detection:
   selection:
     EventID: 4662
+    AccessMask: '0x100'
     Properties|contains:
     - 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
     - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
@@ -29,6 +30,7 @@ detection:
     SubjectUserName|startswith:
     - MSOL_
     - AAD_
+    - AzureAD
   filter_system:
     SubjectUserName:
     - SYSTEM

@@ -1,7 +1,7 @@
 title: Active Directory AdminSDHolder ACL, GPO Extension, or DCShadow nTDSDSA Modification
 id: 5f81d2c7-9e43-4a62-8b05-3c7e9a1f4d86
 status: test
-description: 'Detects critical Active Directory directory-object persistence techniques via Security EventID 5136 (Audit Directory Service Changes): AdminSDHolder nTSecurityDescriptor ACL backdoors (propagated hourly by SDProp), GPO gPCMachineExtensionNames/gPCUserExtensionNames/gPCFileSysPath tampering for domain-wide code execution, and DCShadow nTDSDSA rogue DC registration.'
+description: 'Detects critical Active Directory directory-object persistence techniques via Security EventID 5136 (Value Added): AdminSDHolder nTSecurityDescriptor ACL backdoors (propagated hourly by SDProp), tampering with Default Domain Policy or Default Domain Controllers Policy GPO extensions/paths, and DCShadow nTDSDSA rogue DC registration. Routine non-default OU GPO edits are excluded by design.'
 references:
 - https://attack.mitre.org/techniques/T1484/001/
 - https://attack.mitre.org/techniques/T1207/
@@ -20,11 +20,17 @@ logsource:
 detection:
   selection_eid:
     EventID: 5136
+    OperationType:
+    - '%%14674'
+    - Value Added
   selection_target_adminsdholder:
     ObjectDN|contains: CN=AdminSDHolder,
     AttributeLDAPDisplayName: nTSecurityDescriptor
-  selection_target_gpo:
+  selection_target_default_gpo:
     ObjectClass: groupPolicyContainer
+    ObjectDN|contains:
+    - '{31B2F340-016D-11D2-945F-00C04FB984F9}'
+    - '{6AC1786C-016F-11D2-945F-00C04FB984F9}'
     AttributeLDAPDisplayName:
     - gPCMachineExtensionNames
     - gPCUserExtensionNames

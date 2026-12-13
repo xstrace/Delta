@@ -1,11 +1,10 @@
-title: Built-in Windows Remote Execution Primitives (WMIC, SC, Schtasks, WinRS)
+title: Remote WMI or Scheduled Task Execution Launching Shell or LOLBin Payload
 id: 2a95f3c8-1d4e-4b6a-8c27-5e0f3d9a7b18
 status: test
-description: 'Detects Living-off-the-Land remote execution across Active Directory hosts using built-in wmic.exe (/node: process call create), sc.exe (remote UNC service create/config), schtasks.exe (/create on remote /s host), or winrs.exe (-r: remote WinRM shell).'
+description: 'Detects high-confidence lateral movement via remote wmic.exe (/node: process call create) or remote schtasks.exe (/create /s) explicitly invoking interactive shells or script LOLBins (cmd, powershell, pwsh, mshta, rundll32, regsvr32, certutil). Routine remote service queries and standard binary deployments are excluded.'
 references:
 - https://attack.mitre.org/techniques/T1047/
 - https://attack.mitre.org/techniques/T1053/005/
-- https://attack.mitre.org/techniques/T1021/006/
 author: Delta Threat Intelligence
 date: '2026-12-13'
 modified: '2026-12-13'
@@ -14,7 +13,6 @@ tags:
 - attack.execution
 - attack.t1047
 - attack.t1053.005
-- attack.t1021.006
 logsource:
   category: process_creation
   product: windows
@@ -25,25 +23,22 @@ detection:
     - '/node:'
     - process
     - create
-  selection_sc_target:
-    Image|endswith: \sc.exe
-    CommandLine|contains: \\
-  selection_sc_verb:
-    CommandLine|contains:
-    - ' create '
-    - ' config '
-    - binpath=
   selection_schtasks:
     Image|endswith: \schtasks.exe
     CommandLine|contains|all:
     - /create
     - '/s '
-  selection_winrs:
-    Image|endswith: \winrs.exe
+  selection_suspicious_payload:
     CommandLine|contains:
-    - '-r:'
-    - '/r:'
-  condition: selection_wmic or (selection_sc_target and selection_sc_verb) or selection_schtasks or selection_winrs
+    - cmd.exe
+    - cmd /c
+    - powershell
+    - pwsh
+    - mshta
+    - rundll32
+    - regsvr32
+    - certutil
+  condition: (selection_wmic or selection_schtasks) and selection_suspicious_payload
 falsepositives:
-- IT administration scripts or jump-host automation remotely managing services or scheduled tasks across servers; baseline approved admin hosts.
+- Rare ad-hoc IT administration scripts pushing PowerShell or cmd one-liners remotely via WMIC/schtasks; baseline authorized jump hosts.
 level: high

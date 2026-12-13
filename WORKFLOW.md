@@ -19,7 +19,7 @@
      - `src/allowlists/benign_user_agents.txt`（14,323 条正常 UA）
      - `src/allowlists/benign_domains.txt`（49,935 个 Tranco 正常域名）
      - `src/allowlists/benign_processes.txt`（2,003 个标准 OS/运维二进制）
-     - `src/allowlists/benign_cmdlines.txt`（60 条典型运维/开发命令行）
+     - `src/allowlists/benign_cmdlines.txt`（61 条典型运维/开发命令行）
 4. **语义策略一致**：
    - 动作枚举严格收敛为 **`alert` | `hunting`**（不再使用旧的顶层 `action:` 字段）；
    - 网络层指标（`useragent`/`domain`/`url`）必须 `platform: any` 且 `direction` 为 `outbound` / `all` / `inbound`（自动按类型和分类推导，必要时在单条指标上显式覆写）；

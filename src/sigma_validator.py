@@ -68,7 +68,7 @@ SIGMA_ALLOWED_FIELDS: Dict[str, Set[str]] = {
     "windows/security": {
         "EventID", "SubjectUserName", "SubjectDomainName", "SubjectLogonId",
         "TargetUserName", "TargetDomainName", "TargetSid",
-        "ObjectType", "ObjectName", "ObjectDN", "ObjectClass", "Properties", "AccessMask",
+        "ObjectType", "ObjectName", "ObjectDN", "ObjectClass", "Properties", "AccessMask", "OperationType",
         "AttributeLDAPDisplayName", "AttributeValue",
         "TicketEncryptionType", "TicketOptions", "PreAuthType",
         "ServiceName", "ServiceFileName",

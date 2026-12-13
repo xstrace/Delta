@@ -1,7 +1,7 @@
 title: Headless Coding Agent or MCP Server Spawning Recon Shell (macOS)
 id: 1a7c5e39-4d82-4b15-8c06-6e29b4f78a09
 status: experimental
-description: 'Detects multi-condition autonomous agent execution on macOS: (1) coding CLIs (claude, codex, gemini, opencode) launched in non-interactive headless mode from automation parents (launchd, osascript, cron, python, java); or (2) Python/Node MCP servers spawning macOS shells executing keychain, credential, or host reconnaissance commands.'
+description: 'Detects multi-condition autonomous agent execution on macOS: (1) coding CLIs (claude, codex, gemini, opencode) launched in non-interactive headless mode from suspicious automation parents (osascript, cron, java, launchd); or (2) Python/Node MCP servers spawning macOS shells accessing keychain, SSH/AWS credentials, or cloud metadata.'
 references:
 - https://docs.anthropic.com/en/docs/claude-code/cli-reference
 - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
@@ -22,9 +22,6 @@ detection:
     - /osascript
     - /cron
     - /java
-  selection_auto_parent_versioned:
-    ParentImage|contains:
-    - /python
   selection_coding_cli:
     Image|endswith:
     - /claude
@@ -59,12 +56,11 @@ detection:
     CommandLine|contains:
     - security find-
     - security dump-keychain
-    - whoami
     - /etc/passwd
     - 169.254.169.254
     - ~/.aws
     - ~/.ssh
-  condition: ((selection_auto_parent_exact or selection_auto_parent_versioned) and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_macos_recon)
+  condition: (selection_auto_parent_exact and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_macos_recon)
 falsepositives:
 - Authorized macOS CI build runners or developer automation workflows intentionally invoking headless coding agents.
 level: high

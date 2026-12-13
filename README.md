@@ -40,7 +40,7 @@ Delta/
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                       # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
+│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 61 admin/dev cmdlines
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
@@ -56,15 +56,15 @@ Delta/
 │   ├── data.js                # Auto-compiled deterministic data bundle (cache-busted by src/build.py)
 │   └── .nojekyll              # Serves static files directly without Jekyll processing
 └── feeds/                   # Auto-compiled standard UTF-8 CSV outputs (do not edit manually)
-    ├── all.csv              # MASTER ROLLUP across all 6 CSV indicator types (1,165 indicators, severity-sorted)
+    ├── all.csv              # MASTER ROLLUP across all 6 CSV indicator types (1,164 indicators, severity-sorted)
     ├── manifest.csv         # Feed index, row counts, update mode, SHA256
     ├── useragent/           # scanners.csv, exploits.csv, offensive_ai_agents.csv, tunnel_tools.csv, all.csv (67)
     ├── domain/              # oast.csv, oast_selfhosted.csv (446), tunnels.csv, rmm.csv, temp_drops.csv, proxyware.csv, free_ddns.csv, risky_tlds.csv, exfil_webhooks.csv, wildcard_dns.csv, offensive_ai_agents.csv, all.csv (662)
     ├── url/                 # scanners.csv, oast.csv, temp_drops.csv, exfil_webhooks.csv, offensive_ai_agents.csv, all.csv (36)
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
-    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (91)
+    ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog) + index.csv (84 rules: 34 behavioral + 50 KB-compiled)
+    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog) + index.csv (82 rules: 32 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

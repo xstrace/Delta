@@ -1,7 +1,7 @@
 title: Linux Privileged Container Escape via Host Block Device Mount, Debugfs or Chroot
 id: 4a8d2c69-1f37-4e95-a421-85b6d0e37f29
 status: experimental
-description: Detects privileged Linux container breakout techniques that mount raw host block devices (/dev/sda, /dev/vda, /dev/xvda, /dev/nvme) into /mnt, /tmp, or /host, directly inspect/write host ext4 partitions via debugfs, or chroot into mounted host root filesystems to spawn an interactive shell.
+description: Detects high-confidence privileged Linux container breakout techniques that mount raw host block devices (/dev/sda, /dev/vda, /dev/xvda, /dev/nvme) into staging/escape mountpoints (/tmp/, /dev/shm/, /host, /hostfs), inspect/write raw host ext4 partitions via debugfs, or chroot into mounted host root directories (/host, /hostfs, /rootfs) to spawn an interactive shell. Standard /mnt disk mounts on bare-metal/VM hosts are excluded to prevent false positives.
 references:
 - https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/docker-security/docker-breakout-privilege-escalation/
 - https://attack.mitre.org/techniques/T1611/
@@ -25,9 +25,9 @@ detection:
     - /dev/nvme
   selection_mount_tmp_target:
     CommandLine|contains:
-    - ' /mnt'
     - ' /tmp/'
     - ' /host'
+    - ' /hostfs'
     - ' /dev/shm/'
   selection_debugfs_disk:
     Image|endswith:
@@ -43,7 +43,6 @@ detection:
     CommandLine|contains:
     - /host
     - /hostfs
-    - /mnt
     - /rootfs
   selection_chroot_shell:
     CommandLine|contains:

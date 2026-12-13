@@ -51,6 +51,7 @@ sigma_rules:
   detection:
     selection:
       EventID: 4662
+      AccessMask: '0x100'
       Properties|contains:
       - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
       - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
@@ -63,6 +64,7 @@ sigma_rules:
       SubjectUserName|startswith:
       - 'MSOL_'
       - 'AAD_'
+      - 'AzureAD'
     filter_system:
       SubjectUserName:
       - 'SYSTEM'
@@ -75,15 +77,23 @@ sigma_rules:
   tests:
     positive:
     - EventID: 4662
+      AccessMask: '0x100'
       SubjectUserName: 'jdoe_admin'
       Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}'
     - EventID: 4662
+      AccessMask: '0x100'
       SubjectUserName: 'svc_backup'
       Properties: 'Control Access {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}'
     negative:
     - EventID: 4662
+      AccessMask: '0x100'
       SubjectUserName: 'DC02$'
       Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}'
     - EventID: 4662
+      AccessMask: '0x100'
       SubjectUserName: 'MSOL_4a8b12c9e01f'
       Properties: '%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}'
+    - EventID: 4662
+      AccessMask: '0x10'
+      SubjectUserName: 'jdoe_admin'
+      Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}'

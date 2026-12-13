@@ -23,6 +23,9 @@ detection:
     ImagePath|contains:
     - cmd.exe /c
     - cmd /c
+    - cmd.exe /q /c
+    - cmd /q /c
+    - cmd.exe /b /c
     - '%COMSPEC%'
     - powershell
     - pwsh
