@@ -46,6 +46,7 @@ Delta/
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
 │   ├── sigma_validator.py     # Gate 5: Sigma 5-bucket schema, standard fields & behavioral TP/FP fixture replay
+│   ├── sigma_compiler.py      # Auto-compiles category-merged tool & service Sigma rules directly from kb/
 │   ├── build.py               # Validates kb/ & rules/sigma/, compiles feeds/, feeds/sigma/, docs/data.js
 │   ├── doh.py                 # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
 │   ├── verify_dns.py          # DoH-only domain health & parking auditor with multi-day strike cooldown
@@ -64,7 +65,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (310)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (9 behavioral rules)
+    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (59 rules: 9 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

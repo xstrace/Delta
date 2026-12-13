@@ -32,6 +32,7 @@ SIGMA_INDEX_HEADERS = [
     "id",
     "title",
     "bucket",
+    "origin",
     "status",
     "level",
     "direction",
@@ -103,6 +104,7 @@ class SigmaRuleRecord:
     clean_yaml: str
     pos_count: int = 0
     neg_count: int = 0
+    origin: str = "curated"
 
 
 def _match_scalar(event_val: Any, pattern: Any, modifiers: Set[str]) -> bool:

@@ -751,7 +751,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=cdf490cbaceb"></script>
+  <script src="data.js?v=f5323fde7530"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
@@ -886,6 +886,8 @@
     let indDirFilter = "";
     let indSevFilter = "";
     let indDcFilter = "";
+    let sigmaOriginFilter = "";
+    let sigmaSearchQuery = "";
     let indPage = 1;
     const IND_PAGE_SIZE = 80;
 
@@ -916,6 +918,11 @@
     function dirPill(dir) {
       const d = (dir || "all").toLowerCase();
       return `<span class="pill p-dir-${esc(d)}">${esc(d)}</span>`;
+    }
+    function originPill(origin) {
+      return origin === "compiled_kb"
+        ? `<span class="pill">kb-compiled</span>`
+        : `<span class="pill p-ok">behavioral</span>`;
     }
     function iocCount(e) { return (e.iocs || []).length; }
     function downloadFile(name, content, mime) {
@@ -1302,7 +1309,7 @@
           <div>
             <div class="meta-k">Sigma Rules</div>
             <div class="meta-v mono">${SIGMA_RULES.length}</div>
-            <div class="meta-sub">5 logsource buckets</div>
+            <div class="meta-sub">${SIGMA_RULES.filter(r => r.origin !== "compiled_kb").length} behavioral · ${SIGMA_RULES.filter(r => r.origin === "compiled_kb").length} KB-compiled</div>
           </div>
           <div>
             <div class="meta-k">Tools / Services</div>
@@ -1485,7 +1492,16 @@
 
     // ==================== SIGMA VIEWS ====================
     function renderSigmaList(box, bucket) {
-      const rules = bucket ? (sigmaByBucket.get(bucket) || []) : SIGMA_RULES;
+      const base = bucket ? (sigmaByBucket.get(bucket) || []) : SIGMA_RULES;
+      const q = sigmaSearchQuery.trim().toLowerCase();
+      const rules = base.filter(sr => {
+        if (sigmaOriginFilter && (sr.origin || "curated") !== sigmaOriginFilter) return false;
+        if (!q) return true;
+        return sr.title.toLowerCase().includes(q)
+          || sr.filename.toLowerCase().includes(q)
+          || sr.description.toLowerCase().includes(q)
+          || (sr.entities || []).some(e => e.toLowerCase().includes(q));
+      });
       const title = bucket ? `Sigma: ${bucket}` : "Sigma Rules";
       const crumb = bucket
         ? `<a data-sig-home>Sigma Rules</a> / <strong class="mono">${esc(bucket)}</strong>`
@@ -1494,7 +1510,10 @@
       const trs = rules.map(sr => `<tr style="cursor:pointer" data-sig="${esc(sr.id)}">
         <td style="min-width:240px">
           <strong>${esc(sr.title)}</strong>
-          <div class="mono" style="font-size:11.5px;color:var(--text-muted)">${esc(sr.filename)}</div>
+          <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            ${originPill(sr.origin)}
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted)">${esc(sr.filename)}</span>
+          </div>
         </td>
         <td class="mono" style="white-space:nowrap;font-size:12.5px">
           <div>${esc(sr.bucket)}</div>
@@ -1513,16 +1532,32 @@
           </div>
         </div>
         <h1 class="page-title">${esc(title)} <span class="pill mono">${rules.length}</span></h1>
-        <p class="summary">Behavioral Sigma rules constrained to 5 standard logsource buckets (<code>linux/windows/macos process_creation</code>, <code>network/dns</code>, <code>network/http</code>) with automated TP/FP replay verification.</p>
+        <p class="summary">Pure standard Sigma rules across 5 logsource buckets — combining hand-authored <strong>behavioral</strong> rules (<code>rules/sigma/</code>) with category-merged <strong>KB-compiled</strong> rules (auto-generated from <code>kb/</code>).</p>
+        <div class="filter-bar">
+          <input id="sigFilterInput" type="text" value="${esc(sigmaSearchQuery)}" placeholder="Filter Sigma rules by title, file, entity..." style="flex:1;min-width:220px" />
+          <select id="sigOriginSel" title="Filter by rule origin">
+            <option value="">All origins</option>
+            <option value="curated" ${sigmaOriginFilter === "curated" ? "selected" : ""}>Behavioral (curated)</option>
+            <option value="compiled_kb" ${sigmaOriginFilter === "compiled_kb" ? "selected" : ""}>KB-Compiled (merged)</option>
+          </select>
+        </div>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead><tr><th>Rule</th><th>Bucket / Dir</th><th>Level</th><th>DC / Office</th><th>Description</th></tr></thead>
-            <tbody>${trs || `<tr><td colspan="5" style="color:var(--text-muted)">No Sigma rules in this bucket.</td></tr>`}</tbody>
+            <tbody>${trs || `<tr><td colspan="5" style="color:var(--text-muted)">No Sigma rules match.</td></tr>`}</tbody>
           </table>
         </div>
       `;
       const sh = box.querySelector("[data-sig-home]");
       if (sh) sh.onclick = () => { indSelectedKind = "sigma_all"; indSelectedId = ""; renderSidebar(true); renderMain(); };
+      const si = document.getElementById("sigFilterInput");
+      si.oninput = () => {
+        sigmaSearchQuery = si.value;
+        renderSigmaList(box, bucket);
+        const f = document.getElementById("sigFilterInput");
+        f.focus(); f.setSelectionRange(f.value.length, f.value.length);
+      };
+      document.getElementById("sigOriginSel").onchange = (ev) => { sigmaOriginFilter = ev.target.value; renderSigmaList(box, bucket); };
       box.querySelectorAll("tr[data-sig]").forEach(tr => tr.onclick = () => openSigmaRule(tr.dataset.sig));
     }
 
@@ -1546,7 +1581,7 @@
             <button class="btn btn-primary" id="dlSigmaBtn">Download .yml</button>
           </div>
         </div>
-        <h1 class="page-title"><span>${esc(sr.title)}</span> ${sevPill(sr.level)}</h1>
+        <h1 class="page-title"><span>${esc(sr.title)}</span> ${sevPill(sr.level)} ${originPill(sr.origin)}</h1>
         <p class="summary">${esc(sr.description)}</p>
         <div class="meta-strip">
           <div><div class="meta-k">Bucket</div><div class="meta-v mono">${esc(sr.bucket)}</div></div>

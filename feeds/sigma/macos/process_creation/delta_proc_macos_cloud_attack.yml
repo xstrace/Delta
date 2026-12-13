@@ -1,0 +1,35 @@
+title: 'Delta KB: Cloud, Entra ID and Kubernetes Attack Tools (macOS)'
+id: 429841e5-4005-53ab-aa91-38f380ff7d24
+status: test
+description: 'Auto-compiled from Delta KB (3 entities, 3 process names, 2 cmdline signatures): detects cloud, entra id and kubernetes attack tools execution on macOS.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L330
+- https://github.com/Gerenios/AADInternals/blob/master/AADInternals.psd1#L140
+- https://github.com/RhinoSecurityLabs/pacu/blob/master/pyproject.toml#L10
+- https://github.com/dirkjanm/ROADtools/blob/master/roadrecon/setup.py#L2
+- https://github.com/dirkjanm/ROADtools/blob/master/roadtx/setup.py#L2
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.discovery
+- attack.credential_access
+- attack.t1526
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - /pacu
+    - /roadrecon
+    - /roadtx
+  selection_cmdline:
+    CommandLine|contains:
+    - get-aadint
+    - invoke-aadint
+  condition: selection_image_exact or selection_cmdline
+falsepositives:
+- Authorized cloud security auditing or CSPM tooling on dedicated security hosts.
+level: high

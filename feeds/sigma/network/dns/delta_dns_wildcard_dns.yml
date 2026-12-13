@@ -1,0 +1,31 @@
+title: 'Delta KB: IP-Encoding Wildcard DNS Services (Rebinding / SSRF) (DNS)'
+id: 70df2c92-6f7e-539a-936e-3b27ae654e61
+status: test
+description: 'Auto-compiled from Delta KB (5 entities, 5 verified domains): detects outbound DNS queries to ip-encoding wildcard dns services (rebinding / ssrf).'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L89
+- https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L90
+- https://github.com/exentriquesolutions/nip.io/blob/master/README.md#L15
+- https://github.com/cunnie/sslip.io/blob/main/README.md#L7
+- https://github.com/pyrou/traefik.me/blob/master/README.md#L15
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  category: dns
+detection:
+  selection_subdomains:
+    query|endswith:
+    - .localtest.me
+    - .lvh.me
+    - .nip.io
+    - .sslip.io
+    - .traefik.me
+  condition: selection_subdomains
+falsepositives:
+- Developers testing local Kubernetes/ingress setups using nip.io or sslip.io.
+level: low

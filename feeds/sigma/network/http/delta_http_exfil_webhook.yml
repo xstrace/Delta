@@ -1,0 +1,31 @@
+title: 'Delta KB: Outbound HTTP Exfiltration via Messaging Webhooks'
+id: 38be89f9-961c-5e7f-a44f-6c9d7d87c2a9
+status: test
+description: 'Auto-compiled from Delta KB (3 entities, 0 User-Agent + 5 URL signatures): detects outbound http exfiltration via messaging webhooks.'
+references:
+- https://github.com/xstrace/Delta
+- https://docs.discord.com/developers/resources/webhook
+- https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks
+- https://core.telegram.org/bots/api
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.exfiltration
+- attack.t1567
+logsource:
+  category: proxy
+detection:
+  selection_uri_contains:
+    cs-uri|contains:
+    - discord.com/api/webhooks/
+    - discordapp.com/api/webhooks/
+    - hooks.slack.com/services/
+  selection_uri_wildcard:
+    cs-uri:
+    - '*api.telegram.org/bot*/sendDocument*'
+    - '*api.telegram.org/bot*/sendMessage*'
+  condition: selection_uri_contains or selection_uri_wildcard
+falsepositives:
+- Approved ChatOps notification webhooks from designated application servers.
+level: high

@@ -1,0 +1,61 @@
+title: 'Delta KB: Abused Free Dynamic DNS (DDNS) Provider Domains (DNS)'
+id: 16a66095-e9ca-5287-9e69-2b9afa4f551f
+status: test
+description: 'Auto-compiled from Delta KB (12 entities, 29 verified domains): detects outbound DNS queries to abused free dynamic dns (ddns) provider domains.'
+references:
+- https://github.com/xstrace/Delta
+- https://freedns.afraid.org/domain/registry/
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12833
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12820
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L12815
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13109
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13161
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13163
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13160
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13239
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13535
+- https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13556
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.command_and_control
+- attack.t1568
+logsource:
+  category: dns
+detection:
+  selection_subdomains:
+    query|endswith:
+    - .3322.org
+    - .chickenkiller.com
+    - .cloudns.be
+    - .cloudns.ch
+    - .cloudns.nz
+    - .ddns.net
+    - .ddnsfree.com
+    - .dedyn.io
+    - .dpdns.org
+    - .duckdns.org
+    - .dynv6.net
+    - .eu.org
+    - .f3322.net
+    - .freeddns.org
+    - .hopto.org
+    - .ignorelist.com
+    - .it.com
+    - .mooo.com
+    - .myftp.org
+    - .pp.ua
+    - .qzz.io
+    - .redirectme.net
+    - .servehttp.com
+    - .strangled.net
+    - .sytes.net
+    - .us.kg
+    - .v6.army
+    - .v6.rocks
+    - .zapto.org
+  condition: selection_subdomains
+falsepositives:
+- Legitimate homelab or partner services hosted on free DDNS domains; prioritize production server egress.
+level: medium

@@ -30,6 +30,7 @@ from src.models import (
     VALID_ACTIONS,
     VALID_DIRECTIONS,
 )
+from src.sigma_compiler import compile_kb_sigma_rules
 from src.sigma_validator import (
     SIGMA_ALLOWED_BUCKETS,
     SIGMA_INDEX_HEADERS,
@@ -203,6 +204,7 @@ def write_pages_data(
                 "id": sr.rule_id,
                 "title": sr.title,
                 "bucket": sr.bucket,
+                "origin": sr.origin,
                 "filename": sr.filename,
                 "src_path": sr.src_path,
                 "feed_path": sr.feed_path,
@@ -478,12 +480,15 @@ def main() -> int:
         print(f"  Gate 4 OWASP CRS v4 Ref     : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
 
     valid_entity_ids = {e.id for e in entities}
-    sigma_rules, sigma_errors, sigma_stats = validate_sigma_rules(valid_entity_ids=valid_entity_ids)
-    if sigma_stats["rule_count"] or sigma_errors:
-        print(
-            f"  Gate 5 Sigma Rules          : {sigma_stats['rule_count']} rules "
-            f"({sigma_stats['pos_tests']} TP / {sigma_stats['neg_tests']} FP fixtures verified)"
-        )
+    curated_sigma, curated_sigma_errors, curated_sigma_stats = validate_sigma_rules(valid_entity_ids=valid_entity_ids)
+    compiled_sigma, compiled_sigma_errors, compiled_sigma_stats = compile_kb_sigma_rules(entities)
+    sigma_rules = curated_sigma + compiled_sigma
+    sigma_errors = curated_sigma_errors + compiled_sigma_errors
+    print(
+        f"  Gate 5 Sigma Rules          : {len(sigma_rules)} total "
+        f"(curated={curated_sigma_stats['rule_count']} [{curated_sigma_stats['pos_tests']} TP/{curated_sigma_stats['neg_tests']} FP], "
+        f"compiled_kb={compiled_sigma_stats['rule_count']} [{compiled_sigma_stats['pos_tests']} TP/{compiled_sigma_stats['neg_tests']} FP])"
+    )
 
     all_errors = list(summary["errors"]) + sigma_errors
     if not ok or sigma_errors:
@@ -540,7 +545,11 @@ def main() -> int:
         expected_sigma_files = set()
         sigma_index_rows: List[List[str]] = []
         level_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
-        sigma_sorted = sorted(sigma_rules, key=lambda s: (s.bucket, level_order.get(s.level, 9), s.filename))
+        origin_order = {"curated": 0, "compiled_kb": 1}
+        sigma_sorted = sorted(
+            sigma_rules,
+            key=lambda s: (s.bucket, origin_order.get(s.origin, 9), level_order.get(s.level, 9), s.filename),
+        )
         for sr in sigma_sorted:
             out_yml = ROOT / sr.feed_path
             expected_sigma_files.add(out_yml)
@@ -549,6 +558,7 @@ def main() -> int:
                 sr.rule_id,
                 sr.title,
                 sr.bucket,
+                sr.origin,
                 sr.status,
                 sr.level,
                 sr.direction,

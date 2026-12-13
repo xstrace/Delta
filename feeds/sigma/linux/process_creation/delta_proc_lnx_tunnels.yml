@@ -1,0 +1,68 @@
+title: 'Delta KB: Reverse Tunneling, Pivoting and Mesh VPN Clients (Linux)'
+id: cbcc0be0-d56d-5ce6-afce-d2d440ef2a7d
+status: test
+description: 'Auto-compiled from Delta KB (14 entities, 21 process names, 10 cmdline signatures): detects reverse tunneling, pivoting and mesh vpn clients execution on Linux.'
+references:
+- https://github.com/xstrace/Delta
+- https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15
+- https://github.com/jpillora/chisel/blob/master/main.go#L13
+- https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L27
+- https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L28
+- https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/main.go#L13
+- https://www.cpolar.com/docs
+- https://github.com/rootkiter/EarthWorm/blob/master/index.html#L98
+- https://github.com/rootkiter/EarthWorm/blob/master/index.html#L107
+- https://github.com/rootkiter/EarthWorm/blob/master/index.html#L109
+- https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L19
+- https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L25
+author: Delta Threat Intelligence (Auto-Compiled from kb/)
+date: '2026-12-12'
+modified: '2026-12-12'
+tags:
+- attack.command_and_control
+- attack.t1572
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_image_exact:
+    Image|endswith:
+    - /3proxy
+    - /bore
+    - /chisel
+    - /cloudflared
+    - /code-tunnel
+    - /cpolar
+    - /easytier-cli
+    - /easytier-core
+    - /frpc
+    - /frps
+    - /gost
+    - /linux_arm64_agent
+    - /linux_x64_admin
+    - /linux_x64_agent
+    - /linux_x86_agent
+    - /ngrok
+    - /proxychains
+    - /proxychains4
+    - /zerotier-cli
+    - /zerotier-one
+  selection_image_prefix:
+    Image|contains:
+    - /ew_for_linux
+  selection_cmdline:
+    CommandLine|contains:
+    - -s rcsocks
+    - -s rssocks
+    - -socks5-proxyp
+    - -socks5-proxyu
+    - :udpsocks
+    - frpc.ini
+    - frpc.toml
+    - frps.ini
+    - frps.toml
+    - r:socks
+  condition: selection_image_exact or selection_image_prefix or selection_cmdline
+falsepositives:
+- Developers legitimately running ngrok, cloudflared, or Tailscale on office endpoints; alert strictly on production servers.
+level: high
