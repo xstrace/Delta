@@ -1,7 +1,7 @@
 title: Agentic Offensive WebShell Probe or Packed Recon on Windows Server
 id: 6c19e3a5-9d24-40f8-87b1-7f4e2a61c505
 status: experimental
-description: 'Detects Windows process creation artifacts from autonomous offensive AI agents driving webshells or RCE channels: CyberStrikeAI OS probes (:OSPROBE_%OS%:END), ARTEX echo/PowerShell validation probes (Write-Output OKQUOTED, OKENC, echo ==EC2==), and LLM-style packed delimiter reconnaissance spawned by IIS/Java/Web runtimes.'
+description: 'Detects Windows process creation artifacts from autonomous offensive AI agents driving webshells or RCE channels: CyberStrikeAI''s hardcoded OS probe (:OSPROBE_%OS%:END) and LLM-style packed delimiter reconnaissance spawned by IIS/Java/Web runtimes.'
 references:
 - https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L18
 - https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
@@ -19,13 +19,9 @@ logsource:
   category: process_creation
   product: windows
 detection:
-  selection_exact_probes:
+  selection_exact_probe:
     CommandLine|contains:
     - :OSPROBE_%OS%:END
-    - Write-Output OKQUOTED
-    - Write-Output OKENC
-    - echo ==EC2==
-    - artex-probe-
   selection_web_parent:
     ParentImage|endswith:
     - \w3wp.exe
@@ -40,15 +36,22 @@ detection:
     - \cmd.exe
     - \powershell.exe
     - \pwsh.exe
-  selection_packed_recon:
+  selection_llm_banner:
     CommandLine|contains:
     - echo ===
     - echo "===
+    - echo '===
     - Write-Output '===
     - Write-Output "===
-    CommandLine|contains|all:
+  selection_win_recon:
+    CommandLine|contains:
     - whoami
-  condition: selection_exact_probes or (selection_web_parent and selection_shell and selection_packed_recon)
+    - ipconfig
+    - net user
+    - nltest
+    - systeminfo
+    - 169.254.169.254
+  condition: selection_exact_probe or (selection_web_parent and selection_shell and selection_llm_banner and selection_win_recon)
 falsepositives:
-- Authorized red-team exercises; exact probe strings have near-zero false-positive rates in production.
+- Authorized red-team exercises; exact probe strings and web-spawned packed recon have near-zero false-positive rates in production.
 level: critical

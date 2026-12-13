@@ -1,7 +1,7 @@
 title: Agentic Offensive WebShell HTTP Command Channel (CyberStrikeAI / ARTEX)
 id: 3d84f1b6-9c25-4e3a-8f57-4b02a6e91c13
 status: experimental
-description: Detects HTTP webshell control traffic from autonomous offensive AI agents including CyberStrikeAI WebShell Manager and ARTEX webshell drivers, as well as URL/query-string leakage of their hardcoded OS/execution validation probes (:OSPROBE_%OS%:END, OKQUOTED, artex-probe-).
+description: Detects HTTP webshell control traffic from autonomous offensive AI agents including CyberStrikeAI WebShell Manager and ARTEX webshell drivers, as well as URL/query-string leakage of CyberStrikeAI's hardcoded OS probe (:OSPROBE_%OS%:END).
 references:
 - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
 - https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
@@ -24,8 +24,7 @@ detection:
   selection_uri_probe:
     cs-uri|contains:
     - OSPROBE_%OS%
-    - OKQUOTED
-    - artex-probe-
+    - OSPROBE_%25OS%25
   condition: selection_webshell_ua_post or selection_uri_probe
 falsepositives:
 - None expected in normal production web traffic; validate immediately as active post-exploitation.

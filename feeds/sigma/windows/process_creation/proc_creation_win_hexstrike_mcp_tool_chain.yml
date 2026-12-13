@@ -1,7 +1,7 @@
 title: Offensive MCP Server (HexStrike AI) Spawning Security Scanners on Windows
 id: 2f73a9d6-5e10-4c8b-a3e9-91b4c8d06e07
 status: experimental
-description: Detects HexStrike AI MCP server scripts or Python MCP server processes listening on port 8888 spawning Windows reconnaissance and exploitation utilities (nmap, nuclei, sqlmap, ffuf, hydra, gobuster) on behalf of external LLM agents.
+description: Detects HexStrike AI MCP server scripts or Python MCP server processes spawning Windows reconnaissance and exploitation utilities (nmap, nuclei, ffuf, hydra, gobuster, fscan) on behalf of external LLM agents.
 references:
 - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
 - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_mcp.py#L16
@@ -25,8 +25,9 @@ detection:
     - \python.exe
     - \python3.exe
     ParentCommandLine|contains:
-    - '8888'
     - mcp
+    - fastmcp
+    - hexstrike
     Image|endswith:
     - \nmap.exe
     - \nuclei.exe
