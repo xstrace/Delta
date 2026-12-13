@@ -2,14 +2,13 @@ id: csexec
 name: CSExec
 category: lateral
 stage: lateral_movement
-platform: windows
 summary: C# PsExec alternative (csexec.exe) creating remote Windows services and named pipes for interactive command execution during post-compromise lateral movement.
+repo: https://github.com/malcomvetter/CSExec
+platform: windows
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/malcomvetter/CSExec
+dc_action: alert
+office_action: alert
 tags:
 - lateral-movement
 - psexec-alternative

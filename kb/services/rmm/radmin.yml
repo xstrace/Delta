@@ -2,14 +2,13 @@ id: radmin
 name: Radmin (Famatech)
 category: rmm
 stage: rmm
-platform: windows
 summary: Famatech commercial Windows remote administration server/viewer (rserver3.exe / Radmin.exe) frequently abused for intranet lateral control and persistent remote desktop access.
+homepage: https://www.radmin.com/support/
+platform: windows
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.radmin.com/support/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: '*.radmin.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.radmin.com/support/
     evidence_ref: Famatech Radmin Official Support Documentation
@@ -30,16 +27,12 @@ indicators:
   process_names:
   - value: rserver3.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.radmin.com/support/
     evidence_ref: Famatech Radmin Official Support — Radmin Server 3 Service (rserver3.exe)
     evidence_quote: Radmin Server 3 Windows service executable rserver3.exe
   - value: radmin.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.radmin.com/support/
     evidence_ref: Famatech Radmin Official Support — Radmin Viewer (Radmin.exe)

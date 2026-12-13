@@ -1,15 +1,20 @@
 id: zgrab
 name: ZGrab / ZGrab2
 category: scanner
+stage: recon
 summary: Fast application-layer banner grabber from the ZMap project used for internet-scale recon.
 homepage: https://github.com/zmap/zgrab2
 repo: https://github.com/zmap/zgrab2
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - banner_grabber
 - recon
 - modern_go
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 zgrab/*
@@ -23,6 +28,3 @@ tests:
   - Mozilla/5.0 zgrab/0.x
   negative_ua:
   - Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon

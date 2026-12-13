@@ -3,24 +3,28 @@ name: paste.rs
 category: temp_drop
 summary: Minimalist Rust-powered CLI paste service (`curl --data-binary @file https://paste.rs/`) returning direct plaintext payload URLs without registration.
 homepage: https://paste.rs/web
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, paste, cli_exfil, payload_staging]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- paste
+- cli_exfil
+- payload_staging
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "paste.rs"
-      evidence_type: official_docs
-      source: https://paste.rs/web
-      evidence_ref: paste.rs Official Web Form & API
-      evidence_quote: "GET https://paste.rs/<id> Retrieve the paste with the given id as plain-text"
-      notes: Live HTTP 200 and DNS (45.63.94.214) verified.
-
+  - value: paste.rs
+    evidence_type: official_docs
+    source: https://paste.rs/web
+    evidence_ref: paste.rs Official Web Form & API
+    evidence_quote: GET https://paste.rs/<id> Retrieve the paste with the given id as plain-text
+    notes: Live HTTP 200 and DNS (45.63.94.214) verified.
 tests:
   positive_domains:
-    - "paste.rs"
+  - paste.rs
   negative_domains:
-    - "mypaste.rs"
-    - "paste.rs.example.com"
+  - mypaste.rs
+  - paste.rs.example.com

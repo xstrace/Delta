@@ -1,14 +1,19 @@
 id: wfuzz
 name: Wfuzz
 category: scanner
+stage: recon
 summary: Web application brute-forcer and HTTP fuzzer.
 homepage: https://github.com/xmendez/wfuzz
 repo: https://github.com/xmendez/wfuzz
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - fuzzer
 - dirbusting
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Wfuzz/*
@@ -17,12 +22,11 @@ indicators:
     evidence_ref: src/wfuzz/facade.py:L43
     evidence_quote: ("User-Agent", "Wfuzz/%s" % version),
     notes: Default Wfuzz header configured in facade.py.
+    severity: medium
+    dc_action: hunting
   process_names:
   - value: wfuzz
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/xmendez/wfuzz/blob/master/setup.py#L55
     evidence_ref: setup.py:L55
@@ -36,9 +40,3 @@ tests:
   - /usr/local/bin/wfuzz
   negative_process_names:
   - fzf
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

@@ -1,14 +1,19 @@
 id: w3af
 name: w3af
 category: scanner
+stage: recon
 summary: Web Application Attack and Audit Framework.
 homepage: https://github.com/andresriancho/w3af
 repo: https://github.com/andresriancho/w3af
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - vuln_scanner
 - web_scanner
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: w3af.org*
@@ -22,9 +27,3 @@ tests:
   - w3af.org
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

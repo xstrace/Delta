@@ -1,15 +1,20 @@
 id: gobuster
 name: Gobuster
 category: scanner
+stage: recon
 summary: Directory, file, DNS, and vhost brute-forcing tool written in Go.
 homepage: https://github.com/OJ/gobuster
 repo: https://github.com/OJ/gobuster
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - dirbusting
 - fuzzer
 - modern_go
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: gobuster/*
@@ -18,21 +23,17 @@ indicators:
     evidence_ref: libgobuster/helpers.go:L124
     evidence_quote: return fmt.Sprintf("gobuster/%s", VERSION)
     notes: DefaultUserAgent() returns gobuster/<VERSION> unless overridden with -a.
+    severity: medium
+    dc_action: hunting
   process_names:
   - value: gobuster
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/OJ/gobuster/blob/master/main.go#L9
     evidence_ref: main.go:L9
     evidence_quote: '"github.com/OJ/gobuster/v3/cli/dir"'
   - value: gobuster.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/OJ/gobuster/blob/master/main.go#L9
     evidence_ref: main.go:L9
@@ -48,9 +49,3 @@ tests:
   negative_process_names:
   - go
   - gofmt
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

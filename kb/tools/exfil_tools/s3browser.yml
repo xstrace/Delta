@@ -2,14 +2,13 @@ id: s3browser
 name: S3 Browser
 category: exfil_tool
 stage: exfiltration
-platform: windows
 summary: Windows Amazon S3 / S3-compatible storage GUI and CLI client (S3Browser.exe / s3browser-con.exe) frequently abused in cloud credential theft and ransomware data exfiltration.
+homepage: https://s3browser.com/s3browser-command-line-interface.aspx
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-homepage: https://s3browser.com/s3browser-command-line-interface.aspx
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - s3
@@ -22,16 +21,12 @@ indicators:
   process_names:
   - value: s3browser.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://s3browser.com/s3browser-command-line-interface.aspx
     evidence_ref: S3 Browser Official Documentation — Command Line Interface
     evidence_quote: S3 Browser Windows client S3Browser.exe and CLI companion s3browser-con.exe
   - value: s3browser-con.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://s3browser.com/s3browser-command-line-interface.aspx
     evidence_ref: S3 Browser Official Documentation — Command Line Interface

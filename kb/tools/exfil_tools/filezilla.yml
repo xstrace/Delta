@@ -2,14 +2,13 @@ id: filezilla
 name: FileZilla
 category: exfil_tool
 stage: exfiltration
-platform: windows
 summary: Open-source FTP/FTPS/SFTP client consistently ranked among the top three legitimate utilities abused by ransomware groups to stage and exfiltrate bulk archives directly to attacker-controlled servers.
+homepage: https://filezilla-project.org/
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-homepage: https://filezilla-project.org/
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - ransomware-ttp
@@ -21,16 +20,12 @@ indicators:
   process_names:
   - value: filezilla.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://wiki.filezilla-project.org/Command-line_arguments_(Client)
     evidence_ref: FileZilla Official Wiki — Command-line arguments (Client)
     evidence_quote: filezilla.exe [--site=<string>] [--logontype=ask|interactive]
   - value: fzputtygen.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://wiki.filezilla-project.org/Howto
     evidence_ref: FileZilla Official Wiki — SFTP Key Support (fzputtygen.exe)

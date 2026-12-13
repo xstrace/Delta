@@ -2,15 +2,13 @@ id: netsupport
 name: NetSupport Manager
 category: rmm
 stage: rmm
+summary: Commercial remote-support tool heavily abused by ClickFix, FakeUpdates/SocGholish, and ransomware initial-access brokers (Red Canary 2025-2026 Top RMM).
+homepage: https://www.netsupportmanager.com/
 platform: windows|linux|macos
-summary: Commercial remote-support tool heavily abused by ClickFix, FakeUpdates/SocGholish, and ransomware initial-access brokers (Red Canary
-  2025-2026 Top RMM).
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.netsupportmanager.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -21,8 +19,6 @@ indicators:
   domains:
   - value: '*.netsupportsoftware.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.netsupportmanager.com/gateway/
     evidence_ref: NetSupport Gateway Documentation
@@ -30,8 +26,6 @@ indicators:
   process_names:
   - value: client32.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.netsupportmanager.com/security/
     evidence_ref: NetSupport Manager Security Guide

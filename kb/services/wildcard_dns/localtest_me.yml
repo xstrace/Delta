@@ -3,26 +3,29 @@ name: localtest.me Loopback Wildcard DNS
 category: wildcard_dns
 summary: Public loopback wildcard DNS domain resolving all subdomains to 127.0.0.1; used in local development and abused to bypass hostname-based SSRF localhost filters.
 homepage: https://github.com/PostHog/posthog
+severity: low
 confidence: high
-action: tag_only
-tags: [wildcard_dns, loopback_dns, ssrf_bypass]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: hunting
+office_action: hunting
+tags:
+- wildcard_dns
+- loopback_dns
+- ssrf_bypass
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.localtest.me"
-      evidence_type: source_code
-      source: https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L89
-      evidence_ref: ee/api/agentic_provisioning/constants.py:L89
-      evidence_quote: '"localtest.me",'
-      notes: Live DNS verified (test.localtest.me -> 127.0.0.1 on ns1/ns2.dnsimple.com).
-
+  - value: '*.localtest.me'
+    evidence_type: source_code
+    source: https://github.com/PostHog/posthog/blob/master/ee/api/agentic_provisioning/constants.py#L89
+    evidence_ref: ee/api/agentic_provisioning/constants.py:L89
+    evidence_quote: '"localtest.me",'
+    notes: Live DNS verified (test.localtest.me -> 127.0.0.1 on ns1/ns2.dnsimple.com).
 tests:
   positive_domains:
-    - "app.localtest.me"
-    - "admin.localtest.me"
+  - app.localtest.me
+  - admin.localtest.me
   negative_domains:
-    - "localtest.me"
-    - "mylocaltest.me"
-    - "localtest.me.example.com"
+  - localtest.me
+  - mylocaltest.me
+  - localtest.me.example.com

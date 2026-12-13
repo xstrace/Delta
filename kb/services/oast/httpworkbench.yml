@@ -4,27 +4,31 @@ category: oast
 summary: Open-source web security OAST/OOB request catcher and programmable HTTP/DNS responder; isolates per-user callback instances under instances.httpworkbench.com.
 homepage: https://httpworkbench.com/
 repo: https://github.com/bebiksior/httpworkbench
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, httpworkbench, ssrf]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- httpworkbench
+- ssrf
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.instances.httpworkbench.com"
-      evidence_type: source_code
-      source: https://github.com/bebiksior/httpworkbench/blob/main/.env.example#L3
-      evidence_ref: .env.example:L3
-      evidence_quote: "INSTANCES_DOMAIN=instances.httpworkbench.com"
-      notes: Dedicated per-session OOB instance zone (authoritative SOA on ns1.httpworkbench.com verified; excludes marketing apex httpworkbench.com).
-
+  - value: '*.instances.httpworkbench.com'
+    evidence_type: source_code
+    source: https://github.com/bebiksior/httpworkbench/blob/main/.env.example#L3
+    evidence_ref: .env.example:L3
+    evidence_quote: INSTANCES_DOMAIN=instances.httpworkbench.com
+    notes: Dedicated per-session OOB instance zone (authoritative SOA on ns1.httpworkbench.com verified; excludes marketing apex httpworkbench.com).
 tests:
   positive_domains:
-    - "a9f8b7c6.instances.httpworkbench.com"
-    - "sub.a9f8b7c6.instances.httpworkbench.com"
+  - a9f8b7c6.instances.httpworkbench.com
+  - sub.a9f8b7c6.instances.httpworkbench.com
   negative_domains:
-    - "httpworkbench.com"
-    - "instances.httpworkbench.com"
-    - "fakeinstances.httpworkbench.com"
-    - "instances.httpworkbench.com.example.com"
+  - httpworkbench.com
+  - instances.httpworkbench.com
+  - fakeinstances.httpworkbench.com
+  - instances.httpworkbench.com.example.com

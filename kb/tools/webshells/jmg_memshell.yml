@@ -2,16 +2,14 @@ id: jmg_memshell
 name: jMG (Java MemShell Generator)
 category: webshell
 stage: webshell
-platform: windows|linux|macos
 summary: Java memory-shell generator supporting Tomcat, Spring, WebLogic, Jetty, and Undertow filters/listeners for Behinder, Godzilla, and Suo5.
+repo: https://github.com/pen4uin/java-memshell-generator
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Injects fileless Java memory shells directly into JVM servlet/filter chains with no disk artifact; detect via JVM instrumentation/RASP
-  or agent class-dumping.
-repo: https://github.com/pen4uin/java-memshell-generator
+dc_action: alert
+office_action: alert
+no_ioc_reason: Injects fileless Java memory shells directly into JVM servlet/filter chains with no disk artifact; detect via JVM instrumentation/RASP or agent class-dumping.
 tags:
 - webshell
 - memshell

@@ -1,12 +1,13 @@
 id: meshcentral
 name: MeshCentral
 category: rmm
-summary: Open-source full-featured remote computer management web server and agent; widely abused by threat actors both via public meshcentral.com
-  relays and self-hosted deployments.
+summary: Open-source full-featured remote computer management web server and agent; widely abused by threat actors both via public meshcentral.com relays and self-hosted deployments.
 homepage: https://github.com/Ylianst/MeshCentral
 repo: https://github.com/Ylianst/MeshCentral
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -25,16 +26,12 @@ indicators:
   process_names:
   - value: meshagent.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/Ylianst/MeshAgent/blob/master/makefile#L53
     evidence_ref: makefile:L53
     evidence_quote: 'Note: For ChromeOS, you need to disable rootfs verification, in order to install the meshagent service.'
   - value: meshagent
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/Ylianst/MeshAgent/blob/master/makefile#L53
     evidence_ref: makefile:L53

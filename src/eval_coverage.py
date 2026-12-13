@@ -88,6 +88,7 @@ def evaluate_scenario(
                 step_hits.append(
                     {
                         "type": ev["type"],
+                        "direction": h["direction"],
                         "value": val,
                         "indicator": h["indicator"],
                         "entity": h["entity"],

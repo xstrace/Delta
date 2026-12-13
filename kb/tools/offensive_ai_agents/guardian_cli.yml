@@ -4,11 +4,15 @@ category: offensive_ai_agent
 summary: AI-powered automated penetration testing CLI with browser screenshot and recon modules.
 homepage: https://github.com/zakirkun/guardian-cli
 repo: https://github.com/zakirkun/guardian-cli
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - recon
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Guardian-CLI/*
@@ -22,5 +26,3 @@ tests:
   - Guardian-CLI/4 (security testing; +authorized engagement)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

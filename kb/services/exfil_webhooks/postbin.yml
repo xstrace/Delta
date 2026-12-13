@@ -3,31 +3,34 @@ name: PostBin (postb.in)
 category: exfil_webhook
 summary: Ephemeral 30-minute HTTP request bin service (`www.postb.in` / `postb.in`) allowing zero-signup capture of POST payloads and headers; integrated in OAST/SSRF tooling such as Caido QuickSSRF.
 homepage: https://www.toptal.com/developers/postbin
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, http_catcher]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- http_catcher
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "postb.in"
-      evidence_type: official_docs
-      source: https://www.toptal.com/developers/postbin
-      evidence_ref: Toptal PostBin Official Page
-      evidence_quote: "PostBin (www.postb.in / postb.in) temporary HTTP request testing bin"
-      notes: Live DNS verified.
-    - value: "www.postb.in"
-      evidence_type: official_docs
-      source: https://www.toptal.com/developers/postbin
-      evidence_ref: Toptal PostBin Official Endpoint
-      evidence_quote: "PostBin (www.postb.in / postb.in) temporary HTTP request testing bin"
-      notes: Canonical PostBin endpoint host returned by Toptal PostBin (live HTTP 200 verified).
-
+  - value: postb.in
+    evidence_type: official_docs
+    source: https://www.toptal.com/developers/postbin
+    evidence_ref: Toptal PostBin Official Page
+    evidence_quote: PostBin (www.postb.in / postb.in) temporary HTTP request testing bin
+    notes: Live DNS verified.
+  - value: www.postb.in
+    evidence_type: official_docs
+    source: https://www.toptal.com/developers/postbin
+    evidence_ref: Toptal PostBin Official Endpoint
+    evidence_quote: PostBin (www.postb.in / postb.in) temporary HTTP request testing bin
+    notes: Canonical PostBin endpoint host returned by Toptal PostBin (live HTTP 200 verified).
 tests:
   positive_domains:
-    - "postb.in"
-    - "www.postb.in"
+  - postb.in
+  - www.postb.in
   negative_domains:
-    - "mypostb.in"
-    - "postb.in.example.com"
+  - mypostb.in
+  - postb.in.example.com

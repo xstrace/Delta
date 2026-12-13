@@ -2,14 +2,13 @@ id: mailsniper
 name: MailSniper
 category: cloud_attack
 stage: credential_access
-platform: windows
 summary: PowerShell penetration testing tool for searching Microsoft Exchange / Office 365 mailboxes for credentials and sensitive data.
+repo: https://github.com/dafthack/MailSniper
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/dafthack/MailSniper
+dc_action: alert
+office_action: alert
 tags:
 - exchange
 - o365

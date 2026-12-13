@@ -4,33 +4,36 @@ category: tunnel
 summary: Open-source Node.js reverse tunneling utility exposing local HTTP services to public *.loca.lt and *.localtunnel.me subdomains without authentication.
 homepage: https://theboroer.github.io/localtunnel-www/
 repo: https://github.com/localtunnel/localtunnel
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, reverse_proxy, localtunnel]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- reverse_proxy
+- localtunnel
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.loca.lt"
-      evidence_type: official_docs
-      source: https://theboroer.github.io/localtunnel-www/
-      evidence_ref: LocalTunnel Official Site (redirected from localtunnel.me)
-      evidence_quote: "You will receive a url, for example https://flkajsfljas.loca.lt, that you can share with anyone"
-      notes: Active LocalTunnel public wildcard subdomain zone (live wildcard DNS verified on 193.34.76.44).
-    - value: "*.localtunnel.me"
-      evidence_type: source_code
-      source: https://github.com/localtunnel/localtunnel/blob/master/bin/lt.js#L20
-      evidence_ref: bin/lt.js:L20
-      evidence_quote: "default: 'https://localtunnel.me',"
-      notes: Default upstream LocalTunnel control/proxy domain hardcoded in CLI (live wildcard DNS verified on 193.34.76.44).
-
+  - value: '*.loca.lt'
+    evidence_type: official_docs
+    source: https://theboroer.github.io/localtunnel-www/
+    evidence_ref: LocalTunnel Official Site (redirected from localtunnel.me)
+    evidence_quote: You will receive a url, for example https://flkajsfljas.loca.lt, that you can share with anyone
+    notes: Active LocalTunnel public wildcard subdomain zone (live wildcard DNS verified on 193.34.76.44).
+  - value: '*.localtunnel.me'
+    evidence_type: source_code
+    source: https://github.com/localtunnel/localtunnel/blob/master/bin/lt.js#L20
+    evidence_ref: bin/lt.js:L20
+    evidence_quote: 'default: ''https://localtunnel.me'','
+    notes: Default upstream LocalTunnel control/proxy domain hardcoded in CLI (live wildcard DNS verified on 193.34.76.44).
 tests:
   positive_domains:
-    - "flkajsfljas.loca.lt"
-    - "test123.localtunnel.me"
+  - flkajsfljas.loca.lt
+  - test123.localtunnel.me
   negative_domains:
-    - "loca.lt"
-    - "localtunnel.me"
-    - "myloca.lt"
-    - "loca.lt.example.com"
+  - loca.lt
+  - localtunnel.me
+  - myloca.lt
+  - loca.lt.example.com

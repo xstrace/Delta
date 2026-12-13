@@ -3,32 +3,36 @@ name: Serveo
 category: tunnel
 summary: Clientless SSH reverse port-forwarding service (ssh -R) exposing local HTTP/TCP services via public *.serveo.net and *.serveousercontent.com domains without installing third-party binaries.
 homepage: https://serveo.net/
+severity: high
 confidence: high
-action: alert_outbound
-tags: [tunnel, ssh_tunnel, reverse_proxy, serveo]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- ssh_tunnel
+- reverse_proxy
+- serveo
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.serveo.net"
-      evidence_type: source_code
-      source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L262
-      evidence_ref: posthog/api/oauth/cimd.py:L262
-      evidence_quote: '"serveo.net",'
-      notes: Serveo classic wildcard reverse-tunnel zone (live wildcard DNS verified on 37.27.37.254).
-    - value: "*.serveousercontent.com"
-      evidence_type: source_code
-      source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L263
-      evidence_ref: posthog/api/oauth/cimd.py:L263
-      evidence_quote: '"serveousercontent.com",'
-      notes: Serveo isolated user-content tunnel domain zone (live wildcard DNS verified on 37.27.37.254).
-
+  - value: '*.serveo.net'
+    evidence_type: source_code
+    source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L262
+    evidence_ref: posthog/api/oauth/cimd.py:L262
+    evidence_quote: '"serveo.net",'
+    notes: Serveo classic wildcard reverse-tunnel zone (live wildcard DNS verified on 37.27.37.254).
+  - value: '*.serveousercontent.com'
+    evidence_type: source_code
+    source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L263
+    evidence_ref: posthog/api/oauth/cimd.py:L263
+    evidence_quote: '"serveousercontent.com",'
+    notes: Serveo isolated user-content tunnel domain zone (live wildcard DNS verified on 37.27.37.254).
 tests:
   positive_domains:
-    - "a1b2c3d4.serveo.net"
-    - "demo99.serveousercontent.com"
+  - a1b2c3d4.serveo.net
+  - demo99.serveousercontent.com
   negative_domains:
-    - "serveo.net"
-    - "myserveo.net"
-    - "serveousercontent.com.example.com"
+  - serveo.net
+  - myserveo.net
+  - serveousercontent.com.example.com

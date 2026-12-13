@@ -1,14 +1,19 @@
 id: detectify
 name: Detectify
 category: scanner
+stage: recon
 summary: Commercial External Attack Surface Management (EASM) and web application scanner.
 homepage: https://detectify.com/
 repo: ''
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - commercial_scanner
 - easm
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 (compatible; Detectify*
@@ -23,6 +28,3 @@ tests:
   - Mozilla/5.0 (compatible; Detectify; api-scanning)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon

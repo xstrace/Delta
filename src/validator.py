@@ -35,6 +35,7 @@ from .models import (
     VALID_ACTIONS,
     VALID_CATEGORIES,
     VALID_CONFIDENCE,
+    VALID_DIRECTIONS,
     VALID_EVIDENCE_TYPES,
     VALID_SEVERITIES,
     VALID_STAGES,
@@ -44,6 +45,7 @@ from .models import (
     match_ua,
     match_url,
     normalize_platform,
+    resolve_direction,
     resolve_policy,
 )
 
@@ -138,10 +140,10 @@ def _parse_indicators(
     items: list,
     cls,
     kind: str,
+    indicator_type: str,
     rel: str,
     ent_cat: str,
     default_conf: str,
-    default_act: str,
     default_sev: str,
     default_dc: str,
     default_off: str,
@@ -158,6 +160,10 @@ def _parse_indicators(
         if "match_type" in item:
             errors.append(
                 f"[SCHEMA] {rel}: {kind}[{idx}] must not use 'match_type'; encode wildcards directly in 'value'"
+            )
+        if "action" in item:
+            errors.append(
+                f"[SCHEMA] {rel}: {kind}[{idx}] must not use legacy 'action'; use 'dc_action' / 'office_action' (alert|hunting)"
             )
         val = str(item.get("value", ""))
         etype = str(item.get("evidence_type", ""))
@@ -185,29 +191,31 @@ def _parse_indicators(
         if not plat_ok:
             errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid platform '{raw_plat}'")
 
-        item_act = str(item.get("action", "") or default_act)
+        raw_dir = str(item.get("direction", "") or "")
+        eff_dir = resolve_direction(indicator_type, ent_cat, explicit=raw_dir)
+        if eff_dir not in VALID_DIRECTIONS:
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid direction '{eff_dir}' (allowed: {sorted(VALID_DIRECTIONS)})")
+
         item_sev = str(item.get("severity", "") or default_sev)
         item_dc = str(item.get("dc_action", "") or default_dc)
         item_off = str(item.get("office_action", "") or default_off)
-        eff_sev, eff_dc, eff_off = resolve_policy(ent_cat, item_act, item_sev, item_dc, item_off)
+        eff_sev, eff_dc, eff_off = resolve_policy(ent_cat, item_sev, item_dc, item_off)
 
         if eff_sev not in VALID_SEVERITIES:
             errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid severity '{eff_sev}'")
         if eff_dc not in VALID_ACTIONS:
-            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid dc_action '{eff_dc}'")
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid dc_action '{eff_dc}' (allowed: {sorted(VALID_ACTIONS)})")
         if eff_off not in VALID_ACTIONS:
-            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid office_action '{eff_off}'")
+            errors.append(f"[SCHEMA] {rel}: {kind}[{idx}] invalid office_action '{eff_off}' (allowed: {sorted(VALID_ACTIONS)})")
 
         if is_host_kind:
-            for fld_name, act_val in (("dc_action", eff_dc), ("office_action", eff_off)):
-                if act_val in ("alert_inbound", "alert_outbound"):
-                    errors.append(f"[POLICY] {rel}: {kind}[{idx}] host indicator cannot use network action {fld_name}={act_val!r}")
+            if eff_dir != "host":
+                errors.append(f"[POLICY] {rel}: {kind}[{idx}] host indicator must use direction='host', got {eff_dir!r}")
         else:
             if norm_plat != "any":
                 errors.append(f"[POLICY] {rel}: {kind}[{idx}] network indicator must use platform='any', got {norm_plat!r}")
-            for fld_name, act_val in (("dc_action", eff_dc), ("office_action", eff_off)):
-                if act_val == "alert_host":
-                    errors.append(f"[POLICY] {rel}: {kind}[{idx}] network indicator cannot use host action {fld_name}={act_val!r}")
+            if eff_dir == "host":
+                errors.append(f"[POLICY] {rel}: {kind}[{idx}] network indicator cannot use direction='host'")
 
         parsed.append(
             cls(
@@ -218,10 +226,10 @@ def _parse_indicators(
                 evidence_quote=equote,
                 notes=str(item.get("notes", "")),
                 description=" ".join(str(item.get("description", "")).split()),
+                direction=eff_dir,
                 platform=norm_plat,
                 severity=eff_sev,
                 confidence=str(item.get("confidence", "") or default_conf),
-                action=item_act,
                 dc_action=eff_dc,
                 office_action=eff_off,
                 first_seen=str(item.get("first_seen", "") or doc.get("first_seen", "")),
@@ -248,9 +256,11 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             errors.append(f"[SCHEMA] {rel}: root must be a YAML mapping")
             continue
 
-        for req in ("id", "name", "category", "summary", "confidence", "action"):
+        for req in ("id", "name", "category", "summary", "confidence", "dc_action", "office_action"):
             if req not in doc or doc[req] in (None, ""):
                 errors.append(f"[SCHEMA] {rel}: missing required field '{req}'")
+        if "action" in doc:
+            errors.append(f"[SCHEMA] {rel}: legacy 'action' field is retired; use 'dc_action' and 'office_action' (alert|hunting)")
 
         eid = str(doc.get("id", "")).strip()
         if eid:
@@ -260,7 +270,6 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
 
         cat = str(doc.get("category", ""))
         conf = str(doc.get("confidence", ""))
-        act = str(doc.get("action", ""))
         raw_sev = str(doc.get("severity", ""))
         raw_dc = str(doc.get("dc_action", ""))
         raw_off = str(doc.get("office_action", ""))
@@ -270,20 +279,22 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
             errors.append(f"[SCHEMA] {rel}: invalid category '{cat}'")
         if conf not in VALID_CONFIDENCE:
             errors.append(f"[SCHEMA] {rel}: invalid confidence '{conf}'")
-        if act not in VALID_ACTIONS:
-            errors.append(f"[SCHEMA] {rel}: invalid action '{act}'")
+        if raw_dc and raw_dc not in VALID_ACTIONS:
+            errors.append(f"[SCHEMA] {rel}: invalid dc_action '{raw_dc}' (allowed: {sorted(VALID_ACTIONS)})")
+        if raw_off and raw_off not in VALID_ACTIONS:
+            errors.append(f"[SCHEMA] {rel}: invalid office_action '{raw_off}' (allowed: {sorted(VALID_ACTIONS)})")
         if not ent_plat_ok:
             errors.append(f"[SCHEMA] {rel}: invalid platform '{doc.get('platform')}'")
 
-        eff_sev, eff_dc, eff_off = resolve_policy(cat, act, raw_sev, raw_dc, raw_off)
+        eff_sev, eff_dc, eff_off = resolve_policy(cat, raw_sev, raw_dc, raw_off)
 
         ind_block = doc.get("indicators") or {}
-        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
-        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
-        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
-        proc_list = _parse_indicators(ind_block.get("process_names"), ProcessNameIndicator, "process_names", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
-        cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
-        drv_list = _parse_indicators(ind_block.get("driver_names"), DriverNameIndicator, "driver_names", rel, cat, conf, act, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
+        ua_list = _parse_indicators(ind_block.get("user_agents"), UAIndicator, "user_agents", "useragent", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        dom_list = _parse_indicators(ind_block.get("domains"), DomainIndicator, "domains", "domain", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        url_list = _parse_indicators(ind_block.get("urls"), URLIndicator, "urls", "url", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, False, doc, errors)
+        proc_list = _parse_indicators(ind_block.get("process_names"), ProcessNameIndicator, "process_names", "process_name", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
+        cmd_list = _parse_indicators(ind_block.get("cmdlines"), CmdlineIndicator, "cmdlines", "cmdline", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
+        drv_list = _parse_indicators(ind_block.get("driver_names"), DriverNameIndicator, "driver_names", "driver_name", rel, cat, conf, eff_sev, eff_dc, eff_off, ent_plat, True, doc, errors)
 
         tests = doc.get("tests") or {}
         raw_stage = str(doc.get("stage", "")).strip().lower()
@@ -302,7 +313,6 @@ def load_kb_entities(kb_dir: Path = KB_DIR) -> Tuple[List[EntityProfile], List[s
                 category=cat,
                 summary=summary_clean,
                 confidence=conf,
-                action=act,
                 file_path=rel,
                 stage=eff_stage,
                 no_ioc_reason=" ".join(str(doc.get("no_ioc_reason", "")).split()),

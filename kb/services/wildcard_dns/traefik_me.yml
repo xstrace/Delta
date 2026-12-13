@@ -4,26 +4,29 @@ category: wildcard_dns
 summary: Public IP-encoding wildcard DNS service in the Traefik ecosystem resolving arbitrary embedded IPv4 addresses (e.g. 127-0-0-1.traefik.me) without registration.
 homepage: https://github.com/pyrou/traefik.me
 repo: https://github.com/pyrou/traefik.me
+severity: low
 confidence: official
-action: tag_only
-tags: [wildcard_dns, ip_encoding, ssrf_bypass]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: hunting
+office_action: hunting
+tags:
+- wildcard_dns
+- ip_encoding
+- ssrf_bypass
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.traefik.me"
-      evidence_type: source_code
-      source: https://github.com/pyrou/traefik.me/blob/master/README.md#L15
-      evidence_ref: README.md:L15
-      evidence_quote: "Just like nip.io or xip.io, [traefik.me](https://traefik.me) is a magic domain name that provides"
-      notes: Live DNS verified (127-0-0-1.traefik.me -> 127.0.0.1).
-
+  - value: '*.traefik.me'
+    evidence_type: source_code
+    source: https://github.com/pyrou/traefik.me/blob/master/README.md#L15
+    evidence_ref: README.md:L15
+    evidence_quote: Just like nip.io or xip.io, [traefik.me](https://traefik.me) is a magic domain name that provides
+    notes: Live DNS verified (127-0-0-1.traefik.me -> 127.0.0.1).
 tests:
   positive_domains:
-    - "127-0-0-1.traefik.me"
-    - "10.0.0.1.traefik.me"
+  - 127-0-0-1.traefik.me
+  - 10.0.0.1.traefik.me
   negative_domains:
-    - "traefik.me"
-    - "mytraefik.me"
-    - "traefik.me.example.com"
+  - traefik.me
+  - mytraefik.me
+  - traefik.me.example.com

@@ -3,28 +3,28 @@ name: EU.org Free Domains
 category: free_ddns
 summary: Long-running free third-level domain provider (*.eu.org) frequently abused for free C2, proxy relays, phishing, and DNSLog staging.
 homepage: https://github.com/publicsuffix/list
-confidence: official
-action: alert_outbound
 severity: medium
-dc_action: alert_outbound
-office_action: tag_only
-tags: [free_ddns, abused_sld, eu_org]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: official
+dc_action: alert
+office_action: hunting
+tags:
+- free_ddns
+- abused_sld
+- eu_org
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.eu.org"
-      evidence_type: source_code
-      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13644
-      evidence_ref: public_suffix_list.dat:L13644
-      evidence_quote: "eu.org (Mozilla PSL EU.org private suffix entry L13644)"
-      notes: Live NS verified (ns3.keltia.net, ns.bortzmeyer.eu.org).
-
+  - value: '*.eu.org'
+    evidence_type: source_code
+    source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13644
+    evidence_ref: public_suffix_list.dat:L13644
+    evidence_quote: eu.org (Mozilla PSL EU.org private suffix entry L13644)
+    notes: Live NS verified (ns3.keltia.net, ns.bortzmeyer.eu.org).
 tests:
   positive_domains:
-    - "relay01.eu.org"
+  - relay01.eu.org
   negative_domains:
-    - "eu.org"
-    - "myeu.org"
-    - "eu.org.example.com"
+  - eu.org
+  - myeu.org
+  - eu.org.example.com

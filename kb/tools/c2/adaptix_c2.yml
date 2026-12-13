@@ -2,15 +2,14 @@ id: adaptix_c2
 name: AdaptixC2
 category: c2
 stage: c2
-platform: windows|linux|macos
 summary: Extensible open-source red-team C2 framework written in Go/C++ gaining rapid adoption as a lightweight Cobalt Strike alternative.
+repo: https://github.com/Adaptix-Framework/AdaptixC2
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Payloads and HTTP listeners use custom operator profiles without fixed static UA/binary signatures; detect via beacon traffic and
-  in-memory behavior.
+dc_action: alert
+office_action: alert
+no_ioc_reason: Payloads and HTTP listeners use custom operator profiles without fixed static UA/binary signatures; detect via beacon traffic and in-memory behavior.
 tags:
 - c2
 - golang
@@ -18,4 +17,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/Adaptix-Framework/AdaptixC2

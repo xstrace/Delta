@@ -3,59 +3,63 @@ name: Catbox.moe / Litterbox
 category: temp_drop
 summary: Anonymous direct-link file hosting (files.catbox.moe) and self-destructing 1h-72h temporary file drop (litterbox.catbox.moe); heavily abused for binary/script payload hosting and exfiltration.
 homepage: https://catbox.moe/tools.php
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, payload_staging, exfiltration]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- payload_staging
+- exfiltration
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "files.catbox.moe"
-      evidence_type: official_docs
-      source: https://catbox.moe/tools.php
-      evidence_ref: Catbox Official Tools & API Documentation
-      evidence_quote: 'url=https://files.catbox.moe/174bac.jpg" https://catbox.moe/user/api.php'
-      notes: Direct-download payload hosting subdomain for Catbox (zero CAPTCHA, curl/wget friendly).
-    - value: "litterbox.catbox.moe"
-      evidence_type: official_docs
-      source: https://litterbox.catbox.moe/tools.php
-      evidence_ref: Litterbox Official API Documentation
-      evidence_quote: 'The API is located at https://litterbox.catbox.moe/resources/internals/api.php'
-      notes: Auto-expiring (1h-72h) anonymous temporary file drop widely abused in malware staging.
+  - value: files.catbox.moe
+    evidence_type: official_docs
+    source: https://catbox.moe/tools.php
+    evidence_ref: Catbox Official Tools & API Documentation
+    evidence_quote: url=https://files.catbox.moe/174bac.jpg" https://catbox.moe/user/api.php
+    notes: Direct-download payload hosting subdomain for Catbox (zero CAPTCHA, curl/wget friendly).
+  - value: litterbox.catbox.moe
+    evidence_type: official_docs
+    source: https://litterbox.catbox.moe/tools.php
+    evidence_ref: Litterbox Official API Documentation
+    evidence_quote: The API is located at https://litterbox.catbox.moe/resources/internals/api.php
+    notes: Auto-expiring (1h-72h) anonymous temporary file drop widely abused in malware staging.
   urls:
-    - value: "files.catbox.moe/*"
-      evidence_type: official_docs
-      source: https://catbox.moe/tools.php
-      evidence_ref: Catbox Official Tools & API Documentation
-      evidence_quote: 'url=https://files.catbox.moe/174bac.jpg" https://catbox.moe/user/api.php'
-      notes: Direct file download URL on files.catbox.moe.
-    - value: "catbox.moe/user/api.php*"
-      evidence_type: official_docs
-      source: https://catbox.moe/tools.php
-      evidence_ref: Catbox Official Tools & API Documentation
-      evidence_quote: 'The API is located at https://catbox.moe/user/api.php'
-      notes: CLI curl upload API endpoint used for data exfiltration.
-    - value: "litterbox.catbox.moe/resources/internals/api.php*"
-      evidence_type: official_docs
-      source: https://litterbox.catbox.moe/tools.php
-      evidence_ref: Litterbox Official API Documentation
-      evidence_quote: 'curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@cutie.png" https://litterbox.catbox.moe/resources/internals/api.php'
-      notes: CLI curl temporary upload API endpoint on Litterbox.
-
+  - value: files.catbox.moe/*
+    evidence_type: official_docs
+    source: https://catbox.moe/tools.php
+    evidence_ref: Catbox Official Tools & API Documentation
+    evidence_quote: url=https://files.catbox.moe/174bac.jpg" https://catbox.moe/user/api.php
+    notes: Direct file download URL on files.catbox.moe.
+  - value: catbox.moe/user/api.php*
+    evidence_type: official_docs
+    source: https://catbox.moe/tools.php
+    evidence_ref: Catbox Official Tools & API Documentation
+    evidence_quote: The API is located at https://catbox.moe/user/api.php
+    notes: CLI curl upload API endpoint used for data exfiltration.
+  - value: litterbox.catbox.moe/resources/internals/api.php*
+    evidence_type: official_docs
+    source: https://litterbox.catbox.moe/tools.php
+    evidence_ref: Litterbox Official API Documentation
+    evidence_quote: curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@cutie.png" https://litterbox.catbox.moe/resources/internals/api.php
+    notes: CLI curl temporary upload API endpoint on Litterbox.
 tests:
   positive_domains:
-    - "files.catbox.moe"
-    - "litterbox.catbox.moe"
+  - files.catbox.moe
+  - litterbox.catbox.moe
   negative_domains:
-    - "catbox.moe"
-    - "mycatbox.moe"
-    - "files.catbox.moe.example.com"
+  - catbox.moe
+  - mycatbox.moe
+  - files.catbox.moe.example.com
   positive_urls:
-    - "https://files.catbox.moe/abc123.bin"
-    - "https://catbox.moe/user/api.php"
-    - "https://litterbox.catbox.moe/resources/internals/api.php"
+  - https://files.catbox.moe/abc123.bin
+  - https://catbox.moe/user/api.php
+  - https://litterbox.catbox.moe/resources/internals/api.php
   negative_urls:
-    - "https://catbox.moe/"
-    - "https://catbox.moe/tools.php"
-    - "https://litterbox.catbox.moe/"
+  - https://catbox.moe/
+  - https://catbox.moe/tools.php
+  - https://litterbox.catbox.moe/

@@ -3,60 +3,64 @@ name: DNSLog.org Public DNSLog
 category: oast
 summary: Active registration-free public DNSLog platform serving four authoritative wildcard callback zones delegated to ns=dnslog.org via its /get_domain endpoint.
 homepage: https://dnslog.org/
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, dnslog_org, apac]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- dnslog_org
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.log.dnslog.pp.ua"
-      evidence_type: official_docs
-      source: https://dnslog.org/get_domain
-      evidence_ref: dnslog.org Live /get_domain API Response
-      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
-      notes: Active dnslog.org callback zone #1 (live wildcard DNS delegated to dnslog.org verified).
-    - value: "*.log.nat.cloudns.ph"
-      evidence_type: official_docs
-      source: https://dnslog.org/get_domain
-      evidence_ref: dnslog.org Live /get_domain API Response
-      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
-      notes: Active dnslog.org callback zone #2 (live wildcard DNS delegated to dnslog.org verified).
-    - value: "*.log.dnslog.qzz.io"
-      evidence_type: official_docs
-      source: https://dnslog.org/get_domain
-      evidence_ref: dnslog.org Live /get_domain API Response
-      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
-      notes: Active dnslog.org callback zone #3 (live wildcard DNS delegated to dnslog.org verified).
-    - value: "*.log.dnslogs.dpdns.org"
-      evidence_type: official_docs
-      source: https://dnslog.org/get_domain
-      evidence_ref: dnslog.org Live /get_domain API Response
-      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
-      notes: Active dnslog.org callback zone #4 (live wildcard DNS delegated to dnslog.org verified).
+  - value: '*.log.dnslog.pp.ua'
+    evidence_type: official_docs
+    source: https://dnslog.org/get_domain
+    evidence_ref: dnslog.org Live /get_domain API Response
+    evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+    notes: Active dnslog.org callback zone
+  - value: '*.log.nat.cloudns.ph'
+    evidence_type: official_docs
+    source: https://dnslog.org/get_domain
+    evidence_ref: dnslog.org Live /get_domain API Response
+    evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+    notes: Active dnslog.org callback zone
+  - value: '*.log.dnslog.qzz.io'
+    evidence_type: official_docs
+    source: https://dnslog.org/get_domain
+    evidence_ref: dnslog.org Live /get_domain API Response
+    evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+    notes: Active dnslog.org callback zone
+  - value: '*.log.dnslogs.dpdns.org'
+    evidence_type: official_docs
+    source: https://dnslog.org/get_domain
+    evidence_ref: dnslog.org Live /get_domain API Response
+    evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+    notes: Active dnslog.org callback zone
   urls:
-    - value: "dnslog.org/get_domain*"
-      evidence_type: official_docs
-      source: https://dnslog.org/get_domain
-      evidence_ref: dnslog.org Live /get_domain API Endpoint
-      evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
-      notes: Active domain discovery API queried by dnslog.org automation scripts.
-
+  - value: dnslog.org/get_domain*
+    evidence_type: official_docs
+    source: https://dnslog.org/get_domain
+    evidence_ref: dnslog.org Live /get_domain API Endpoint
+    evidence_quote: '["log.dnslog.pp.ua.","log.nat.cloudns.ph.","log.dnslog.qzz.io.","log.dnslogs.dpdns.org."]'
+    notes: Active domain discovery API queried by dnslog.org automation scripts.
 tests:
   positive_domains:
-    - "a1b2c3.log.dnslog.pp.ua"
-    - "d4e5f6.log.nat.cloudns.ph"
-    - "g7h8i9.log.dnslog.qzz.io"
-    - "j0k1l2.log.dnslogs.dpdns.org"
+  - a1b2c3.log.dnslog.pp.ua
+  - d4e5f6.log.nat.cloudns.ph
+  - g7h8i9.log.dnslog.qzz.io
+  - j0k1l2.log.dnslogs.dpdns.org
   negative_domains:
-    - "dnslog.pp.ua"
-    - "log.dnslog.pp.ua"
-    - "other.cloudns.ph"
-    - "other.qzz.io"
-    - "other.dpdns.org"
+  - dnslog.pp.ua
+  - log.dnslog.pp.ua
+  - other.cloudns.ph
+  - other.qzz.io
+  - other.dpdns.org
   positive_urls:
-    - "https://dnslog.org/get_domain?t=0.55"
+  - https://dnslog.org/get_domain?t=0.55
   negative_urls:
-    - "https://dnslog.org/"
-    - "https://example.com/get_domain"
+  - https://dnslog.org/
+  - https://example.com/get_domain

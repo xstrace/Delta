@@ -4,24 +4,28 @@ category: exfil_webhook
 summary: Public GitHub Probot webhook payload delivery proxy (`smee.io`); abused to forward stolen webhook/CI secrets and bypass inbound firewall restrictions via Server-Sent Events.
 homepage: https://github.com/probot/smee.io
 repo: https://github.com/probot/smee.io
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, http_catcher, webhook_proxy]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- http_catcher
+- webhook_proxy
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "smee.io"
-      evidence_type: source_code
-      source: https://github.com/probot/smee.io/blob/master/README.md#L23
-      evidence_ref: README.md:L23
-      evidence_quote: "Smee works with two components: the public website [smee.io](https://smee.io/) and the [`smee-client`]"
-      notes: Live DNS verified (20.119.128.0).
-
+  - value: smee.io
+    evidence_type: source_code
+    source: https://github.com/probot/smee.io/blob/master/README.md#L23
+    evidence_ref: README.md:L23
+    evidence_quote: 'Smee works with two components: the public website [smee.io](https://smee.io/) and the [`smee-client`]'
+    notes: Live DNS verified (20.119.128.0).
 tests:
   positive_domains:
-    - "smee.io"
+  - smee.io
   negative_domains:
-    - "mysmee.io"
-    - "smee.io.example.com"
+  - mysmee.io
+  - smee.io.example.com

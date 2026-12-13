@@ -1,11 +1,12 @@
 id: ultraviewer
 name: UltraViewer
 category: rmm
-summary: Lightweight Windows remote desktop support software heavily abused in APAC and global technical-support scams and post-exploitation persistence
-  (MITRE ATT&CK T1219).
+summary: Lightweight Windows remote desktop support software heavily abused in APAC and global technical-support scams and post-exploitation persistence (MITRE ATT&CK T1219).
 homepage: https://www.ultraviewer.net/en/download.html
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -24,8 +25,6 @@ indicators:
   process_names:
   - value: ultraviewer_desktop.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.ultraviewer.net/en/download.html
     evidence_ref: UltraViewer Docs

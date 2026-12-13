@@ -2,15 +2,14 @@ id: ligolo_ng
 name: Ligolo-ng
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: TUN-interface reverse tunneling tool widely preferred by modern red teams over SOCKS proxies for seamless intranet pivoting.
+repo: https://github.com/nicocha30/ligolo-ng
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-no_ioc_reason: Defaults to Chrome/103 UA and generic binary names ('agent'/'proxy'); detect via outbound TLS to TCP/11601, self-signed certs,
-  and TUN interface creation.
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Defaults to Chrome/103 UA and generic binary names ('agent'/'proxy'); detect via outbound TLS to TCP/11601, self-signed certs, and TUN interface creation.
 tags:
 - tunnel
 - pivoting
@@ -18,4 +17,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/nicocha30/ligolo-ng

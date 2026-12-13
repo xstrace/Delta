@@ -4,11 +4,15 @@ category: offensive_ai_agent
 summary: High-star autonomous AI red-teaming and offensive reconnaissance agent platform.
 homepage: https://github.com/BitterSecurity/Decepticon
 repo: https://github.com/BitterSecurity/Decepticon
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - red_team
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: decepticon-*
@@ -30,5 +34,3 @@ tests:
   - Mozilla/5.0 (compatible; Decepticon/1.0)
   negative_ua:
   - Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

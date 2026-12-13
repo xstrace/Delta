@@ -1,14 +1,19 @@
 id: nettacker
 name: OWASP Nettacker
 category: scanner
+stage: recon
 summary: Automated penetration testing and vulnerability scanning framework.
 homepage: https://owasp.org/www-project-nettacker/
 repo: https://github.com/OWASP/Nettacker
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - vuln_scanner
 - recon
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Nettacker *
@@ -22,9 +27,3 @@ tests:
   - Nettacker 0.4.0 QUID
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

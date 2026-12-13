@@ -3,43 +3,45 @@ name: DigitalPlat Free Domains (us.kg / dpdns.org / qzz.io)
 category: free_ddns
 summary: Popular registration-free public subdomain provider operating *.us.kg, *.dpdns.org, and *.qzz.io; heavily abused in 2025-2026 for disposable C2, phishing, and public DNSLog zones.
 homepage: https://github.com/publicsuffix/list
-confidence: official
-action: alert_outbound
 severity: medium
-dc_action: alert_outbound
-office_action: tag_only
-tags: [free_ddns, abused_sld, digitalplat, c2, phishing]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: official
+dc_action: alert
+office_action: hunting
+tags:
+- free_ddns
+- abused_sld
+- digitalplat
+- c2
+- phishing
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.us.kg"
-      evidence_type: source_code
-      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13161
-      evidence_ref: public_suffix_list.dat:L13161
-      evidence_quote: "us.kg (Mozilla PSL DigitalPlat private suffix entry L13161)"
-      notes: Free DigitalPlat subdomain registry heavily abused for disposable phishing and C2 (live NS verified).
-    - value: "*.dpdns.org"
-      evidence_type: source_code
-      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13163
-      evidence_ref: public_suffix_list.dat:L13163
-      evidence_quote: "dpdns.org"
-      notes: Free DigitalPlat subdomain registry (live NS verified).
-    - value: "*.qzz.io"
-      evidence_type: source_code
-      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13160
-      evidence_ref: public_suffix_list.dat:L13160
-      evidence_quote: "qzz.io (Mozilla PSL DigitalPlat private suffix entry L13160)"
-      notes: Free DigitalPlat subdomain registry (live NS verified).
-
+  - value: '*.us.kg'
+    evidence_type: source_code
+    source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13161
+    evidence_ref: public_suffix_list.dat:L13161
+    evidence_quote: us.kg (Mozilla PSL DigitalPlat private suffix entry L13161)
+    notes: Free DigitalPlat subdomain registry heavily abused for disposable phishing and C2 (live NS verified).
+  - value: '*.dpdns.org'
+    evidence_type: source_code
+    source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13163
+    evidence_ref: public_suffix_list.dat:L13163
+    evidence_quote: dpdns.org
+    notes: Free DigitalPlat subdomain registry (live NS verified).
+  - value: '*.qzz.io'
+    evidence_type: source_code
+    source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13160
+    evidence_ref: public_suffix_list.dat:L13160
+    evidence_quote: qzz.io (Mozilla PSL DigitalPlat private suffix entry L13160)
+    notes: Free DigitalPlat subdomain registry (live NS verified).
 tests:
   positive_domains:
-    - "stage1.us.kg"
-    - "panel.dpdns.org"
-    - "c2node.qzz.io"
+  - stage1.us.kg
+  - panel.dpdns.org
+  - c2node.qzz.io
   negative_domains:
-    - "us.kg"
-    - "dpdns.org"
-    - "qzz.io"
-    - "myus.kg"
+  - us.kg
+  - dpdns.org
+  - qzz.io
+  - myus.kg

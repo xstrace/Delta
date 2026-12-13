@@ -1,12 +1,13 @@
 id: cloudflare_tunnel
 name: Cloudflare Tunnel (cloudflared)
 category: tunnel
-summary: Cloudflare's official reverse-tunnel daemon (cloudflared) supporting ephemeral zero-account Quick Tunnels (*.trycloudflare.com) and persistent
-  Argo tunnels (*.argotunnel.com); heavily abused for unauthorized internal access and C2 egress.
+summary: Cloudflare's official reverse-tunnel daemon (cloudflared) supporting ephemeral zero-account Quick Tunnels (*.trycloudflare.com) and persistent Argo tunnels (*.argotunnel.com); heavily abused for unauthorized internal access and C2 egress.
 homepage: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
 repo: https://github.com/cloudflare/cloudflared
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - reverse_proxy
@@ -38,18 +39,12 @@ indicators:
   process_names:
   - value: cloudflared
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/main.go#L13
     evidence_ref: cmd/cloudflared/main.go:L13
     evidence_quote: '"github.com/cloudflare/cloudflared/cmd/cloudflared/access"'
   - value: cloudflared.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/cloudflare/cloudflared/blob/master/cmd/cloudflared/main.go#L13
     evidence_ref: cmd/cloudflared/main.go:L13

@@ -4,26 +4,30 @@ category: wildcard_dns
 summary: Public IP-encoding wildcard DNS service resolving subdomains containing embedded IPv4/IPv6 addresses (e.g. 127-0-0-1.sslip.io); widely used in K8s/dev and frequently abused for SSRF filter bypass and Let's Encrypt certs on disposable C2/OAST servers.
 homepage: https://github.com/cunnie/sslip.io
 repo: https://github.com/cunnie/sslip.io
+severity: low
 confidence: official
-action: tag_only
-tags: [wildcard_dns, ip_encoding, ssrf_bypass, disposable_c2]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: hunting
+office_action: hunting
+tags:
+- wildcard_dns
+- ip_encoding
+- ssrf_bypass
+- disposable_c2
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.sslip.io"
-      evidence_type: source_code
-      source: https://github.com/cunnie/sslip.io/blob/main/README.md#L7
-      evidence_ref: README.md:L7
-      evidence_quote: "_sslip.io_ is a DNS server that maps specially-crafted DNS A records to IP"
-      notes: Live DNS verified (127-0-0-1.sslip.io -> 127.0.0.1); action=tag_only for correlation with RFC1918 SSRF targets or unexpected production server egress.
-
+  - value: '*.sslip.io'
+    evidence_type: source_code
+    source: https://github.com/cunnie/sslip.io/blob/main/README.md#L7
+    evidence_ref: README.md:L7
+    evidence_quote: _sslip.io_ is a DNS server that maps specially-crafted DNS A records to IP
+    notes: Live DNS verified (127-0-0-1.sslip.io -> 127.0.0.1); action=tag_only for correlation with RFC1918 SSRF targets or unexpected production server egress.
 tests:
   positive_domains:
-    - "127-0-0-1.sslip.io"
-    - "169.254.169.254.sslip.io"
+  - 127-0-0-1.sslip.io
+  - 169.254.169.254.sslip.io
   negative_domains:
-    - "sslip.io"
-    - "mysslip.io"
-    - "sslip.io.example.com"
+  - sslip.io
+  - mysslip.io
+  - sslip.io.example.com

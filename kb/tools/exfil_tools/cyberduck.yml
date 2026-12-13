@@ -2,15 +2,14 @@ id: cyberduck
 name: Cyberduck
 category: exfil_tool
 stage: exfiltration
-platform: windows
 summary: Open-source cloud storage and SFTP/S3/B2/Azure/Google Drive browser client (Cyberduck.exe) abused in ransomware and insider exfiltration to transfer staged archives to external cloud buckets.
-severity: medium
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
 homepage: https://docs.cyberduck.io/cyberduck/installation/
 repo: https://github.com/iterate-ch/cyberduck
+platform: windows
+severity: medium
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - cloud-storage
@@ -22,8 +21,6 @@ indicators:
   process_names:
   - value: cyberduck.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.cyberduck.io/cyberduck/installation/
     evidence_ref: Cyberduck Official Documentation — Windows Installation

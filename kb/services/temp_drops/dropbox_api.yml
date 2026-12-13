@@ -2,14 +2,13 @@ id: dropbox_api
 name: Dropbox API (Exfiltration Endpoints)
 category: temp_drop
 stage: exfiltration
-platform: any
 summary: Programmatic Dropbox v2 content-upload and RPC API endpoints (content.dropboxapi.com, api.dropboxapi.com) frequently abused by Rclone, PowerShell scripts, and custom C2/exfil implants from compromised servers.
+homepage: https://www.dropbox.com/developers/documentation/http/documentation
+platform: any
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.dropbox.com/developers/documentation/http/documentation
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - cloud-storage
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: content.dropboxapi.com
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.dropbox.com/developers/documentation/http/documentation
     evidence_ref: Dropbox HTTP API v2 Documentation — Content-Upload Endpoints
@@ -30,8 +27,6 @@ indicators:
     notes: Scoped strictly to programmatic upload/download API host content.dropboxapi.com (live DoH verified); excludes consumer web domain dropbox.com.
   - value: api.dropboxapi.com
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.dropbox.com/developers/documentation/http/documentation
     evidence_ref: Dropbox HTTP API v2 Documentation — RPC Endpoints

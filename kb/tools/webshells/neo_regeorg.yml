@@ -2,15 +2,14 @@ id: neo_regeorg
 name: Neo-reGeorg
 category: webshell
 stage: tunneling
-platform: windows|linux|macos
 summary: Refactored reGeorg HTTP SOCKS tunneling toolkit obfuscating proxy traffic through uploaded webshell scripts.
+repo: https://github.com/L-codes/Neo-reGeorg
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Rotates legacy desktop browser UAs (neoreg.py:L717-L720); detect via high-frequency POST/GET polling to a single script carrying
-  custom base64 headers.
+dc_action: alert
+office_action: alert
+no_ioc_reason: Rotates legacy desktop browser UAs (neoreg.py:L717-L720); detect via high-frequency POST/GET polling to a single script carrying custom base64 headers.
 tags:
 - webshell
 - http-tunnel
@@ -18,4 +17,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/L-codes/Neo-reGeorg

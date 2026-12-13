@@ -4,27 +4,31 @@ category: tunnel
 summary: Open-source geo-scale peer-to-peer and public HTTP/TCP sharing tunnel built on OpenZiti; public cloud shares publish under *.share.zrok.io.
 homepage: https://github.com/openziti/zrok
 repo: https://github.com/openziti/zrok
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, reverse_proxy, zrok, openziti]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- reverse_proxy
+- zrok
+- openziti
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.share.zrok.io"
-      evidence_type: source_code
-      source: https://github.com/openziti/zrok/blob/main/website/docs/concepts/namespaces.md#L27
-      evidence_ref: website/docs/concepts/namespaces.md:L27
-      evidence_quote: "- A `public` namespace might correspond to `share.zrok.io`"
-      notes: Official public zrok.io share wildcard zone (live wildcard DNS verified on 35.71.189.214).
-
+  - value: '*.share.zrok.io'
+    evidence_type: source_code
+    source: https://github.com/openziti/zrok/blob/main/website/docs/concepts/namespaces.md#L27
+    evidence_ref: website/docs/concepts/namespaces.md:L27
+    evidence_quote: '- A `public` namespace might correspond to `share.zrok.io`'
+    notes: Official public zrok.io share wildcard zone (live wildcard DNS verified on 35.71.189.214).
 tests:
   positive_domains:
-    - "api.share.zrok.io"
-    - "abc123def456.share.zrok.io"
+  - api.share.zrok.io
+  - abc123def456.share.zrok.io
   negative_domains:
-    - "zrok.io"
-    - "share.zrok.io"
-    - "myshare.zrok.io"
-    - "share.zrok.io.example.com"
+  - zrok.io
+  - share.zrok.io
+  - myshare.zrok.io
+  - share.zrok.io.example.com

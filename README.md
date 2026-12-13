@@ -1,6 +1,6 @@
 # Delta — Open Threat Knowledge Base & Detection Intelligence
 
-> **Live Web Explorer**: **https://xstrace.github.io/Delta/** (Interactive KB browser, Coverage Matrix, Live Zero-Regex Matcher & CSV/JSON/TXT exporter)
+> **Live Web Explorer**: **https://xstrace.github.io/Delta/** (Minimal 2-tab KB & Indicators tree explorer with CSV/TXT export)
 >
 > **High-signal, primary-source-verified, zero-noise threat knowledge base & detection feeds** compiled from entity YAML profiles (`kb/`) and live-fingerprinted collectors (`src/collectors/`) into flat, zero-regex CSV feeds (`feeds/`) and a static interactive web explorer (`docs/`).
 >
@@ -30,13 +30,13 @@ Delta/
 │   │   ├── proxyware/         # 4 residential-proxy bandwidth-sharing networks
 │   │   ├── free_ddns/         # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars
 │   │   ├── wildcard_dns/      # 5 IP-encoding / loopback wildcard DNS services
-│   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, tag_only)
+│   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                       # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
 │   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 60 admin/dev cmdlines
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
-│   ├── models.py              # Unified 14-column schema & zero-regex wildcard matchers across 6 indicator types
+│   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
 │   ├── build.py               # Validates kb/ and compiles feeds/, feeds/all.csv, docs/data.js (+ cache-busting hash)
 │   ├── doh.py                 # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
@@ -58,16 +58,18 @@ Delta/
     └── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
 ```
 
-## Unified CSV Schema (14 Columns — Multi-Type, OS-Aware, Self-Describing)
+## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)
 
 ```csv
-indicator,indicator_type,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
+indicator,indicator_type,direction,category,entity,platform,severity,confidence,dc_action,office_action,description,evidence_type,source,first_seen,last_verified
 ```
 
 - **`indicator_type`**: `useragent` | `domain` | `url` | `process_name` | `cmdline` | `driver_name`.
+- **`direction`**: `outbound` (internal → external DNS/Proxy/FW) | `all` (bidirectional HTTP: inbound & internal/outbound) | `host` (local endpoint EDR/Sysmon/Auditd) | `inbound` (external → internal only).
+  - *SOC Triage Tip*: For `direction = all` HTTP indicators (e.g. scanner/exploit/AI-agent User-Agents), downgrade external inbound traffic to `hunting` to suppress Internet scan noise and escalate internal-sourced traffic (`internal` / `outbound`) to `alert`.
 - **`platform`**: `any` (network indicators) or pipe-delimited OS scope (`windows`, `linux`, `macos`, `linux|macos`, `windows|linux|macos`).
 - **`severity`**: `critical` | `high` | `medium` | `low` | `info` (`all.csv` sorted `critical → info`).
-- **`dc_action` / `office_action`**: `block_candidate` | `alert_inbound` | `alert_outbound` | `alert_host` | `hunt` | `tag_only`.
+- **`dc_action` / `office_action`**: `alert` | `hunting` (recommended defaults for production DC vs. corporate office environments).
 - **`description`**: Concise single-line SOC alert summary explaining what the tool/infrastructure is and its security impact.
 - **`evidence_type`**: `source_code` | `official_docs` | `research_article`.
 

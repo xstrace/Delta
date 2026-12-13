@@ -1,14 +1,14 @@
 id: seatbelt
 name: Seatbelt
 category: scanner
-platform: windows
+stage: recon
 summary: GhostPack C# host-survey and security-oriented situational awareness enumeration tool
+repo: https://github.com/GhostPack/Seatbelt
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/GhostPack/Seatbelt
+dc_action: alert
+office_action: hunting
 tags:
 - discovery
 - host-recon
@@ -28,4 +28,3 @@ tests:
   - C:\Users\Public\Seatbelt.exe
   negative_process_names:
   - systeminfo.exe
-stage: recon

@@ -3,52 +3,54 @@ name: LogMeIn (Central / Rescue)
 category: rmm
 summary: Commercial remote access and unattended endpoint management suite (LogMeIn Central / Pro / Rescue) frequently abused for stealthy post-exploitation remote access (MITRE ATT&CK T1219).
 homepage: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+severity: high
 confidence: official
-action: alert_outbound
-tags: [rmm, remote_access, t1219, logmein]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- rmm
+- remote_access
+- t1219
+- logmein
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.logmein.com"
-      evidence_type: official_docs
-      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
-      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
-      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
-      notes: Covers LogMeIn host and client relay endpoints (live DNS verified).
-    - value: "*.logmeininc.com"
-      evidence_type: official_docs
-      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
-      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
-      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
-      notes: Covers LogMeIn / GoTo control-plane endpoints (live DNS verified).
-    - value: "*.logmeinrescue.com"
-      evidence_type: official_docs
-      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
-      evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
-      evidence_quote: "Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)"
-      notes: Covers LogMeIn Rescue ad-hoc remote support applet sessions (live DNS verified).
+  - value: '*.logmein.com'
+    evidence_type: official_docs
+    source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+    evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+    evidence_quote: Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)
+    notes: Covers LogMeIn host and client relay endpoints (live DNS verified).
+  - value: '*.logmeininc.com'
+    evidence_type: official_docs
+    source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+    evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+    evidence_quote: Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)
+    notes: Covers LogMeIn / GoTo control-plane endpoints (live DNS verified).
+  - value: '*.logmeinrescue.com'
+    evidence_type: official_docs
+    source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+    evidence_ref: LogMeIn Central Support — Allowlisting and Firewall Configuration
+    evidence_quote: Allowlist LogMeIn service domains (*.logmein.com, *.logmeininc.com, *.logmeinrescue.com)
+    notes: Covers LogMeIn Rescue ad-hoc remote support applet sessions (live DNS verified).
   process_names:
-    - value: "logmein.exe"
-      platform: windows
-      dc_action: alert_host
-      office_action: tag_only
-      evidence_type: official_docs
-      source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
-      evidence_ref: LogMeIn Central Support — Firewall Process Allowlist (LogMeIn.exe)
-      evidence_quote: "Allow LogMeIn.exe to communicate outbound over TCP port 443"
-
+  - value: logmein.exe
+    platform: windows
+    evidence_type: official_docs
+    source: https://support.logmeininc.com/central/help/allowlisting-and-firewall-configuration-for-logmein
+    evidence_ref: LogMeIn Central Support — Firewall Process Allowlist (LogMeIn.exe)
+    evidence_quote: Allow LogMeIn.exe to communicate outbound over TCP port 443
 tests:
   positive_domains:
-    - "secure.logmein.com"
-    - "gateway.logmeininc.com"
-    - "secure.logmeinrescue.com"
+  - secure.logmein.com
+  - gateway.logmeininc.com
+  - secure.logmeinrescue.com
   negative_domains:
-    - "logmein.com"
-    - "mylogmein.com"
-    - "logmein.com.example.com"
+  - logmein.com
+  - mylogmein.com
+  - logmein.com.example.com
   positive_process_names:
-    - 'C:\Program Files (x86)\LogMeIn\x64\LogMeIn.exe'
+  - C:\Program Files (x86)\LogMeIn\x64\LogMeIn.exe
   negative_process_names:
-    - "mstsc.exe"
+  - mstsc.exe

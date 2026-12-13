@@ -4,26 +4,30 @@ category: tunnel
 summary: Tailscale mesh VPN and Funnel public HTTPS exposure service; Funnel publishes internal services to public *.ts.net hostnames. Tagged as tag_only because legitimate enterprises widely deploy Tailscale.
 homepage: https://tailscale.com/docs/features/tailscale-funnel
 repo: https://github.com/tailscale/tailscale
+severity: low
 confidence: official
-action: tag_only
-tags: [tunnel, vpn_mesh, tailscale, funnel]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: hunting
+office_action: hunting
+tags:
+- tunnel
+- vpn_mesh
+- tailscale
+- funnel
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.ts.net"
-      evidence_type: official_docs
-      source: https://tailscale.com/docs/features/tailscale-funnel
-      evidence_ref: Tailscale Docs — Tailscale Funnel
-      evidence_quote: "use DNS names in your tailnet's domain ( tailnet-name.ts.net )."
-      notes: Official Tailscale MagicDNS / Funnel domain zone; set action=tag_only to correlate against authorized corporate tailnets without blinding legitimate users.
-
+  - value: '*.ts.net'
+    evidence_type: official_docs
+    source: https://tailscale.com/docs/features/tailscale-funnel
+    evidence_ref: Tailscale Docs — Tailscale Funnel
+    evidence_quote: use DNS names in your tailnet's domain ( tailnet-name.ts.net ).
+    notes: Official Tailscale MagicDNS / Funnel domain zone; set action=tag_only to correlate against authorized corporate tailnets without blinding legitimate users.
 tests:
   positive_domains:
-    - "amelie-workstation.pango-lin.ts.net"
-    - "host.tail12345.ts.net"
+  - amelie-workstation.pango-lin.ts.net
+  - host.tail12345.ts.net
   negative_domains:
-    - "ts.net"
-    - "myts.net"
-    - "ts.net.example.com"
+  - ts.net
+  - myts.net
+  - ts.net.example.com

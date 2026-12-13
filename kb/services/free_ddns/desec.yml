@@ -3,28 +3,28 @@ name: deSEC Free DDNS (dedyn.io)
 category: free_ddns
 summary: Free DNSSEC-enabled dynamic DNS provider (*.dedyn.io) increasingly abused for ephemeral C2 and credential-harvesting infrastructure.
 homepage: https://github.com/publicsuffix/list
-confidence: official
-action: alert_outbound
 severity: medium
-dc_action: alert_outbound
-office_action: tag_only
-tags: [free_ddns, ddns, desec]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: official
+dc_action: alert
+office_action: hunting
+tags:
+- free_ddns
+- ddns
+- desec
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.dedyn.io"
-      evidence_type: source_code
-      source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13109
-      evidence_ref: public_suffix_list.dat:L13109
-      evidence_quote: "dedyn.io"
-      notes: Live NS verified (ns1.desec.io, ns2.desec.org).
-
+  - value: '*.dedyn.io'
+    evidence_type: source_code
+    source: https://github.com/publicsuffix/list/blob/master/public_suffix_list.dat#L13109
+    evidence_ref: public_suffix_list.dat:L13109
+    evidence_quote: dedyn.io
+    notes: Live NS verified (ns1.desec.io, ns2.desec.org).
 tests:
   positive_domains:
-    - "staging.dedyn.io"
+  - staging.dedyn.io
   negative_domains:
-    - "dedyn.io"
-    - "mydedyn.io"
-    - "dedyn.io.example.com"
+  - dedyn.io
+  - mydedyn.io
+  - dedyn.io.example.com

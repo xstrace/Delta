@@ -3,26 +3,29 @@ name: RequestCatcher
 category: exfil_webhook
 summary: Instant zero-signup HTTP request capture service (*.requestcatcher.com) used to inspect incoming webhooks and abused in SSRF, XSS, and supply-chain secret exfiltration.
 homepage: https://requestcatcher.com/
+severity: high
 confidence: high
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, http_catcher]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- http_catcher
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.requestcatcher.com"
-      evidence_type: source_code
-      source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L280
-      evidence_ref: posthog/api/oauth/cimd.py:L280
-      evidence_quote: '"requestcatcher.com",'
-      notes: Live wildcard DNS verified on 104.248.184.153.
-
+  - value: '*.requestcatcher.com'
+    evidence_type: source_code
+    source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L280
+    evidence_ref: posthog/api/oauth/cimd.py:L280
+    evidence_quote: '"requestcatcher.com",'
+    notes: Live wildcard DNS verified on 104.248.184.153.
 tests:
   positive_domains:
-    - "exfil99.requestcatcher.com"
-    - "test123.requestcatcher.com"
+  - exfil99.requestcatcher.com
+  - test123.requestcatcher.com
   negative_domains:
-    - "requestcatcher.com"
-    - "myrequestcatcher.com"
-    - "requestcatcher.com.example.com"
+  - requestcatcher.com
+  - myrequestcatcher.com
+  - requestcatcher.com.example.com

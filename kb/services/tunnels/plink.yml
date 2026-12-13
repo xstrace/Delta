@@ -2,14 +2,13 @@ id: plink
 name: PuTTY Plink
 category: tunnel
 stage: tunneling
-platform: windows
 summary: Legitimate PuTTY SSH CLI client (plink.exe) consistently ranked among the top living-off-the-land binaries abused on compromised Windows servers to establish reverse SSH and RDP tunnels out of segmented networks.
+homepage: https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter7.html
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-homepage: https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter7.html
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - ssh-tunnel
@@ -22,8 +21,6 @@ indicators:
   process_names:
   - value: plink.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://the.earth.li/~sgtatham/putty/latest/htmldoc/Chapter7.html
     evidence_ref: PuTTY Official Manual — Chapter 7 Using Plink (plink.exe)

@@ -2,14 +2,13 @@ id: bloodhound_python
 name: BloodHound.py
 category: scanner
 stage: recon
-platform: linux|macos
 summary: Python-based remote Active Directory ingestor for BloodHound enabling AD attack-path collection from Linux hosts.
-severity: critical
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
 repo: https://github.com/dirkjanm/BloodHound.py
+platform: linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - bloodhound
 - ad-recon
@@ -21,8 +20,7 @@ indicators:
   - value: bloodhound-python
     platform: linux|macos
     severity: critical
-    dc_action: alert_host
-    office_action: alert_host
+    office_action: alert
     evidence_type: source_code
     source: https://github.com/dirkjanm/BloodHound.py/blob/master/setup.py#L27
     evidence_ref: setup.py:L27

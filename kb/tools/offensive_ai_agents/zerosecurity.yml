@@ -4,10 +4,14 @@ category: offensive_ai_agent
 summary: Autonomous AI offensive security testing engine and CLI.
 homepage: https://github.com/0sec-labs/0security
 repo: https://github.com/0sec-labs/0security
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: 0security-audit-sink
@@ -19,8 +23,7 @@ indicators:
   domains:
   - value: cloud.0.security
     platform: any
-    dc_action: alert_outbound
-    office_action: hunt
+    office_action: hunting
     evidence_type: source_code
     source: https://github.com/0sec-labs/0security/blob/main/docs/src/content/docs/data-flow.md#L68
     evidence_ref: docs/src/content/docs/data-flow.md:L68
@@ -36,5 +39,3 @@ tests:
   negative_domains:
   - 0.security
   - cloud.0.security.example.com
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

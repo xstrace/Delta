@@ -4,11 +4,15 @@ category: offensive_ai_agent
 summary: Autonomous AI vulnerability discovery and exploit-verification framework (CORS, CRLF, NoSQLi, DOM XSS, LLM red-team).
 homepage: https://github.com/awarexone/Agentic-Bug-Hunter
 repo: https://github.com/awarexone/Agentic-Bug-Hunter
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - bug_bounty
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: agentic-bug-hunter/*
@@ -16,13 +20,10 @@ indicators:
     source: https://github.com/awarexone/Agentic-Bug-Hunter/blob/82f4512ec432765297c36e6b3ef7dc3fe5a58be2/bughunter/tools/verifiers/base.py#L31
     evidence_ref: bughunter/tools/verifiers/base.py:L31
     evidence_quote: USER_AGENT = "agentic-bug-hunter/verifier"
-    notes: Single fast prefix covers verifier, cors_scanner, crlf_scanner, nosqli_scanner, dom_xss_harness, and llm_redteam
-      modules.
+    notes: Single fast prefix covers verifier, cors_scanner, crlf_scanner, nosqli_scanner, dom_xss_harness, and llm_redteam modules.
 tests:
   positive_ua:
   - agentic-bug-hunter/verifier
   - agentic-bug-hunter/cors_scanner
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

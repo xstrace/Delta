@@ -1,12 +1,13 @@
 id: rustdesk
 name: RustDesk
 category: rmm
-summary: Open-source cross-platform remote desktop software written in Rust; increasingly abused by threat actors because it runs portably without
-  installation and defaults to public rs-ny.rustdesk.com rendezvous relays.
+summary: Open-source cross-platform remote desktop software written in Rust; increasingly abused by threat actors because it runs portably without installation and defaults to public rs-ny.rustdesk.com rendezvous relays.
 homepage: https://rustdesk.com/docs/en/self-host/
 repo: https://github.com/rustdesk/rustdesk
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -25,16 +26,12 @@ indicators:
   process_names:
   - value: rustdesk.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/rustdesk/rustdesk/blob/master/Cargo.toml#L8
     evidence_ref: Cargo.toml:L8
     evidence_quote: default-run = "rustdesk"
   - value: rustdesk
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/rustdesk/rustdesk/blob/master/Cargo.toml#L8
     evidence_ref: Cargo.toml:L8

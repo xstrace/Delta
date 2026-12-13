@@ -33,6 +33,21 @@
       --ok: #047857;
       --ok-bg: #ecfdf5;
       --ok-bd: #a7f3d0;
+      --alert: #be123c;
+      --alert-bg: #fff1f2;
+      --alert-bd: #fecdd3;
+      --hunt: #475569;
+      --hunt-bg: #f1f5f9;
+      --hunt-bd: #cbd5e1;
+      --dir-out: #0369a1;
+      --dir-out-bg: #f0f9ff;
+      --dir-out-bd: #bae6fd;
+      --dir-all: #6d28d9;
+      --dir-all-bg: #f5f3ff;
+      --dir-all-bd: #ddd6fe;
+      --dir-host: #0f766e;
+      --dir-host-bg: #f0fdfa;
+      --dir-host-bd: #99f6e4;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
@@ -64,6 +79,21 @@
       --ok: #34d399;
       --ok-bg: rgba(52, 211, 153, 0.12);
       --ok-bd: rgba(52, 211, 153, 0.28);
+      --alert: #fb7185;
+      --alert-bg: rgba(251, 113, 133, 0.12);
+      --alert-bd: rgba(251, 113, 133, 0.28);
+      --hunt: #94a3b8;
+      --hunt-bg: rgba(148, 163, 184, 0.12);
+      --hunt-bd: rgba(148, 163, 184, 0.26);
+      --dir-out: #38bdf8;
+      --dir-out-bg: rgba(56, 189, 248, 0.12);
+      --dir-out-bd: rgba(56, 189, 248, 0.28);
+      --dir-all: #c084fc;
+      --dir-all-bg: rgba(192, 132, 252, 0.12);
+      --dir-all-bd: rgba(192, 132, 252, 0.28);
+      --dir-host: #2dd4bf;
+      --dir-host-bg: rgba(45, 212, 191, 0.12);
+      --dir-host-bd: rgba(45, 212, 191, 0.28);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; padding: 0; }
@@ -90,7 +120,7 @@
       display: flex;
       align-items: center;
       padding: 0 20px;
-      gap: 16px;
+      gap: 14px;
       z-index: 20;
     }
     .brand {
@@ -136,7 +166,7 @@
     .search-wrap {
       position: relative;
       width: 280px;
-      max-width: 36vw;
+      max-width: 34vw;
     }
     .search-input {
       width: 100%;
@@ -166,14 +196,14 @@
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      width: 400px;
+      width: 420px;
       max-width: 90vw;
-      max-height: 380px;
+      max-height: 400px;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
       display: none;
       z-index: 50;
     }
@@ -198,10 +228,14 @@
       border-radius: 6px;
       padding: 6px 10px;
       font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .icon-btn:hover { background: var(--bg-hover); }
+    .icon-btn:hover { background: var(--bg-hover); text-decoration: none; color: var(--text); }
     .mobile-menu-btn { display: none; }
 
     /* Shell */
@@ -214,8 +248,8 @@
 
     /* Left Tree Sidebar */
     .sidebar {
-      width: 280px;
-      min-width: 260px;
+      width: 292px;
+      min-width: 272px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -232,7 +266,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 13px;
       outline: none;
     }
@@ -248,10 +282,10 @@
       align-items: center;
       gap: 6px;
       padding: 7px 8px;
-      margin-top: 6px;
+      margin-top: 8px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -260,11 +294,19 @@
     .tree-root-row:first-child { margin-top: 0; }
     .tree-root-row:hover { background: var(--bg-hover); color: var(--text); }
     .tree-root-row.active { background: var(--bg-active); color: var(--accent); }
+    .tree-root-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0.72;
+    }
     .tree-cat-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 8px 6px 16px;
+      padding: 6px 8px 6px 14px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 13.5px;
@@ -286,9 +328,10 @@
       font-size: 11.5px;
       color: var(--text-muted);
       font-weight: 500;
+      flex-shrink: 0;
     }
     .tree-leaves {
-      margin-left: 24px;
+      margin-left: 22px;
       padding-left: 8px;
       border-left: 1px solid var(--border);
       margin-top: 2px;
@@ -320,6 +363,7 @@
       font-family: var(--mono);
       font-size: 11px;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     /* Main Content */
@@ -327,10 +371,10 @@
       flex: 1;
       min-width: 0;
       overflow-y: auto;
-      padding: 28px 40px 64px;
+      padding: 28px 36px 64px;
     }
     .content-wrap {
-      max-width: 980px;
+      max-width: 1160px;
       margin: 0 auto;
     }
     .crumb {
@@ -339,7 +383,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 13px;
       color: var(--text-muted);
     }
@@ -364,6 +408,7 @@
       font-size: 15px;
       color: var(--text-2);
       line-height: 1.65;
+      max-width: 860px;
     }
 
     /* Pills */
@@ -379,35 +424,57 @@
       background: var(--bg-subtle);
       color: var(--text-2);
       white-space: nowrap;
+      line-height: 1.4;
     }
     .p-critical { color: var(--crit); background: var(--crit-bg); border-color: var(--crit-bd); }
     .p-high { color: var(--high); background: var(--high-bg); border-color: var(--high-bd); }
     .p-medium { color: var(--med); background: var(--med-bg); border-color: var(--med-bd); }
     .p-low { color: var(--low); background: var(--low-bg); border-color: var(--low-bd); }
     .p-ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-bd); }
+    .p-alert { color: var(--alert); background: var(--alert-bg); border-color: var(--alert-bd); }
+    .p-hunting { color: var(--hunt); background: var(--hunt-bg); border-color: var(--hunt-bd); }
+    .p-dir-outbound { color: var(--dir-out); background: var(--dir-out-bg); border-color: var(--dir-out-bd); }
+    .p-dir-all { color: var(--dir-all); background: var(--dir-all-bg); border-color: var(--dir-all-bd); }
+    .p-dir-host { color: var(--dir-host); background: var(--dir-host-bg); border-color: var(--dir-host-bd); }
+    .p-dir-inbound { color: var(--med); background: var(--med-bg); border-color: var(--med-bd); }
+
+    .policy-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .policy-sep { color: var(--text-muted); font-size: 11px; }
 
     /* Metadata Grid */
     .meta-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      padding: 16px 18px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      padding: 16px 20px;
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 24px;
     }
     .meta-k {
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      font-weight: 600;
     }
     .meta-v {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text);
+    }
+    .meta-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
     }
 
     /* Callout */
@@ -432,24 +499,26 @@
       align-items: center;
       justify-content: space-between;
     }
+    .tbl-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--bg);
+    }
     table.tbl {
       width: 100%;
       border-collapse: collapse;
       font-size: 13.5px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--bg);
     }
     table.tbl th {
       text-align: left;
       padding: 10px 14px;
       background: var(--bg-sidebar);
       color: var(--text-muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -461,6 +530,11 @@
     table.tbl tr:last-child td { border-bottom: none; }
     table.tbl tbody tr:hover { background: var(--bg-hover); }
 
+    .ind-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
     .code-pill {
       display: inline-block;
       font-family: var(--mono);
@@ -471,7 +545,9 @@
       padding: 2px 8px;
       border-radius: 5px;
       color: var(--text);
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      line-height: 1.45;
     }
     .copy-btn {
       background: transparent;
@@ -481,7 +557,8 @@
       padding: 2px 7px;
       font-size: 11.5px;
       cursor: pointer;
-      margin-left: 6px;
+      flex-shrink: 0;
+      line-height: 1.45;
     }
     .copy-btn:hover { background: var(--bg-subtle); color: var(--text); }
     .quote {
@@ -492,12 +569,20 @@
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text-2);
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .note {
       margin-top: 5px;
       font-size: 12.5px;
       color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .src-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+      line-height: 1.45;
     }
 
     /* Overview Cards */
@@ -505,7 +590,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
-      margin-top: 20px;
+      margin-top: 18px;
     }
     @media (max-width: 860px) {
       .split-grid { grid-template-columns: 1fr; }
@@ -524,6 +609,7 @@
       font-size: 14px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
     .group-item {
       padding: 10px 16px;
@@ -540,11 +626,11 @@
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       margin-bottom: 14px;
     }
-    .filter-bar input {
+    .filter-bar input, .filter-bar select {
       background: var(--bg-sidebar);
       color: var(--text);
       border: 1px solid var(--border);
@@ -553,7 +639,7 @@
       font-size: 13px;
       outline: none;
     }
-    .filter-bar input:focus { border-color: var(--accent); background: var(--bg); }
+    .filter-bar input:focus, .filter-bar select:focus { border-color: var(--accent); background: var(--bg); }
     .btn {
       background: var(--bg-sidebar);
       color: var(--text);
@@ -566,7 +652,8 @@
       display: inline-flex;
       align-items: center;
     }
-    .btn:hover { background: var(--bg-hover); text-decoration: none; }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); text-decoration: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
       color: #ffffff;
@@ -610,6 +697,7 @@
       .main { padding: 20px 16px 48px; }
       .sidebar { position: fixed; top: 54px; bottom: 0; left: 0; z-index: 30; box-shadow: 6px 0 24px rgba(0,0,0,0.18); }
       .sidebar.mobile-closed { display: none; }
+      .hide-sm { display: none; }
     }
   </style>
 </head>
@@ -630,13 +718,14 @@
       <span class="kbd">/</span>
       <div class="search-drop" id="searchDrop"></div>
     </div>
-    <button class="icon-btn" id="themeBtn" title="Toggle Light / Dark">Theme</button>
+    <a class="icon-btn hide-sm" href="https://github.com/xstrace/Delta" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="icon-btn" id="themeBtn" title="Toggle Light / Dark">☾ Dark</button>
   </header>
 
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <input class="tree-filter" id="treeFilter" type="text" placeholder="Filter tree..." autocomplete="off" />
+        <input class="tree-filter" id="treeFilter" type="text" placeholder="Filter KB tree..." autocomplete="off" />
       </div>
       <div class="tree-scroll" id="treeBody"></div>
     </aside>
@@ -648,12 +737,17 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=45fc46d472cb"></script>
+  <script src="data.js?v=bb9949dbd7f4"></script>
   <script>
   (function () {
-    const D = window.DELTA_DATA || { entities: [], rows: [], feeds: [], stats: {} };
+    const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
     const GITHUB_BASE = "https://github.com/xstrace/Delta/blob/main/";
     const RAW_BASE = "https://raw.githubusercontent.com/xstrace/Delta/main/";
+
+    // Resolve CSV columns dynamically from D.schema so column order never drifts
+    const COL = {};
+    (D.schema || []).forEach((name, idx) => { COL[name] = idx; });
+    const col = (row, name, fallbackIdx) => row[COL[name] !== undefined ? COL[name] : fallbackIdx] ?? "";
 
     const TOOLS_CATS = [
       "scanner", "exploit", "credential", "lateral", "c2",
@@ -676,7 +770,7 @@
       oast: "OAST Platforms",
       tunnel: "Tunnels & Mesh VPN",
       rmm: "RMM Software",
-      temp_drop: "Temp Drops & Exfil Clouds",
+      temp_drop: "Temp Drops & Clouds",
       exfil_webhook: "Exfil Webhooks",
       proxyware: "Proxyware",
       free_ddns: "Free DDNS",
@@ -693,19 +787,20 @@
       driver: "driver_name"
     };
     const IND_GROUP_LABELS = {
-      useragent: "User-Agent (useragent/)",
-      domain: "Domain (domain/)",
-      url: "URL (url/)",
-      process: "Process Name (process/)",
-      cmdline: "Command Line (cmdline/)",
-      driver: "BYOVD Driver (driver/)"
+      useragent: "User-Agent",
+      domain: "Domain",
+      url: "URL",
+      process: "Process Name",
+      cmdline: "Command Line",
+      driver: "BYOVD Driver"
     };
 
-    // Index entities + safe fallback if an older cached data.js is ever loaded
+    // Index entities
     const rowsByEntity = new Map();
     (D.rows || []).forEach(r => {
-      if (!rowsByEntity.has(r[3])) rowsByEntity.set(r[3], []);
-      rowsByEntity.get(r[3]).push(r);
+      const entId = col(r, "entity", 4);
+      if (!rowsByEntity.has(entId)) rowsByEntity.set(entId, []);
+      rowsByEntity.get(entId).push(r);
     });
 
     const entityById = new Map();
@@ -714,8 +809,18 @@
       if (!Array.isArray(e.iocs)) {
         const fallbackRows = rowsByEntity.get(e.id) || [];
         e.iocs = fallbackRows.map(r => ({
-          t: r[1], v: r[0], p: r[4], sev: r[5], dc: r[7], off: r[8],
-          et: r[10], src: r[11], ref: r[11], q: "", n: ""
+          t: col(r, "indicator_type", 1),
+          v: col(r, "indicator", 0),
+          dir: col(r, "direction", 2),
+          p: col(r, "platform", 5),
+          sev: col(r, "severity", 6),
+          dc: col(r, "dc_action", 8),
+          off: col(r, "office_action", 9),
+          et: col(r, "evidence_type", 11),
+          src: col(r, "source", 12),
+          ref: col(r, "source", 12),
+          q: "",
+          n: ""
         }));
       }
       entityById.set(e.id, e);
@@ -740,10 +845,13 @@
     let kbSelectedKind = "overview"; // "overview" | "category" | "entity"
     let kbSelectedId = "";
     // Indicator tree state
-    let expandedIndGroups = new Set(["process", "domain"]);
+    let expandedIndGroups = new Set(["domain", "process"]);
     let indSelectedKind = "all"; // "all" | "group" | "feed"
     let indSelectedId = "";
     let indSearchQuery = "";
+    let indDirFilter = "";
+    let indSevFilter = "";
+    let indDcFilter = "";
     let indPage = 1;
     const IND_PAGE_SIZE = 80;
 
@@ -752,6 +860,7 @@
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -766,6 +875,14 @@
       const s = (sev || "info").toLowerCase();
       return `<span class="pill p-${esc(s)}">${esc(s)}</span>`;
     }
+    function actPill(act) {
+      const a = (act || "hunting").toLowerCase();
+      return `<span class="pill p-${esc(a)}">${esc(a)}</span>`;
+    }
+    function dirPill(dir) {
+      const d = (dir || "all").toLowerCase();
+      return `<span class="pill p-dir-${esc(d)}">${esc(d)}</span>`;
+    }
     function iocCount(e) { return (e.iocs || []).length; }
     function downloadFile(name, content, mime) {
       const blob = new Blob([content], { type: mime });
@@ -777,19 +894,26 @@
     }
 
     // Theme (light default)
+    const themeBtn = document.getElementById("themeBtn");
+    function syncThemeBtn() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.textContent = isDark ? "☀ Light" : "☾ Dark";
+    }
     const savedTheme = localStorage.getItem("delta_theme_v2") || "light";
     if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
-    document.getElementById("themeBtn").onclick = () => {
+    syncThemeBtn();
+    themeBtn.onclick = () => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       if (isDark) document.documentElement.removeAttribute("data-theme");
       else document.documentElement.setAttribute("data-theme", "dark");
       localStorage.setItem("delta_theme_v2", isDark ? "light" : "dark");
+      syncThemeBtn();
     };
     document.getElementById("mobileMenuBtn").onclick = () => {
       document.getElementById("sidebar").classList.toggle("mobile-closed");
     };
 
-    // Tab switch (KB <-> Indicators, both with symmetric left tree!)
+    // Tab switch (KB <-> Indicators, both with symmetric left tree)
     function switchTab(tab) {
       activeTab = tab;
       treeQuery = "";
@@ -797,7 +921,7 @@
       document.getElementById("treeFilter").placeholder =
         tab === "kb" ? "Filter KB tree..." : "Filter indicator feeds...";
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      renderSidebar();
+      renderSidebar(true);
       renderMain();
       document.getElementById("mainPane").scrollTop = 0;
     }
@@ -810,13 +934,18 @@
 
     document.getElementById("treeFilter").oninput = (ev) => {
       treeQuery = ev.target.value;
-      renderSidebar();
+      renderSidebar(false);
     };
 
     // ==================== LEFT TREE ====================
-    function renderSidebar() {
+    function scrollActiveTreeItem() {
+      const active = document.querySelector("#treeBody .active");
+      if (active) active.scrollIntoView({ block: "nearest" });
+    }
+    function renderSidebar(revealActive) {
       if (activeTab === "kb") renderKbTree();
       else renderIndicatorTree();
+      if (revealActive) scrollActiveTreeItem();
     }
 
     function renderKbTree() {
@@ -833,7 +962,7 @@
         byCat.get(e.category).push(e);
       });
 
-      const renderRoot = (rootKey, rootTitle, catList) => {
+      const renderRoot = (rootKey, rootTitle, rootPath, catList) => {
         const present = catList.filter(c => byCat.has(c));
         if (!present.length) return "";
         const total = present.reduce((s, c) => s + byCat.get(c).length, 0);
@@ -841,6 +970,7 @@
         let html = `<div class="tree-root-row" data-root="${esc(rootKey)}">
           <span class="caret">${rootOpen ? "▾" : "▸"}</span>
           <span>${esc(rootTitle)}</span>
+          <span class="tree-root-sub">${esc(rootPath)}</span>
           <span class="cnt">${total}</span>
         </div>`;
         if (!rootOpen) return html;
@@ -872,11 +1002,10 @@
 
       const body = document.getElementById("treeBody");
       body.innerHTML =
-        renderRoot("tools", "Tools (kb/tools)", TOOLS_CATS) +
-        renderRoot("services", "Services (kb/services)", SERVICES_CATS) ||
+        renderRoot("tools", "Tools", "kb/tools", TOOLS_CATS) +
+        renderRoot("services", "Services", "kb/services", SERVICES_CATS) ||
         `<div style="padding:16px;color:var(--text-muted);font-size:13px">No matches.</div>`;
 
-      // Click anywhere on root -> toggle expand/collapse
       body.querySelectorAll(".tree-root-row").forEach(row => {
         row.onclick = () => {
           const rk = row.dataset.root;
@@ -886,7 +1015,6 @@
         };
       });
 
-      // Click anywhere on category -> click expands & opens list; click again collapses immediately!
       body.querySelectorAll(".tree-cat-row").forEach(row => {
         row.onclick = () => {
           const cat = row.dataset.cat;
@@ -914,8 +1042,9 @@
       const q = treeQuery.trim().toLowerCase();
       let html = `<div class="tree-root-row ${indSelectedKind === "all" ? "active" : ""}" data-ind-all="1" style="text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text)">
         <span class="caret">◈</span>
-        <span>All Indicators (all.csv)</span>
-        <span class="cnt">${D.rows.length}</span>
+        <span>All Indicators</span>
+        <span class="tree-root-sub">all.csv</span>
+        <span class="cnt">${fmtNum(D.rows.length)}</span>
       </div>`;
 
       IND_GROUP_ORDER.forEach(grp => {
@@ -931,7 +1060,7 @@
         html += `<div class="tree-cat-row ${isActiveGrp ? "active" : ""}" style="padding-left:8px;margin-top:4px" data-ind-grp="${esc(grp)}">
           <span class="caret">${open ? "▾" : "▸"}</span>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(IND_GROUP_LABELS[grp] || grp)}</span>
-          <span class="cnt">${grpTotal}</span>
+          <span class="cnt">${fmtNum(grpTotal)}</span>
         </div>`;
 
         if (open) {
@@ -959,7 +1088,6 @@
         document.getElementById("mainPane").scrollTop = 0;
       };
 
-      // Click anywhere on indicator group -> click expands & shows group indicators; click again collapses!
       body.querySelectorAll(".tree-cat-row[data-ind-grp]").forEach(row => {
         row.onclick = () => {
           const grp = row.dataset.indGrp;
@@ -1003,7 +1131,7 @@
       expandedKbCats.add(e.category);
       history.replaceState(null, "", "#entity/" + encodeURIComponent(id));
       if (activeTab !== "kb") switchTab("kb");
-      else { renderSidebar(); renderMain(); }
+      else { renderSidebar(true); renderMain(); }
       document.getElementById("mainPane").scrollTop = 0;
       if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
     }
@@ -1015,7 +1143,7 @@
       kbSelectedId = cat;
       history.replaceState(null, "", "#category/" + encodeURIComponent(cat));
       if (activeTab !== "kb") switchTab("kb");
-      else { renderSidebar(); renderMain(); }
+      else { renderSidebar(true); renderMain(); }
       document.getElementById("mainPane").scrollTop = 0;
     }
 
@@ -1035,36 +1163,59 @@
       const toolsEnts = D.entities.filter(e => e.group === "tools");
       const svcEnts = D.entities.filter(e => e.group === "services");
       const iocEnts = D.entities.filter(e => iocCount(e) > 0).length;
+      const curatedCount = D.entities.reduce((s, e) => s + iocCount(e), 0);
+      const liveOastCount = Math.max(0, D.rows.length - curatedCount);
 
       const listFor = (cats) => cats.map(c => {
         const ents = D.entities.filter(e => e.category === c);
         if (!ents.length) return "";
         const iocs = ents.reduce((s, e) => s + iocCount(e), 0);
+        const extra = c === "oast" && liveOastCount > 0 ? ` (+${liveOastCount} live)` : "";
         return `<div class="group-item" data-cat="${esc(c)}">
           <span><strong>${esc(CAT_LABELS[c] || c)}</strong></span>
-          <span class="mono" style="font-size:12px;color:var(--text-muted)">${ents.length} · ${iocs} IOCs</span>
+          <span class="mono" style="font-size:12px;color:var(--text-muted)">${ents.length} · ${iocs} IOCs${extra}</span>
         </div>`;
       }).join("");
 
       box.innerHTML = `
         <h1 class="page-title">Delta Threat Knowledge Base</h1>
         <p class="summary">
-          Primary-source-verified, zero-regex threat entity profiles (<code>kb/</code>) and compiled detection feeds (<code>feeds/</code>) focused on post-compromise detection.
+          Primary-source-verified, zero-regex threat entity profiles (<code>kb/</code>) and compiled 15-column detection feeds (<code>feeds/</code>) focused on post-compromise detection.
         </p>
         <div class="meta-strip">
-          <div><div class="meta-k">KB Entities</div><div class="meta-v mono">${D.entities.length} (${iocEnts} IOC)</div></div>
-          <div><div class="meta-k">Zero-FP Indicators</div><div class="meta-v mono">${D.rows.length}</div></div>
-          <div><div class="meta-k">Offensive Tools</div><div class="meta-v mono">${toolsEnts.length}</div></div>
-          <div><div class="meta-k">Infra &amp; Services</div><div class="meta-v mono">${svcEnts.length}</div></div>
-          <div><div class="meta-k">Last Updated</div><div class="meta-v mono">${esc(D.last_updated || "-")}</div></div>
+          <div>
+            <div class="meta-k">KB Entities</div>
+            <div class="meta-v mono">${fmtNum(D.entities.length)}</div>
+            <div class="meta-sub">${iocEnts} with IOCs · ${D.entities.length - iocEnts} KB-only</div>
+          </div>
+          <div>
+            <div class="meta-k">Zero-FP Indicators</div>
+            <div class="meta-v mono">${fmtNum(D.rows.length)}</div>
+            <div class="meta-sub">${fmtNum(curatedCount)} curated · ${fmtNum(liveOastCount)} live OAST</div>
+          </div>
+          <div>
+            <div class="meta-k">Offensive Tools</div>
+            <div class="meta-v mono">${toolsEnts.length}</div>
+            <div class="meta-sub">9 categories in kb/tools/</div>
+          </div>
+          <div>
+            <div class="meta-k">Infra &amp; Services</div>
+            <div class="meta-v mono">${svcEnts.length}</div>
+            <div class="meta-sub">9 categories in kb/services/</div>
+          </div>
+          <div>
+            <div class="meta-k">Last Updated</div>
+            <div class="meta-v mono">${esc(D.last_updated || "-")}</div>
+            <div class="meta-sub">alert / hunting policy</div>
+          </div>
         </div>
         <div class="split-grid">
           <div class="group-card">
-            <div class="group-card-hdr"><span>Tools (kb/tools/)</span><span class="mono">${toolsEnts.length}</span></div>
+            <div class="group-card-hdr"><span>Tools <span class="mono" style="font-weight:500;font-size:12px;color:var(--text-muted)">kb/tools/</span></span><span class="mono">${toolsEnts.length}</span></div>
             ${listFor(TOOLS_CATS)}
           </div>
           <div class="group-card">
-            <div class="group-card-hdr"><span>Services (kb/services/)</span><span class="mono">${svcEnts.length}</span></div>
+            <div class="group-card-hdr"><span>Services <span class="mono" style="font-weight:500;font-size:12px;color:var(--text-muted)">kb/services/</span></span><span class="mono">${svcEnts.length}</span></div>
             ${listFor(SERVICES_CATS)}
           </div>
         </div>
@@ -1078,10 +1229,10 @@
       const rows = ents.map(e => {
         const cnt = iocCount(e);
         return `<tr style="cursor:pointer" data-ent="${esc(e.id)}">
-          <td><strong>${esc(e.name)}</strong><div class="mono" style="font-size:12px;color:var(--text-muted)">${esc(e.id)}</div></td>
+          <td style="min-width:170px"><strong>${esc(e.name)}</strong><div class="mono" style="font-size:12px;color:var(--text-muted)">${esc(e.id)}</div></td>
           <td>${sevPill(e.severity)}</td>
-          <td class="mono" style="white-space:nowrap">${esc(e.dc_action)} / ${esc(e.office_action)}</td>
-          <td class="mono">${cnt > 0 ? cnt : "kb_only"}</td>
+          <td><span class="policy-pair">${actPill(e.dc_action)}<span class="policy-sep">/</span>${actPill(e.office_action)}</span></td>
+          <td class="mono" style="white-space:nowrap">${cnt > 0 ? cnt : `<span class="pill">kb-only</span>`}</td>
           <td style="color:var(--text-2)">${esc(e.summary)}</td>
         </tr>`;
       }).join("");
@@ -1094,10 +1245,12 @@
           <span class="mono">${ents.length} entities</span>
         </div>
         <h1 class="page-title">${esc(CAT_LABELS[cat] || cat)}</h1>
-        <table class="tbl">
-          <thead><tr><th>Entity</th><th>Severity</th><th>DC / Office Policy</th><th>IOCs</th><th>Summary</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Entity</th><th>Severity</th><th>DC / Office</th><th>IOCs</th><th>Summary</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       `;
       box.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
       box.querySelectorAll("tr[data-ent]").forEach(tr => tr.onclick = () => openEntity(tr.dataset.ent));
@@ -1115,19 +1268,29 @@
         </div>`;
       } else {
         const trs = iocs.map(i => `<tr>
-          <td style="min-width:220px">
-            <div>
+          <td style="min-width:280px">
+            <div class="ind-head">
               <span class="code-pill">${esc(i.v)}</span>
               <button class="copy-btn" data-copy="${esc(i.v)}">Copy</button>
             </div>
             ${i.q ? `<div class="quote">${esc(i.q)}</div>` : ""}
             ${i.n ? `<div class="note">${esc(i.n)}</div>` : ""}
           </td>
-          <td class="mono" style="white-space:nowrap">${esc(i.t)}<div style="font-size:11.5px;color:var(--text-muted)">${esc(i.p)}</div></td>
-          <td class="mono" style="white-space:nowrap;font-size:12.5px">DC: ${esc(i.dc)}<br/>Off: ${esc(i.off)}</td>
-          <td style="font-size:12.5px;word-break:break-word">
-            <span class="pill" style="margin-bottom:4px">${esc(i.et)}</span><br/>
-            <a href="${esc(i.src)}" target="_blank" rel="noopener">${esc(i.ref || i.src)} ↗</a>
+          <td style="white-space:nowrap">
+            <div class="mono" style="font-size:13px;font-weight:600">${esc(i.t)}</div>
+            <div style="margin-top:5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              ${dirPill(i.dir)}
+              <span class="mono" style="font-size:11.5px;color:var(--text-muted)">${esc(i.p)}</span>
+            </div>
+          </td>
+          <td style="white-space:nowrap">
+            <div style="margin-bottom:5px">${sevPill(i.sev || e.severity)}</div>
+            <div class="policy-pair">${actPill(i.dc)}<span class="policy-sep">/</span>${actPill(i.off)}</div>
+            <div class="mono" style="font-size:10.5px;color:var(--text-muted);margin-top:2px">DC / Office</div>
+          </td>
+          <td style="min-width:210px">
+            <div><span class="pill">${esc(i.et)}</span></div>
+            <a class="src-link" href="${esc(i.src)}" target="_blank" rel="noopener">${esc(i.ref || i.src)} ↗</a>
           </td>
         </tr>`).join("");
 
@@ -1136,17 +1299,19 @@
             <span>Indicators (${iocs.length})</span>
             <button class="copy-btn" id="copyAllIocsBtn">Copy all</button>
           </div>
-          <table class="tbl">
-            <thead><tr><th>Indicator &amp; Evidence Quote</th><th>Type / OS</th><th>Policy</th><th>Primary Source</th></tr></thead>
-            <tbody>${trs}</tbody>
-          </table>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Indicator &amp; Evidence Quote</th><th>Type / Dir / OS</th><th>Severity &amp; Policy</th><th>Primary Source</th></tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
         `;
       }
 
       const fixtures = ((e.pos && e.pos.length) || (e.neg && e.neg.length)) ? `
         <details class="fixtures">
           <summary>Validation Fixtures (${(e.pos||[]).length} positive · ${(e.neg||[]).length} negative)</summary>
-          <div style="margin-top:10px;font-family:var(--mono);font-size:12px;line-height:1.6">
+          <div style="margin-top:10px;font-family:var(--mono);font-size:12px;line-height:1.65">
             ${(e.pos||[]).map(x => `<div style="color:var(--ok)">+ ${esc(x)}</div>`).join("")}
             ${(e.neg||[]).map(x => `<div style="color:var(--crit)">- ${esc(x)}</div>`).join("")}
           </div>
@@ -1170,15 +1335,15 @@
         <h1 class="page-title">
           <span>${esc(e.name)}</span>
           ${sevPill(e.severity)}
-          ${iocs.length === 0 ? `<span class="pill">kb_only</span>` : ""}
+          ${iocs.length === 0 ? `<span class="pill">kb-only</span>` : ""}
         </h1>
         <p class="summary">${esc(e.summary)}</p>
 
         <div class="meta-strip">
           <div><div class="meta-k">Platform</div><div class="meta-v mono">${esc(e.platform)}</div></div>
           <div><div class="meta-k">Stage</div><div class="meta-v mono">${esc(e.stage)}</div></div>
-          <div><div class="meta-k">DC Policy</div><div class="meta-v mono">${esc(e.dc_action)}</div></div>
-          <div><div class="meta-k">Office Policy</div><div class="meta-v mono">${esc(e.office_action)}</div></div>
+          <div><div class="meta-k">DC Policy</div><div class="meta-v">${actPill(e.dc_action)}</div></div>
+          <div><div class="meta-k">Office Policy</div><div class="meta-v">${actPill(e.office_action)}</div></div>
           <div><div class="meta-k">Last Verified</div><div class="meta-v mono">${esc(e.last_verified || "-")}</div></div>
         </div>
 
@@ -1207,7 +1372,7 @@
         csvPath = `feeds/${indSelectedId}/all.csv`;
         feedMeta = feedByPath.get(csvPath);
         crumb = `<a data-ind-home>Indicators</a> / <strong class="mono">${esc(indSelectedId)}/</strong>`;
-        baseRows = D.rows.filter(r => r[1] === indType);
+        baseRows = D.rows.filter(r => col(r, "indicator_type", 1) === indType);
       } else if (indSelectedKind === "feed") {
         feedMeta = feedByPath.get(indSelectedId);
         if (feedMeta) {
@@ -1215,29 +1380,50 @@
           title = indSelectedId;
           csvPath = indSelectedId;
           crumb = `<a data-ind-home>Indicators</a> / <a data-ind-grp="${esc(feedMeta.group)}">${esc(feedMeta.group)}</a> / <strong class="mono">${esc(indSelectedId.split("/").pop())}</strong>`;
-          baseRows = D.rows.filter(r => r[1] === indType && r[2] === feedMeta.category);
+          baseRows = D.rows.filter(r => col(r, "indicator_type", 1) === indType && col(r, "category", 3) === feedMeta.category);
         }
       }
 
       const q = indSearchQuery.trim().toLowerCase();
-      const filtered = q
-        ? baseRows.filter(r => r[0].toLowerCase().includes(q) || r[3].toLowerCase().includes(q) || r[9].toLowerCase().includes(q))
-        : baseRows;
+      const filtered = baseRows.filter(r => {
+        if (indDirFilter && col(r, "direction", 2) !== indDirFilter) return false;
+        if (indSevFilter && col(r, "severity", 6) !== indSevFilter) return false;
+        if (indDcFilter && col(r, "dc_action", 8) !== indDcFilter) return false;
+        if (!q) return true;
+        return col(r, "indicator", 0).toLowerCase().includes(q)
+          || col(r, "entity", 4).toLowerCase().includes(q)
+          || col(r, "description", 10).toLowerCase().includes(q);
+      });
       const totalPages = Math.max(1, Math.ceil(filtered.length / IND_PAGE_SIZE));
       if (indPage > totalPages) indPage = totalPages;
       const slice = filtered.slice((indPage - 1) * IND_PAGE_SIZE, indPage * IND_PAGE_SIZE);
 
-      const trs = slice.map(r => `<tr>
-        <td>
-          <span class="code-pill">${esc(r[0])}</span>
-          <button class="copy-btn" data-copy="${esc(r[0])}">Copy</button>
-        </td>
-        <td class="mono">${esc(r[1])}</td>
-        <td class="mono">${entityById.has(r[3]) ? `<a data-jump="${esc(r[3])}" style="cursor:pointer">${esc(r[3])}</a>` : esc(r[3])}</td>
-        <td>${sevPill(r[5])}</td>
-        <td class="mono" style="white-space:nowrap;font-size:12px">${esc(r[7])} / ${esc(r[8])}</td>
-        <td style="color:var(--text-2);font-size:13px">${esc(r[9])}</td>
-      </tr>`).join("");
+      const trs = slice.map(r => {
+        const val = col(r, "indicator", 0);
+        const typ = col(r, "indicator_type", 1);
+        const dir = col(r, "direction", 2);
+        const ent = col(r, "entity", 4);
+        const sev = col(r, "severity", 6);
+        const dc = col(r, "dc_action", 8);
+        const off = col(r, "office_action", 9);
+        const desc = col(r, "description", 10);
+        return `<tr>
+          <td style="min-width:250px;max-width:380px">
+            <div class="ind-head">
+              <span class="code-pill">${esc(val)}</span>
+              <button class="copy-btn" data-copy="${esc(val)}">Copy</button>
+            </div>
+          </td>
+          <td style="white-space:nowrap">
+            <div class="mono" style="font-size:12.5px">${esc(typ)}</div>
+            <div style="margin-top:4px">${dirPill(dir)}</div>
+          </td>
+          <td class="mono" style="white-space:nowrap;font-size:12.5px">${entityById.has(ent) ? `<a data-jump="${esc(ent)}" style="cursor:pointer">${esc(ent)}</a>` : esc(ent)}</td>
+          <td>${sevPill(sev)}</td>
+          <td><span class="policy-pair">${actPill(dc)}<span class="policy-sep">/</span>${actPill(off)}</span></td>
+          <td style="color:var(--text-2);font-size:13px;min-width:240px">${esc(desc)}</td>
+        </tr>`;
+      }).join("");
 
       box.innerHTML = `
         <div class="crumb">
@@ -1248,30 +1434,51 @@
           </div>
         </div>
 
-        <h1 class="page-title">${esc(title)} <span class="pill mono">${filtered.length}</span></h1>
+        <h1 class="page-title">${esc(title)} <span class="pill mono">${fmtNum(filtered.length)}</span></h1>
 
         <div class="filter-bar">
-          <input id="indFilterInput" type="text" value="${esc(indSearchQuery)}" placeholder="Filter within this feed..." style="flex:1;min-width:220px" />
-          <button class="btn" id="expCsvBtn">Export Filtered CSV</button>
+          <input id="indFilterInput" type="text" value="${esc(indSearchQuery)}" placeholder="Filter indicator, entity, description..." style="flex:1;min-width:200px" />
+          <select id="indDirSel" title="Filter by direction">
+            <option value="">All directions</option>
+            <option value="outbound" ${indDirFilter === "outbound" ? "selected" : ""}>outbound</option>
+            <option value="all" ${indDirFilter === "all" ? "selected" : ""}>all</option>
+            <option value="host" ${indDirFilter === "host" ? "selected" : ""}>host</option>
+            <option value="inbound" ${indDirFilter === "inbound" ? "selected" : ""}>inbound</option>
+          </select>
+          <select id="indSevSel" title="Filter by severity">
+            <option value="">All severities</option>
+            <option value="critical" ${indSevFilter === "critical" ? "selected" : ""}>critical</option>
+            <option value="high" ${indSevFilter === "high" ? "selected" : ""}>high</option>
+            <option value="medium" ${indSevFilter === "medium" ? "selected" : ""}>medium</option>
+            <option value="low" ${indSevFilter === "low" ? "selected" : ""}>low</option>
+          </select>
+          <select id="indDcSel" title="Filter by DC policy">
+            <option value="">All DC policy</option>
+            <option value="alert" ${indDcFilter === "alert" ? "selected" : ""}>DC: alert</option>
+            <option value="hunting" ${indDcFilter === "hunting" ? "selected" : ""}>DC: hunting</option>
+          </select>
+          <button class="btn" id="expCsvBtn">Export CSV</button>
           <button class="btn" id="expTxtBtn">Export TXT</button>
         </div>
 
-        <table class="tbl">
-          <thead><tr><th>Indicator</th><th>Type</th><th>Entity</th><th>Sev</th><th>DC / Office</th><th>Description</th></tr></thead>
-          <tbody>${trs || `<tr><td colspan="6" style="color:var(--text-muted)">No indicators match.</td></tr>`}</tbody>
-        </table>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Indicator</th><th>Type / Dir</th><th>Entity</th><th>Sev</th><th>DC / Office</th><th>Description</th></tr></thead>
+            <tbody>${trs || `<tr><td colspan="6" style="color:var(--text-muted)">No indicators match.</td></tr>`}</tbody>
+          </table>
+        </div>
 
         <div style="margin-top:14px;display:flex;gap:10px;align-items:center;font-size:13px">
           <button class="btn" id="pPrev" ${indPage <= 1 ? "disabled" : ""}>Prev</button>
-          <span class="mono" style="color:var(--text-muted)">Page ${indPage} / ${totalPages} (${filtered.length} rows)</span>
+          <span class="mono" style="color:var(--text-muted)">Page ${indPage} / ${totalPages} (${fmtNum(filtered.length)} rows)</span>
           <button class="btn" id="pNext" ${indPage >= totalPages ? "disabled" : ""}>Next</button>
         </div>
       `;
 
       const homeLink = box.querySelector("[data-ind-home]");
-      if (homeLink) homeLink.onclick = () => { indSelectedKind = "all"; indSelectedId = ""; indPage = 1; renderSidebar(); renderMain(); };
+      if (homeLink) homeLink.onclick = () => { indSelectedKind = "all"; indSelectedId = ""; indPage = 1; renderSidebar(true); renderMain(); };
       const grpLink = box.querySelector("[data-ind-grp]");
-      if (grpLink) grpLink.onclick = () => { indSelectedKind = "group"; indSelectedId = grpLink.dataset.indGrp; expandedIndGroups.add(indSelectedId); indPage = 1; renderSidebar(); renderMain(); };
+      if (grpLink) grpLink.onclick = () => { indSelectedKind = "group"; indSelectedId = grpLink.dataset.indGrp; expandedIndGroups.add(indSelectedId); indPage = 1; renderSidebar(true); renderMain(); };
 
       const inp = document.getElementById("indFilterInput");
       inp.oninput = () => {
@@ -1280,15 +1487,18 @@
         const f = document.getElementById("indFilterInput");
         f.focus(); f.setSelectionRange(f.value.length, f.value.length);
       };
-      document.getElementById("pPrev").onclick = () => { if (indPage > 1) { indPage--; renderIndicatorsView(box); } };
-      document.getElementById("pNext").onclick = () => { if (indPage < totalPages) { indPage++; renderIndicatorsView(box); } };
+      document.getElementById("indDirSel").onchange = (ev) => { indDirFilter = ev.target.value; indPage = 1; renderIndicatorsView(box); };
+      document.getElementById("indSevSel").onchange = (ev) => { indSevFilter = ev.target.value; indPage = 1; renderIndicatorsView(box); };
+      document.getElementById("indDcSel").onchange = (ev) => { indDcFilter = ev.target.value; indPage = 1; renderIndicatorsView(box); };
+      document.getElementById("pPrev").onclick = () => { if (indPage > 1) { indPage--; renderIndicatorsView(box); document.getElementById("mainPane").scrollTop = 0; } };
+      document.getElementById("pNext").onclick = () => { if (indPage < totalPages) { indPage++; renderIndicatorsView(box); document.getElementById("mainPane").scrollTop = 0; } };
       document.getElementById("expCsvBtn").onclick = () => {
         const csvEsc = v => `"${String(v).replace(/"/g, '""')}"`;
         const out = [D.schema.join(","), ...filtered.map(r => r.map(csvEsc).join(","))].join("\n");
         downloadFile(csvPath.replace(/\//g, "_"), out, "text/csv;charset=utf-8");
       };
       document.getElementById("expTxtBtn").onclick = () => {
-        downloadFile(csvPath.replace(/\//g, "_").replace(/\.csv$/, ".txt"), filtered.map(r => r[0]).join("\n"), "text/plain;charset=utf-8");
+        downloadFile(csvPath.replace(/\//g, "_").replace(/\.csv$/, ".txt"), filtered.map(r => col(r, "indicator", 0)).join("\n"), "text/plain;charset=utf-8");
       };
       box.querySelectorAll(".copy-btn[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy, "indicator"));
       box.querySelectorAll("a[data-jump]").forEach(a => a.onclick = () => openEntity(a.dataset.jump));
@@ -1315,7 +1525,7 @@
         if (e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)) sub = `${e.group} / ${e.category}`;
         else {
           const hit = (e.iocs || []).find(i => i.v.toLowerCase().includes(q));
-          if (hit) sub = `${hit.t}: ${hit.v}`;
+          if (hit) sub = `${hit.t} (${hit.dir}): ${hit.v}`;
         }
         if (sub) hits.push({ e, sub });
         if (hits.length >= 16) break;
@@ -1348,42 +1558,48 @@
           expandedKbCats.add(e.category);
           return;
         }
-      } else if (h.startsWith("category/")) {
+      }
+      if (h.startsWith("category/")) {
         const cat = h.slice(9);
-        activeTab = "kb";
-        kbSelectedKind = "category"; kbSelectedId = cat;
-        expandedKbRoots.add(TOOLS_CATS.includes(cat) ? "tools" : "services");
-        expandedKbCats.add(cat);
-        return;
-      } else if (h === "indicators") {
+        if (CAT_LABELS[cat]) {
+          activeTab = "kb";
+          kbSelectedKind = "category"; kbSelectedId = cat;
+          expandedKbRoots.add(TOOLS_CATS.includes(cat) ? "tools" : "services");
+          expandedKbCats.add(cat);
+          return;
+        }
+      }
+      if (h === "indicators") {
         activeTab = "indicators";
         indSelectedKind = "all"; indSelectedId = "";
         return;
-      } else if (h.startsWith("indicators/")) {
-        activeTab = "indicators";
-        indSelectedKind = "group"; indSelectedId = h.slice(11);
-        expandedIndGroups.add(indSelectedId);
-        return;
-      } else if (h.startsWith("feed/")) {
-        activeTab = "indicators";
-        indSelectedKind = "feed"; indSelectedId = h.slice(5);
-        const f = feedByPath.get(indSelectedId);
-        if (f) expandedIndGroups.add(f.group);
-        return;
       }
-      activeTab = "kb";
-      kbSelectedKind = "overview"; kbSelectedId = "";
+      if (h.startsWith("indicators/")) {
+        const grp = h.slice(11);
+        if (IND_GROUP_TO_TYPE[grp]) {
+          activeTab = "indicators";
+          indSelectedKind = "group"; indSelectedId = grp;
+          expandedIndGroups.add(grp);
+          return;
+        }
+      }
+      if (h.startsWith("feed/")) {
+        const p = h.slice(5);
+        const f = feedByPath.get(p);
+        if (f) {
+          activeTab = "indicators";
+          indSelectedKind = "feed"; indSelectedId = p;
+          expandedIndGroups.add(f.group);
+          return;
+        }
+      }
     }
-    window.addEventListener("hashchange", () => {
-      applyHash();
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
-      renderSidebar();
-      renderMain();
-    });
 
     applyHash();
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
-    renderSidebar();
+    document.getElementById("treeFilter").placeholder =
+      activeTab === "kb" ? "Filter KB tree..." : "Filter indicator feeds...";
+    renderSidebar(true);
     renderMain();
   })();
   </script>

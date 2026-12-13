@@ -2,14 +2,13 @@ id: proxychains
 name: ProxyChains / ProxyChains-NG
 category: tunnel
 stage: tunneling
-platform: linux|macos
 summary: LD_PRELOAD TCP proxy wrapper (proxychains / proxychains4) widely used on compromised Linux bastion/jump hosts to route post-exploitation scanners and lateral tools through SOCKS tunnels.
+repo: https://github.com/rofl0r/proxychains-ng
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/rofl0r/proxychains-ng
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - proxy
@@ -21,16 +20,12 @@ indicators:
   process_names:
   - value: proxychains
     platform: linux|macos
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/rofl0r/proxychains-ng/blob/master/Makefile#L2
     evidence_ref: Makefile:L2
     evidence_quote: '# Makefile for proxychains (requires GNU make), stolen from musl'
   - value: proxychains4
     platform: linux|macos
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/rofl0r/proxychains-ng/blob/master/Makefile#L2
     evidence_ref: Makefile:L2

@@ -2,16 +2,14 @@ id: weevely
 name: Weevely
 category: webshell
 stage: webshell
-platform: linux|macos
 summary: Stealthy weaponized PHP webshell generator and post-exploitation terminal mimicking telnet over obfuscated HTTP cookies/headers.
+repo: https://github.com/epinna/weevely3
+platform: linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Traffic mimics standard HTTP GET/POST with obfuscated cookies; detect via PHP web-server spawning /bin/sh or suspicious base64
-  eval files.
-repo: https://github.com/epinna/weevely3
+dc_action: alert
+office_action: alert
+no_ioc_reason: Traffic mimics standard HTTP GET/POST with obfuscated cookies; detect via PHP web-server spawning /bin/sh or suspicious base64 eval files.
 tags:
 - webshell
 - php

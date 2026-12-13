@@ -4,26 +4,29 @@ category: oast
 summary: Industry-standard Blind XSS OOB payload callback platform originally created by Mandatory and revived by Truffle Security; uses short *.xss.ht callback subdomains.
 homepage: https://trufflesecurity.com/blog/xsshunter
 repo: https://github.com/trufflesecurity/xsshunter
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, blind_xss, xsshunter]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- blind_xss
+- xsshunter
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.xss.ht"
-      evidence_type: official_docs
-      source: https://trufflesecurity.com/blog/xsshunter
-      evidence_ref: Truffle Security Blog — Launching a New and Improved XSS Hunter
-      evidence_quote: "This is akin to the old XSSHunter’s subdomains (ie something.xss.ht)."
-      notes: Classic XSS Hunter Blind XSS wildcard callback domain (live wildcard DNS verified).
-
+  - value: '*.xss.ht'
+    evidence_type: official_docs
+    source: https://trufflesecurity.com/blog/xsshunter
+    evidence_ref: Truffle Security Blog — Launching a New and Improved XSS Hunter
+    evidence_quote: This is akin to the old XSSHunter’s subdomains (ie something.xss.ht).
+    notes: Classic XSS Hunter Blind XSS wildcard callback domain (live wildcard DNS verified).
 tests:
   positive_domains:
-    - "hunter01.xss.ht"
-    - "sub.hunter01.xss.ht"
+  - hunter01.xss.ht
+  - sub.hunter01.xss.ht
   negative_domains:
-    - "xss.ht"
-    - "myxss.ht"
-    - "xss.ht.example.com"
+  - xss.ht
+  - myxss.ht
+  - xss.ht.example.com

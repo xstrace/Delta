@@ -1,14 +1,14 @@
 id: sharphound
 name: SharpHound
 category: scanner
-platform: windows
+stage: recon
 summary: Official C# Active Directory attack-path data collector for BloodHound
-severity: critical
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
 repo: https://github.com/SpecterOps/SharpHound
+platform: windows
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - bloodhound
 - ad-recon
@@ -53,4 +53,3 @@ tests:
   - sh.exe -CollectionMethod Session
   negative_cmdlines:
   - tar -czf backup.tar.gz /srv/data
-stage: recon

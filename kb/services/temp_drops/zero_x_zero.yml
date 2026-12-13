@@ -3,36 +3,41 @@ name: 0x0.st (The Null Pointer)
 category: temp_drop
 summary: Minimalist no-authentication CLI file hosting service (`curl -F 'file=@-' https://0x0.st`); one of the most frequently used temporary drops in Linux post-exploitation, webshell staging, and data exfiltration.
 homepage: https://0x0.st/
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, cli_exfil, payload_staging, linux]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- cli_exfil
+- payload_staging
+- linux
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "0x0.st"
-      evidence_type: source_code
-      source: https://github.com/AndyRusso/0x0/blob/master/README.md#L31
-      evidence_ref: README.md:L31
-      evidence_quote: "Upload a FILE (can be a URL) to https://0x0.st."
-      notes: Live DNS verified (168.119.145.117); actively accepts curl -F uploads while rejecting default bot scrapers.
+  - value: 0x0.st
+    evidence_type: source_code
+    source: https://github.com/AndyRusso/0x0/blob/master/README.md#L31
+    evidence_ref: README.md:L31
+    evidence_quote: Upload a FILE (can be a URL) to https://0x0.st.
+    notes: Live DNS verified (168.119.145.117); actively accepts curl -F uploads while rejecting default bot scrapers.
   urls:
-    - value: "0x0.st/s/*"
-      evidence_type: source_code
-      source: https://github.com/AndyRusso/0x0/blob/master/README.md#L55
-      evidence_ref: README.md:L55
-      evidence_quote: "-s,   --secret    enables secret filename. (0x0.st/s/*/filename)"
-      notes: Secret-path download URL pattern on 0x0.st.
-
+  - value: 0x0.st/s/*
+    evidence_type: source_code
+    source: https://github.com/AndyRusso/0x0/blob/master/README.md#L55
+    evidence_ref: README.md:L55
+    evidence_quote: -s,   --secret    enables secret filename. (0x0.st/s/*/filename)
+    notes: Secret-path download URL pattern on 0x0.st.
 tests:
   positive_domains:
-    - "0x0.st"
+  - 0x0.st
   negative_domains:
-    - "my0x0.st"
-    - "0x0.st.example.com"
+  - my0x0.st
+  - 0x0.st.example.com
   positive_urls:
-    - "https://0x0.st/s/abc123def456/payload.sh"
+  - https://0x0.st/s/abc123def456/payload.sh
   negative_urls:
-    - "https://0x0.st/"
-    - "https://example.com/s/test"
+  - https://0x0.st/
+  - https://example.com/s/test

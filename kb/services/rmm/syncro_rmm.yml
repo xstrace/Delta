@@ -2,14 +2,13 @@ id: syncro_rmm
 name: Syncro RMM
 category: rmm
 stage: rmm
-platform: windows|macos
 summary: MSP RMM and PSA platform frequently abused via trial accounts in BYO-RMM persistence campaigns (MITRE ATT&CK T1219).
+homepage: https://syncromsp.com/
+platform: windows|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://syncromsp.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.syncromsp.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.syncromsp.com/en/articles/syncro-firewall-exceptions
     evidence_ref: Syncro Firewall Exceptions
@@ -29,8 +26,6 @@ indicators:
   process_names:
   - value: syncro.overmind.service.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.syncromsp.com/en/articles/syncro-firewall-exceptions
     evidence_ref: Syncro Agent Service Docs

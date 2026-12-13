@@ -4,62 +4,68 @@ category: oast
 summary: Open-source OOB/OAST interaction server and client built by ProjectDiscovery and integrated into Nuclei and sqlmap; public cloud fleet uses six default oast.* callback domains.
 homepage: https://github.com/projectdiscovery/interactsh
 repo: https://github.com/projectdiscovery/interactsh
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, interactsh, nuclei, ssrf, blind_rce]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- interactsh
+- nuclei
+- ssrf
+- blind_rce
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.oast.pro"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #1 (live wildcard DNS verified).
-    - value: "*.oast.live"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #2 (live wildcard DNS verified).
-    - value: "*.oast.site"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #3 (live wildcard DNS verified).
-    - value: "*.oast.online"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #4 (live wildcard DNS verified).
-    - value: "*.oast.fun"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #5 (live wildcard DNS verified).
-    - value: "*.oast.me"
-      evidence_type: source_code
-      source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
-      evidence_ref: pkg/client/client.go:L111
-      evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
-      notes: Official default ProjectDiscovery Interactsh public callback server #6 (live wildcard DNS verified).
-
+  - value: '*.oast.pro'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
+  - value: '*.oast.live'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
+  - value: '*.oast.site'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
+  - value: '*.oast.online'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
+  - value: '*.oast.fun'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
+  - value: '*.oast.me'
+    evidence_type: source_code
+    source: https://github.com/projectdiscovery/interactsh/blob/main/pkg/client/client.go#L111
+    evidence_ref: pkg/client/client.go:L111
+    evidence_quote: 'ServerURL: "oast.pro,oast.live,oast.site,oast.online,oast.fun,oast.me",'
+    notes: Official default ProjectDiscovery Interactsh public callback server
 tests:
   positive_domains:
-    - "c23b2la0kl1krjcrdj10cndmnioyyyyyn.oast.pro"
-    - "d81x9k2m.oast.live"
-    - "sub.abc123.oast.site"
-    - "probe99.oast.online"
-    - "jndi.test.oast.fun"
-    - "xyz987654.oast.me"
+  - c23b2la0kl1krjcrdj10cndmnioyyyyyn.oast.pro
+  - d81x9k2m.oast.live
+  - sub.abc123.oast.site
+  - probe99.oast.online
+  - jndi.test.oast.fun
+  - xyz987654.oast.me
   negative_domains:
-    - "oast.pro"
-    - "myoast.pro"
-    - "oast.pro.example.com"
-    - "toast.me"
-    - "roast.live"
+  - oast.pro
+  - myoast.pro
+  - oast.pro.example.com
+  - toast.me
+  - roast.live

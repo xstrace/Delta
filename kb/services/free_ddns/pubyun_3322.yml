@@ -3,36 +3,38 @@ name: PubYun / 3322 Free DDNS (f3322.net / 3322.org)
 category: free_ddns
 summary: Classic APAC/China dynamic DNS provider (*.f3322.net, *.3322.org) persistently abused in Chinese red-team operations, Cobalt Strike C2 staging, and cryptomining campaigns.
 homepage: https://www.pubyun.com/products/dyndns/download/
-confidence: official
-action: alert_outbound
 severity: medium
-dc_action: alert_outbound
-office_action: tag_only
-tags: [free_ddns, ddns, apac, pubyun, 3322]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: official
+dc_action: alert
+office_action: hunting
+tags:
+- free_ddns
+- ddns
+- apac
+- pubyun
+- 3322
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.f3322.net"
-      evidence_type: official_docs
-      source: https://www.pubyun.com/products/dyndns/download/
-      evidence_ref: PubYun Dynamic DNS Official Product Page
-      evidence_quote: "PubYun / 3322 dynamic DNS zone (*.f3322.net, ns1/ns2.3322.net)"
-      notes: High-frequency APAC DDNS zone (live NS ns1/ns2.3322.net verified).
-    - value: "*.3322.org"
-      evidence_type: official_docs
-      source: https://www.pubyun.com/products/dyndns/download/
-      evidence_ref: PubYun Dynamic DNS Official Product Page
-      evidence_quote: "PubYun / 3322 dynamic DNS zone (*.3322.org, ns1/ns2.3322.net)"
-      notes: Classic APAC DDNS zone (live NS ns1/ns2.3322.net verified).
-
+  - value: '*.f3322.net'
+    evidence_type: official_docs
+    source: https://www.pubyun.com/products/dyndns/download/
+    evidence_ref: PubYun Dynamic DNS Official Product Page
+    evidence_quote: PubYun / 3322 dynamic DNS zone (*.f3322.net, ns1/ns2.3322.net)
+    notes: High-frequency APAC DDNS zone (live NS ns1/ns2.3322.net verified).
+  - value: '*.3322.org'
+    evidence_type: official_docs
+    source: https://www.pubyun.com/products/dyndns/download/
+    evidence_ref: PubYun Dynamic DNS Official Product Page
+    evidence_quote: PubYun / 3322 dynamic DNS zone (*.3322.org, ns1/ns2.3322.net)
+    notes: Classic APAC DDNS zone (live NS ns1/ns2.3322.net verified).
 tests:
   positive_domains:
-    - "c2node.f3322.net"
-    - "beacon.3322.org"
+  - c2node.f3322.net
+  - beacon.3322.org
   negative_domains:
-    - "f3322.net"
-    - "3322.org"
-    - "myf3322.net"
-    - "3322.org.example.com"
+  - f3322.net
+  - 3322.org
+  - myf3322.net
+  - 3322.org.example.com

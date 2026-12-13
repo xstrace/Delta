@@ -3,24 +3,28 @@ name: file.io
 category: temp_drop
 summary: Ephemeral burn-after-reading anonymous file sharing service that automatically deletes files after first download; popular for anti-forensic payload delivery and exfiltration.
 homepage: https://www.file.io/about
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, ephemeral, exfiltration]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- ephemeral
+- exfiltration
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "file.io"
-      evidence_type: official_docs
-      source: https://www.file.io/about
-      evidence_ref: file.io Official About Page
-      evidence_quote: '"url": "https://www.file.io/about"'
-      notes: Live HTTP 200 and DNS verified; deletes uploaded payloads after single download.
-
+  - value: file.io
+    evidence_type: official_docs
+    source: https://www.file.io/about
+    evidence_ref: file.io Official About Page
+    evidence_quote: '"url": "https://www.file.io/about"'
+    notes: Live HTTP 200 and DNS verified; deletes uploaded payloads after single download.
 tests:
   positive_domains:
-    - "file.io"
+  - file.io
   negative_domains:
-    - "myfile.io"
-    - "file.io.example.com"
+  - myfile.io
+  - file.io.example.com

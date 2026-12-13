@@ -2,19 +2,18 @@ id: cairn
 name: Cairn
 category: offensive_ai_agent
 stage: exploitation
-platform: linux|macos
 summary: General-purpose AI state-space search engine validated on autonomous penetration testing (7.2k+ stars), planning and executing multi-step exploitation trees at machine speed.
+repo: https://github.com/oritera/Cairn
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_inbound
-dc_action: alert_inbound
-office_action: hunt
-repo: https://github.com/oritera/Cairn
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Delegates network probes to standard OS/security binaries without a fixed framework User-Agent; detect via underlying tool signatures, OAST callbacks, and rapid multi-tactic correlation.
 tags:
 - agentic_pentest
 - ai-agent
 - autonomous-pentest
 first_seen: '2026-12-13'
 last_verified: '2026-12-13'
-no_ioc_reason: Delegates network probes to standard OS/security binaries without a fixed framework User-Agent; detect via underlying tool signatures, OAST callbacks, and rapid multi-tactic correlation.
 indicators: {}

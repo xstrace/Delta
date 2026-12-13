@@ -2,14 +2,13 @@ id: goto_resolve
 name: GoTo Resolve
 category: rmm
 stage: rmm
-platform: windows|macos
 summary: GoTo (formerly LogMeIn) cloud RMM and unattended remote support agent (gotoresolve.com) heavily abused in 2025-2026 ransomware and social-engineering intrusions for persistent host control.
+homepage: https://support.goto.com/resolve/help/allowlisting-and-firewall-configuration-for-goto-resolve
+platform: windows|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://support.goto.com/resolve/help/allowlisting-and-firewall-configuration-for-goto-resolve
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: '*.gotoresolve.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.goto.com/resolve/help/allowlisting-and-firewall-configuration-for-goto-resolve
     evidence_ref: GoTo Resolve Support — Allowlisting and Firewall Configuration
@@ -31,16 +28,12 @@ indicators:
   process_names:
   - value: logmeinresolve.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.goto.com/resolve/help/allowlisting-and-firewall-configuration-for-goto-resolve
     evidence_ref: GoTo Resolve Support — Endpoint Agent Executables
     evidence_quote: GoTo Resolve desktop/unattended agent binaries LogMeInResolve.exe and LogMeInResolveAgent.exe
   - value: logmeinresolveagent.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.goto.com/resolve/help/allowlisting-and-firewall-configuration-for-goto-resolve
     evidence_ref: GoTo Resolve Support — Endpoint Agent Executables

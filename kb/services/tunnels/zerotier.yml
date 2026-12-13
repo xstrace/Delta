@@ -2,15 +2,14 @@ id: zerotier
 name: ZeroTier
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Virtual Ethernet / SD-WAN mesh VPN frequently abused post-compromise on servers to establish persistent encrypted backdoor network access bypassing perimeter firewalls.
-severity: high
-confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
 homepage: https://www.zerotier.com/
 repo: https://github.com/zerotier/ZeroTierOne
+platform: windows|linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - mesh-vpn
@@ -22,8 +21,6 @@ indicators:
   domains:
   - value: my.zerotier.com
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.zerotier.com/central/api/
     evidence_ref: ZeroTier Official Documentation — ZeroTier Central
@@ -32,24 +29,18 @@ indicators:
   process_names:
   - value: zerotier-one
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L374
     evidence_ref: make-linux.mk:L374
     evidence_quote: 'one: otel zerotier-one zerotier-idtool zerotier-cli'
   - value: zerotier-one.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L374
     evidence_ref: make-linux.mk:L374
     evidence_quote: 'one: otel zerotier-one zerotier-idtool zerotier-cli'
   - value: zerotier-cli
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/zerotier/ZeroTierOne/blob/dev/make-linux.mk#L378
     evidence_ref: make-linux.mk:L378

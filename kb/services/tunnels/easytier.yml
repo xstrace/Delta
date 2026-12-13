@@ -2,15 +2,14 @@ id: easytier
 name: EasyTier
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Decentralized Rust mesh VPN rapidly growing in China/APAC, increasingly abused on compromised servers for stealthy peer-to-peer intranet access and persistence.
-severity: high
-confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
 homepage: https://easytier.cn/en/
 repo: https://github.com/EasyTier/EasyTier
+platform: windows|linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - mesh-vpn
@@ -23,51 +22,39 @@ indicators:
   domains:
   - value: '*.easytier.top'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/README.md#L21
     evidence_ref: README.md:L21
-    evidence_quote: '📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)**'
+    evidence_quote: 📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)**
     notes: Covers EasyTier public relay/config endpoints under easytier.top (live DoH verified; public.easytier.top CNAMEs to public.easytier.cn).
   - value: '*.easytier.cn'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/README.md#L21
     evidence_ref: README.md:L21
-    evidence_quote: '📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)**'
+    evidence_quote: 📚 **[Full Documentation](https://easytier.cn/en/)** | 🖥️ **[Web Console](https://easytier.cn/web)**
     notes: Covers EasyTier official public relay and coordination infrastructure under easytier.cn (live DoH verified).
   process_names:
   - value: easytier-core
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L19
     evidence_ref: easytier/Cargo.toml:L19
     evidence_quote: name = "easytier-core"
   - value: easytier-core.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L19
     evidence_ref: easytier/Cargo.toml:L19
     evidence_quote: name = "easytier-core"
   - value: easytier-cli
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L25
     evidence_ref: easytier/Cargo.toml:L25
     evidence_quote: name = "easytier-cli"
   - value: easytier-cli.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/EasyTier/EasyTier/blob/main/easytier/Cargo.toml#L25
     evidence_ref: easytier/Cargo.toml:L25

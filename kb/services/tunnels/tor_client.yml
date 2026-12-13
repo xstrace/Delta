@@ -2,15 +2,13 @@ id: tor_client
 name: Tor Proxy Client
 category: tunnel
 stage: tunneling
+summary: The Onion Router anonymity proxy daemon; unauthorized execution on production/DC hosts strongly indicates C2 tunneling, ransomware staging, or covert exfiltration.
+homepage: https://www.torproject.org/
 platform: windows|linux|macos
-summary: The Onion Router anonymity proxy daemon; unauthorized execution on production/DC hosts strongly indicates C2 tunneling, ransomware staging,
-  or covert exfiltration.
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-homepage: https://www.torproject.org/
+dc_action: alert
+office_action: hunting
 tags:
 - tor
 - anonymity

@@ -2,14 +2,13 @@ id: pingcastle
 name: PingCastle
 category: scanner
 stage: recon
-platform: windows
 summary: Active Directory security risk assessment tool (PingCastle.exe) frequently co-opted post-compromise by threat actors to rapidly map AD domain trusts, GPO weaknesses, and privilege-escalation paths.
+repo: https://github.com/vletoux/pingcastle
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/vletoux/pingcastle
+dc_action: alert
+office_action: hunting
 tags:
 - active-directory
 - recon
@@ -21,8 +20,6 @@ indicators:
   process_names:
   - value: pingcastle.exe
     platform: windows
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/vletoux/pingcastle/blob/master/PingCastle/PingCastle.csproj#L11
     evidence_ref: PingCastle/PingCastle.csproj:L11

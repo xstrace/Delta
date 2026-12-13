@@ -3,24 +3,27 @@ name: Ufile.io
 category: temp_drop
 summary: Registration-free anonymous temporary file hosting service frequently observed in phishing payload delivery and post-exploitation archive exfiltration.
 homepage: https://ufile.io/about
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, exfiltration]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- exfiltration
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "ufile.io"
-      evidence_type: official_docs
-      source: https://ufile.io/about
-      evidence_ref: Ufile.io Official About Page
-      evidence_quote: "Ufile.io - About us"
-      notes: Live HTTP 200 and DNS verified.
-
+  - value: ufile.io
+    evidence_type: official_docs
+    source: https://ufile.io/about
+    evidence_ref: Ufile.io Official About Page
+    evidence_quote: Ufile.io - About us
+    notes: Live HTTP 200 and DNS verified.
 tests:
   positive_domains:
-    - "ufile.io"
+  - ufile.io
   negative_domains:
-    - "myufile.io"
-    - "ufile.io.example.com"
+  - myufile.io
+  - ufile.io.example.com

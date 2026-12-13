@@ -4,26 +4,30 @@ category: oast
 summary: Public zero-configuration DNS rebinding and dynamic A/CNAME resolution utility specifically built for SSRF exploitation and out-of-band DNS validation.
 homepage: https://github.com/neex/1u.ms
 repo: https://github.com/neex/1u.ms
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dns_rebinding, ssrf, oob]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dns_rebinding
+- ssrf
+- oob
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.1u.ms"
-      evidence_type: source_code
-      source: https://github.com/neex/1u.ms/blob/master/README.md#L7
-      evidence_ref: README.md:L7
-      evidence_quote: "The service is currently run at the [1u.ms](http://1u.ms/) domain (and its' subdomains)."
-      notes: Live DNS verified (make-127-0-0-1-rr.1u.ms resolves directly to 127.0.0.1 for SSRF/DNS rebinding).
-
+  - value: '*.1u.ms'
+    evidence_type: source_code
+    source: https://github.com/neex/1u.ms/blob/master/README.md#L7
+    evidence_ref: README.md:L7
+    evidence_quote: The service is currently run at the [1u.ms](http://1u.ms/) domain (and its' subdomains).
+    notes: Live DNS verified (make-127-0-0-1-rr.1u.ms resolves directly to 127.0.0.1 for SSRF/DNS rebinding).
 tests:
   positive_domains:
-    - "make-127-0-0-1-rr.1u.ms"
-    - "make-169-254-169-254-and-1-2-3-4-rr.1u.ms"
+  - make-127-0-0-1-rr.1u.ms
+  - make-169-254-169-254-and-1-2-3-4-rr.1u.ms
   negative_domains:
-    - "1u.ms"
-    - "my1u.ms"
-    - "1u.ms.example.com"
+  - 1u.ms
+  - my1u.ms
+  - 1u.ms.example.com

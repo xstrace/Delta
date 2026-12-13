@@ -1,14 +1,13 @@
 id: chisel
 name: Chisel
 category: tunnel
-platform: windows|linux|macos
 summary: Fast TCP/UDP tunnel over HTTP/WebSocket secured via SSH, widely abused for intranet pivoting
+repo: https://github.com/jpillora/chisel
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/jpillora/chisel
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - socks-proxy
@@ -35,13 +34,13 @@ indicators:
     evidence_type: source_code
     source: https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L27
     evidence_ref: share/settings/remote.go:L27
-    evidence_quote: '//     remote socks'
+    evidence_quote: //     remote socks
   - value: '*:udpsocks*'
     platform: windows|linux|macos
     evidence_type: source_code
     source: https://github.com/jpillora/chisel/blob/master/share/settings/remote.go#L28
     evidence_ref: share/settings/remote.go:L28
-    evidence_quote: '//   127.0.0.1:1080:udpsocks'
+    evidence_quote: //   127.0.0.1:1080:udpsocks
 tests:
   positive_process_names:
   - /tmp/chisel

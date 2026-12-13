@@ -3,45 +3,50 @@ name: Gofile.io
 category: temp_drop
 summary: Anonymous high-capacity cloud file sharing platform heavily abused by ransomware affiliates, infostealers, and initial-access brokers for payload hosting and stolen data exfiltration.
 homepage: https://gofile.io/api
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, payload_staging, exfiltration, ransomware]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- payload_staging
+- exfiltration
+- ransomware
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "gofile.io"
-      evidence_type: source_code
-      source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
-      evidence_ref: backend/gofile/gofile.go:L37
-      evidence_quote: 'rootURL = "https://api.gofile.io"'
-      notes: Main Gofile anonymous file sharing domain (live HTTP 200 verified).
-    - value: "*.gofile.io"
-      evidence_type: source_code
-      source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
-      evidence_ref: backend/gofile/gofile.go:L37
-      evidence_quote: 'rootURL = "https://api.gofile.io"'
-      notes: Covers api.gofile.io and regional storage/download nodes (store1.gofile.io, etc.).
+  - value: gofile.io
+    evidence_type: source_code
+    source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
+    evidence_ref: backend/gofile/gofile.go:L37
+    evidence_quote: rootURL = "https://api.gofile.io"
+    notes: Main Gofile anonymous file sharing domain (live HTTP 200 verified).
+  - value: '*.gofile.io'
+    evidence_type: source_code
+    source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
+    evidence_ref: backend/gofile/gofile.go:L37
+    evidence_quote: rootURL = "https://api.gofile.io"
+    notes: Covers api.gofile.io and regional storage/download nodes (store1.gofile.io, etc.).
   urls:
-    - value: "api.gofile.io/*"
-      evidence_type: source_code
-      source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
-      evidence_ref: backend/gofile/gofile.go:L37
-      evidence_quote: 'rootURL = "https://api.gofile.io"'
-      notes: Gofile REST API endpoint used for automated upload/exfiltration.
-
+  - value: api.gofile.io/*
+    evidence_type: source_code
+    source: https://github.com/rclone/rclone/blob/master/backend/gofile/gofile.go#L37
+    evidence_ref: backend/gofile/gofile.go:L37
+    evidence_quote: rootURL = "https://api.gofile.io"
+    notes: Gofile REST API endpoint used for automated upload/exfiltration.
 tests:
   positive_domains:
-    - "gofile.io"
-    - "api.gofile.io"
-    - "store1.gofile.io"
+  - gofile.io
+  - api.gofile.io
+  - store1.gofile.io
   negative_domains:
-    - "mygofile.io"
-    - "gofile.io.example.com"
+  - mygofile.io
+  - gofile.io.example.com
   positive_urls:
-    - "https://api.gofile.io/servers"
-    - "https://api.gofile.io/contents/abc123"
+  - https://api.gofile.io/servers
+  - https://api.gofile.io/contents/abc123
   negative_urls:
-    - "https://gofile.io/"
-    - "https://example.com/api.gofile.io"
+  - https://gofile.io/
+  - https://example.com/api.gofile.io

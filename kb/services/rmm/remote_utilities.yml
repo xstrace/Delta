@@ -2,14 +2,13 @@ id: remote_utilities
 name: Remote Utilities
 category: rmm
 stage: rmm
-platform: windows|linux|macos
 summary: Commercial remote desktop & administration tool abused by MuddyWater and ransomware affiliates for covert persistence (MITRE ATT&CK T1219).
+homepage: https://www.remoteutilities.com/
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.remoteutilities.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.remoteutilities.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.remoteutilities.com/support/docs/internet-id-connection/
     evidence_ref: Remote Utilities Internet-ID Connection Docs
@@ -29,16 +26,12 @@ indicators:
   process_names:
   - value: rutserv.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.remoteutilities.com/support/docs/host-overview/
     evidence_ref: Remote Utilities Host Overview
     evidence_quote: Remote Utilities Host Windows service executable rutserv.exe
   - value: rfusclient.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.remoteutilities.com/support/docs/host-overview/
     evidence_ref: Remote Utilities Host Overview

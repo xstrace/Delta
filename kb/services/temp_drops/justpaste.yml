@@ -3,24 +3,27 @@ name: JustPaste.it
 category: temp_drop
 summary: Anonymous text and snippet publishing platform frequently observed in threat intelligence for hosting second-stage loader configurations, C2 lists, and intrusion scripts.
 homepage: https://justpaste.it/about
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, paste, payload_staging]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- paste
+- payload_staging
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "justpaste.it"
-      evidence_type: official_docs
-      source: https://justpaste.it/about
-      evidence_ref: JustPaste.it Official About Page
-      evidence_quote: "About - JustPaste.it"
-      notes: Live HTTP 200 and DNS verified.
-
+  - value: justpaste.it
+    evidence_type: official_docs
+    source: https://justpaste.it/about
+    evidence_ref: JustPaste.it Official About Page
+    evidence_quote: About - JustPaste.it
+    notes: Live HTTP 200 and DNS verified.
 tests:
   positive_domains:
-    - "justpaste.it"
+  - justpaste.it
   negative_domains:
-    - "myjustpaste.it"
-    - "justpaste.it.example.com"
+  - myjustpaste.it
+  - justpaste.it.example.com

@@ -1,15 +1,20 @@
 id: tinja
 name: TInjA
 category: scanner
+stage: recon
 summary: Template Injection Analyzer for detecting SSTI and CSTI vulnerabilities.
 homepage: https://github.com/Hackmanit/TInjA
 repo: https://github.com/Hackmanit/TInjA
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - ssti
 - web_exploitation
 - modern_go
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: TInjA *
@@ -23,9 +28,3 @@ tests:
   - TInjA 1.1.0
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0.0.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

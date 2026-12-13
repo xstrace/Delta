@@ -1,11 +1,12 @@
 id: screenconnect
 name: ConnectWise ScreenConnect
 category: rmm
-summary: Enterprise remote support and RMM platform (formerly ConnectWise Control); top abused cloud RMM in initial access phishing and ransomware
-  persistence via trial cloud instances (*.screenconnect.com).
+summary: Enterprise remote support and RMM platform (formerly ConnectWise Control); top abused cloud RMM in initial access phishing and ransomware persistence via trial cloud instances (*.screenconnect.com).
 homepage: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Administration_page/Security_page/Firewall_and_antivirus_exclusions
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -30,8 +31,6 @@ indicators:
   process_names:
   - value: screenconnect.clientservice.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.connectwise.com/ScreenConnect_Documentation/Get_started/Knowledge_base/Ports_to_open_for_ScreenConnect
     evidence_ref: ConnectWise ScreenConnect Docs

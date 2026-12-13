@@ -4,20 +4,23 @@ category: offensive_ai_agent
 summary: High-profile autonomous LLM multi-agent penetration testing platform observed in active AWS intrusions.
 homepage: https://github.com/BaaRai/ARTEX
 repo: https://github.com/BaaRai/ARTEX
+severity: critical
+confidence: high
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - in_the_wild
 - aws_intrusion
-confidence: high
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: artex-*
     evidence_type: research_article
     source: https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
     evidence_ref: 'Datadog Security Labs: ARTEX Agentic Attacks Against AWS Environments (IOC Table)'
-    evidence_quote: 'Observed ARTEX operator UAs: artex-readonly/1.0, artex-pentest/1.0, artex-audit/1.0, artex-verify/1.0,
-      artex-spawn/1, ARTEX-worker/1.0, artex-i21861-canary'
+    evidence_quote: 'Observed ARTEX operator UAs: artex-readonly/1.0, artex-pentest/1.0, artex-audit/1.0, artex-verify/1.0, artex-spawn/1, ARTEX-worker/1.0, artex-i21861-canary'
     notes: Single fast prefix covers all documented artex-* worker/pentest/audit/canary runtime User-Agents.
   - value: Mozilla/5.0 ARTeX*
     evidence_type: research_article
@@ -29,13 +32,13 @@ indicators:
     evidence_type: research_article
     source: https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
     evidence_ref: 'Eye Security Research: How we defended against an AI-driven attack (IOCs)'
-    evidence_quote: 'Mozilla/5.0 (ARTEX) – ARTEX agent driving webshells'
+    evidence_quote: Mozilla/5.0 (ARTEX) – ARTEX agent driving webshells
     notes: Exact ARTEX webshell-driver User-Agent observed by Eye Security in live incident response.
   - value: Mozilla/5.0 (compatible; ArtExVerify/*
     evidence_type: research_article
     source: https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
     evidence_ref: 'Eye Security Research: How we defended against an AI-driven attack (IOCs)'
-    evidence_quote: 'Mozilla/5.0 (compatible; ArtExVerify/1.0) – Scripted check of whether a new WAF bypass works.'
+    evidence_quote: Mozilla/5.0 (compatible; ArtExVerify/1.0) – Scripted check of whether a new WAF bypass works.
     notes: Generalized version prefix for ARTEX WAF-bypass verification probe User-Agent.
 tests:
   positive_ua:
@@ -48,5 +51,3 @@ tests:
   - Mozilla/5.0 (compatible; ArtExVerify/1.0)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

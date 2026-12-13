@@ -4,11 +4,15 @@ category: offensive_ai_agent
 summary: AI-assisted autonomous vulnerability research and web security testing framework by Gadi Evron.
 homepage: https://github.com/gadievron/raptor
 repo: https://github.com/gadievron/raptor
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - vuln_scanner
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: RAPTOR Security Scanner*
@@ -36,5 +40,3 @@ tests:
   - raptor-sca/0.1 (+https://github.com/gadievron/raptor)
   negative_ua:
   - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

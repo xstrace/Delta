@@ -1,14 +1,14 @@
 id: sliver
 name: Sliver C2
 category: c2
-platform: windows|linux|macos
+stage: c2
 summary: Open-source cross-platform adversary emulation and Command & Control (C2) framework
+repo: https://github.com/BishopFox/sliver
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/BishopFox/sliver
+dc_action: alert
+office_action: alert
 tags:
 - c2
 - post-exploitation
@@ -47,4 +47,3 @@ tests:
   negative_process_names:
   - sshd
   - server
-stage: c2

@@ -3,32 +3,33 @@ name: Deceptive File-Extension gTLDs (zip / mov)
 category: risky_tld
 summary: IANA gTLDs colliding with common archive and media filenames (*.zip, *.mov), frequently abused in phishing URL-confusion attacks and deceptive payload links.
 homepage: https://data.iana.org/TLD/tlds-alpha-by-domain.txt
-confidence: official
-action: tag_only
 severity: low
-dc_action: tag_only
-office_action: tag_only
-tags: [risky_tld, file_extension_confusion, phishing, risk_scoring]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: official
+dc_action: hunting
+office_action: hunting
+tags:
+- risky_tld
+- file_extension_confusion
+- phishing
+- risk_scoring
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.zip"
-      evidence_type: official_docs
-      source: https://data.iana.org/TLD/tlds-alpha-by-domain.txt
-      evidence_ref: IANA Root Zone TLD List — .zip gTLD
-      evidence_quote: "ZIP (IANA delegated gTLD colliding with archive file extension .zip)"
-    - value: "*.mov"
-      evidence_type: official_docs
-      source: https://data.iana.org/TLD/tlds-alpha-by-domain.txt
-      evidence_ref: IANA Root Zone TLD List — .mov gTLD
-      evidence_quote: "MOV (IANA delegated gTLD colliding with video file extension .mov)"
-
+  - value: '*.zip'
+    evidence_type: official_docs
+    source: https://data.iana.org/TLD/tlds-alpha-by-domain.txt
+    evidence_ref: IANA Root Zone TLD List — .zip gTLD
+    evidence_quote: ZIP (IANA delegated gTLD colliding with archive file extension .zip)
+  - value: '*.mov'
+    evidence_type: official_docs
+    source: https://data.iana.org/TLD/tlds-alpha-by-domain.txt
+    evidence_ref: IANA Root Zone TLD List — .mov gTLD
+    evidence_quote: MOV (IANA delegated gTLD colliding with video file extension .mov)
 tests:
   positive_domains:
-    - "invoice-2026.zip"
-    - "recording.mov"
+  - invoice-2026.zip
+  - recording.mov
   negative_domains:
-    - "example.com"
-    - "zip.example.com"
+  - example.com
+  - zip.example.com

@@ -1,11 +1,12 @@
 id: atera
 name: Atera RMM
 category: rmm
-summary: Cloud IT management and RMM agent offering instant free trials; widely abused by ransomware operators to drop signed MSI installers for
-  silent SYSTEM-level persistence (MITRE ATT&CK T1219).
+summary: Cloud IT management and RMM agent offering instant free trials; widely abused by ransomware operators to drop signed MSI installers for silent SYSTEM-level persistence (MITRE ATT&CK T1219).
 homepage: https://support.atera.com/hc/en-us/articles/215955967-Firewall-settings-for-Atera-s-integrations
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -24,8 +25,6 @@ indicators:
   process_names:
   - value: ateraagent.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.atera.com/hc/en-us/articles/115015616867-Firewall-settings-for-Atera-s-integrations
     evidence_ref: Atera Agent Docs

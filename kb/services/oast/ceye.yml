@@ -3,38 +3,43 @@ name: CEYE.io
 category: oast
 summary: Classic multi-protocol DNS/HTTP OOB monitoring platform widely integrated into APAC vulnerability scanners and PoC frameworks including Pocsuite3, Xray, and afrog.
 homepage: http://ceye.io/
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, ceye, apac, pocsuite3]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- ceye
+- apac
+- pocsuite3
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.ceye.io"
-      evidence_type: source_code
-      source: https://github.com/knownsec/pocsuite3/blob/master/pocsuite3/modules/ceye/__init__.py#L153
-      evidence_ref: pocsuite3/modules/ceye/__init__.py:L153
-      evidence_quote: "return f'{self.identify}.ceye.io'"
-      notes: Active public CEYE DNS/HTTP OOB wildcard domain (live wildcard DNS verified on 119.8.28.134).
+  - value: '*.ceye.io'
+    evidence_type: source_code
+    source: https://github.com/knownsec/pocsuite3/blob/master/pocsuite3/modules/ceye/__init__.py#L153
+    evidence_ref: pocsuite3/modules/ceye/__init__.py:L153
+    evidence_quote: return f'{self.identify}.ceye.io'
+    notes: Active public CEYE DNS/HTTP OOB wildcard domain (live wildcard DNS verified on 119.8.28.134).
   urls:
-    - value: "api.ceye.io/v1/records*"
-      evidence_type: source_code
-      source: https://github.com/knownsec/pocsuite3/blob/master/pocsuite3/modules/ceye/__init__.py#L82
-      evidence_ref: pocsuite3/modules/ceye/__init__.py:L82
-      evidence_quote: "url = f'{self.url}/records?token={self.token}&type={type}&filter={flag}'"
-      notes: Official CEYE OOB log-polling API URL queried by exploit frameworks and scanners.
-
+  - value: api.ceye.io/v1/records*
+    evidence_type: source_code
+    source: https://github.com/knownsec/pocsuite3/blob/master/pocsuite3/modules/ceye/__init__.py#L82
+    evidence_ref: pocsuite3/modules/ceye/__init__.py:L82
+    evidence_quote: url = f'{self.url}/records?token={self.token}&type={type}&filter={flag}'
+    notes: Official CEYE OOB log-polling API URL queried by exploit frameworks and scanners.
 tests:
   positive_domains:
-    - "jwm77k.ceye.io"
-    - "htcb.jwm77k.ceye.io"
+  - jwm77k.ceye.io
+  - htcb.jwm77k.ceye.io
   negative_domains:
-    - "ceye.io"
-    - "myceye.io"
-    - "ceye.io.example.com"
+  - ceye.io
+  - myceye.io
+  - ceye.io.example.com
   positive_urls:
-    - "http://api.ceye.io/v1/records?token=abc&type=dns&filter=test"
+  - http://api.ceye.io/v1/records?token=abc&type=dns&filter=test
   negative_urls:
-    - "http://ceye.io/"
-    - "https://example.com/v1/records"
+  - http://ceye.io/
+  - https://example.com/v1/records

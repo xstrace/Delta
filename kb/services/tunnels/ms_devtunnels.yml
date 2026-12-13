@@ -4,73 +4,74 @@ category: tunnel
 summary: Microsoft Visual Studio / VS Code Dev Tunnels service allowing ad-hoc port forwarding over HTTPS without firewall changes; documented in living-off-the-land C2 and unauthorized remote access intrusions.
 homepage: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
 repo: https://github.com/microsoft/dev-tunnels
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, reverse_proxy, devtunnels, lolbins, vscode]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- reverse_proxy
+- devtunnels
+- lolbins
+- vscode
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.devtunnels.ms"
-      evidence_type: official_docs
-      source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
-      evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
-      evidence_quote: "*.[clusterId].devtunnels.ms"
-      notes: Public endpoint wildcard zone for forwarded Dev Tunnels ports (live wildcard DNS verified).
-    - value: "*.tunnels.api.visualstudio.com"
-      evidence_type: official_docs
-      source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
-      evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
-      evidence_quote: "[clusterId].rel.tunnels.api.visualstudio.com [clusterId]-data.rel.tunnels.api.visualstudio.com"
-      notes: Dev Tunnels control-plane and relay endpoints (global/regional *.rel.tunnels.api.visualstudio.com).
+  - value: '*.devtunnels.ms'
+    evidence_type: official_docs
+    source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+    evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
+    evidence_quote: '*.[clusterId].devtunnels.ms'
+    notes: Public endpoint wildcard zone for forwarded Dev Tunnels ports (live wildcard DNS verified).
+  - value: '*.tunnels.api.visualstudio.com'
+    evidence_type: official_docs
+    source: https://learn.microsoft.com/en-us/azure/developer/dev-tunnels/security
+    evidence_ref: Microsoft Learn — Dev Tunnels Security (Endpoints)
+    evidence_quote: '[clusterId].rel.tunnels.api.visualstudio.com [clusterId]-data.rel.tunnels.api.visualstudio.com'
+    notes: Dev Tunnels control-plane and relay endpoints (global/regional *.rel.tunnels.api.visualstudio.com).
   user_agents:
-    - value: "Dev-Tunnels-Service-Go-SDK/*"
-      evidence_type: source_code
-      source: https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64
-      evidence_ref: go/tunnels/manager.go:L64
-      evidence_quote: 'goUserAgent = "Dev-Tunnels-Service-Go-SDK/" + PackageVersion'
-      notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels Go SDK/CLI clients.
-    - value: "Dev-Tunnels-Service-CSharp-SDK/*"
-      evidence_type: source_code
-      source: https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102
-      evidence_ref: cs/src/Management/TunnelManagementClient.cs:L102
-      evidence_quote: 'TunnelUserAgent.GetUserAgent(typeof(TunnelManagementClient).Assembly, "Dev-Tunnels-Service-CSharp-SDK")!;'
-      notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels .NET/C# CLI (`devtunnel`) clients.
+  - value: Dev-Tunnels-Service-Go-SDK/*
+    evidence_type: source_code
+    source: https://github.com/microsoft/dev-tunnels/blob/main/go/tunnels/manager.go#L64
+    evidence_ref: go/tunnels/manager.go:L64
+    evidence_quote: goUserAgent = "Dev-Tunnels-Service-Go-SDK/" + PackageVersion
+    notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels Go SDK/CLI clients.
+  - value: Dev-Tunnels-Service-CSharp-SDK/*
+    evidence_type: source_code
+    source: https://github.com/microsoft/dev-tunnels/blob/main/cs/src/Management/TunnelManagementClient.cs#L102
+    evidence_ref: cs/src/Management/TunnelManagementClient.cs:L102
+    evidence_quote: TunnelUserAgent.GetUserAgent(typeof(TunnelManagementClient).Assembly, "Dev-Tunnels-Service-CSharp-SDK")!;
+    notes: Default HTTP User-Agent emitted by Microsoft Dev Tunnels .NET/C# CLI (`devtunnel`) clients.
   process_names:
-    - value: "code-tunnel.exe"
-      platform: windows
-      dc_action: alert_host
-      office_action: tag_only
-      evidence_type: official_docs
-      source: https://code.visualstudio.com/docs/remote/tunnels
-      evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
-      evidence_quote: "VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com"
-    - value: "code-tunnel"
-      platform: linux|macos
-      dc_action: alert_host
-      office_action: tag_only
-      evidence_type: official_docs
-      source: https://code.visualstudio.com/docs/remote/tunnels
-      evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
-      evidence_quote: "VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com"
-
+  - value: code-tunnel.exe
+    platform: windows
+    evidence_type: official_docs
+    source: https://code.visualstudio.com/docs/remote/tunnels
+    evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
+    evidence_quote: VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com
+  - value: code-tunnel
+    platform: linux|macos
+    evidence_type: official_docs
+    source: https://code.visualstudio.com/docs/remote/tunnels
+    evidence_ref: Microsoft VS Code Official Docs — Remote Tunnels (code-tunnel)
+    evidence_quote: VS Code Remote Tunnels CLI binary (code-tunnel / code-tunnel.exe) connecting to *.tunnels.api.visualstudio.com
 tests:
   positive_domains:
-    - "abc12345-8080.usw2.devtunnels.ms"
-    - "global.rel.tunnels.api.visualstudio.com"
+  - abc12345-8080.usw2.devtunnels.ms
+  - global.rel.tunnels.api.visualstudio.com
   negative_domains:
-    - "devtunnels.ms"
-    - "visualstudio.com"
-    - "mydevtunnels.ms"
-    - "devtunnels.ms.example.com"
+  - devtunnels.ms
+  - visualstudio.com
+  - mydevtunnels.ms
+  - devtunnels.ms.example.com
   positive_ua:
-    - "Dev-Tunnels-Service-Go-SDK/0.1.0"
-    - "Dev-Tunnels-Service-CSharp-SDK/1.0.1234"
+  - Dev-Tunnels-Service-Go-SDK/0.1.0
+  - Dev-Tunnels-Service-CSharp-SDK/1.0.1234
   negative_ua:
-    - "Visual Studio Code/1.95.0"
+  - Visual Studio Code/1.95.0
   positive_process_names:
-    - 'C:\Users\Public\code-tunnel.exe'
-    - '/tmp/code-tunnel'
+  - C:\Users\Public\code-tunnel.exe
+  - /tmp/code-tunnel
   negative_process_names:
-    - "code.exe"
+  - code.exe

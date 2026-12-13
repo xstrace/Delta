@@ -1,11 +1,12 @@
 id: anydesk
 name: AnyDesk
 category: rmm
-summary: Widely deployed commercial remote desktop tool; one of the top abused legitimate RMMs for unauthorized persistence and hands-on-keyboard
-  access in ransomware intrusions (MITRE ATT&CK T1219).
+summary: Widely deployed commercial remote desktop tool; one of the top abused legitimate RMMs for unauthorized persistence and hands-on-keyboard access in ransomware intrusions (MITRE ATT&CK T1219).
 homepage: https://support.anydesk.com/docs/firewall
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -20,21 +21,16 @@ indicators:
     source: https://support.anydesk.com/docs/firewall
     evidence_ref: AnyDesk Official Help Center — Firewall Allowlist
     evidence_quote: 'Domain Exception: *.net.anydesk.com (covers boot.net.anydesk.com and relay-*.net.anydesk.com)'
-    notes: Covers AnyDesk bootstrap/relay infrastructure (*.net.anydesk.com, boot.net.anydesk.com) and portal/update hosts; filter entity!=anydesk
-      if authorized.
+    notes: Covers AnyDesk bootstrap/relay infrastructure (*.net.anydesk.com, boot.net.anydesk.com) and portal/update hosts; filter entity!=anydesk if authorized.
   process_names:
   - value: anydesk.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.anydesk.com/knowledge/firewall
     evidence_ref: AnyDesk Docs
     evidence_quote: AnyDesk Windows executable AnyDesk.exe
   - value: anydesk
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.anydesk.com/knowledge/firewall
     evidence_ref: AnyDesk Docs

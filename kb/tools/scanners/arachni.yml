@@ -1,14 +1,19 @@
 id: arachni
 name: Arachni
 category: scanner
+stage: recon
 summary: Ruby-based web application security scanner framework.
 homepage: https://github.com/Arachni/arachni
 repo: https://github.com/Arachni/arachni
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - vuln_scanner
 - web_scanner
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 (Gecko) Arachni/*
@@ -22,9 +27,3 @@ tests:
   - Mozilla/5.0 (Gecko) Arachni/v1.6.1.3
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

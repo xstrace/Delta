@@ -2,14 +2,13 @@ id: sendspace
 name: SendSpace
 category: temp_drop
 stage: exfiltration
-platform: any
 summary: Anonymous free file transfer service observed in ransomware data exfiltration and malware staging campaigns.
+homepage: https://www.sendspace.com/
+platform: any
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.sendspace.com/
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - cloud-storage
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.sendspace.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.sendspace.com/faqs.html
     evidence_ref: SendSpace FAQ

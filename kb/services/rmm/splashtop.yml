@@ -1,11 +1,12 @@
 id: splashtop
 name: Splashtop
 category: rmm
-summary: Commercial remote access and RMM streamer heavily abused in ransomware post-exploitation for persistent interactive desktop control (MITRE
-  ATT&CK T1219).
+summary: Commercial remote access and RMM streamer heavily abused in ransomware post-exploitation for persistent interactive desktop control (MITRE ATT&CK T1219).
 homepage: https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-servers-Global
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -24,8 +25,6 @@ indicators:
   process_names:
   - value: srservice.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support-splashtopbusiness.splashtop.com/hc/en-us/articles/115001811966-What-are-the-Firewall-Exceptions-and-IP-addresses-of-Splashtop-servers-us-global
     evidence_ref: Splashtop Streamer Docs

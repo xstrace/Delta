@@ -2,14 +2,13 @@ id: rustscan
 name: RustScan
 category: scanner
 stage: recon
-platform: windows|linux|macos
 summary: Ultra-fast modern Rust port scanner capable of scanning all 65,535 ports in seconds and piping results into Nmap.
+repo: https://github.com/bee-san/RustScan
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/bee-san/RustScan
+dc_action: alert
+office_action: hunting
 tags:
 - port-scanner
 - recon
@@ -20,18 +19,12 @@ indicators:
   process_names:
   - value: rustscan
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/bee-san/RustScan/blob/master/Cargo.toml#L2
     evidence_ref: Cargo.toml:L2
     evidence_quote: name = "rustscan"
   - value: rustscan.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/bee-san/RustScan/blob/master/Cargo.toml#L2
     evidence_ref: Cargo.toml:L2

@@ -3,27 +3,32 @@ name: SakuraFrp
 category: tunnel
 summary: Popular APAC/China managed FRP intranet penetration service routing user HTTP/HTTPS/TCP tunnels through regional *.natfrp.cloud relay nodes.
 homepage: https://doc.natfrp.com/app/http.html
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, frp, reverse_proxy, sakurafrp, apac]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- frp
+- reverse_proxy
+- sakurafrp
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.natfrp.cloud"
-      evidence_type: official_docs
-      source: https://doc.natfrp.com/app/http.html
-      evidence_ref: SakuraFrp Official Docs — HTTP(S) Tunnel Guide
-      evidence_quote: "节点域名是 cn-hk-nf-1.natfrp.cloud ... http://cn-hk-nf-1.natfrp.cloud:51906"
-      notes: Official SakuraFrp relay node wildcard zone (live DNS verified on curitiba/maceio.ns.porkbun.com).
-
+  - value: '*.natfrp.cloud'
+    evidence_type: official_docs
+    source: https://doc.natfrp.com/app/http.html
+    evidence_ref: SakuraFrp Official Docs — HTTP(S) Tunnel Guide
+    evidence_quote: 节点域名是 cn-hk-nf-1.natfrp.cloud ... http://cn-hk-nf-1.natfrp.cloud:51906
+    notes: Official SakuraFrp relay node wildcard zone (live DNS verified on curitiba/maceio.ns.porkbun.com).
 tests:
   positive_domains:
-    - "cn-hk-nf-1.natfrp.cloud"
-    - "jp-tyo-ntt-1.natfrp.cloud"
+  - cn-hk-nf-1.natfrp.cloud
+  - jp-tyo-ntt-1.natfrp.cloud
   negative_domains:
-    - "natfrp.cloud"
-    - "natfrp.com"
-    - "mynatfrp.cloud"
-    - "natfrp.cloud.example.com"
+  - natfrp.cloud
+  - natfrp.com
+  - mynatfrp.cloud
+  - natfrp.cloud.example.com

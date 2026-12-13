@@ -2,15 +2,13 @@ id: mediafire
 name: MediaFire
 category: temp_drop
 stage: exfiltration
+summary: Consumer file-hosting service frequently abused for staging infostealer/RAT payloads and direct binary drops (alert in DC, tag_only in office).
+homepage: https://www.mediafire.com/
 platform: any
-summary: Consumer file-hosting service frequently abused for staging infostealer/RAT payloads and direct binary drops (alert in DC, tag_only in
-  office).
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.mediafire.com/
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - cloud-storage
@@ -21,8 +19,6 @@ indicators:
   domains:
   - value: '*.mediafire.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.mediafire.com/developers/
     evidence_ref: MediaFire Developer Docs

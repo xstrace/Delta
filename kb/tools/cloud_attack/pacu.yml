@@ -2,14 +2,13 @@ id: pacu
 name: Pacu
 category: cloud_attack
 stage: cloud_k8s
-platform: linux|macos
 summary: Open-source AWS exploitation framework for IAM privilege escalation, enumeration, and persistence.
+repo: https://github.com/RhinoSecurityLabs/pacu
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/RhinoSecurityLabs/pacu
+dc_action: alert
+office_action: hunting
 tags:
 - aws
 - iam
@@ -20,9 +19,6 @@ indicators:
   process_names:
   - value: pacu
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/RhinoSecurityLabs/pacu/blob/master/pyproject.toml#L10
     evidence_ref: pyproject.toml:L10

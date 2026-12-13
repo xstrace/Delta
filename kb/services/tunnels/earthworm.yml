@@ -2,14 +2,13 @@ id: earthworm
 name: EarthWorm (ew)
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Classic cross-platform multi-hop SOCKS5 and port-forwarding tunnel tool frequently deployed in APAC intranet intrusions (rcsocks/rssocks/lcx modes).
+repo: https://github.com/rootkiter/EarthWorm
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/rootkiter/EarthWorm
+dc_action: alert
+office_action: alert
 tags:
 - tunnel
 - pivoting

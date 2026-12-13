@@ -2,14 +2,13 @@ id: wetransfer
 name: WeTransfer
 category: temp_drop
 stage: exfiltration
-platform: any
 summary: High-capacity web file-sharing service (wetransfer.com / wetransfer.net / we.tl) frequently abused for ad-hoc post-compromise data exfiltration and malware staging without requiring corporate accounts.
+homepage: https://wetransfer.com/
+platform: any
 severity: medium
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://wetransfer.com/
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - temp-drop
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: '*.wetransfer.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
     evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings
@@ -30,8 +27,6 @@ indicators:
     notes: Verified live via DoH; DC outbound connections to WeTransfer are anomalous while Office traffic is tag_only.
   - value: '*.wetransfer.net'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
     evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings
@@ -39,8 +34,6 @@ indicators:
     notes: WeTransfer transfer backend and API relay domain (live DoH verified).
   - value: we.tl
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://wetransfer.zendesk.com/hc/en-us/articles/208749573-WeTransfer-firewall-and-allowlist-settings
     evidence_ref: WeTransfer Help Center — Firewall and Allowlist Settings

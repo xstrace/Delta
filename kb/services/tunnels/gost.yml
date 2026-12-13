@@ -2,14 +2,13 @@ id: gost
 name: GOST (Go Simple Tunnel)
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Multi-protocol Go proxy and tunnel (SOCKS5/HTTP/TLS/WS/relay chains) heavily abused in China/APAC intrusions for encrypted intranet pivoting and outbound tunneling.
+repo: https://github.com/go-gost/gost
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/go-gost/gost
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - proxy
@@ -21,16 +20,12 @@ indicators:
   process_names:
   - value: gost
     platform: linux|macos
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/go-gost/gost/blob/master/cmd/gost/main.go#L126
     evidence_ref: cmd/gost/main.go:L126
     evidence_quote: fmt.Fprintf(os.Stdout, "gost %s (%s %s/%s)\n",
   - value: gost.exe
     platform: windows
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/go-gost/gost/blob/master/cmd/gost/main.go#L126
     evidence_ref: cmd/gost/main.go:L126

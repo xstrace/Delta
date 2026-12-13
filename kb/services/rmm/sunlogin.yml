@@ -1,11 +1,12 @@
 id: sunlogin
 name: Sunlogin (向日葵 / Oray)
 category: rmm
-summary: Dominant APAC/China commercial remote control and RMM software operated by Oray; heavily observed in both legitimate IT operations and
-  red-team/intrusion persistence across Chinese enterprises (MITRE ATT&CK T1219).
+summary: Dominant APAC/China commercial remote control and RMM software operated by Oray; heavily observed in both legitimate IT operations and red-team/intrusion persistence across Chinese enterprises (MITRE ATT&CK T1219).
 homepage: https://sunlogin.oray.com/news/53891.html
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -31,16 +32,12 @@ indicators:
   process_names:
   - value: sunloginclient.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://service.oray.com/question/4279.html
     evidence_ref: Oray Sunlogin Docs
     evidence_quote: Oray Sunlogin Windows client executable SunloginClient.exe
   - value: sunloginclient
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://service.oray.com/question/4279.html
     evidence_ref: Oray Sunlogin Docs

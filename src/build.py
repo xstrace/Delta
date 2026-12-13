@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delta Intelligence Compiler: validates kb/ profiles and builds unified 14-column CSV feeds/ + master feeds/all.csv."""
+"""Delta Intelligence Compiler: validates kb/ profiles and builds unified 15-column CSV feeds/ + master feeds/all.csv."""
 
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ from src.models import (
     PROCESS_CATEGORY_TO_FILE,
     UA_CATEGORY_TO_FILE,
     URL_CATEGORY_TO_FILE,
+    VALID_ACTIONS,
+    VALID_DIRECTIONS,
 )
 from src.validator import run_all_gates
 
@@ -103,6 +105,7 @@ def write_pages_data(
                 rich_iocs.append({
                     "t": tname,
                     "v": ind.value,
+                    "dir": ind.direction,
                     "p": ind.platform,
                     "sev": ind.severity,
                     "dc": ind.dc_action,
@@ -210,22 +213,22 @@ def _latest_date(rows: List[List[str]]) -> str:
 
 
 def _sort_key_all(row: List[str]):
-    # CSV columns: 0=indicator, 1=indicator_type, 2=category, 3=entity, 4=platform, 5=severity
+    # CSV columns: 0=indicator, 1=indicator_type, 2=direction, 3=category, 4=entity, 5=platform, 6=severity
     return (
-        SEVERITY_ORDER.get(row[5], 9),
+        SEVERITY_ORDER.get(row[6], 9),
         TYPE_ORDER.get(row[1], 9),
-        row[2],
         row[3],
+        row[4],
         row[0].lower(),
     )
 
 
 IMPACT_HINTS = {
-    ("useragent", "scanner"): "Inbound hits indicate automated vulnerability scanning or reconnaissance.",
-    ("useragent", "exploit"): "Inbound hits indicate active automated exploitation or brute-force attempts.",
-    ("useragent", "offensive_ai_agent"): "Inbound hits indicate autonomous AI-driven reconnaissance or exploitation.",
-    ("useragent", "tunnel"): "Indicates reverse-tunneling client traffic potentially bypassing perimeter controls.",
-    ("url", "scanner"): "Inbound probe URI indicates active automated web vulnerability scanning.",
+    ("useragent", "scanner"): "HTTP hits indicate automated vulnerability scanning (treat external inbound as hunting noise, internal/outbound as potential compromise).",
+    ("useragent", "exploit"): "HTTP hits indicate automated exploitation or brute-force attempts (escalate to high-priority alert if internal/outbound).",
+    ("useragent", "offensive_ai_agent"): "HTTP hits indicate autonomous AI-driven reconnaissance or exploitation.",
+    ("useragent", "tunnel"): "Indicates outbound reverse-tunneling client traffic potentially bypassing perimeter controls.",
+    ("url", "scanner"): "HTTP probe URI indicates automated web vulnerability scanning (escalate if initiated from an internal host).",
     ("process_name", "scanner"): "Host execution indicates active scanning or network discovery launched from this endpoint.",
     ("cmdline", "scanner"): "Command-line signature indicates active scanning even if the binary was renamed.",
     ("process_name", "exploit"): "Host execution indicates exploitation, brute-force, or local privilege escalation activity.",
@@ -284,6 +287,7 @@ def _compile_group(
             row = [
                 ind.value,
                 indicator_type,
+                ind.direction,
                 ent.category,
                 ent.id,
                 ind.platform or ent.platform or "any",
@@ -305,7 +309,7 @@ def _compile_group(
         return manifest_rows, []
 
     for cat, filename in sorted(cat_to_file.items()):
-        rows = sorted(by_cat.get(cat, []), key=lambda r: (SEVERITY_ORDER.get(r[5], 9), r[3], r[0].lower()))
+        rows = sorted(by_cat.get(cat, []), key=lambda r: (SEVERITY_ORDER.get(r[6], 9), r[4], r[0].lower()))
         if not rows:
             continue
         out_path = group_dir / filename
@@ -335,9 +339,13 @@ def _compile_group(
             valid_sh_rows: List[List[str]] = []
             seen_sh = set()
             for idx, r in enumerate(sh_rows, 2):
-                if len(r) != len(CSV_HEADERS) or not r[9].strip():
+                if len(r) != len(CSV_HEADERS) or not r[10].strip():
                     if collector_errors is not None:
                         collector_errors.append(f"[COLLECTOR_ROW] {sh_path.relative_to(ROOT)}:{idx} invalid column count or empty description")
+                    continue
+                if r[2] not in VALID_DIRECTIONS or r[8] not in VALID_ACTIONS or r[9] not in VALID_ACTIONS:
+                    if collector_errors is not None:
+                        collector_errors.append(f"[COLLECTOR_POLICY] {sh_path.relative_to(ROOT)}:{idx} invalid direction/action: dir={r[2]!r} dc={r[8]!r} off={r[9]!r}")
                     continue
                 low = r[0].lower()
                 if low in seen_sh or low in curated_dom_set:

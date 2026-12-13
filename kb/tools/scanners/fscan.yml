@@ -1,14 +1,14 @@
 id: fscan
 name: fscan
 category: scanner
-platform: windows|linux|macos
+stage: recon
 summary: All-in-one internal network scanner, brute-forcer, and exploit runner widely used in intranet intrusions
-severity: critical
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
 repo: https://github.com/shadow1ng/fscan
+platform: windows|linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - intranet-scanner
 - lateral-movement
@@ -86,4 +86,3 @@ tests:
   - ./sys -h 192.168.1.0/24 -pocname weblogic
   negative_cmdlines:
   - go test ./... -race -count=1
-stage: recon

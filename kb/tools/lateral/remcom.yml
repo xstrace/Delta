@@ -2,14 +2,13 @@ id: remcom
 name: RemCom
 category: lateral
 stage: lateral_movement
-platform: windows
 summary: Open-source PsExec clone (RemCom.exe) abusing Windows SMB/ADMIN$ and SCM remote service creation for lateral movement across enterprise Windows networks.
+repo: https://github.com/kavika13/RemCom
+platform: windows
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/kavika13/RemCom
+dc_action: alert
+office_action: alert
 tags:
 - lateral-movement
 - psexec-alternative

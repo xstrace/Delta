@@ -1,15 +1,20 @@
 id: trufflehog
 name: TruffleHog
 category: scanner
+stage: recon
 summary: Credential and secret discovery/verification scanner.
 homepage: https://github.com/trufflesecurity/trufflehog
 repo: https://github.com/trufflesecurity/trufflehog
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - secret_scanner
 - credential_access
 - modern_go
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: TruffleHog*
@@ -18,12 +23,12 @@ indicators:
     evidence_ref: pkg/common/http.go:L94-L96
     evidence_quote: return "TruffleHog " + feature.UserAgentSuffix.Load() / return "TruffleHog"
     notes: Sent during live credential verification requests; prefix match handles both bare and suffixed forms.
+    severity: medium
+    dc_action: hunting
   process_names:
   - value: trufflehog
     platform: linux|macos
     severity: medium
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/trufflesecurity/trufflehog/blob/main/main.go#L26
     evidence_ref: main.go:L26
@@ -31,8 +36,6 @@ indicators:
   - value: trufflehog.exe
     platform: windows
     severity: medium
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/trufflesecurity/trufflehog/blob/main/main.go#L26
     evidence_ref: main.go:L26
@@ -48,6 +51,3 @@ tests:
   - C:\Tools\trufflehog.exe
   negative_process_names:
   - git
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon

@@ -2,14 +2,13 @@ id: paexec
 name: PAExec
 category: lateral
 stage: lateral_movement
-platform: windows
 summary: Open-source/redistributable Power Admin PsExec alternative (paexec.exe) frequently abused by threat actors to execute remote commands over SMB/SCM while evading rules scoped strictly to PsExec.
+homepage: https://www.poweradmin.com/paexec/
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-homepage: https://www.poweradmin.com/paexec/
+dc_action: alert
+office_action: hunting
 tags:
 - lateral-movement
 - psexec-alternative
@@ -22,8 +21,6 @@ indicators:
   process_names:
   - value: paexec.exe
     platform: windows
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://www.poweradmin.com/paexec/
     evidence_ref: Power Admin PAExec Official Documentation

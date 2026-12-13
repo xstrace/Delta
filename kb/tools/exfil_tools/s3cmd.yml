@@ -2,14 +2,13 @@ id: s3cmd
 name: s3cmd
 category: exfil_tool
 stage: exfiltration
-platform: linux|macos
 summary: Open-source Python CLI for Amazon S3 and S3-compatible object storage frequently abused on compromised Linux servers for scripted bulk data exfiltration.
+repo: https://github.com/s3tools/s3cmd
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-repo: https://github.com/s3tools/s3cmd
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - s3
@@ -21,8 +20,6 @@ indicators:
   process_names:
   - value: s3cmd
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/s3tools/s3cmd/blob/master/setup.py#L29
     evidence_ref: setup.py:L29

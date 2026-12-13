@@ -3,27 +3,31 @@ name: Beeceptor Free Endpoints (*.free.beeceptor.com)
 category: exfil_webhook
 summary: Instant zero-signup HTTP request interceptor and mock server (*.free.beeceptor.com); frequently abused in malicious npm/PyPI packages to collect stolen host metadata and tokens.
 homepage: https://beeceptor.com/docs/
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, http_catcher, exfiltration]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- http_catcher
+- exfiltration
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.free.beeceptor.com"
-      evidence_type: official_docs
-      source: https://beeceptor.com/docs/
-      evidence_ref: Beeceptor Official Documentation Portal
-      evidence_quote: 'freeDomain:"free.beeceptor.com"'
-      notes: Scoped strictly to *.free.beeceptor.com unauthenticated endpoints (live wildcard DNS verified on 159.89.140.122).
-
+  - value: '*.free.beeceptor.com'
+    evidence_type: official_docs
+    source: https://beeceptor.com/docs/
+    evidence_ref: Beeceptor Official Documentation Portal
+    evidence_quote: freeDomain:"free.beeceptor.com"
+    notes: Scoped strictly to *.free.beeceptor.com unauthenticated endpoints (live wildcard DNS verified on 159.89.140.122).
 tests:
   positive_domains:
-    - "exfil-test-123.free.beeceptor.com"
-    - "my-collector.free.beeceptor.com"
+  - exfil-test-123.free.beeceptor.com
+  - my-collector.free.beeceptor.com
   negative_domains:
-    - "beeceptor.com"
-    - "free.beeceptor.com"
-    - "myfree.beeceptor.com"
-    - "free.beeceptor.com.example.com"
+  - beeceptor.com
+  - free.beeceptor.com
+  - myfree.beeceptor.com
+  - free.beeceptor.com.example.com

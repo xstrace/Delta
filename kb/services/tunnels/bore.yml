@@ -1,12 +1,13 @@
 id: bore
 name: bore TCP Tunnel
 category: tunnel
-summary: Minimal single-binary Rust TCP reverse tunnel (`bore local <port> --to bore.pub`) exposing local TCP ports directly on the public bore.pub
-  relay server without authentication.
+summary: Minimal single-binary Rust TCP reverse tunnel (`bore local <port> --to bore.pub`) exposing local TCP ports directly on the public bore.pub relay server without authentication.
 homepage: https://github.com/ekzhang/bore
 repo: https://github.com/ekzhang/bore
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - tcp_tunnel
@@ -24,18 +25,12 @@ indicators:
   process_names:
   - value: bore
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15
     evidence_ref: Cargo.toml:L15
     evidence_quote: name = "bore"
   - value: bore.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/ekzhang/bore/blob/main/Cargo.toml#L15
     evidence_ref: Cargo.toml:L15

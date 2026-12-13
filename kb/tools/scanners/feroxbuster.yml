@@ -1,15 +1,20 @@
 id: feroxbuster
 name: feroxbuster
 category: scanner
+stage: recon
 summary: Fast recursive content discovery and directory brute-forcing tool written in Rust.
 homepage: https://github.com/epi052/feroxbuster
 repo: https://github.com/epi052/feroxbuster
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - dirbusting
 - fuzzer
 - modern_rust
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: feroxbuster/*
@@ -18,21 +23,17 @@ indicators:
     evidence_ref: src/config/utils.rs:L148
     evidence_quote: format!("feroxbuster/{VERSION}")
     notes: Default User-Agent unless -A (--random-agent) or -a is specified.
+    severity: medium
+    dc_action: hunting
   process_names:
   - value: feroxbuster
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/epi052/feroxbuster/blob/main/Cargo.toml#L2
     evidence_ref: Cargo.toml:L2
     evidence_quote: name = "feroxbuster"
   - value: feroxbuster.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/epi052/feroxbuster/blob/main/Cargo.toml#L2
     evidence_ref: Cargo.toml:L2
@@ -47,9 +48,3 @@ tests:
   - C:\Tools\feroxbuster.exe
   negative_process_names:
   - cargo
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

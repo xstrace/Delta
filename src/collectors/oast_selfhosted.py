@@ -167,13 +167,14 @@ def main() -> int:
         rows.append([
             f"*.{base}",
             "domain",
+            "outbound",
             "oast_selfhosted",
             ent,
             "any",
             "critical",
             "high",
-            "alert_outbound",
-            "alert_outbound",
+            "alert",
+            "alert",
             desc,
             etype,
             src,
@@ -181,7 +182,7 @@ def main() -> int:
             TODAY,
         ])
 
-    rows.sort(key=lambda r: (r[3], r[0]))
+    rows.sort(key=lambda r: (r[4], r[0]))
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with OUT_FILE.open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

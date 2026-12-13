@@ -1,14 +1,14 @@
 id: impacket
 name: Impacket
 category: lateral
-platform: windows|linux|macos
+stage: lateral_movement
 summary: Python network protocol toolkit for SMB/WMI/DCOM/AT lateral movement, Kerberos attacks, and secrets dumping
+repo: https://github.com/fortra/impacket
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/fortra/impacket
+dc_action: alert
+office_action: alert
 tags:
 - lateral-movement
 - credential-access
@@ -215,4 +215,3 @@ tests:
   - cmd.exe /Q /c echo whoami > \\%COMPUTERNAME%\C$\__output_AbCdEfGh 2>&1
   negative_cmdlines:
   - python3 -m pytest tests/unit
-stage: lateral_movement

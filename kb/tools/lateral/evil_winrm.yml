@@ -1,14 +1,14 @@
 id: evil_winrm
 name: Evil-WinRM
 category: lateral
-platform: linux|macos
+stage: lateral_movement
 summary: Offensive WinRM shell for lateral movement and post-exploitation against Windows hosts
+repo: https://github.com/Hackplayers/evil-winrm
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/Hackplayers/evil-winrm
+dc_action: alert
+office_action: hunting
 tags:
 - lateral-movement
 - winrm
@@ -27,4 +27,3 @@ tests:
   - /usr/bin/evil-winrm
   negative_process_names:
   - winrshost.exe
-stage: lateral_movement

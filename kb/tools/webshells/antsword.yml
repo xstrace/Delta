@@ -2,14 +2,13 @@ id: antsword
 name: AntSword (中国蚁剑)
 category: webshell
 stage: webshell
-platform: windows|linux|macos
 summary: Open-source cross-platform webshell administration client whose virtual terminal wraps OS commands with distinctive directory-echo skeletons.
+repo: https://github.com/AntSwordProject/antSword
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/AntSwordProject/antSword
+dc_action: alert
+office_action: alert
 tags:
 - webshell
 - apac

@@ -1,14 +1,19 @@
 id: whatwaf
 name: WhatWaf
 category: scanner
+stage: recon
 summary: WAF detection and automated bypass fingerprinting tool.
 homepage: https://github.com/Ekultek/WhatWaf
 repo: https://github.com/Ekultek/WhatWaf
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - waf_bypass
 - recon
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: whatwaf/*
@@ -22,9 +27,3 @@ tests:
   - whatwaf/2.0.1 (Language=3.11; Platform=Linux)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Safari/537.36
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

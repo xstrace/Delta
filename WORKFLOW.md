@@ -21,8 +21,9 @@
      - `src/allowlists/benign_processes.txt`（2,003 个标准 OS/运维二进制）
      - `src/allowlists/benign_cmdlines.txt`（60 条典型运维/开发命令行）
 4. **语义策略一致**：
-   - 网络层指标（`useragent`/`domain`/`url`）必须 `platform: any`，不可使用 `alert_host`；
-   - 主机层指标（`process_name`/`cmdline`）必须指定明确 OS（如 `windows`、`linux|macos`、`windows|linux|macos`），不可使用 `alert_inbound`/`alert_outbound`。
+   - 动作枚举严格收敛为 **`alert` | `hunting`**（不再使用旧的顶层 `action:` 字段）；
+   - 网络层指标（`useragent`/`domain`/`url`）必须 `platform: any` 且 `direction` 为 `outbound` / `all` / `inbound`（自动按类型和分类推导，必要时在单条指标上显式覆写）；
+   - 主机层指标（`process_name`/`cmdline`/`driver_name`）必须指定明确 OS（如 `windows`、`linux|macos`、`windows|linux|macos`）且 `direction: host`。
 
 ---
 
@@ -73,7 +74,7 @@ python3 src/verify_dns.py
 当生产 SIEM/EDR 反馈某条指标产生真实误报时：
 1. **先加回归样本**：把触发误报的真实合法 UA / 域名 / 进程名 / 命令行加入 `src/allowlists/benign_*.txt`；
 2. **复现失败**：运行 `python3 src/build.py`，确认 Gate 2 精确拦截到该碰撞；
-3. **收敛或下线**：收窄匹配模式、调低 `office_action`（如改为 `hunt`/`tag_only`）或删除该指标并记入 `kb/excluded_*.csv`；
+3. **收敛或下线**：收窄匹配模式、调低 `office_action`（如改为 `hunting`）或删除该指标并记入 `kb/excluded_*.csv`；
 4. **验证归零**：重新运行 `python3 src/build.py && python3 src/build.py --check` 通过后发布。
 
 ---
@@ -94,14 +95,13 @@ python3 src/verify_dns.py
 ```yaml
 id: example_tool
 name: Example Tool
-category: hacktool            # attack_tool | hacktool | offensive_ai_agent | oast | tunnel | temp_drop | rmm | exfil_webhook | free_ddns | risky_tld | wildcard_dns
+category: credential          # scanner | exploit | credential | lateral | c2 | webshell | cloud_attack | exfil_tool | offensive_ai_agent | oast | tunnel | rmm | temp_drop | exfil_webhook | proxyware | free_ddns | wildcard_dns | risky_tld
 platform: windows|linux|macos # 网络层填 any；主机层填 windows / linux / macos 组合
 summary: One-sentence description of what this tool/service is and its security impact.
 severity: critical            # critical | high | medium | low | info
 confidence: official          # official | high | medium
-action: alert_host            # block_candidate | alert_inbound | alert_outbound | alert_host | hunt | tag_only
-dc_action: alert_host
-office_action: hunt
+dc_action: alert              # alert | hunting
+office_action: hunting        # alert | hunting
 repo: https://github.com/org/example
 tags: [credential-access, lateral-movement]
 first_seen: '2026-12-12'

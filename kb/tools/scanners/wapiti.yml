@@ -2,19 +2,17 @@ id: wapiti
 name: Wapiti
 category: scanner
 stage: recon
-platform: windows|linux|macos
 summary: Open-source black-box web application vulnerability scanner testing SQLi, XSS, SSRF, and command injection.
+repo: https://github.com/wapiti-scanner/wapiti
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_inbound
-dc_action: alert_inbound
-office_action: alert_inbound
-no_ioc_reason: Modern v3+ defaults to Firefox/128 browser UA (wapitiCore/net/classes.py:L30); detect via automated fuzz payload bursts and 4xx/5xx
-  error spikes.
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Modern v3+ defaults to Firefox/128 browser UA (wapitiCore/net/classes.py:L30); detect via automated fuzz payload bursts and 4xx/5xx error spikes.
 tags:
 - web-scanner
 - vuln-scanner
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/wapiti-scanner/wapiti

@@ -3,27 +3,31 @@ name: Pipedream RequestBin (*.m.pipedream.net)
 category: exfil_webhook
 summary: Pipedream HTTP trigger and RequestBin endpoint infrastructure (*.m.pipedream.net); heavily abused by supply-chain malware and SSRF payloads to blend exfiltration into developer SaaS traffic.
 homepage: https://pipedream.com/docs/workflows/building-workflows/triggers
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, http_catcher, exfiltration]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- http_catcher
+- exfiltration
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.m.pipedream.net"
-      evidence_type: official_docs
-      source: https://pipedream.com/docs/workflows/building-workflows/triggers
-      evidence_ref: Pipedream Official Docs — HTTP Triggers
-      evidence_quote: "instead of the default *.m.pipedream.net domain ... https://myendpoint.m.pipedream.net"
-      notes: Scoped strictly to *.m.pipedream.net trigger endpoints (live wildcard DNS verified).
-
+  - value: '*.m.pipedream.net'
+    evidence_type: official_docs
+    source: https://pipedream.com/docs/workflows/building-workflows/triggers
+    evidence_ref: Pipedream Official Docs — HTTP Triggers
+    evidence_quote: instead of the default *.m.pipedream.net domain ... https://myendpoint.m.pipedream.net
+    notes: Scoped strictly to *.m.pipedream.net trigger endpoints (live wildcard DNS verified).
 tests:
   positive_domains:
-    - "eo12345abcde678.m.pipedream.net"
-    - "myendpoint.m.pipedream.net"
+  - eo12345abcde678.m.pipedream.net
+  - myendpoint.m.pipedream.net
   negative_domains:
-    - "pipedream.com"
-    - "m.pipedream.net"
-    - "mym.pipedream.net"
-    - "m.pipedream.net.example.com"
+  - pipedream.com
+  - m.pipedream.net
+  - mym.pipedream.net
+  - m.pipedream.net.example.com

@@ -2,14 +2,13 @@ id: pawns_iproyal
 name: Pawns.app (IPRoyal)
 category: proxyware
 stage: proxyware
-platform: windows|linux|macos
 summary: IPRoyal residential proxyware app frequently bundled in riskware or dropped on compromised enterprise hosts for traffic laundering.
+homepage: https://pawns.app/
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: hunt
-homepage: https://pawns.app/
+dc_action: alert
+office_action: hunting
 tags:
 - proxyware
 - residential-proxy
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.pawns.app'
     platform: any
-    dc_action: alert_outbound
-    office_action: hunt
     evidence_type: official_docs
     source: https://pawns.app/faq/
     evidence_ref: Pawns.app FAQ
@@ -29,8 +26,6 @@ indicators:
   process_names:
   - value: pawns-cli
     platform: linux|macos
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://pawns.app/faq/
     evidence_ref: Pawns.app CLI Docs

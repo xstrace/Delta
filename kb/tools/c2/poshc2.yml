@@ -2,15 +2,14 @@ id: poshc2
 name: PoshC2
 category: c2
 stage: c2
-platform: windows|linux|macos
 summary: Proxy-aware open-source C2 framework supporting PowerShell, C#, and Python implants for red-team post-exploitation.
+repo: https://github.com/nettitude/PoshC2
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Implant HTTP headers, URIs, and filenames are randomized per project config; detect via PowerShell/CLR memory execution and periodic
-  HTTP beaconing.
+dc_action: alert
+office_action: alert
+no_ioc_reason: Implant HTTP headers, URIs, and filenames are randomized per project config; detect via PowerShell/CLR memory execution and periodic HTTP beaconing.
 tags:
 - c2
 - powershell
@@ -18,4 +17,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/nettitude/PoshC2

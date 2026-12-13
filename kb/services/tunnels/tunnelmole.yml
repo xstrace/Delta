@@ -4,26 +4,29 @@ category: tunnel
 summary: Open-source Node.js HTTP/HTTPS reverse tunneling utility publishing local ports under public *.tunnelmole.net subdomains without authentication.
 homepage: https://github.com/robbie-cahill/tunnelmole-client
 repo: https://github.com/robbie-cahill/tunnelmole-client
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, reverse_proxy, tunnelmole]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- reverse_proxy
+- tunnelmole
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.tunnelmole.net"
-      evidence_type: source_code
-      source: https://github.com/robbie-cahill/tunnelmole-client/blob/main/README.md#L78
-      evidence_ref: README.md:L78
-      evidence_quote: "https://cqcu2t-ip-49-185-26-79.tunnelmole.net ⟶ http://localhost:8080"
-      notes: Default public Tunnelmole wildcard domain (live wildcard DNS verified on 157.245.166.209).
-
+  - value: '*.tunnelmole.net'
+    evidence_type: source_code
+    source: https://github.com/robbie-cahill/tunnelmole-client/blob/main/README.md#L78
+    evidence_ref: README.md:L78
+    evidence_quote: https://cqcu2t-ip-49-185-26-79.tunnelmole.net ⟶ http://localhost:8080
+    notes: Default public Tunnelmole wildcard domain (live wildcard DNS verified on 157.245.166.209).
 tests:
   positive_domains:
-    - "cqcu2t-ip-49-185-26-79.tunnelmole.net"
-    - "testsite.tunnelmole.net"
+  - cqcu2t-ip-49-185-26-79.tunnelmole.net
+  - testsite.tunnelmole.net
   negative_domains:
-    - "tunnelmole.net"
-    - "mytunnelmole.net"
-    - "tunnelmole.net.example.com"
+  - tunnelmole.net
+  - mytunnelmole.net
+  - tunnelmole.net.example.com

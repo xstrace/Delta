@@ -2,14 +2,13 @@ id: aadinternals
 name: AADInternals
 category: cloud_attack
 stage: cloud_k8s
-platform: windows|linux|macos
 summary: PowerShell toolkit for Microsoft Entra ID (Azure AD) and M365 reconnaissance, Golden SAML forging, and ADFS/AADConnect credential extraction.
+repo: https://github.com/Gerenios/AADInternals
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/Gerenios/AADInternals
+dc_action: alert
+office_action: hunting
 tags:
 - entra-id
 - azure-ad

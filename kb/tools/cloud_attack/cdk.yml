@@ -2,14 +2,13 @@ id: cdk
 name: CDK (Container Penetration Toolkit)
 category: cloud_attack
 stage: cloud_k8s
-platform: linux
 summary: Zero-dependency Go toolkit for container escape, Kubernetes enumeration, and cloud metadata exploitation inside pods.
+repo: https://github.com/cdk-team/CDK
+platform: linux
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/cdk-team/CDK
+dc_action: alert
+office_action: hunting
 tags:
 - container-escape
 - kubernetes
@@ -20,9 +19,6 @@ indicators:
   process_names:
   - value: cdk_linux_*
     platform: linux
-    severity: critical
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/cdk-team/CDK/blob/main/cmd/cdk/cdk.go#L21
     evidence_ref: cmd/cdk/cdk.go:L21

@@ -2,15 +2,14 @@ id: dwservice
 name: DWService (DWAgent)
 category: rmm
 stage: rmm
-platform: windows|linux|macos
 summary: Open-source cross-platform web-based remote access agent (DWService / DWAgent) frequently abused on compromised Linux and Windows servers for firewall-friendly HTTPS persistence.
-severity: high
-confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
 homepage: https://www.dwservice.net/en/faq.html
 repo: https://github.com/dwservice/agent
+platform: windows|linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -22,8 +21,6 @@ indicators:
   domains:
   - value: '*.dwservice.net'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.dwservice.net/en/faq.html
     evidence_ref: DWService Official FAQ — Network & Firewall Requirements
@@ -31,16 +28,12 @@ indicators:
   process_names:
   - value: dwagent.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.dwservice.net/en/faq.html
     evidence_ref: DWService Official FAQ — Windows Agent Binary (dwagent.exe)
     evidence_quote: DWService Windows agent executable dwagent.exe
   - value: dwagsvc
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.dwservice.net/en/faq.html
     evidence_ref: DWService Official FAQ — Linux/macOS Agent Service (dwagsvc)

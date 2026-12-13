@@ -2,14 +2,13 @@ id: threeproxy
 name: 3proxy
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Tiny cross-platform C SOCKS4/5 and HTTP/HTTPS proxy server frequently deployed by APTs and ransomware operators on compromised edge hosts to relay internal network traffic.
+repo: https://github.com/3proxy/3proxy
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/3proxy/3proxy
+dc_action: alert
+office_action: alert
 tags:
 - tunnel
 - socks5

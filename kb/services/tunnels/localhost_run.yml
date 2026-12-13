@@ -3,32 +3,36 @@ name: localhost.run
 category: tunnel
 summary: Clientless SSH reverse tunneling service (ssh -R 80:localhost:<port> nokey@localhost.run) publishing ephemeral public URLs on *.lhr.life without account registration.
 homepage: https://localhost.run/docs
+severity: high
 confidence: official
-action: alert_outbound
-tags: [tunnel, ssh_tunnel, reverse_proxy, localhost_run]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- tunnel
+- ssh_tunnel
+- reverse_proxy
+- localhost_run
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.lhr.life"
-      evidence_type: source_code
-      source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L256
-      evidence_ref: posthog/api/oauth/cimd.py:L256
-      evidence_quote: '"lhr.life",  # localhost.run'
-      notes: Ephemeral free-tier public tunnel subdomain zone issued by localhost.run (live wildcard DNS verified).
-    - value: "localhost.run"
-      evidence_type: official_docs
-      source: https://localhost.run/docs/custom-domains
-      evidence_ref: localhost.run Docs — Custom Domains
-      evidence_quote: "ssh -R yourdomain.com:80:localhost:8080 plan@localhost.run"
-      notes: SSH tunnel ingress host queried by compromised hosts initiating outbound ssh -R sessions (live A verified).
-
+  - value: '*.lhr.life'
+    evidence_type: source_code
+    source: https://github.com/PostHog/posthog/blob/master/posthog/api/oauth/cimd.py#L256
+    evidence_ref: posthog/api/oauth/cimd.py:L256
+    evidence_quote: '"lhr.life",  # localhost.run'
+    notes: Ephemeral free-tier public tunnel subdomain zone issued by localhost.run (live wildcard DNS verified).
+  - value: localhost.run
+    evidence_type: official_docs
+    source: https://localhost.run/docs/custom-domains
+    evidence_ref: localhost.run Docs — Custom Domains
+    evidence_quote: ssh -R yourdomain.com:80:localhost:8080 plan@localhost.run
+    notes: SSH tunnel ingress host queried by compromised hosts initiating outbound ssh -R sessions (live A verified).
 tests:
   positive_domains:
-    - "a1b2c3d4e5f6.lhr.life"
-    - "localhost.run"
+  - a1b2c3d4e5f6.lhr.life
+  - localhost.run
   negative_domains:
-    - "lhr.life"
-    - "mylhr.life"
-    - "localhost.run.example.com"
+  - lhr.life
+  - mylhr.life
+  - localhost.run.example.com

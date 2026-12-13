@@ -2,15 +2,14 @@ id: coding_agent_bypass_mode
 name: Weaponized Coding Agent (Autonomous Bypass Mode)
 category: offensive_ai_agent
 stage: exploitation
-platform: windows|linux|macos
 summary: Autonomous no-approval / sandbox-bypass flags (--dangerously-skip-permissions in Claude Code, --dangerously-bypass-approvals-and-sandbox in Codex CLI) heavily leveraged by offensive agent skill packs (Claude-BugHunter, reverse-skill) and anomalous on production servers.
-severity: high
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
 homepage: https://docs.anthropic.com/en/docs/claude-code/cli-reference
 repo: https://github.com/openai/codex
+platform: windows|linux|macos
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - agentic_pentest
 - coding-agent-abuse
@@ -22,17 +21,13 @@ indicators:
   cmdlines:
   - value: '*--dangerously-skip-permissions*'
     platform: windows|linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://docs.anthropic.com/en/docs/claude-code/cli-reference
     evidence_ref: Anthropic Claude Code Official CLI Reference (--dangerously-skip-permissions)
-    evidence_quote: '--dangerously-skip-permissions bypasses all interactive permission prompts for unattended execution'
+    evidence_quote: --dangerously-skip-permissions bypasses all interactive permission prompts for unattended execution
     notes: Critical anomaly on production IDC servers; tag_only on developer workstations where unattended automation may occur.
   - value: '*--dangerously-bypass-approvals-and-sandbox*'
     platform: windows|linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
     evidence_ref: codex-rs/cli/src/main.rs:L3271

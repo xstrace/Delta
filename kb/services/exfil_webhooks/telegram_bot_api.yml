@@ -3,32 +3,37 @@ name: Telegram Bot API (Exfil Methods)
 category: exfil_webhook
 summary: Telegram Bot HTTP API message/document upload endpoints extensively abused by malicious npm/PyPI packages, infostealers, and webshells for C2 beaconing and secret exfiltration.
 homepage: https://core.telegram.org/bots/api
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, stealer, telegram, c2]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- stealer
+- telegram
+- c2
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   urls:
-    - value: "api.telegram.org/bot*/sendMessage*"
-      evidence_type: official_docs
-      source: https://core.telegram.org/bots/api
-      evidence_ref: Telegram Bot API Official Docs — Making Requests & sendMessage
-      evidence_quote: "https://api.telegram.org/bot<token>/METHOD_NAME ... sendMessage"
-      notes: Primary text/env-var/credential exfiltration method used by malicious packages and stealers.
-    - value: "api.telegram.org/bot*/sendDocument*"
-      evidence_type: official_docs
-      source: https://core.telegram.org/bots/api
-      evidence_ref: Telegram Bot API Official Docs — Making Requests & sendDocument
-      evidence_quote: "https://api.telegram.org/bot<token>/METHOD_NAME ... sendDocument"
-      notes: File/archive exfiltration method used by stealers and compromised CI runners to upload .env/SSH keys/zips.
-
+  - value: api.telegram.org/bot*/sendMessage*
+    evidence_type: official_docs
+    source: https://core.telegram.org/bots/api
+    evidence_ref: Telegram Bot API Official Docs — Making Requests & sendMessage
+    evidence_quote: https://api.telegram.org/bot<token>/METHOD_NAME ... sendMessage
+    notes: Primary text/env-var/credential exfiltration method used by malicious packages and stealers.
+  - value: api.telegram.org/bot*/sendDocument*
+    evidence_type: official_docs
+    source: https://core.telegram.org/bots/api
+    evidence_ref: Telegram Bot API Official Docs — Making Requests & sendDocument
+    evidence_quote: https://api.telegram.org/bot<token>/METHOD_NAME ... sendDocument
+    notes: File/archive exfiltration method used by stealers and compromised CI runners to upload .env/SSH keys/zips.
 tests:
   positive_urls:
-    - "https://api.telegram.org/bot123456:ABC-DEF1234/sendMessage"
-    - "https://api.telegram.org/bot999999:XYZ/sendDocument?chat_id=12345"
+  - https://api.telegram.org/bot123456:ABC-DEF1234/sendMessage
+  - https://api.telegram.org/bot999999:XYZ/sendDocument?chat_id=12345
   negative_urls:
-    - "https://telegram.org/"
-    - "https://api.telegram.org/"
-    - "https://example.com/bot123/sendMessage"
+  - https://telegram.org/
+  - https://api.telegram.org/
+  - https://example.com/bot123/sendMessage

@@ -2,14 +2,13 @@ id: uu_remote
 name: NetEase UU Remote (GameViewer)
 category: rmm
 stage: rmm
-platform: windows|macos
 summary: NetEase high-frame-rate remote desktop and unattended control client (uuyc.163.com, formerly GameViewer) observed as an unauthorized remote access channel on APAC endpoints and servers.
+homepage: https://uuyc.163.com/
+platform: windows|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://uuyc.163.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: uuyc.163.com
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://uuyc.163.com/download/
     evidence_ref: NetEase UU Remote Official Portal (uuyc.163.com)
@@ -31,24 +28,18 @@ indicators:
   process_names:
   - value: uuremote.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://uuyc.163.com/download/
     evidence_ref: NetEase UU Remote Windows Client & CLI Documentation
     evidence_quote: NetEase UU Remote Windows client binaries (UURemote.exe, uuyc-cli.exe, legacy GameViewer.exe)
   - value: uuyc-cli.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://uuyc.163.com/download/
     evidence_ref: NetEase UU Remote CLI Control Utility (bin\uuyc-cli.exe)
     evidence_quote: NetEase UU Remote CLI utility bin\uuyc-cli.exe
   - value: gameviewer.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://uuyc.163.com/download/
     evidence_ref: NetEase GameViewer / UU Remote Windows Client Installation Path

@@ -2,14 +2,13 @@ id: sharpview
 name: SharpView
 category: scanner
 stage: recon
-platform: windows
 summary: C# implementation of PowerSploit PowerView widely used in Windows domain intrusions for Active Directory user, group, ACL, GPO, and share enumeration without invoking PowerShell.
-severity: critical
-confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
 repo: https://github.com/tevora-threat/SharpView
+platform: windows
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - active-directory
 - recon

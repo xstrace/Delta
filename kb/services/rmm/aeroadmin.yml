@@ -2,14 +2,13 @@ id: aeroadmin
 name: AeroAdmin
 category: rmm
 stage: rmm
-platform: windows
 summary: Portable no-install Windows remote desktop client (AeroAdmin.exe) frequently abused in ransomware and unauthorized remote-access intrusions due to minimal deployment footprint.
+homepage: https://www.aeroadmin.com/en/help.html
+platform: windows
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.aeroadmin.com/en/help.html
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -21,8 +20,6 @@ indicators:
   domains:
   - value: '*.aeroadmin.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.aeroadmin.com/en/help.html
     evidence_ref: AeroAdmin Official Help — Firewall & Router Endpoints
@@ -30,8 +27,6 @@ indicators:
   process_names:
   - value: aeroadmin.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.aeroadmin.com/en/help.html
     evidence_ref: AeroAdmin Official Help — Portable Client (AeroAdmin.exe)

@@ -1,14 +1,13 @@
 id: frp
 name: Fast Reverse Proxy (frp)
 category: tunnel
-platform: windows|linux|macos
 summary: Fast reverse proxy client/server (frpc/frps) widely abused for intranet penetration and C2 tunneling
+repo: https://github.com/fatedier/frp
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/fatedier/frp
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - reverse-proxy

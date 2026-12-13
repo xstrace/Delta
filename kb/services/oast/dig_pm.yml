@@ -3,46 +3,50 @@ name: dig.pm Public DNSLog
 category: oast
 summary: Widely used registration-free public DNSLog/OOB platform serving rotating wildcard callback zones via its live /get_domain endpoint.
 homepage: https://dig.pm/
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, dig_pm, apac]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- dig_pm
+- apac
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.like.cobaltstrike.cn"
-      evidence_type: official_docs
-      source: https://dig.pm/get_domain
-      evidence_ref: dig.pm Live /get_domain API Response
-      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
-      notes: Active dig.pm callback zone #1 (live wildcard DNS returning 10.10.10.10 verified).
-    - value: "*.like.ju.ru.net"
-      evidence_type: official_docs
-      source: https://dig.pm/get_domain
-      evidence_ref: dig.pm Live /get_domain API Response
-      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
-      notes: Active dig.pm callback zone #2 scoped strictly to dedicated subdomain zone (live wildcard DNS returning 10.10.10.10 verified).
+  - value: '*.like.cobaltstrike.cn'
+    evidence_type: official_docs
+    source: https://dig.pm/get_domain
+    evidence_ref: dig.pm Live /get_domain API Response
+    evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+    notes: Active dig.pm callback zone
+  - value: '*.like.ju.ru.net'
+    evidence_type: official_docs
+    source: https://dig.pm/get_domain
+    evidence_ref: dig.pm Live /get_domain API Response
+    evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+    notes: Active dig.pm callback zone
   urls:
-    - value: "dig.pm/get_domain*"
-      evidence_type: official_docs
-      source: https://dig.pm/get_domain
-      evidence_ref: dig.pm Live /get_domain API Endpoint
-      evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
-      notes: Active domain discovery endpoint queried by dig.pm clients and scripts.
-
+  - value: dig.pm/get_domain*
+    evidence_type: official_docs
+    source: https://dig.pm/get_domain
+    evidence_ref: dig.pm Live /get_domain API Endpoint
+    evidence_quote: '["like.cobaltstrike.cn.","like.ju.ru.net."]'
+    notes: Active domain discovery endpoint queried by dig.pm clients and scripts.
 tests:
   positive_domains:
-    - "c1a2b3.like.cobaltstrike.cn"
-    - "x9y8z7.like.ju.ru.net"
+  - c1a2b3.like.cobaltstrike.cn
+  - x9y8z7.like.ju.ru.net
   negative_domains:
-    - "cobaltstrike.cn"
-    - "like.cobaltstrike.cn"
-    - "ju.ru.net"
-    - "like.ju.ru.net"
-    - "notlike.ju.ru.net"
+  - cobaltstrike.cn
+  - like.cobaltstrike.cn
+  - ju.ru.net
+  - like.ju.ru.net
+  - notlike.ju.ru.net
   positive_urls:
-    - "https://dig.pm/get_domain"
+  - https://dig.pm/get_domain
   negative_urls:
-    - "https://dig.pm/"
-    - "https://example.com/get_domain"
+  - https://dig.pm/
+  - https://example.com/get_domain

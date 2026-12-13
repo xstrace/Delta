@@ -2,14 +2,13 @@ id: remotepc
 name: RemotePC
 category: rmm
 stage: rmm
-platform: windows|linux|macos
 summary: Commercial remote desktop tool observed in BYO-RMM ransomware campaigns (MITRE ATT&CK T1219).
+homepage: https://www.remotepc.com/
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.remotepc.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.remotepc.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.remotepc.com/help/firewall-settings.htm
     evidence_ref: RemotePC Firewall Settings
@@ -29,8 +26,6 @@ indicators:
   process_names:
   - value: remotepcservice.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.remotepc.com/help/firewall-settings.htm
     evidence_ref: RemotePC Service Docs

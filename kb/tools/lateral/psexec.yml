@@ -2,15 +2,13 @@ id: psexec
 name: Sysinternals PsExec
 category: lateral
 stage: lateral_movement
+summary: Microsoft Sysinternals remote execution utility; ubiquitous dual-use binary abused in ransomware and APT lateral movement across Windows domains.
+homepage: https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
 platform: windows
-summary: Microsoft Sysinternals remote execution utility; ubiquitous dual-use binary abused in ransomware and APT lateral movement across Windows
-  domains.
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-homepage: https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+dc_action: alert
+office_action: hunting
 tags:
 - lateral-movement
 - sysinternals

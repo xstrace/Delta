@@ -2,14 +2,13 @@ id: stowaway
 name: Stowaway
 category: tunnel
 stage: tunneling
-platform: windows|linux|macos
 summary: Multi-hop intranet proxy and pivoting tool written in Go, widely deployed in China/APAC post-compromise intrusions to build chained SOCKS5/port-forwarding tunnels.
+repo: https://github.com/ph4ntonn/Stowaway
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/ph4ntonn/Stowaway
+dc_action: alert
+office_action: alert
 tags:
 - tunnel
 - pivoting

@@ -3,32 +3,37 @@ name: Discord Incoming Webhooks
 category: exfil_webhook
 summary: Discord Webhook API endpoints heavily abused by supply-chain malware (npm/PyPI postinstall scripts), infostealers, and CI/CD secret exfiltrators; scoped strictly to /api/webhooks/* URLs to avoid matching normal Discord traffic.
 homepage: https://docs.discord.com/developers/resources/webhook
+severity: high
 confidence: official
-action: alert_outbound
-tags: [exfil_webhook, supply_chain, stealer, discord, secret_exfil]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- exfil_webhook
+- supply_chain
+- stealer
+- discord
+- secret_exfil
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   urls:
-    - value: "discord.com/api/webhooks/*"
-      evidence_type: official_docs
-      source: https://docs.discord.com/developers/resources/webhook
-      evidence_ref: Discord Developer Docs — Webhook Resource
-      evidence_quote: "Add a new webhook to your GitHub repo ... Execute Webhook POST /webhooks/{webhook.id}/{webhook.token}"
-      notes: Surgical webhook exfiltration URL pattern; production servers and build runners rarely post to external Discord webhooks.
-    - value: "discordapp.com/api/webhooks/*"
-      evidence_type: official_docs
-      source: https://docs.discord.com/developers/resources/webhook
-      evidence_ref: Discord Developer Docs — Legacy discordapp.com Webhook Host
-      evidence_quote: "Execute Webhook POST /webhooks/{webhook.id}/{webhook.token}"
-      notes: Legacy Discord API domain still widely hardcoded in stealers and malicious packages.
-
+  - value: discord.com/api/webhooks/*
+    evidence_type: official_docs
+    source: https://docs.discord.com/developers/resources/webhook
+    evidence_ref: Discord Developer Docs — Webhook Resource
+    evidence_quote: Add a new webhook to your GitHub repo ... Execute Webhook POST /webhooks/{webhook.id}/{webhook.token}
+    notes: Surgical webhook exfiltration URL pattern; production servers and build runners rarely post to external Discord webhooks.
+  - value: discordapp.com/api/webhooks/*
+    evidence_type: official_docs
+    source: https://docs.discord.com/developers/resources/webhook
+    evidence_ref: Discord Developer Docs — Legacy discordapp.com Webhook Host
+    evidence_quote: Execute Webhook POST /webhooks/{webhook.id}/{webhook.token}
+    notes: Legacy Discord API domain still widely hardcoded in stealers and malicious packages.
 tests:
   positive_urls:
-    - "https://discord.com/api/webhooks/123456789012345678/AbCdEfGhIjKlMnOpQrSt"
-    - "https://discordapp.com/api/webhooks/987654321098765432/ZyXwVuTsRqPoNmLkJiHg"
+  - https://discord.com/api/webhooks/123456789012345678/AbCdEfGhIjKlMnOpQrSt
+  - https://discordapp.com/api/webhooks/987654321098765432/ZyXwVuTsRqPoNmLkJiHg
   negative_urls:
-    - "https://discord.com/"
-    - "https://discord.com/channels/123/456"
-    - "https://example.com/api/webhooks/123"
+  - https://discord.com/
+  - https://discord.com/channels/123/456
+  - https://example.com/api/webhooks/123

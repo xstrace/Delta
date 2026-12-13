@@ -2,16 +2,14 @@ id: wso_webshell
 name: WSO (Web Shell by Orb)
 category: webshell
 stage: webshell
-platform: linux|windows
 summary: Ubiquitous PHP webshell family heavily abused across compromised CMS/WordPress servers for persistence and spam/proxy staging.
+homepage: https://attack.mitre.org/techniques/T1505/003/
+platform: linux|windows
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Filename and request parameters are trivially customized per compromise; detect via PHP file-creation monitoring and web-server
-  child process anomalies.
-homepage: https://attack.mitre.org/techniques/T1505/003/
+dc_action: alert
+office_action: alert
+no_ioc_reason: Filename and request parameters are trivially customized per compromise; detect via PHP file-creation monitoring and web-server child process anomalies.
 tags:
 - webshell
 - php

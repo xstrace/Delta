@@ -2,14 +2,13 @@ id: packetstream
 name: PacketStream
 category: proxyware
 stage: proxyware
-platform: any
 summary: Peer-to-peer residential proxy network client observed in unauthorized server cryptojacking/proxyware monetization campaigns.
+homepage: https://packetstream.io/
+platform: any
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: hunt
-homepage: https://packetstream.io/
+dc_action: alert
+office_action: hunting
 tags:
 - proxyware
 - residential-proxy
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.packetstream.io'
     platform: any
-    dc_action: alert_outbound
-    office_action: hunt
     evidence_type: official_docs
     source: https://packetstream.io/faq
     evidence_ref: PacketStream FAQ

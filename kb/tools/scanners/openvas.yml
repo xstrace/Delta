@@ -1,14 +1,19 @@
 id: openvas
 name: Greenbone OpenVAS
 category: scanner
+stage: recon
 summary: Open-source enterprise vulnerability scanner (Greenbone Vulnerability Management).
 homepage: https://www.openvas.org/
 repo: https://github.com/greenbone/openvas-scanner
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - vuln_scanner
 - enterprise
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 [en] (X11, U; OpenVAS-VT *
@@ -22,6 +27,3 @@ tests:
   - Mozilla/5.0 [en] (X11, U; OpenVAS-VT 22.4.1)
   negative_ua:
   - Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon

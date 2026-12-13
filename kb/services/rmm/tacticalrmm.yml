@@ -2,15 +2,13 @@ id: tacticalrmm
 name: Tactical RMM
 category: rmm
 stage: rmm
+summary: Open-source remote monitoring & management tool built on MeshCentral/Go agent, frequently abused by threat actors as a stealthy signed/custom C2.
+homepage: https://docs.tacticalrmm.com/
 platform: windows|linux|macos
-summary: Open-source remote monitoring & management tool built on MeshCentral/Go agent, frequently abused by threat actors as a stealthy signed/custom
-  C2.
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-homepage: https://docs.tacticalrmm.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -21,16 +19,12 @@ indicators:
   process_names:
   - value: tacticalrmm.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/amidaware/rmmagent/blob/master/main.go#L8
     evidence_ref: main.go:L8
     evidence_quote: https://license.tacticalrmm.com
   - value: tacticalrmm
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/amidaware/rmmagent/blob/master/main.go#L8
     evidence_ref: main.go:L8

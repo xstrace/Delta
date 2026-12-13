@@ -1,11 +1,12 @@
 id: parsec
 name: Parsec
 category: rmm
-summary: Ultra-low-latency remote desktop streaming application increasingly observed on compromised enterprise workstations and GPU servers as
-  an interactive remote access backdoor (MITRE ATT&CK T1219).
+summary: Ultra-low-latency remote desktop streaming application increasingly observed on compromised enterprise workstations and GPU servers as an interactive remote access backdoor (MITRE ATT&CK T1219).
 homepage: https://support.parsec.app/hc/en-us/articles/32381552408852-Network-Requirements
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -23,8 +24,6 @@ indicators:
   process_names:
   - value: parsecd.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://support.parsec.app/hc/en-us/articles/4422939348237-Ports-and-Firewall-Requirements
     evidence_ref: Parsec Docs

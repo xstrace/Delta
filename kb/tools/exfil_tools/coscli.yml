@@ -2,14 +2,13 @@ id: coscli
 name: Tencent Cloud coscli
 category: exfil_tool
 stage: exfiltration
-platform: windows|linux|macos
 summary: Official Tencent Cloud Object Storage CLI (coscli); APAC/China high-speed object-storage utility abused post-compromise to exfiltrate staged data directly to attacker-owned COS buckets.
+repo: https://github.com/tencentyun/coscli
+platform: windows|linux|macos
 severity: medium
 confidence: official
-action: hunt
-dc_action: hunt
-office_action: tag_only
-repo: https://github.com/tencentyun/coscli
+dc_action: hunting
+office_action: hunting
 tags:
 - exfiltration
 - tencent-cos
@@ -22,16 +21,12 @@ indicators:
   process_names:
   - value: coscli
     platform: linux|macos
-    dc_action: hunt
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/tencentyun/coscli/blob/master/main.go#L19
     evidence_ref: main.go:L19
     evidence_quote: '"coscli/cmd"'
   - value: coscli.exe
     platform: windows
-    dc_action: hunt
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/tencentyun/coscli/blob/master/main.go#L19
     evidence_ref: main.go:L19

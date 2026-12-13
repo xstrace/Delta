@@ -1,14 +1,19 @@
 id: nmap
 name: Nmap Scripting Engine (NSE)
 category: scanner
+stage: recon
 summary: Network scanner and HTTP NSE vulnerability/discovery scripts.
 homepage: https://nmap.org/
 repo: https://github.com/nmap/nmap
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
 tags:
 - port_scanner
 - recon
-confidence: official
-action: alert_inbound
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 (compatible; Nmap Scripting Engine*
@@ -17,21 +22,17 @@ indicators:
     evidence_ref: nselib/http.lua:L160
     evidence_quote: USER_AGENT = stdnse.get_script_args('http.useragent') or "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)"
     notes: Default NSE HTTP library User-Agent; action set to alert_inbound due to frequent internal authorized scans.
+    severity: medium
+    dc_action: hunting
   process_names:
   - value: nmap
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/nmap/nmap/blob/master/Makefile.in#L12
     evidence_ref: Makefile.in:L12
     evidence_quote: nmapdatadir = @datadir@/nmap
   - value: nmap.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/nmap/nmap/blob/master/nmap.cc#L8
     evidence_ref: nmap.cc:L8
@@ -47,6 +48,3 @@ tests:
   negative_process_names:
   - /usr/bin/ping
   - ipconfig.exe
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon

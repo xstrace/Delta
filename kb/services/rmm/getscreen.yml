@@ -2,14 +2,13 @@ id: getscreen
 name: GetScreen.me
 category: rmm
 stage: rmm
-platform: windows|linux|macos
 summary: Browser-based remote desktop and unattended RMM agent (getscreen.me) abused in social-engineering and ransomware persistence campaigns for instant web-console access.
+homepage: https://getscreen.me/en/docs/
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://getscreen.me/en/docs/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.getscreen.me'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://getscreen.me/en/docs/
     evidence_ref: GetScreen.me Official Documentation — Agent Connectivity
@@ -29,8 +26,6 @@ indicators:
   process_names:
   - value: getscreen.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://getscreen.me/en/docs/
     evidence_ref: GetScreen.me Official Documentation — Windows Agent Binary

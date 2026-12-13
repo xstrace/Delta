@@ -1,14 +1,14 @@
 id: pspy
 name: pspy
 category: scanner
-platform: linux
+stage: recon
 summary: Unprivileged Linux process snooping tool commonly used to discover cron jobs for privilege escalation
+repo: https://github.com/DominicBreuker/pspy
+platform: linux
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/DominicBreuker/pspy
+dc_action: alert
+office_action: hunting
 tags:
 - discovery
 - privilege-escalation
@@ -48,4 +48,3 @@ tests:
   negative_process_names:
   - /bin/ps
   - /usr/bin/pstree
-stage: recon

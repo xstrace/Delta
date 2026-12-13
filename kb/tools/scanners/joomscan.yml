@@ -2,19 +2,17 @@ id: joomscan
 name: OWASP JoomScan
 category: scanner
 stage: recon
-platform: linux|macos
 summary: OWASP automated Joomla CMS vulnerability and version enumeration scanner.
+repo: https://github.com/OWASP/joomscan
+platform: linux|macos
 severity: high
 confidence: official
-action: alert_inbound
-dc_action: alert_inbound
-office_action: alert_inbound
-no_ioc_reason: Hardcodes legacy Firefox/1.5 UA (core/main.pl:L57) and never emits a JoomScan UA; detect via sequential /administrator/ and Joomla
-  component probing.
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Hardcodes legacy Firefox/1.5 UA (core/main.pl:L57) and never emits a JoomScan UA; detect via sequential /administrator/ and Joomla component probing.
 tags:
 - cms-scanner
 - joomla
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/OWASP/joomscan

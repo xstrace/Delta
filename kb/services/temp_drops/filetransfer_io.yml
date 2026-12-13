@@ -2,14 +2,13 @@ id: filetransfer_io
 name: FileTransfer.io
 category: temp_drop
 stage: exfiltration
-platform: any
 summary: No-registration large file-sharing service frequently abused for ransomware exfiltration and staging archives.
+homepage: https://filetransfer.io/
+platform: any
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://filetransfer.io/
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - cloud-storage
@@ -20,16 +19,12 @@ indicators:
   domains:
   - value: filetransfer.io
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://filetransfer.io/faq
     evidence_ref: FileTransfer.io FAQ
     evidence_quote: FileTransfer.io web and upload service
   - value: '*.filetransfer.io'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://filetransfer.io/faq
     evidence_ref: FileTransfer.io FAQ

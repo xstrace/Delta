@@ -2,14 +2,13 @@ id: advanced_ip_scanner
 name: Advanced IP / Port Scanner
 category: scanner
 stage: recon
-platform: windows
 summary: Portable Famatech Windows LAN host and port scanners (advanced_ip_scanner.exe / advanced_port_scanner.exe) heavily abused by ransomware crews for fast, AV-friendly intranet asset discovery.
+homepage: https://www.advanced-ip-scanner.com/help/
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-homepage: https://www.advanced-ip-scanner.com/help/
+dc_action: alert
+office_action: hunting
 tags:
 - intranet-scanner
 - ransomware-ttp
@@ -21,16 +20,12 @@ indicators:
   process_names:
   - value: advanced_ip_scanner.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.advanced-ip-scanner.com/help/
     evidence_ref: Famatech Advanced IP Scanner Official Help
     evidence_quote: Advanced IP Scanner Windows executable advanced_ip_scanner.exe
   - value: advanced_port_scanner.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.advanced-port-scanner.com/help/
     evidence_ref: Famatech Advanced Port Scanner Official Help

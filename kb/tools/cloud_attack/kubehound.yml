@@ -2,15 +2,14 @@ id: kubehound
 name: KubeHound
 category: cloud_attack
 stage: cloud_k8s
-platform: linux|macos
 summary: Kubernetes attack-path graph tool by Datadog identifying container escape and cluster-admin escalation chains.
+repo: https://github.com/DataDog/KubeHound
+platform: linux|macos
 severity: medium
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-no_ioc_reason: Operates against K8s API / cluster snapshots using standard kubeconfig credentials; detect via anomalous cluster-wide list/get
-  K8s audit events.
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Operates against K8s API / cluster snapshots using standard kubeconfig credentials; detect via anomalous cluster-wide list/get K8s audit events.
 tags:
 - kubernetes
 - attack-path
@@ -18,4 +17,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-repo: https://github.com/DataDog/KubeHound

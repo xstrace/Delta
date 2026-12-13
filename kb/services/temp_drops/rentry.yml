@@ -3,50 +3,53 @@ name: Rentry.co / Rentry.org
 category: temp_drop
 summary: Registration-free Markdown paste service with direct /raw text endpoints; widely abused in 2024-2026 intrusions for PowerShell/Bash loader staging and C2 config hosting.
 homepage: https://rentry.co/how
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, paste, payload_staging]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- paste
+- payload_staging
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "rentry.co"
-      evidence_type: official_docs
-      source: https://rentry.co/how
-      evidence_ref: Rentry Official Guide (/how)
-      evidence_quote: "window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'"
-      notes: Primary Rentry paste hosting domain (live HTTP 200 verified).
-    - value: "rentry.org"
-      evidence_type: official_docs
-      source: https://rentry.co/how
-      evidence_ref: Rentry Official Guide (/how)
-      evidence_quote: "window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'"
-      notes: Official mirror domain for Rentry paste hosting (live HTTP 200 verified).
+  - value: rentry.co
+    evidence_type: official_docs
+    source: https://rentry.co/how
+    evidence_ref: Rentry Official Guide (/how)
+    evidence_quote: window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'
+    notes: Primary Rentry paste hosting domain (live HTTP 200 verified).
+  - value: rentry.org
+    evidence_type: official_docs
+    source: https://rentry.co/how
+    evidence_ref: Rentry Official Guide (/how)
+    evidence_quote: window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'
+    notes: Official mirror domain for Rentry paste hosting (live HTTP 200 verified).
   urls:
-    - value: "rentry.co/*/raw"
-      evidence_type: official_docs
-      source: https://rentry.co/how
-      evidence_ref: Rentry Official Raw Paste Path
-      evidence_quote: "window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'"
-      notes: Direct plaintext payload fetch path used in curl/PowerShell one-liners.
-    - value: "rentry.org/*/raw"
-      evidence_type: official_docs
-      source: https://rentry.co/how
-      evidence_ref: Rentry Official Mirror Raw Paste Path
-      evidence_quote: "window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'"
-      notes: Direct plaintext payload fetch path on rentry.org mirror.
-
+  - value: rentry.co/*/raw
+    evidence_type: official_docs
+    source: https://rentry.co/how
+    evidence_ref: Rentry Official Raw Paste Path
+    evidence_quote: window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'
+    notes: Direct plaintext payload fetch path used in curl/PowerShell one-liners.
+  - value: rentry.org/*/raw
+    evidence_type: official_docs
+    source: https://rentry.co/how
+    evidence_ref: Rentry Official Mirror Raw Paste Path
+    evidence_quote: window.location.hostname === 'rentry.org' && 'rentry.org' || 'rentry.co'
+    notes: Direct plaintext payload fetch path on rentry.org mirror.
 tests:
   positive_domains:
-    - "rentry.co"
-    - "rentry.org"
+  - rentry.co
+  - rentry.org
   negative_domains:
-    - "myrentry.co"
-    - "rentry.co.example.com"
+  - myrentry.co
+  - rentry.co.example.com
   positive_urls:
-    - "https://rentry.co/abc123/raw"
-    - "https://rentry.org/payload99/raw"
+  - https://rentry.co/abc123/raw
+  - https://rentry.org/payload99/raw
   negative_urls:
-    - "https://rentry.co/"
-    - "https://rentry.co/how"
+  - https://rentry.co/
+  - https://rentry.co/how

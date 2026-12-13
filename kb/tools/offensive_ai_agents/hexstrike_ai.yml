@@ -4,12 +4,16 @@ category: offensive_ai_agent
 summary: Popular Python MCP server exposing 150+ offensive security tools and custom HTTP/browser agents to LLMs.
 homepage: https://github.com/0x4m4/hexstrike-ai
 repo: https://github.com/0x4m4/hexstrike-ai
+severity: critical
+confidence: official
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - mcp_server
 - in_the_wild
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: HexStrike-HTTP-Framework/*
@@ -33,16 +37,12 @@ indicators:
   cmdlines:
   - value: '*hexstrike_server.py*'
     platform: windows|linux|macos
-    dc_action: alert_host
-    office_action: alert_host
     evidence_type: source_code
     source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
     evidence_ref: hexstrike_server.py:L17
     evidence_quote: 'Architecture: Two-script system (hexstrike_server.py + hexstrike_mcp.py)'
   - value: '*hexstrike_mcp.py*'
     platform: windows|linux|macos
-    dc_action: alert_host
-    office_action: alert_host
     evidence_type: source_code
     source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_mcp.py#L16
     evidence_ref: hexstrike_mcp.py:L16
@@ -59,5 +59,3 @@ tests:
   - python3 hexstrike_mcp.py --server http://127.0.0.1:8888
   negative_cmdlines:
   - python3 -m http.server 8000
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

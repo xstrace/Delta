@@ -2,14 +2,13 @@ id: powercat
 name: Powercat
 category: tunnel
 stage: tunneling
-platform: windows
 summary: PowerShell native Netcat implementation (powercat.ps1) supporting TCP/UDP/DNS reverse shells, port relays, and standalone payload generation; observed in active ransomware affiliate toolkits (e.g. Fog / DFIR Report 2025).
+repo: https://github.com/besimorhino/powercat
+platform: windows
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-repo: https://github.com/besimorhino/powercat
+dc_action: alert
+office_action: alert
 tags:
 - tunnel
 - reverse-shell

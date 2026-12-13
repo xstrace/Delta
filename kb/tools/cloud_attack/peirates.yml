@@ -2,14 +2,13 @@ id: peirates
 name: Peirates
 category: cloud_attack
 stage: cloud_k8s
-platform: linux
 summary: Kubernetes penetration testing tool for service-account token theft, pod escape, and cluster privilege escalation.
+repo: https://github.com/inguardians/peirates
+platform: linux
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/inguardians/peirates
+dc_action: alert
+office_action: hunting
 tags:
 - kubernetes
 - privilege-escalation
@@ -20,9 +19,6 @@ indicators:
   process_names:
   - value: peirates
     platform: linux
-    severity: critical
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/inguardians/peirates/blob/master/cmd/peirates/peirates.go#L3
     evidence_ref: cmd/peirates/peirates.go:L3

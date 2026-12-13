@@ -2,15 +2,14 @@ id: cobalt_strike
 name: Cobalt Strike
 category: c2
 stage: c2
-platform: windows|linux
 summary: Commercial adversary simulation and post-exploitation C2 platform (Beacon + Team Server) heavily abused in ransomware and APT intrusions.
+homepage: https://www.cobaltstrike.com/
+platform: windows|linux
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
-no_ioc_reason: Malleable C2 profiles customize HTTP UA, URIs, and TLS certificates; detect via Beacon memory/pipe/sleep-mask behavior, JA4/JARM,
-  and watermark hunting.
+dc_action: alert
+office_action: alert
+no_ioc_reason: Malleable C2 profiles customize HTTP UA, URIs, and TLS certificates; detect via Beacon memory/pipe/sleep-mask behavior, JA4/JARM, and watermark hunting.
 tags:
 - c2
 - beacon
@@ -19,4 +18,3 @@ tags:
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
 indicators: {}
-homepage: https://www.cobaltstrike.com/

@@ -3,50 +3,51 @@ name: Legacy Free-Tier Abused ccTLDs (gq/cf/ml/ga/tk)
 category: risky_tld
 summary: Five ccTLDs historically offered free of charge via Freenom (*.gq, *.cf, *.ml, *.ga, *.tk) with negligible legitimate corporate server traffic and persistent C2/phishing/botnet residue.
 homepage: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-confidence: high
-action: tag_only
 severity: low
-dc_action: tag_only
-office_action: tag_only
-tags: [risky_tld, cctld, freenom, risk_scoring]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+confidence: high
+dc_action: hunting
+office_action: hunting
+tags:
+- risky_tld
+- cctld
+- freenom
+- risk_scoring
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.gq"
-      evidence_type: research_article
-      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-      evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
-      evidence_quote: ".gq — legacy Freenom free ccTLD with persistent malware/phishing residue (IANA root verified)"
-    - value: "*.cf"
-      evidence_type: research_article
-      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-      evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
-      evidence_quote: ".cf — legacy Freenom free ccTLD (IANA root verified)"
-    - value: "*.ml"
-      evidence_type: research_article
-      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-      evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
-      evidence_quote: ".ml — legacy Freenom free ccTLD (IANA root verified)"
-    - value: "*.ga"
-      evidence_type: research_article
-      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-      evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
-      evidence_quote: ".ga — legacy Freenom free ccTLD (IANA root verified)"
-    - value: "*.tk"
-      evidence_type: research_article
-      source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
-      evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
-      evidence_quote: ".tk — legacy Freenom free ccTLD (IANA root verified)"
-
+  - value: '*.gq'
+    evidence_type: research_article
+    source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+    evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
+    evidence_quote: .gq — legacy Freenom free ccTLD with persistent malware/phishing residue (IANA root verified)
+  - value: '*.cf'
+    evidence_type: research_article
+    source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+    evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
+    evidence_quote: .cf — legacy Freenom free ccTLD (IANA root verified)
+  - value: '*.ml'
+    evidence_type: research_article
+    source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+    evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
+    evidence_quote: .ml — legacy Freenom free ccTLD (IANA root verified)
+  - value: '*.ga'
+    evidence_type: research_article
+    source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+    evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
+    evidence_quote: .ga — legacy Freenom free ccTLD (IANA root verified)
+  - value: '*.tk'
+    evidence_type: research_article
+    source: https://www.spamhaus.org/resource-hub/domain-reputation/spamhaus-presents-the-worlds-worst-top-level-domains/
+    evidence_ref: Spamhaus Domain Reputation — Abused ccTLDs
+    evidence_quote: .tk — legacy Freenom free ccTLD (IANA root verified)
 tests:
   positive_domains:
-    - "c2.gq"
-    - "login.cf"
-    - "stage.ml"
-    - "drop.ga"
-    - "relay.tk"
+  - c2.gq
+  - login.cf
+  - stage.ml
+  - drop.ga
+  - relay.tk
   negative_domains:
-    - "example.com"
-    - "gq.example.com"
+  - example.com
+  - gq.example.com

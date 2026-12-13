@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple, Union
 CSV_HEADERS = [
     "indicator",
     "indicator_type",
+    "direction",
     "category",
     "entity",
     "platform",
@@ -22,6 +23,10 @@ CSV_HEADERS = [
     "first_seen",
     "last_verified",
 ]
+
+HOST_INDICATOR_TYPES = {"process_name", "cmdline", "driver_name"}
+NETWORK_INDICATOR_TYPES = {"useragent", "domain", "url"}
+VALID_DIRECTIONS = {"inbound", "outbound", "all", "host"}
 
 VALID_INDICATOR_TYPES = {
     "useragent",
@@ -180,32 +185,32 @@ DRIVER_CATEGORY_TO_FILE = {
 
 VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
 VALID_CONFIDENCE = {"official", "high", "medium"}
-VALID_ACTIONS = {"block_candidate", "alert_inbound", "alert_outbound", "alert_host", "hunt", "tag_only"}
+VALID_ACTIONS = {"alert", "hunting"}
 VALID_EVIDENCE_TYPES = {"source_code", "official_docs", "research_article"}
 
 # Category policy defaults: (severity, dc_action, office_action)
 CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
-    "scanner": ("high", "block_candidate", "hunt"),
-    "exploit": ("critical", "alert_host", "alert_host"),
-    "credential": ("critical", "alert_host", "alert_host"),
-    "lateral": ("critical", "alert_host", "alert_host"),
-    "c2": ("critical", "alert_host", "alert_host"),
-    "webshell": ("critical", "alert_host", "alert_host"),
-    "cloud_attack": ("high", "alert_host", "hunt"),
-    "exfil_tool": ("high", "alert_host", "tag_only"),
-    "offensive_ai_agent": ("critical", "block_candidate", "block_candidate"),
-    "oast": ("critical", "alert_outbound", "alert_outbound"),
-    "oast_selfhosted": ("critical", "alert_outbound", "alert_outbound"),
-    "tunnel": ("high", "alert_outbound", "hunt"),
-    "temp_drop": ("high", "alert_outbound", "hunt"),
-    "exfil_webhook": ("high", "alert_outbound", "hunt"),
-    "rmm": ("high", "alert_outbound", "tag_only"),
-    "proxyware": ("high", "alert_outbound", "hunt"),
-    "free_ddns": ("medium", "alert_outbound", "tag_only"),
-    "wildcard_dns": ("low", "tag_only", "tag_only"),
-    "risky_tld": ("low", "tag_only", "tag_only"),
-    "scanner_crawler": ("info", "tag_only", "tag_only"),
-    "script_client": ("info", "tag_only", "tag_only"),
+    "scanner": ("high", "alert", "hunting"),
+    "exploit": ("critical", "alert", "alert"),
+    "credential": ("critical", "alert", "alert"),
+    "lateral": ("critical", "alert", "alert"),
+    "c2": ("critical", "alert", "alert"),
+    "webshell": ("critical", "alert", "alert"),
+    "cloud_attack": ("high", "alert", "hunting"),
+    "exfil_tool": ("high", "alert", "hunting"),
+    "offensive_ai_agent": ("critical", "alert", "alert"),
+    "oast": ("critical", "alert", "alert"),
+    "oast_selfhosted": ("critical", "alert", "alert"),
+    "tunnel": ("high", "alert", "hunting"),
+    "temp_drop": ("high", "alert", "hunting"),
+    "exfil_webhook": ("high", "alert", "hunting"),
+    "rmm": ("high", "alert", "hunting"),
+    "proxyware": ("high", "alert", "hunting"),
+    "free_ddns": ("medium", "alert", "hunting"),
+    "wildcard_dns": ("low", "hunting", "hunting"),
+    "risky_tld": ("low", "hunting", "hunting"),
+    "scanner_crawler": ("info", "hunting", "hunting"),
+    "script_client": ("info", "hunting", "hunting"),
 }
 
 
@@ -232,33 +237,37 @@ def normalize_platform(raw: Union[str, List[str], None], default: str = "") -> T
     return ("|".join(ordered), True)
 
 
+def resolve_direction(indicator_type: str, category: str, explicit: str = "") -> str:
+    """Resolve indicator telemetry direction: inbound | outbound | all | host."""
+    raw = explicit.strip().lower()
+    if raw:
+        return raw
+    if indicator_type in HOST_INDICATOR_TYPES:
+        return "host"
+    if indicator_type == "domain":
+        return "outbound"
+    if indicator_type == "url":
+        if category in {"scanner", "exploit", "offensive_ai_agent"}:
+            return "all"
+        return "outbound"
+    if indicator_type == "useragent":
+        if category in {"tunnel", "rmm", "oast", "temp_drop", "exfil_webhook", "proxyware"}:
+            return "outbound"
+        return "all"
+    return "all"
+
+
 def resolve_policy(
     category: str,
-    legacy_action: str,
     severity: str = "",
     dc_action: str = "",
     office_action: str = "",
 ) -> Tuple[str, str, str]:
     """Resolve (severity, dc_action, office_action) cleanly from explicit fields or category policy."""
-    def_sev, def_dc, def_off = CATEGORY_POLICY_DEFAULTS.get(category, ("medium", legacy_action or "tag_only", "tag_only"))
-
-    if legacy_action == "tag_only":
-        eff_sev = severity or ("low" if def_sev in ("critical", "high", "medium") else def_sev)
-        eff_dc = dc_action or "tag_only"
-        eff_off = office_action or "tag_only"
-    elif legacy_action == "alert_inbound":
-        eff_sev = severity or "high"
-        eff_dc = dc_action or "alert_inbound"
-        eff_off = office_action or "alert_inbound"
-    elif legacy_action == "alert_host":
-        eff_sev = severity or def_sev
-        eff_dc = dc_action or "alert_host"
-        eff_off = office_action or def_off
-    else:
-        eff_sev = severity or def_sev
-        eff_dc = dc_action or legacy_action or def_dc
-        eff_off = office_action or def_off
-
+    def_sev, def_dc, def_off = CATEGORY_POLICY_DEFAULTS.get(category, ("medium", "hunting", "hunting"))
+    eff_sev = severity or def_sev
+    eff_dc = dc_action or def_dc
+    eff_off = office_action or def_off
     return eff_sev, eff_dc, eff_off
 
 
@@ -271,10 +280,10 @@ class BaseIndicator:
     evidence_quote: str
     notes: str = ""
     description: str = ""
+    direction: str = ""
     platform: str = "any"
     severity: str = ""
     confidence: str = ""
-    action: str = ""
     dc_action: str = ""
     office_action: str = ""
     first_seen: str = ""
@@ -318,7 +327,6 @@ class EntityProfile:
     category: str
     summary: str
     confidence: str
-    action: str
     file_path: str
     stage: str = ""
     no_ioc_reason: str = ""

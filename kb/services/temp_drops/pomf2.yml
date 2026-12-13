@@ -3,37 +3,41 @@ name: Pomf2.lain.la
 category: temp_drop
 summary: Anonymous direct-link Pomf file hosting clone (`pomf2.lain.la/upload.php`) supporting unauthenticated curl uploads and direct binary downloads without CAPTCHA.
 homepage: https://pomf2.lain.la/faq.html
+severity: high
 confidence: official
-action: alert_outbound
-tags: [temp_drop, file_drop, cli_exfil, payload_staging]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: hunting
+tags:
+- temp_drop
+- file_drop
+- cli_exfil
+- payload_staging
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "pomf2.lain.la"
-      evidence_type: official_docs
-      source: https://pomf2.lain.la/faq.html
-      evidence_ref: Pomf2.lain.la Official FAQ
-      evidence_quote: "Pomf &middot; FAQ"
-      notes: Live HTTP 200 and DNS verified.
+  - value: pomf2.lain.la
+    evidence_type: official_docs
+    source: https://pomf2.lain.la/faq.html
+    evidence_ref: Pomf2.lain.la Official FAQ
+    evidence_quote: Pomf &middot; FAQ
+    notes: Live HTTP 200 and DNS verified.
   urls:
-    - value: "pomf2.lain.la/upload.php*"
-      evidence_type: official_docs
-      source: https://pomf2.lain.la/faq.html
-      evidence_ref: Pomf2.lain.la Upload Endpoint
-      evidence_quote: "Pomf &middot; FAQ"
-      notes: Standard Pomf curl file-upload endpoint (`curl -F 'files[]=@payload' https://pomf2.lain.la/upload.php`).
-
+  - value: pomf2.lain.la/upload.php*
+    evidence_type: official_docs
+    source: https://pomf2.lain.la/faq.html
+    evidence_ref: Pomf2.lain.la Upload Endpoint
+    evidence_quote: Pomf &middot; FAQ
+    notes: Standard Pomf curl file-upload endpoint (`curl -F 'files[]=@payload' https://pomf2.lain.la/upload.php`).
 tests:
   positive_domains:
-    - "pomf2.lain.la"
+  - pomf2.lain.la
   negative_domains:
-    - "lain.la"
-    - "mypomf2.lain.la"
-    - "pomf2.lain.la.example.com"
+  - lain.la
+  - mypomf2.lain.la
+  - pomf2.lain.la.example.com
   positive_urls:
-    - "https://pomf2.lain.la/upload.php"
+  - https://pomf2.lain.la/upload.php
   negative_urls:
-    - "https://pomf2.lain.la/"
-    - "https://pomf2.lain.la/faq.html"
+  - https://pomf2.lain.la/
+  - https://pomf2.lain.la/faq.html

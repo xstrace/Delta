@@ -2,15 +2,14 @@ id: b374k
 name: b374k PHP Shell
 category: webshell
 stage: webshell
-platform: linux|windows
 summary: Widely deployed feature-rich PHP webshell providing file management, terminal execution, database client, and bind/reverse shell modules.
+repo: https://github.com/b374k/b374k
+platform: linux|windows
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: alert_host
+dc_action: alert
+office_action: alert
 no_ioc_reason: Deployed as arbitrary attacker-named PHP files on disk; detect via file-integrity/YARA scanning and web-server child shell execution.
-repo: https://github.com/b374k/b374k
 tags:
 - webshell
 - php

@@ -1,14 +1,14 @@
 id: adfind
 name: AdFind
 category: scanner
-platform: windows
+stage: recon
 summary: Command-line Active Directory query utility heavily abused by ransomware affiliates for rapid AD recon
+homepage: https://www.joeware.net/freetools/tools/adfind/index.htm
+platform: windows
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-homepage: https://www.joeware.net/freetools/tools/adfind/index.htm
+dc_action: alert
+office_action: hunting
 tags:
 - ad-recon
 - discovery
@@ -48,7 +48,7 @@ indicators:
     evidence_type: official_docs
     source: https://www.joeware.net/freetools/tools/adfind/usage.htm
     evidence_ref: JoeWare AdFind Official Usage Documentation — LDAP Filter Examples
-    evidence_quote: 'AdFind -f "(objectcategory=person)"'
+    evidence_quote: AdFind -f "(objectcategory=person)"
 tests:
   positive_process_names:
   - C:\Temp\AdFind.exe
@@ -60,4 +60,3 @@ tests:
   - C:\Temp\a.exe -gcb -sc trustdmp
   negative_cmdlines:
   - nltest /dclist:corp.local
-stage: recon

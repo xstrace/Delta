@@ -1,11 +1,12 @@
 id: todesk
 name: ToDesk
 category: rmm
-summary: Widely used APAC/China high-speed remote desktop client; frequently abused as an unauthorized persistent remote-access channel on compromised
-  Windows/Linux hosts (MITRE ATT&CK T1219).
+summary: Widely used APAC/China high-speed remote desktop client; frequently abused as an unauthorized persistent remote-access channel on compromised Windows/Linux hosts (MITRE ATT&CK T1219).
 homepage: https://www.todesk.com/download.html
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -31,24 +32,18 @@ indicators:
   process_names:
   - value: todesk.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.todesk.com/download.html
     evidence_ref: ToDesk Download Docs
     evidence_quote: ToDesk Windows remote desktop executable ToDesk.exe
   - value: todesk_service.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.todesk.com/download.html
     evidence_ref: ToDesk Download Docs
     evidence_quote: ToDesk Windows service executable ToDesk_Service.exe
   - value: todeskd
     platform: linux
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.todesk.com/linux.html
     evidence_ref: ToDesk Linux Docs

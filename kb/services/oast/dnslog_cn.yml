@@ -3,45 +3,51 @@ name: DNSLog.cn
 category: oast
 summary: Long-running registration-free public DNSLog/OOB platform heavily used in APAC/Chinese red-team operations and integrated as a built-in OOB backend in vulnerability scanners like afrog.
 homepage: http://dnslog.cn/
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, dnslog, apac, ssrf, blind_rce, jndi]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- dnslog
+- apac
+- ssrf
+- blind_rce
+- jndi
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.dnslog.cn"
-      evidence_type: source_code
-      source: https://github.com/zan8in/afrog/blob/main/pkg/config/config.go#L407
-      evidence_ref: pkg/config/config.go:L407
-      evidence_quote: 'reverse.Dnslogcn.Domain = "dnslog.cn"'
-      notes: Live /getdomain.php verified issuing <token>.dnslog.cn subdomains with active wildcard DNS resolution.
+  - value: '*.dnslog.cn'
+    evidence_type: source_code
+    source: https://github.com/zan8in/afrog/blob/main/pkg/config/config.go#L407
+    evidence_ref: pkg/config/config.go:L407
+    evidence_quote: reverse.Dnslogcn.Domain = "dnslog.cn"
+    notes: Live /getdomain.php verified issuing <token>.dnslog.cn subdomains with active wildcard DNS resolution.
   urls:
-    - value: "dnslog.cn/getdomain.php*"
-      evidence_type: official_docs
-      source: http://dnslog.cn/getdomain.php
-      evidence_ref: DNSLog.cn Live /getdomain.php API Endpoint
-      evidence_quote: "wfo529.dnslog.cn (returned by live GET http://dnslog.cn/getdomain.php)"
-      notes: Session allocation API endpoint queried by automated exploit scripts and scanners.
-    - value: "dnslog.cn/getrecords.php*"
-      evidence_type: official_docs
-      source: http://dnslog.cn/getrecords.php
-      evidence_ref: DNSLog.cn Live /getrecords.php API Endpoint
-      evidence_quote: "DNSLog.cn JSON records polling endpoint (/getrecords.php)"
-      notes: OOB DNS callback polling endpoint queried by scanners.
-
+  - value: dnslog.cn/getdomain.php*
+    evidence_type: official_docs
+    source: http://dnslog.cn/getdomain.php
+    evidence_ref: DNSLog.cn Live /getdomain.php API Endpoint
+    evidence_quote: wfo529.dnslog.cn (returned by live GET http://dnslog.cn/getdomain.php)
+    notes: Session allocation API endpoint queried by automated exploit scripts and scanners.
+  - value: dnslog.cn/getrecords.php*
+    evidence_type: official_docs
+    source: http://dnslog.cn/getrecords.php
+    evidence_ref: DNSLog.cn Live /getrecords.php API Endpoint
+    evidence_quote: DNSLog.cn JSON records polling endpoint (/getrecords.php)
+    notes: OOB DNS callback polling endpoint queried by scanners.
 tests:
   positive_domains:
-    - "wfo529.dnslog.cn"
-    - "whoami.wfo529.dnslog.cn"
+  - wfo529.dnslog.cn
+  - whoami.wfo529.dnslog.cn
   negative_domains:
-    - "dnslog.cn"
-    - "mydnslog.cn"
-    - "dnslog.cn.example.com"
+  - dnslog.cn
+  - mydnslog.cn
+  - dnslog.cn.example.com
   positive_urls:
-    - "http://dnslog.cn/getdomain.php?t=0.1234"
-    - "http://dnslog.cn/getrecords.php"
+  - http://dnslog.cn/getdomain.php?t=0.1234
+  - http://dnslog.cn/getrecords.php
   negative_urls:
-    - "http://dnslog.cn/"
-    - "https://example.com/getdomain.php"
+  - http://dnslog.cn/
+  - https://example.com/getdomain.php

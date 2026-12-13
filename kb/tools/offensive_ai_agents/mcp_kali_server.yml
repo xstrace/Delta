@@ -2,14 +2,13 @@ id: mcp_kali_server
 name: MCP-Kali-Server
 category: offensive_ai_agent
 stage: recon
-platform: linux
 summary: Popular Model Context Protocol (MCP) bridge server connecting AI coding/chat agents (Claude, Codex, Cursor, DeepSeek) directly to Kali Linux offensive binaries (nmap, ffuf, sqlmap, gobuster).
+repo: https://github.com/Wh0am123/MCP-Kali-Server
+platform: linux
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/Wh0am123/MCP-Kali-Server
+dc_action: alert
+office_action: hunting
 tags:
 - agentic_pentest
 - mcp_server
@@ -20,8 +19,6 @@ indicators:
   process_names:
   - value: kali-server-mcp
     platform: linux
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/Wh0am123/MCP-Kali-Server/blob/main/README.md#L65
     evidence_ref: README.md:L65
@@ -29,8 +26,6 @@ indicators:
   cmdlines:
   - value: '*mcp-kali-server*'
     platform: linux|macos
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: source_code
     source: https://github.com/Wh0am123/MCP-Kali-Server/blob/main/README.md#L64
     evidence_ref: README.md:L64

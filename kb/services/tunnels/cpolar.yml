@@ -1,11 +1,12 @@
 id: cpolar
 name: cpolar Intranet Tunnel
 category: tunnel
-summary: Popular APAC/China reverse-tunneling platform exposing internal HTTP, HTTPS, TCP, SSH, and RDP ports to public *.cpolar.top, *.cpolar.cn,
-  and *.cpolar.io endpoints.
+summary: Popular APAC/China reverse-tunneling platform exposing internal HTTP, HTTPS, TCP, SSH, and RDP ports to public *.cpolar.top, *.cpolar.cn, and *.cpolar.io endpoints.
 homepage: https://www.cpolar.com/docs
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - reverse_proxy
@@ -36,18 +37,12 @@ indicators:
   process_names:
   - value: cpolar
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://www.cpolar.com/docs
     evidence_ref: cpolar Official Documentation
     evidence_quote: cpolar client binary (cpolar / cpolar.exe) for intranet penetration
   - value: cpolar.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://www.cpolar.com/docs
     evidence_ref: cpolar Official Documentation

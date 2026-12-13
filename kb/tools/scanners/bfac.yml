@@ -1,14 +1,19 @@
 id: bfac
 name: BFAC
 category: scanner
+stage: recon
 summary: Backup File Artifacts Checker for discovering exposed source and backup files.
 homepage: https://github.com/mazen160/bfac
 repo: https://github.com/mazen160/bfac
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - dirbusting
 - backup_discovery
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: BFAC *
@@ -22,9 +27,3 @@ tests:
   - BFAC 1.4 (https://github.com/mazen160/bfac)
   negative_ua:
   - Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; {32097A18-1D85-423C-913C-A7BFACBE9070}; .NET CLR 1.1.4322)
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

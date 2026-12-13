@@ -2,14 +2,13 @@ id: simplehelp
 name: SimpleHelp
 category: rmm
 stage: rmm
-platform: windows|linux|macos
 summary: Cross-platform self-hosted RMM tool actively exploited (CVE-2024-57727) and abused by ransomware affiliates for persistent remote access.
+homepage: https://simple-help.com/
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://simple-help.com/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - t1219
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.simple-help.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://simple-help.com/remote-access
     evidence_ref: SimpleHelp Remote Access Documentation
@@ -29,8 +26,6 @@ indicators:
   process_names:
   - value: remoteaccess.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://simple-help.com/remote-access
     evidence_ref: SimpleHelp Technician/Client Docs

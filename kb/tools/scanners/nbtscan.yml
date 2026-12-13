@@ -2,14 +2,13 @@ id: nbtscan
 name: NBTscan
 category: scanner
 stage: recon
-platform: windows|linux|macos
 summary: NetBIOS name-network scanner frequently observed in internal reconnaissance and APT intranet mapping.
+repo: https://github.com/resurrecting-open-source-projects/nbtscan
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/resurrecting-open-source-projects/nbtscan
+dc_action: alert
+office_action: hunting
 tags:
 - netbios
 - intranet-scanner

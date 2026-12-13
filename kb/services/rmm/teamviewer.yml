@@ -1,11 +1,12 @@
 id: teamviewer
 name: TeamViewer
 category: rmm
-summary: Commercial remote access and support software frequently abused by attackers as a secondary persistence channel after initial compromise
-  (MITRE ATT&CK T1219).
+summary: Commercial remote access and support software frequently abused by attackers as a secondary persistence channel after initial compromise (MITRE ATT&CK T1219).
 homepage: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/installation/ports-used-by-teamviewer/
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -24,16 +25,12 @@ indicators:
   process_names:
   - value: teamviewer.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-classic/installation/windows/ports-used-by-teamviewer/
     evidence_ref: TeamViewer Docs
     evidence_quote: TeamViewer Windows client executable TeamViewer.exe
   - value: teamviewer_service.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-classic/installation/windows/ports-used-by-teamviewer/
     evidence_ref: TeamViewer Docs

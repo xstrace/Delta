@@ -2,14 +2,13 @@ id: rclone
 name: Rclone
 category: exfil_tool
 stage: exfiltration
-platform: windows|linux|macos
 summary: 'Cloud storage sync CLI utility; the #1 legitimate binary abused by ransomware affiliates for high-speed bulk data exfiltration to Mega/S3/B2.'
+repo: https://github.com/rclone/rclone
+platform: windows|linux|macos
 severity: high
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: tag_only
-repo: https://github.com/rclone/rclone
+dc_action: alert
+office_action: hunting
 tags:
 - exfiltration
 - ransomware-ttp
@@ -20,16 +19,12 @@ indicators:
   process_names:
   - value: rclone
     platform: linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/rclone/rclone/blob/master/rclone.go#L8
     evidence_ref: rclone.go:L8
     evidence_quote: '"github.com/rclone/rclone/cmd"'
   - value: rclone.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/rclone/rclone/blob/master/rclone.go#L8
     evidence_ref: rclone.go:L8
@@ -37,8 +32,6 @@ indicators:
   cmdlines:
   - value: '*--multi-thread-streams*'
     platform: windows|linux|macos
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: source_code
     source: https://github.com/rclone/rclone/blob/master/fs/config/configflags/configflags.go#L186
     evidence_ref: fs/config/configflags/configflags.go:L186

@@ -3,33 +3,39 @@ name: PortSwigger Burp Collaborator
 category: oast
 summary: Official Out-of-Band Application Security Testing (OAST) callback infrastructure operated by PortSwigger for Burp Suite Professional and Enterprise.
 homepage: https://portswigger.net/burp/documentation/desktop/tools/collaborator
+severity: critical
 confidence: official
-action: alert_outbound
-tags: [oast, burp, portswigger, ssrf, blind_rce, blind_sqli]
-first_seen: "2026-12-12"
-last_verified: "2026-12-12"
-
+dc_action: alert
+office_action: alert
+tags:
+- oast
+- burp
+- portswigger
+- ssrf
+- blind_rce
+- blind_sqli
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   domains:
-    - value: "*.burpcollaborator.net"
-      evidence_type: official_docs
-      source: https://portswigger.net/burp/documentation/desktop/tools/collaborator
-      evidence_ref: PortSwigger Docs — Burp Collaborator
-      evidence_quote: "Currently, the domains in use are *.burpcollaborator.net or *.oastify.com"
-      notes: Classic PortSwigger public Burp Collaborator wildcard callback zone (live wildcard DNS verified).
-    - value: "*.oastify.com"
-      evidence_type: official_docs
-      source: https://portswigger.net/burp/documentation/desktop/tools/collaborator
-      evidence_ref: PortSwigger Docs — Burp Collaborator
-      evidence_quote: "Currently, the domains in use are *.burpcollaborator.net or *.oastify.com"
-      notes: Default PortSwigger public Burp Collaborator wildcard callback zone (live wildcard DNS verified; note polling.oastify.com is the Burp client polling endpoint).
-
+  - value: '*.burpcollaborator.net'
+    evidence_type: official_docs
+    source: https://portswigger.net/burp/documentation/desktop/tools/collaborator
+    evidence_ref: PortSwigger Docs — Burp Collaborator
+    evidence_quote: Currently, the domains in use are *.burpcollaborator.net or *.oastify.com
+    notes: Classic PortSwigger public Burp Collaborator wildcard callback zone (live wildcard DNS verified).
+  - value: '*.oastify.com'
+    evidence_type: official_docs
+    source: https://portswigger.net/burp/documentation/desktop/tools/collaborator
+    evidence_ref: PortSwigger Docs — Burp Collaborator
+    evidence_quote: Currently, the domains in use are *.burpcollaborator.net or *.oastify.com
+    notes: Default PortSwigger public Burp Collaborator wildcard callback zone (live wildcard DNS verified; note polling.oastify.com is the Burp client polling endpoint).
 tests:
   positive_domains:
-    - "9k3x8m2q7p1w4z6v8n0c5b.burpcollaborator.net"
-    - "a1b2c3d4e5f6g7h8i9j0.oastify.com"
+  - 9k3x8m2q7p1w4z6v8n0c5b.burpcollaborator.net
+  - a1b2c3d4e5f6g7h8i9j0.oastify.com
   negative_domains:
-    - "oastify.com"
-    - "notburpcollaborator.net"
-    - "oastify.com.example.com"
-    - "burpcollaborator.com"
+  - oastify.com
+  - notburpcollaborator.net
+  - oastify.com.example.com
+  - burpcollaborator.com

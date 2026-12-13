@@ -1,14 +1,19 @@
 id: skipfish
 name: Skipfish
 category: scanner
+stage: recon
 summary: Active web application security reconnaissance tool.
 homepage: https://github.com/spinkham/skipfish
 repo: https://github.com/spinkham/skipfish
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
 tags:
 - vuln_scanner
 - fuzzer
-confidence: official
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: Mozilla/5.0 SF/*
@@ -42,9 +47,3 @@ tests:
   negative_urls:
   - https://target.example.com/index.html
   - https://target.example.com/sfi/docs
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-stage: recon
-severity: critical
-dc_action: block_candidate
-office_action: block_candidate

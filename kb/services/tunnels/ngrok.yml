@@ -1,11 +1,12 @@
 id: ngrok
 name: ngrok Reverse Tunnel
 category: tunnel
-summary: Widely used reverse-tunneling and ingress-as-a-service platform exposing local HTTP/TCP/TLS ports to public ngrok-managed domains; frequently
-  abused for C2 staging, phishing, and unauthorized intranet exposure.
+summary: Widely used reverse-tunneling and ingress-as-a-service platform exposing local HTTP/TCP/TLS ports to public ngrok-managed domains; frequently abused for C2 staging, phishing, and unauthorized intranet exposure.
 homepage: https://ngrok.com/docs/gateway/domains
+severity: high
 confidence: official
-action: alert_outbound
+dc_action: alert
+office_action: hunting
 tags:
 - tunnel
 - reverse_proxy
@@ -60,18 +61,12 @@ indicators:
   process_names:
   - value: ngrok
     platform: linux|macos
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://ngrok.com/docs/agent/
     evidence_ref: ngrok Agent Official Documentation
     evidence_quote: The ngrok agent (ngrok / ngrok.exe) is a standalone binary that creates secure ingress tunnels
   - value: ngrok.exe
     platform: windows
-    severity: high
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://ngrok.com/docs/agent/
     evidence_ref: ngrok Agent Official Documentation

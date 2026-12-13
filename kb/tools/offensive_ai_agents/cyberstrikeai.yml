@@ -4,12 +4,16 @@ category: offensive_ai_agent
 summary: Autonomous offensive AI pentesting framework observed in active cloud intrusions tracked by Elastic Security Labs.
 homepage: https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
 repo: ''
+severity: critical
+confidence: high
+dc_action: alert
+office_action: alert
 tags:
 - agentic_pentest
 - in_the_wild
 - webshell
-confidence: high
-action: block_candidate
+first_seen: '2026-12-12'
+last_verified: '2026-12-12'
 indicators:
   user_agents:
   - value: CyberStrikeAI/*
@@ -30,5 +34,3 @@ tests:
   - Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)
   negative_ua:
   - Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
-first_seen: '2026-12-12'
-last_verified: '2026-12-12'

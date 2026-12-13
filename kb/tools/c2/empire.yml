@@ -2,14 +2,13 @@ id: empire
 name: PowerShell Empire (BC-Security)
 category: c2
 stage: c2
-platform: windows|linux|macos
 summary: Post-exploitation and adversary emulation C2 framework (ps-empire) supporting PowerShell, Python, and C# agents.
+repo: https://github.com/BC-SECURITY/Empire
+platform: windows|linux|macos
 severity: critical
 confidence: official
-action: alert_host
-dc_action: alert_host
-office_action: hunt
-repo: https://github.com/BC-SECURITY/Empire
+dc_action: alert
+office_action: hunting
 tags:
 - c2
 - powershell

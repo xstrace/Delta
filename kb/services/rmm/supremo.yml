@@ -2,14 +2,13 @@ id: supremo
 name: Supremo Remote Desktop
 category: rmm
 stage: rmm
-platform: windows|macos
 summary: Lightweight commercial remote desktop client (Supremo.exe / SupremoService.exe) repeatedly observed in ransomware and BEC campaigns as an unauthorized persistent remote access backdoor.
+homepage: https://www.supremocontrol.com/kb/firewall-configuration/
+platform: windows|macos
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: tag_only
-homepage: https://www.supremocontrol.com/kb/firewall-configuration/
+dc_action: alert
+office_action: hunting
 tags:
 - rmm
 - remote_access
@@ -20,8 +19,6 @@ indicators:
   domains:
   - value: '*.supremocontrol.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.supremocontrol.com/kb/firewall-configuration/
     evidence_ref: Supremo Official Knowledge Base — Firewall Configuration
@@ -29,16 +26,12 @@ indicators:
   process_names:
   - value: supremo.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.supremocontrol.com/kb/firewall-configuration/
     evidence_ref: Supremo Official Knowledge Base — Client and Service Executables
     evidence_quote: Supremo remote desktop executable Supremo.exe and Windows service SupremoService.exe
   - value: supremoservice.exe
     platform: windows
-    dc_action: alert_host
-    office_action: tag_only
     evidence_type: official_docs
     source: https://www.supremocontrol.com/kb/firewall-configuration/
     evidence_ref: Supremo Official Knowledge Base — Unattended Service Binary

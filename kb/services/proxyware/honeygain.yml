@@ -2,15 +2,13 @@ id: honeygain
 name: Honeygain
 category: proxyware
 stage: proxyware
+summary: Commercial bandwidth-sharing proxyware frequently dropped covertly on compromised servers/containers to monetize corporate IPs as residential proxies.
+homepage: https://www.honeygain.com/
 platform: windows|linux|macos
-summary: Commercial bandwidth-sharing proxyware frequently dropped covertly on compromised servers/containers to monetize corporate IPs as residential
-  proxies.
 severity: high
 confidence: official
-action: alert_outbound
-dc_action: alert_outbound
-office_action: hunt
-homepage: https://www.honeygain.com/
+dc_action: alert
+office_action: hunting
 tags:
 - proxyware
 - residential-proxy
@@ -21,8 +19,6 @@ indicators:
   domains:
   - value: '*.honeygain.com'
     platform: any
-    dc_action: alert_outbound
-    office_action: hunt
     evidence_type: official_docs
     source: https://support.honeygain.com/hc/en-us
     evidence_ref: Honeygain Support Docs
@@ -30,8 +26,6 @@ indicators:
   process_names:
   - value: honeygain.exe
     platform: windows
-    dc_action: alert_host
-    office_action: hunt
     evidence_type: official_docs
     source: https://support.honeygain.com/hc/en-us
     evidence_ref: Honeygain Docs
