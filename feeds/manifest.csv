@@ -47,4 +47,4 @@ feeds/cmdline/all.csv,cmdline,all,90,compiled_rollup,2026-12-13,ok,f605e38b0e7b
 feeds/driver/byovd.csv,driver,exploit,14,curated_kb,2026-12-12,ok,4c5aba93eebb
 feeds/driver/all.csv,driver,all,14,compiled_rollup,2026-12-12,ok,4c5aba93eebb
 feeds/all.csv,all,all,1179,master_rollup,2026-12-13,ok,6a452b6bbb45
-feeds/sigma/index.csv,sigma,all,13,curated_sigma,2026-12-13,ok,fdf989412038
+feeds/sigma/index.csv,sigma,all,9,curated_sigma,2026-12-13,ok,736c863b3ef9

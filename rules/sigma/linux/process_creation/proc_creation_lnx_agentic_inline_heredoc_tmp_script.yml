@@ -20,18 +20,22 @@ logsource:
   category: process_creation
   product: linux
 detection:
-  selection_parent:
+  selection_parent_exact:
     ParentImage|endswith:
       - /nginx
       - /apache2
       - /httpd
-      - /php-fpm
       - /java
       - /node
       - /gunicorn
       - /uvicorn
       - /caddy
       - /dotnet
+      - /openresty
+  selection_parent_versioned:
+    ParentImage|contains:
+      - /php-fpm
+      - /php-cgi
   selection_heredoc_py:
     CommandLine|contains:
       - "<<'PY'"
@@ -41,14 +45,20 @@ detection:
       - "<< 'EOF'"
     CommandLine|contains|all:
       - 'python'
-  selection_tmp_py:
-    Image|endswith:
+  selection_tmp_py_img_py:
+    Image|contains:
       - /python
-      - /python3
+  selection_tmp_py_img_sh:
+    Image|endswith:
       - /sh
       - /bash
+      - /dash
+      - /zsh
+  selection_tmp_py_path:
     CommandLine|contains:
       - '/tmp/'
+      - '/dev/shm/'
+      - '/var/tmp/'
     CommandLine|contains|all:
       - '.py'
   selection_suspicious_payload:
@@ -65,7 +75,8 @@ detection:
       - 'cat <<'
       - 'python3 /tmp/'
       - 'python /tmp/'
-  condition: selection_parent and (selection_heredoc_py or selection_tmp_py) and selection_suspicious_payload
+      - '/dev/shm/'
+  condition: (selection_parent_exact or selection_parent_versioned) and (selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_suspicious_payload
 falsepositives:
   - Build/CI workers or notebook backends running under Java/Node that legitimately invoke Python scripts from /tmp.
 level: high
@@ -80,9 +91,9 @@ x_delta:
       - ParentImage: /usr/bin/node
         Image: /bin/bash
         CommandLine: "bash -c \"python3 - <<'PY'\nimport urllib.request; print(urllib.request.urlopen('http://169.254.169.254/latest/meta-data/').read())\nPY\""
-      - ParentImage: /usr/sbin/apache2
-        Image: /usr/bin/python3
-        CommandLine: 'python3 /tmp/check_env.py'
+      - ParentImage: /usr/sbin/php-fpm8.4
+        Image: /usr/bin/python3.12
+        CommandLine: 'python3.12 /dev/shm/check_env.py'
     negative:
       - ParentImage: /usr/bin/bash
         Image: /usr/bin/python3

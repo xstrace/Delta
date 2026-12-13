@@ -1,11 +1,12 @@
-title: Agentic Offensive WebShell HTTP Command Channel (CyberStrikeAI / ARTEX)
+title: Agentic Offensive WebShell HTTP POST Control and OS Probe Channel
 id: 3d84f1b6-9c25-4e3a-8f57-4b02a6e91c13
 status: experimental
 description: >-
-  Detects HTTP webshell control traffic from autonomous offensive AI agents
-  including CyberStrikeAI WebShell Manager and ARTEX webshell drivers, as well
-  as URL/query-string leakage of CyberStrikeAI's hardcoded OS probe
-  (:OSPROBE_%OS%:END).
+  Detects multi-condition HTTP POST webshell command execution traffic from
+  autonomous offensive AI frameworks (CyberStrikeAI WebShell Manager and ARTEX
+  webshell drivers) targeting dynamic script endpoints (.php, .jsp, .jspx, .asp,
+  .aspx) or leaking CyberStrikeAI's hardcoded OS probe (:OSPROBE_%OS%:END) over
+  HTTP requests.
 references:
   - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
   - https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
@@ -20,16 +21,22 @@ tags:
 logsource:
   category: webserver
 detection:
-  selection_webshell_ua_post:
+  selection_post_webshell_ua:
     cs-method: POST
     c-useragent|contains:
       - 'CyberStrikeAI-WebShell/'
       - 'Mozilla/5.0 (ARTEX)'
-  selection_uri_probe:
+  selection_script_osprobe:
     cs-uri|contains:
+      - '.php'
+      - '.jsp'
+      - '.jspx'
+      - '.asp'
+      - '.aspx'
+    cs-uri-query|contains:
       - 'OSPROBE_%OS%'
       - 'OSPROBE_%25OS%25'
-  condition: selection_webshell_ua_post or selection_uri_probe
+  condition: selection_post_webshell_ua or selection_script_osprobe
 falsepositives:
   - None expected in normal production web traffic; validate immediately as active post-exploitation.
 level: critical
@@ -45,13 +52,17 @@ x_delta:
       - cs-method: POST
         c-useragent: 'Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)'
         cs-uri: '/uploads/shell.php'
+        cs-uri-query: ''
       - cs-method: GET
-        c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-        cs-uri: '/cmd.jsp?c=echo+:OSPROBE_%OS%:END'
+        c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'
+        cs-uri: '/uploads/cmd.jsp'
+        cs-uri-query: 'c=echo+:OSPROBE_%25OS%25:END'
     negative:
       - cs-method: POST
         c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'
         cs-uri: '/api/login'
+        cs-uri-query: ''
       - cs-method: GET
         c-useragent: 'Mozilla/5.0 (compatible; Googlebot/2.1)'
         cs-uri: '/robots.txt'
+        cs-uri-query: ''

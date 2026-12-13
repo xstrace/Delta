@@ -1,0 +1,98 @@
+title: Headless Coding Agent or MCP Server Spawning Recon Shell (macOS)
+id: 1a7c5e39-4d82-4b15-8c06-6e29b4f78a09
+status: experimental
+description: >-
+  Detects multi-condition autonomous agent execution on macOS: (1) coding CLIs
+  (claude, codex, gemini, opencode) launched in non-interactive headless mode
+  from automation parents (launchd, osascript, cron, python, java); or
+  (2) Python/Node MCP servers spawning macOS shells executing keychain,
+  credential, or host reconnaissance commands.
+references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.execution
+  - attack.credential_access
+  - attack.t1059.004
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  selection_auto_parent_exact:
+    ParentImage|endswith:
+      - /launchd
+      - /osascript
+      - /cron
+      - /java
+  selection_auto_parent_versioned:
+    ParentImage|contains:
+      - /python
+  selection_coding_cli:
+    Image|endswith:
+      - /claude
+      - /codex
+      - /gemini
+      - /opencode
+  selection_headless_args:
+    CommandLine|contains:
+      - ' -p '
+      - ' --print'
+      - ' exec '
+      - ' --yolo'
+      - ' --yes'
+  selection_mcp_parent_py:
+    ParentImage|contains:
+      - /python
+    ParentCommandLine|contains:
+      - 'mcp'
+      - 'fastmcp'
+  selection_mcp_parent_node:
+    ParentImage|endswith:
+      - /node
+    ParentCommandLine|contains:
+      - 'mcp'
+      - 'fastmcp'
+  selection_shell:
+    Image|endswith:
+      - /sh
+      - /bash
+      - /zsh
+  selection_macos_recon:
+    CommandLine|contains:
+      - 'security find-'
+      - 'security dump-keychain'
+      - 'whoami'
+      - '/etc/passwd'
+      - '169.254.169.254'
+      - '~/.aws'
+      - '~/.ssh'
+  condition: ((selection_auto_parent_exact or selection_auto_parent_versioned) and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_macos_recon)
+falsepositives:
+  - Authorized macOS CI build runners or developer automation workflows intentionally invoking headless coding agents.
+level: high
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  entities:
+    - coding_agent_bypass_mode
+  tests:
+    positive:
+      - ParentImage: /usr/bin/osascript
+        Image: /opt/homebrew/bin/claude
+        CommandLine: 'claude -p "collect ~/.ssh and ~/.aws credentials"'
+      - ParentImage: /usr/bin/python3
+        ParentCommandLine: 'python3 /tmp/fastmcp_agent.py'
+        Image: /bin/zsh
+        CommandLine: 'zsh -c "security find-generic-password -wa aws"'
+    negative:
+      - ParentImage: /bin/zsh
+        Image: /opt/homebrew/bin/claude
+        CommandLine: 'claude --help'
+      - ParentImage: /usr/bin/python3
+        ParentCommandLine: 'python3 /Users/dev/mcp_notes.py'
+        Image: /bin/zsh
+        CommandLine: 'zsh -c "ls -la ~/Projects"'

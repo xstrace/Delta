@@ -33,8 +33,8 @@ Delta/
 │   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
-├── rules/                     # Curated multi-condition detection rules (SSOT)
-│   └── sigma/                 # Behavioral Sigma rules strictly scoped to 5 logsource buckets (13 Agent/LLM rules)
+├── rules/                     # Curated multi-condition detection rules (SSOT, zero overlap with CSV feeds)
+│   └── sigma/                 # Behavioral Sigma rules strictly scoped to 5 logsource buckets (9 Agent/LLM rules)
 │       ├── linux/process_creation/
 │       ├── windows/process_creation/
 │       ├── macos/process_creation/
@@ -64,7 +64,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (310)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (13 rules)
+    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (9 behavioral rules)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

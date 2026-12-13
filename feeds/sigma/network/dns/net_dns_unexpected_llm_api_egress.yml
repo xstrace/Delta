@@ -1,11 +1,13 @@
 title: Unexpected Outbound DNS Query to Public LLM API From Production Server
 id: 7a38c5f2-6d19-48b4-a2e7-8b50d1c49e11
 status: experimental
-description: Detects outbound DNS queries to major LLM inference APIs (Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, xAI). On corporate office laptops this is benign, but on non-AI production DC servers (web/DB/AD/legacy infrastructure) it is a high-signal hunting indicator of an unauthorized Coding Agent or autonomous offensive AI agent running directly on a compromised host.
+description: Detects outbound DNS queries to major global, cloud, router, and APAC/China public LLM inference APIs (Anthropic, OpenAI, Google Gemini/Vertex, xAI, Mistral, Cohere, Perplexity, Groq, Together, Fireworks, Cerebras, Replicate, Hugging Face Router, DeepInfra, Novita, OpenRouter, GitHub Copilot/Models, Azure OpenAI, AWS Bedrock, DeepSeek, Alibaba DashScope/Qwen, ByteDance Ark, Zhipu GLM/Z.ai, Moonshot Kimi, MiniMax, SiliconFlow, Tencent Hunyuan/LKEAP, Baidu Qianfan, Baichuan, 01.AI Yi, StepFun). Benign on developer workstations, but on non-AI production DC servers it is a strong hunting indicator of an unauthorized coding agent or autonomous offensive AI agent executing locally.
 references:
 - https://docs.anthropic.com/en/api/overview
 - https://platform.openai.com/docs/api-reference
-- https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+- https://openrouter.ai/docs/quickstart
+- https://api-docs.deepseek.com/
+- https://help.aliyun.com/zh/model-studio/
 author: Delta Threat Intelligence
 date: '2026-12-13'
 modified: '2026-12-13'
@@ -16,17 +18,65 @@ tags:
 logsource:
   category: dns
 detection:
-  selection_llm_apis:
+  selection_exact_llm_apis:
     query:
     - api.anthropic.com
     - api.openai.com
     - generativelanguage.googleapis.com
-    - api.deepseek.com
-    - openrouter.ai
+    - aiplatform.googleapis.com
     - api.x.ai
-    - api.groq.com
     - api.mistral.ai
-  condition: selection_llm_apis
+    - api.cohere.com
+    - api.cohere.ai
+    - api.perplexity.ai
+    - api.groq.com
+    - api.together.xyz
+    - api.fireworks.ai
+    - api.cerebras.ai
+    - api.replicate.com
+    - router.huggingface.co
+    - api.deepinfra.com
+    - api.novita.ai
+    - openrouter.ai
+    - api.githubcopilot.com
+    - models.github.ai
+    - api.deepseek.com
+    - dashscope.aliyuncs.com
+    - dashscope-intl.aliyuncs.com
+    - ark.ap-southeast.bytepluses.com
+    - open.bigmodel.cn
+    - api.z.ai
+    - api.moonshot.cn
+    - api.moonshot.ai
+    - api.minimax.chat
+    - api.minimaxi.com
+    - api.minimax.io
+    - api.siliconflow.cn
+    - api.siliconflow.com
+    - api.lkeap.cloud.tencent.com
+    - hunyuan.tencentcloudapi.com
+    - qianfan.baidubce.com
+    - aip.baidubce.com
+    - api.baichuan-ai.com
+    - api.lingyiwanwu.com
+    - api.stepfun.com
+  selection_azure_openai:
+    query|endswith:
+    - .openai.azure.com
+  selection_gcp_vertex_regional:
+    query|endswith:
+    - -aiplatform.googleapis.com
+  selection_aws_bedrock:
+    query|startswith:
+    - bedrock-runtime.
+    query|endswith:
+    - .amazonaws.com
+  selection_volcengine_ark:
+    query|startswith:
+    - ark.
+    query|endswith:
+    - .volces.com
+  condition: selection_exact_llm_apis or selection_azure_openai or selection_gcp_vertex_regional or selection_aws_bedrock or selection_volcengine_ark
 falsepositives:
 - Approved AI-enabled application backends, developer workstations, and corporate office networks (scope strictly to non-AI production server subnets).
 level: medium

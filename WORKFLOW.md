@@ -24,6 +24,9 @@
    - 动作枚举严格收敛为 **`alert` | `hunting`**（不再使用旧的顶层 `action:` 字段）；
    - 网络层指标（`useragent`/`domain`/`url`）必须 `platform: any` 且 `direction` 为 `outbound` / `all` / `inbound`（自动按类型和分类推导，必要时在单条指标上显式覆写）；
    - 主机层指标（`process_name`/`cmdline`/`driver_name`）必须指定明确 OS（如 `windows`、`linux|macos`、`windows|linux|macos`）且 `direction: host`。
+5. **CSV Feed 与 Sigma 规则职责边界（严禁重复造轮子与易变字面量）**：
+   - **单字段原子特征一律进 `kb/` → CSV Feeds**（`useragent`/`domain`/`url`/`process_name`/`cmdline`/`driver_name`）；**严禁在 Sigma 规则里把已有 `feeds/process/` 扫描器清单、`feeds/useragent/` UA 清单或 `feeds/domain/` 域名清单再抄一遍**；
+   - **Sigma 规则（`rules/sigma/`）仅用于单字段 CSV 表达不了的多字段组合/父子进程谱系/拓扑上下文行为检测**（例如 Web 父进程派生 LLM 打包侦察、MCP 父进程拉起系统侦察 Shell、非 AI 生产机房异常解析公网 LLM API 等）；**严禁硬编码易变默认端口号（如 `8888`）、单次实战中 LLM 现场随机词，以及硬写版本号枚举（如 `/php-fpm8.1/8.2/8.3`、`tomcat9.exe`，一律用 `/php-fpm`、`\tomcat`、`/python` 前缀包含匹配覆盖全版本）**。
 
 ---
 
