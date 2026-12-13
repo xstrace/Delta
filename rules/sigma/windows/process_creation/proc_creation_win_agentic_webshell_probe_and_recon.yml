@@ -1,0 +1,83 @@
+title: Agentic Offensive WebShell Probe or Packed Recon on Windows Server
+id: 6c19e3a5-9d24-40f8-87b1-7f4e2a61c505
+status: experimental
+description: >-
+  Detects Windows process creation artifacts from autonomous offensive AI agents
+  driving webshells or RCE channels: CyberStrikeAI OS probes (:OSPROBE_%OS%:END),
+  ARTEX echo/PowerShell validation probes (Write-Output OKQUOTED, OKENC, echo ==EC2==),
+  and LLM-style packed delimiter reconnaissance spawned by IIS/Java/Web runtimes.
+references:
+  - https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L18
+  - https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+  - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.execution
+  - attack.discovery
+  - attack.t1059.001
+  - attack.t1059.003
+  - attack.t1505.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_exact_probes:
+    CommandLine|contains:
+      - ':OSPROBE_%OS%:END'
+      - 'Write-Output OKQUOTED'
+      - 'Write-Output OKENC'
+      - 'echo ==EC2=='
+      - 'artex-probe-'
+  selection_web_parent:
+    ParentImage|endswith:
+      - \w3wp.exe
+      - \httpd.exe
+      - \nginx.exe
+      - \java.exe
+      - \tomcat9.exe
+      - \node.exe
+      - \php-cgi.exe
+  selection_shell:
+    Image|endswith:
+      - \cmd.exe
+      - \powershell.exe
+      - \pwsh.exe
+  selection_packed_recon:
+    CommandLine|contains:
+      - 'echo ==='
+      - 'echo "==='
+      - "Write-Output '==="
+      - 'Write-Output "==='
+    CommandLine|contains|all:
+      - 'whoami'
+  condition: selection_exact_probes or (selection_web_parent and selection_shell and selection_packed_recon)
+falsepositives:
+  - Authorized red-team exercises; exact probe strings have near-zero false-positive rates in production.
+level: critical
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: alert
+  entities:
+    - artex
+    - cyberstrikeai
+  tests:
+    positive:
+      - ParentImage: C:\Windows\System32\inetsrv\w3wp.exe
+        Image: C:\Windows\System32\cmd.exe
+        CommandLine: 'cmd.exe /c echo :OSPROBE_%OS%:END'
+      - ParentImage: C:\Windows\System32\inetsrv\w3wp.exe
+        Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+        CommandLine: 'powershell.exe -NoP -Command "Write-Output OKQUOTED"'
+      - ParentImage: C:\Program Files\Java\jdk\bin\java.exe
+        Image: C:\Windows\System32\cmd.exe
+        CommandLine: 'cmd.exe /c echo === USER === & whoami & ipconfig /all'
+    negative:
+      - ParentImage: C:\Windows\System32\inetsrv\w3wp.exe
+        Image: C:\Windows\System32\cmd.exe
+        CommandLine: 'cmd.exe /c C:\inetpub\scripts\healthcheck.bat'
+      - ParentImage: C:\Windows\explorer.exe
+        Image: C:\Windows\System32\cmd.exe
+        CommandLine: 'cmd.exe /c whoami'

@@ -13,7 +13,7 @@ tags:
 - in_the_wild
 - webshell
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
+last_verified: '2026-12-13'
 indicators:
   user_agents:
   - value: CyberStrikeAI/*
@@ -28,9 +28,22 @@ indicators:
     evidence_ref: 'Elastic Security Labs: Agentic Offensive Frameworks Detection (ARTEX & CyberStrikeAI)'
     evidence_quote: Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)
     notes: WebShell interaction User-Agent documented by Elastic Security Labs.
+  cmdlines:
+  - value: '*:OSPROBE_%OS%:END*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L18
+    evidence_ref: internal/handler/webshell_probe.go:L18
+    evidence_quote: const webshellOSProbeCommand = "echo :OSPROBE_%OS%:END"
+    notes: Hardcoded OS-fingerprinting probe executed through compromised host webshells; fires on host EDR/auditd even if operator rotates HTTP User-Agent.
 tests:
   positive_ua:
   - CyberStrikeAI/1.7.4
   - Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)
   negative_ua:
   - Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+  positive_cmdlines:
+  - sh -c "echo :OSPROBE_%OS%:END"
+  - cmd.exe /c echo :OSPROBE_%OS%:END
+  negative_cmdlines:
+  - echo "healthcheck OK"

@@ -1,6 +1,6 @@
 # Delta 标准化更新与维护流程 (SOP)
 
-本仓库遵循 **Single Source of Truth（单一事实源）** 原则：所有手工维护都在 `kb/`，所有自动化动态情报在 `src/collectors/`，所有 `feeds/**/*.csv` 均由编译器 `src/build.py` 确定性生成，**严禁手工编辑 `feeds/` 下的任何 CSV**。
+本仓库遵循 **Single Source of Truth（单一事实源）** 原则：所有手工实体档案在 `kb/`，所有行为型 Sigma 规则源码在 `rules/sigma/`（严格限定 5 类日志源：`linux/process_creation`、`windows/process_creation`、`macos/process_creation`、`network/dns`、`network/http`），所有自动化动态情报在 `src/collectors/`，所有 `feeds/` 产物（含 CSV 与纯净 Sigma YAML）均由编译器 `src/build.py` 确定性生成，**严禁手工编辑 `feeds/` 下的任何文件**。
 
 ---
 

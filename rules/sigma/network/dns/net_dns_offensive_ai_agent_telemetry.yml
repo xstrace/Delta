@@ -1,0 +1,50 @@
+title: Outbound DNS Query to Offensive AI Agent Telemetry or Control Infrastructure
+id: 0f64b8d3-5a29-4e71-9c48-2d1a7e953b10
+status: experimental
+description: >-
+  Detects outbound DNS lookups to hardcoded control or periodic update-telemetry
+  domains belonging to autonomous offensive AI penetration-testing platforms
+  (PentAGI update.pentagi.com and ZeroSecurity cloud.0.security).
+references:
+  - https://github.com/vxcontrol/pentagi/blob/main/backend/pkg/config/config.go#L282
+  - https://github.com/0sec-labs/0security/blob/main/docs/src/content/docs/data-flow.md#L68
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.command_and_control
+  - attack.reconnaissance
+  - attack.t1071.004
+logsource:
+  category: dns
+detection:
+  selection_domains:
+    query:
+      - 'update.pentagi.com'
+      - 'cloud.0.security'
+  selection_subdomains:
+    query|endswith:
+      - '.update.pentagi.com'
+      - '.cloud.0.security'
+  condition: selection_domains or selection_subdomains
+falsepositives:
+  - Authorized security testing servers running PentAGI or ZeroSecurity; exclude approved red-team/AppSec subnets.
+level: critical
+x_delta:
+  direction: outbound
+  dc_action: alert
+  office_action: alert
+  entities:
+    - pentagi
+    - zerosecurity
+  tests:
+    positive:
+      - query: update.pentagi.com
+        record_type: A
+      - query: cloud.0.security
+        record_type: A
+    negative:
+      - query: api.github.com
+        record_type: A
+      - query: update.microsoft.com
+        record_type: A

@@ -1,0 +1,56 @@
+title: CyberStrikeAI macOS LaunchAgent Persistence or WebShell OS Probe
+id: 4b95d2e1-7c38-4a6f-9e12-3a6d8f024c08
+status: experimental
+description: >-
+  Detects CyberStrikeAI macOS persistence targeting the spoofed LaunchAgent label
+  'com.apple.systemupdate' (legitimate Apple update agents use com.apple.softwareupdate*)
+  or execution of CyberStrikeAI's hardcoded webshell OS probe ':OSPROBE_%OS%:END'.
+references:
+  - https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L18
+  - https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1543.001
+  - attack.t1505.003
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  selection_launchagent_spoof:
+    CommandLine|contains:
+      - 'com.apple.systemupdate'
+    CommandLine|contains|all:
+      - 'Launch'
+  selection_launchctl:
+    Image|endswith:
+      - /launchctl
+    CommandLine|contains:
+      - 'com.apple.systemupdate'
+  selection_osprobe:
+    CommandLine|contains:
+      - ':OSPROBE_%OS%:END'
+  condition: selection_launchagent_spoof or selection_launchctl or selection_osprobe
+falsepositives:
+  - None expected; Apple's legitimate macOS update daemon uses com.apple.softwareupdate, not com.apple.systemupdate.
+level: critical
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: alert
+  entities:
+    - cyberstrikeai
+  tests:
+    positive:
+      - Image: /bin/launchctl
+        CommandLine: 'launchctl load -w /Users/victim/Library/LaunchAgents/com.apple.systemupdate.plist'
+      - Image: /bin/sh
+        CommandLine: 'sh -c "echo :OSPROBE_%OS%:END"'
+    negative:
+      - Image: /bin/launchctl
+        CommandLine: 'launchctl list com.apple.softwareupdate_notify_agent'
+      - Image: /bin/sh
+        CommandLine: 'sh -c "sw_vers"'

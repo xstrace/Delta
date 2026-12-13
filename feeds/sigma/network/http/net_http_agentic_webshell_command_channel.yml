@@ -1,0 +1,32 @@
+title: Agentic Offensive WebShell HTTP Command Channel (CyberStrikeAI / ARTEX)
+id: 3d84f1b6-9c25-4e3a-8f57-4b02a6e91c13
+status: experimental
+description: Detects HTTP webshell control traffic from autonomous offensive AI agents including CyberStrikeAI WebShell Manager and ARTEX webshell drivers, as well as URL/query-string leakage of their hardcoded OS/execution validation probes (:OSPROBE_%OS%:END, OKQUOTED, artex-probe-).
+references:
+- https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+- https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+- https://github.com/Sycun/CyberStrikeAI/blob/main/internal/handler/webshell_probe.go#L93
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.persistence
+- attack.command_and_control
+- attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  selection_webshell_ua_post:
+    cs-method: POST
+    c-useragent|contains:
+    - CyberStrikeAI-WebShell/
+    - Mozilla/5.0 (ARTEX)
+  selection_uri_probe:
+    cs-uri|contains:
+    - OSPROBE_%OS%
+    - OKQUOTED
+    - artex-probe-
+  condition: selection_webshell_ua_post or selection_uri_probe
+falsepositives:
+- None expected in normal production web traffic; validate immediately as active post-exploitation.
+level: critical

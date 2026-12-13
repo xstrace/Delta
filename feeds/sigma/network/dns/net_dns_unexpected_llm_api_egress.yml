@@ -1,0 +1,32 @@
+title: Unexpected Outbound DNS Query to Public LLM API From Production Server
+id: 7a38c5f2-6d19-48b4-a2e7-8b50d1c49e11
+status: experimental
+description: Detects outbound DNS queries to major LLM inference APIs (Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, xAI). On corporate office laptops this is benign, but on non-AI production DC servers (web/DB/AD/legacy infrastructure) it is a high-signal hunting indicator of an unauthorized Coding Agent or autonomous offensive AI agent running directly on a compromised host.
+references:
+- https://docs.anthropic.com/en/api/overview
+- https://platform.openai.com/docs/api-reference
+- https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.command_and_control
+- attack.execution
+- attack.t1102
+logsource:
+  category: dns
+detection:
+  selection_llm_apis:
+    query:
+    - api.anthropic.com
+    - api.openai.com
+    - generativelanguage.googleapis.com
+    - api.deepseek.com
+    - openrouter.ai
+    - api.x.ai
+    - api.groq.com
+    - api.mistral.ai
+  condition: selection_llm_apis
+falsepositives:
+- Approved AI-enabled application backends, developer workstations, and corporate office networks (scope strictly to non-AI production server subnets).
+level: medium

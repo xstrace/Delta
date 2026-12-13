@@ -1,0 +1,63 @@
+title: LLM Agentic Packed Reconnaissance Spawned From Web or Application Server
+id: 7d2e4c91-8a15-4b3e-9f2c-61d0e8a41b01
+status: experimental
+description: Detects LLM-characteristic packed reconnaissance shell commands (section banners like 'echo "=== ... ==="' or 'printf ===' combined with output-truncation / error suppression '2>/dev/null || true' and host discovery commands) spawned directly from Linux web or application server runtimes. Strongly indicative of an autonomous AI agent (Claude, DeepSeek, Qwen, ARTEX) operating through a compromised webshell or RCE channel.
+references:
+- https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+- https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.discovery
+- attack.execution
+- attack.t1059.004
+- attack.t1082
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /php-fpm
+    - /php-fpm8.1
+    - /php-fpm8.2
+    - /php-fpm8.3
+    - /java
+    - /node
+    - /gunicorn
+    - /uvicorn
+    - /caddy
+    - /ruby
+    - /dotnet
+  selection_shell:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /zsh
+  selection_llm_banner:
+    CommandLine|contains:
+    - echo "===
+    - echo '===
+    - echo ===
+    - printf '===
+    - printf "===
+    - echo '---
+    - echo "---
+  selection_llm_hygiene_or_recon:
+    CommandLine|contains:
+    - 2>/dev/null || true
+    - '| head -n'
+    - nl -ba
+    - /etc/passwd
+    - whoami
+    - uname -a
+    - 169.254.169.254
+  condition: selection_parent and selection_shell and selection_llm_banner and selection_llm_hygiene_or_recon
+falsepositives:
+- Custom diagnostic endpoints in web applications that legitimately shell out with formatted section headers (rare in production; filter by ParentCommandLine or User).
+level: high

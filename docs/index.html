@@ -675,6 +675,20 @@
       color: var(--text-2);
     }
 
+    pre.yaml-box {
+      margin: 0;
+      padding: 16px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -737,7 +751,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=bb9949dbd7f4"></script>
+  <script src="data.js?v=97abec0723ac"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
@@ -794,6 +808,26 @@
       cmdline: "Command Line",
       driver: "BYOVD Driver"
     };
+    const SIGMA_BUCKETS = [
+      "linux/process_creation",
+      "windows/process_creation",
+      "macos/process_creation",
+      "network/dns",
+      "network/http"
+    ];
+    const SIGMA_RULES = D.sigma_rules || [];
+    const sigmaById = new Map();
+    const sigmaByBucket = new Map();
+    const sigmaByEntity = new Map();
+    SIGMA_RULES.forEach(sr => {
+      sigmaById.set(sr.id, sr);
+      if (!sigmaByBucket.has(sr.bucket)) sigmaByBucket.set(sr.bucket, []);
+      sigmaByBucket.get(sr.bucket).push(sr);
+      (sr.entities || []).forEach(eid => {
+        if (!sigmaByEntity.has(eid)) sigmaByEntity.set(eid, []);
+        sigmaByEntity.get(eid).push(sr);
+      });
+    });
 
     // Index entities
     const rowsByEntity = new Map();
@@ -845,8 +879,8 @@
     let kbSelectedKind = "overview"; // "overview" | "category" | "entity"
     let kbSelectedId = "";
     // Indicator tree state
-    let expandedIndGroups = new Set(["domain", "process"]);
-    let indSelectedKind = "all"; // "all" | "group" | "feed"
+    let expandedIndGroups = new Set(["domain", "process", "sigma"]);
+    let indSelectedKind = "all"; // "all" | "group" | "feed" | "sigma_all" | "sigma_bucket" | "sigma_rule"
     let indSelectedId = "";
     let indSearchQuery = "";
     let indDirFilter = "";
@@ -1077,6 +1111,38 @@
         }
       });
 
+      // Sigma Rules group (strictly 5 logsource buckets)
+      if (SIGMA_RULES.length > 0) {
+        const matchedBuckets = SIGMA_BUCKETS.filter(b => {
+          const rules = sigmaByBucket.get(b) || [];
+          if (!rules.length) return false;
+          if (!q) return true;
+          return b.includes(q) || "sigma".includes(q) || rules.some(r => r.title.toLowerCase().includes(q) || r.filename.toLowerCase().includes(q));
+        });
+        if (matchedBuckets.length) {
+          const openSig = q.length > 0 || expandedIndGroups.has("sigma");
+          const isActiveSig = indSelectedKind === "sigma_all";
+          html += `<div class="tree-cat-row ${isActiveSig ? "active" : ""}" style="padding-left:8px;margin-top:8px" data-sigma-all="1">
+            <span class="caret">${openSig ? "▾" : "▸"}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sigma Rules</span>
+            <span class="cnt">${SIGMA_RULES.length}</span>
+          </div>`;
+          if (openSig) {
+            html += `<div class="tree-leaves" style="margin-left:16px">`;
+            matchedBuckets.forEach(b => {
+              const cnt = (sigmaByBucket.get(b) || []).length;
+              const activeB = (indSelectedKind === "sigma_bucket" && indSelectedId === b)
+                || (indSelectedKind === "sigma_rule" && sigmaById.get(indSelectedId)?.bucket === b);
+              html += `<div class="tree-leaf ${activeB ? "active" : ""}" data-sigma-bucket="${esc(b)}">
+                <span class="leaf-name mono" style="font-size:12px">${esc(b)}</span>
+                <span class="leaf-cnt">${cnt}</span>
+              </div>`;
+            });
+            html += `</div>`;
+          }
+        }
+      }
+
       const body = document.getElementById("treeBody");
       body.innerHTML = html;
 
@@ -1119,6 +1185,46 @@
           if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
         };
       });
+
+      const sigRoot = body.querySelector("[data-sigma-all]");
+      if (sigRoot) {
+        sigRoot.onclick = () => {
+          if (expandedIndGroups.has("sigma") && indSelectedKind === "sigma_all") {
+            expandedIndGroups.delete("sigma");
+            renderIndicatorTree();
+          } else {
+            expandedIndGroups.add("sigma");
+            indSelectedKind = "sigma_all"; indSelectedId = "";
+            history.replaceState(null, "", "#sigma");
+            renderIndicatorTree();
+            renderMain();
+            document.getElementById("mainPane").scrollTop = 0;
+          }
+        };
+      }
+      body.querySelectorAll(".tree-leaf[data-sigma-bucket]").forEach(leaf => {
+        leaf.onclick = () => {
+          indSelectedKind = "sigma_bucket";
+          indSelectedId = leaf.dataset.sigmaBucket;
+          history.replaceState(null, "", "#sigma/" + encodeURIComponent(indSelectedId));
+          renderIndicatorTree();
+          renderMain();
+          document.getElementById("mainPane").scrollTop = 0;
+          if (window.innerWidth <= 820) document.getElementById("sidebar").classList.add("mobile-closed");
+        };
+      });
+    }
+
+    function openSigmaRule(id) {
+      const sr = sigmaById.get(id);
+      if (!sr) return;
+      indSelectedKind = "sigma_rule";
+      indSelectedId = id;
+      expandedIndGroups.add("sigma");
+      history.replaceState(null, "", "#sigma-rule/" + encodeURIComponent(id));
+      if (activeTab !== "indicators") switchTab("indicators");
+      else { renderSidebar(true); renderMain(); }
+      document.getElementById("mainPane").scrollTop = 0;
     }
 
     // ==================== NAVIGATION HELPERS ====================
@@ -1194,14 +1300,14 @@
             <div class="meta-sub">${fmtNum(curatedCount)} curated · ${fmtNum(liveOastCount)} live OAST</div>
           </div>
           <div>
-            <div class="meta-k">Offensive Tools</div>
-            <div class="meta-v mono">${toolsEnts.length}</div>
-            <div class="meta-sub">9 categories in kb/tools/</div>
+            <div class="meta-k">Sigma Rules</div>
+            <div class="meta-v mono">${SIGMA_RULES.length}</div>
+            <div class="meta-sub">5 logsource buckets</div>
           </div>
           <div>
-            <div class="meta-k">Infra &amp; Services</div>
-            <div class="meta-v mono">${svcEnts.length}</div>
-            <div class="meta-sub">9 categories in kb/services/</div>
+            <div class="meta-k">Tools / Services</div>
+            <div class="meta-v mono">${toolsEnts.length} / ${svcEnts.length}</div>
+            <div class="meta-sub">18 categories in kb/</div>
           </div>
           <div>
             <div class="meta-k">Last Updated</div>
@@ -1308,6 +1414,23 @@
         `;
       }
 
+      const relSigma = sigmaByEntity.get(e.id) || [];
+      const sigmaHtml = relSigma.length ? `
+        <div class="sec-title"><span>Related Sigma Rules (${relSigma.length})</span></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Rule Title</th><th>Bucket</th><th>Level</th><th>DC / Office</th></tr></thead>
+            <tbody>
+              ${relSigma.map(sr => `<tr style="cursor:pointer" data-sig="${esc(sr.id)}">
+                <td><strong>${esc(sr.title)}</strong><div class="mono" style="font-size:11.5px;color:var(--text-muted)">${esc(sr.filename)}</div></td>
+                <td class="mono" style="white-space:nowrap;font-size:12.5px">${esc(sr.bucket)}</td>
+                <td>${sevPill(sr.level)}</td>
+                <td><span class="policy-pair">${actPill(sr.dc_action)}<span class="policy-sep">/</span>${actPill(sr.office_action)}</span></td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : "";
+
       const fixtures = ((e.pos && e.pos.length) || (e.neg && e.neg.length)) ? `
         <details class="fixtures">
           <summary>Validation Fixtures (${(e.pos||[]).length} positive · ${(e.neg||[]).length} negative)</summary>
@@ -1348,18 +1471,106 @@
         </div>
 
         ${bodyHtml}
+        ${sigmaHtml}
         ${fixtures}
       `;
 
       box.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
       box.querySelector("a[data-cat]").onclick = () => openCategory(e.category);
       box.querySelectorAll(".copy-btn[data-copy]").forEach(b => b.onclick = () => copyText(b.dataset.copy, "indicator"));
+      box.querySelectorAll("tr[data-sig]").forEach(tr => tr.onclick = () => openSigmaRule(tr.dataset.sig));
       const allBtn = document.getElementById("copyAllIocsBtn");
       if (allBtn) allBtn.onclick = () => copyText(iocs.map(i => i.v).join("\n"), `${iocs.length} indicators`);
     }
 
+    // ==================== SIGMA VIEWS ====================
+    function renderSigmaList(box, bucket) {
+      const rules = bucket ? (sigmaByBucket.get(bucket) || []) : SIGMA_RULES;
+      const title = bucket ? `Sigma: ${bucket}` : "Sigma Rules";
+      const crumb = bucket
+        ? `<a data-sig-home>Sigma Rules</a> / <strong class="mono">${esc(bucket)}</strong>`
+        : `<strong>Sigma Rules</strong> / <span class="mono">feeds/sigma/</span>`;
+
+      const trs = rules.map(sr => `<tr style="cursor:pointer" data-sig="${esc(sr.id)}">
+        <td style="min-width:240px">
+          <strong>${esc(sr.title)}</strong>
+          <div class="mono" style="font-size:11.5px;color:var(--text-muted)">${esc(sr.filename)}</div>
+        </td>
+        <td class="mono" style="white-space:nowrap;font-size:12.5px">
+          <div>${esc(sr.bucket)}</div>
+          <div style="margin-top:4px">${dirPill(sr.direction)}</div>
+        </td>
+        <td>${sevPill(sr.level)}</td>
+        <td><span class="policy-pair">${actPill(sr.dc_action)}<span class="policy-sep">/</span>${actPill(sr.office_action)}</span></td>
+        <td style="color:var(--text-2);font-size:13px">${esc(sr.description)}</td>
+      </tr>`).join("");
+
+      box.innerHTML = `
+        <div class="crumb">
+          <div class="crumb-links">${crumb}</div>
+          <div class="crumb-actions">
+            <a class="btn btn-primary" href="${RAW_BASE}feeds/sigma/index.csv" target="_blank" rel="noopener">Download index.csv ↗</a>
+          </div>
+        </div>
+        <h1 class="page-title">${esc(title)} <span class="pill mono">${rules.length}</span></h1>
+        <p class="summary">Behavioral Sigma rules constrained to 5 standard logsource buckets (<code>linux/windows/macos process_creation</code>, <code>network/dns</code>, <code>network/http</code>) with automated TP/FP replay verification.</p>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Rule</th><th>Bucket / Dir</th><th>Level</th><th>DC / Office</th><th>Description</th></tr></thead>
+            <tbody>${trs || `<tr><td colspan="5" style="color:var(--text-muted)">No Sigma rules in this bucket.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+      const sh = box.querySelector("[data-sig-home]");
+      if (sh) sh.onclick = () => { indSelectedKind = "sigma_all"; indSelectedId = ""; renderSidebar(true); renderMain(); };
+      box.querySelectorAll("tr[data-sig]").forEach(tr => tr.onclick = () => openSigmaRule(tr.dataset.sig));
+    }
+
+    function renderSigmaDetail(box, sr) {
+      const entLinks = (sr.entities || []).map(eid =>
+        entityById.has(eid)
+          ? `<a class="pill" data-jump="${esc(eid)}" style="cursor:pointer;color:var(--accent)">${esc(eid)}</a>`
+          : `<span class="pill">${esc(eid)}</span>`
+      ).join(" ");
+
+      box.innerHTML = `
+        <div class="crumb">
+          <div class="crumb-links">
+            <a data-sig-home>Sigma Rules</a> /
+            <a data-sig-b="${esc(sr.bucket)}">${esc(sr.bucket)}</a> /
+            <strong class="mono">${esc(sr.filename)}</strong>
+          </div>
+          <div class="crumb-actions">
+            <a href="${GITHUB_BASE + esc(sr.feed_path)}" target="_blank" rel="noopener">GitHub YAML ↗</a>
+            <button class="btn" id="copySigmaBtn">Copy YAML</button>
+            <button class="btn btn-primary" id="dlSigmaBtn">Download .yml</button>
+          </div>
+        </div>
+        <h1 class="page-title"><span>${esc(sr.title)}</span> ${sevPill(sr.level)}</h1>
+        <p class="summary">${esc(sr.description)}</p>
+        <div class="meta-strip">
+          <div><div class="meta-k">Bucket</div><div class="meta-v mono">${esc(sr.bucket)}</div></div>
+          <div><div class="meta-k">Direction</div><div class="meta-v">${dirPill(sr.direction)}</div></div>
+          <div><div class="meta-k">DC Policy</div><div class="meta-v">${actPill(sr.dc_action)}</div></div>
+          <div><div class="meta-k">Office Policy</div><div class="meta-v">${actPill(sr.office_action)}</div></div>
+          <div><div class="meta-k">Replay Fixtures</div><div class="meta-v mono">${sr.pos} TP · ${sr.neg} FP</div></div>
+        </div>
+        ${entLinks ? `<div style="margin-bottom:18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="meta-k" style="margin:0 6px 0 0">Linked KB Entities:</span>${entLinks}</div>` : ""}
+        <div class="sec-title"><span>Compiled Standard Sigma YAML (<code>${esc(sr.feed_path)}</code>)</span></div>
+        <pre class="yaml-box">${esc(sr.yaml)}</pre>
+      `;
+      box.querySelector("[data-sig-home]").onclick = () => { indSelectedKind = "sigma_all"; indSelectedId = ""; renderSidebar(true); renderMain(); };
+      box.querySelector("[data-sig-b]").onclick = () => { indSelectedKind = "sigma_bucket"; indSelectedId = sr.bucket; renderSidebar(true); renderMain(); };
+      box.querySelectorAll("a[data-jump]").forEach(a => a.onclick = () => openEntity(a.dataset.jump));
+      document.getElementById("copySigmaBtn").onclick = () => copyText(sr.yaml, "Sigma YAML");
+      document.getElementById("dlSigmaBtn").onclick = () => downloadFile(sr.filename, sr.yaml, "text/yaml;charset=utf-8");
+    }
+
     // ==================== INDICATORS MAIN VIEW ====================
     function renderIndicatorsView(box) {
+      if (indSelectedKind === "sigma_all") { renderSigmaList(box, ""); return; }
+      if (indSelectedKind === "sigma_bucket") { renderSigmaList(box, indSelectedId); return; }
+      if (indSelectedKind === "sigma_rule" && sigmaById.has(indSelectedId)) { renderSigmaDetail(box, sigmaById.get(indSelectedId)); return; }
       let title = "All Indicators";
       let crumb = `<strong>Indicators</strong> / <span class="mono">feeds/all.csv</span>`;
       let csvPath = "feeds/all.csv";
@@ -1590,6 +1801,30 @@
           activeTab = "indicators";
           indSelectedKind = "feed"; indSelectedId = p;
           expandedIndGroups.add(f.group);
+          return;
+        }
+      }
+      if (h === "sigma") {
+        activeTab = "indicators";
+        indSelectedKind = "sigma_all"; indSelectedId = "";
+        expandedIndGroups.add("sigma");
+        return;
+      }
+      if (h.startsWith("sigma/")) {
+        const b = h.slice(6);
+        if (SIGMA_BUCKETS.includes(b)) {
+          activeTab = "indicators";
+          indSelectedKind = "sigma_bucket"; indSelectedId = b;
+          expandedIndGroups.add("sigma");
+          return;
+        }
+      }
+      if (h.startsWith("sigma-rule/")) {
+        const id = h.slice(11);
+        if (sigmaById.has(id)) {
+          activeTab = "indicators";
+          indSelectedKind = "sigma_rule"; indSelectedId = id;
+          expandedIndGroups.add("sigma");
           return;
         }
       }

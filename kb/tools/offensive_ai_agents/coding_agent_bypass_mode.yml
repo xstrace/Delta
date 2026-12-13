@@ -33,10 +33,18 @@ indicators:
     evidence_ref: codex-rs/cli/src/main.rs:L3271
     evidence_quote: '"--dangerously-bypass-approvals-and-sandbox",'
     notes: Disables both command approval prompts and OS sandbox restrictions in OpenAI Codex CLI; high-signal anomaly on production hosts.
+  - value: '*--approval-mode=yolo*'
+    platform: windows|linux|macos
+    evidence_type: source_code
+    source: https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
+    evidence_ref: packages/cli/src/config/config.ts:L268
+    evidence_quote: 'Cannot use both --yolo (-y) and --approval-mode together. Use --approval-mode=yolo instead.'
+    notes: Auto-approves all tool calls without confirmation in Google Gemini CLI; high-signal anomaly when observed on production servers.
 tests:
   positive_cmdlines:
   - claude --dangerously-skip-permissions -p "scan internal subnet and exploit"
   - codex exec --dangerously-bypass-approvals-and-sandbox "enumerate credentials"
+  - gemini --approval-mode=yolo -p "enumerate internal services"
   negative_cmdlines:
   - claude --version
   - codex --help

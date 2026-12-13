@@ -1,0 +1,59 @@
+title: Autonomous Coding Agent Launched in Approval or Sandbox Bypass Mode (Windows)
+id: 8e40b2c7-1f58-49a3-b6d4-5c38e9a12d06
+status: experimental
+description: >-
+  Detects Windows execution of coding agents (Claude Code, Codex CLI, Gemini CLI)
+  with unattended permission-bypass or sandbox-disable flags. High-signal indicator
+  of unauthorized autonomous agent execution on production Windows servers or
+  compromised endpoints.
+references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  - https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_bypass_flags:
+    CommandLine|contains:
+      - '--dangerously-skip-permissions'
+      - '--dangerously-bypass-approvals-and-sandbox'
+      - '--approval-mode=yolo'
+      - '--approval-mode yolo'
+  selection_gemini_yolo_headless:
+    Image|endswith:
+      - \node.exe
+      - \gemini.exe
+      - \cmd.exe
+    CommandLine|contains|all:
+      - 'gemini'
+      - '--yolo'
+      - '-p '
+  condition: selection_bypass_flags or selection_gemini_yolo_headless
+falsepositives:
+  - Developer workstations or automated CI build agents running unattended coding CLI workflows; prioritize alerting on production servers.
+level: high
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  entities:
+    - coding_agent_bypass_mode
+  tests:
+    positive:
+      - Image: C:\Users\admin\AppData\Roaming\npm\claude.cmd
+        CommandLine: 'claude --dangerously-skip-permissions -p "enumerate domain controllers"'
+      - Image: C:\Tools\codex.exe
+        CommandLine: 'codex.exe exec --dangerously-bypass-approvals-and-sandbox "check local shares"'
+    negative:
+      - Image: C:\Users\dev\AppData\Roaming\npm\claude.cmd
+        CommandLine: 'claude --version'
+      - Image: C:\Windows\System32\cmd.exe
+        CommandLine: 'cmd.exe /c dir C:\Temp'

@@ -13,7 +13,7 @@ tags:
 - in_the_wild
 - aws_intrusion
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
+last_verified: '2026-12-13'
 indicators:
   user_agents:
   - value: artex-*
@@ -40,6 +40,12 @@ indicators:
     evidence_ref: 'Eye Security Research: How we defended against an AI-driven attack (IOCs)'
     evidence_quote: Mozilla/5.0 (compatible; ArtExVerify/1.0) – Scripted check of whether a new WAF bypass works.
     notes: Generalized version prefix for ARTEX WAF-bypass verification probe User-Agent.
+  - value: norma/*
+    evidence_type: source_code
+    source: https://github.com/Autumn-27/norma/blob/main/tool/webfetch.go#L188
+    evidence_ref: tool/webfetch.go:L188
+    evidence_quote: req.Header.Set("user-agent", "norma/0.4")
+    notes: Default HTTP User-Agent from the underlying Autumn-27/norma Go agent runtime SDK observed in ARTEX web-fetch reconnaissance when headers are not overridden.
 tests:
   positive_ua:
   - artex-pentest/1.0
@@ -49,5 +55,6 @@ tests:
   - Mozilla/5.0 ARTeX
   - Mozilla/5.0 (ARTEX)
   - Mozilla/5.0 (compatible; ArtExVerify/1.0)
+  - norma/0.4
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36

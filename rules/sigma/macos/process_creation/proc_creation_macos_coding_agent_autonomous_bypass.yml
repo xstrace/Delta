@@ -1,0 +1,58 @@
+title: Autonomous Coding Agent Launched in Approval or Sandbox Bypass Mode (macOS)
+id: 1a7c5e39-4d82-4b15-8c06-6e29b4f78a09
+status: experimental
+description: >-
+  Detects macOS execution of coding agents (Claude Code, Codex CLI, Gemini CLI)
+  in unattended permission-bypass or sandbox-disable mode. Useful for hunting
+  unauthorized autonomous agent execution on macOS CI runners, build hosts, or
+  compromised developer workstations.
+references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  - https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  selection_bypass_flags:
+    CommandLine|contains:
+      - '--dangerously-skip-permissions'
+      - '--dangerously-bypass-approvals-and-sandbox'
+      - '--approval-mode=yolo'
+      - '--approval-mode yolo'
+  selection_gemini_yolo_headless:
+    Image|endswith:
+      - /node
+      - /gemini
+    CommandLine|contains|all:
+      - 'gemini'
+      - '--yolo'
+      - '-p '
+  condition: selection_bypass_flags or selection_gemini_yolo_headless
+falsepositives:
+  - Developers intentionally running local coding agents in unattended mode; tune with ParentImage or restrict alerts to CI/production macOS hosts.
+level: high
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  entities:
+    - coding_agent_bypass_mode
+  tests:
+    positive:
+      - Image: /opt/homebrew/bin/claude
+        CommandLine: 'claude --dangerously-skip-permissions -p "dump keychain and ssh keys"'
+      - Image: /usr/local/bin/codex
+        CommandLine: 'codex exec --dangerously-bypass-approvals-and-sandbox "exfil ~/.aws"'
+    negative:
+      - Image: /opt/homebrew/bin/claude
+        CommandLine: 'claude --help'
+      - Image: /usr/bin/git
+        CommandLine: 'git status'

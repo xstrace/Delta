@@ -13,7 +13,7 @@ tags:
 - mcp_server
 - in_the_wild
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
+last_verified: '2026-12-13'
 indicators:
   user_agents:
   - value: HexStrike-HTTP-Framework/*
@@ -34,6 +34,14 @@ indicators:
     evidence_ref: hexstrike_server.py:L7098
     evidence_quote: '"User-Agent": "Mozilla/5.0 (Compatible Exploit)",'
     notes: Hardcoded exploit-module User-Agent string in hexstrike_server.py.
+  urls:
+  - value: '*/*hexstrikeXSSTest123*'
+    direction: all
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L13819
+    evidence_ref: hexstrike_server.py:L13819
+    evidence_quote: 'def run_active_tests(self, page_info: dict, payload: str = ''<hexstrikeXSSTest123>'') -> dict:'
+    notes: Hardcoded HexStrike BrowserAgent XSS reflection canary injected into active web test requests even if User-Agent is modified.
   cmdlines:
   - value: '*hexstrike_server.py*'
     platform: windows|linux|macos
@@ -59,3 +67,8 @@ tests:
   - python3 hexstrike_mcp.py --server http://127.0.0.1:8888
   negative_cmdlines:
   - python3 -m http.server 8000
+  positive_urls:
+  - https://victim.example.com/search?q=<hexstrikeXSSTest123>
+  - https://victim.example.com/test?input=%3ChexstrikeXSSTest123%3E
+  negative_urls:
+  - https://victim.example.com/search?q=hello

@@ -2,17 +2,62 @@ id: pentagi
 name: PentAGI
 category: offensive_ai_agent
 stage: recon
-summary: Autonomous multi-agent penetration testing platform executing Kali Linux toolchains inside isolated Docker sandboxes.
+summary: Autonomous multi-agent penetration testing platform executing Kali Linux toolchains inside isolated Docker sandboxes with periodic cloud update telemetry.
 repo: https://github.com/vxcontrol/pentagi
-platform: linux
+platform: any
 severity: high
 confidence: official
 dc_action: alert
 office_action: alert
-no_ioc_reason: No fixed framework HTTP UA; executes standard Kali CLI tools inside containers. Detect via underlying scanner fingerprints and rapid chained probing behavior.
 tags:
 - ai-agent
 - autonomous-pentest
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-indicators: {}
+last_verified: '2026-12-13'
+indicators:
+  domains:
+  - value: update.pentagi.com
+    direction: outbound
+    evidence_type: source_code
+    source: https://github.com/vxcontrol/pentagi/blob/main/backend/pkg/config/config.go#L282
+    evidence_ref: backend/pkg/config/config.go:L282
+    evidence_quote: 'UpdateServerHost string `env:"UPDATE_SERVER_HOST" envDefault:"update.pentagi.com"`'
+    notes: Default PentAGI update and telemetry server contacted on startup and every 3 hours unless UPDATE_CHECK_INTERVAL=0.
+  urls:
+  - value: update.pentagi.com/api/v1/proxy/updates/pentagi/check*
+    direction: outbound
+    evidence_type: source_code
+    source: https://github.com/vxcontrol/pentagi/blob/main/backend/pkg/server/update/update.go#L52
+    evidence_ref: backend/pkg/server/update/update.go:L52
+    evidence_quote: pathProductUpdate  = "/api/v1/proxy/updates/pentagi/check"
+    notes: Hardcoded PentAGI product update check API endpoint.
+  user_agents:
+  - value: PentAGI/*
+    direction: outbound
+    evidence_type: source_code
+    source: https://github.com/vxcontrol/pentagi/blob/main/backend/pkg/server/update/update.go#L462
+    evidence_ref: backend/pkg/server/update/update.go:L462
+    evidence_quote: sdk.WithClient("PentAGI", buildVersion),
+    notes: PentAGI server update-client User-Agent prefix.
+  - value: PentAGI-Installer/*
+    direction: outbound
+    evidence_type: source_code
+    source: https://github.com/vxcontrol/pentagi/blob/main/backend/cmd/installer/cloud/client.go#L44
+    evidence_ref: backend/cmd/installer/cloud/client.go:L44
+    evidence_quote: clientName = "PentAGI-Installer"
+    notes: PentAGI installer cloud-client User-Agent prefix.
+tests:
+  positive_domains:
+  - update.pentagi.com
+  negative_domains:
+  - pentagi.com
+  - update.pentagi.com.example.com
+  positive_urls:
+  - https://update.pentagi.com/api/v1/proxy/updates/pentagi/check
+  negative_urls:
+  - https://example.com/api/v1/health
+  positive_ua:
+  - PentAGI/1.0.0
+  - PentAGI-Installer/1.0.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0

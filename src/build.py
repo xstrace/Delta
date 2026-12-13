@@ -30,6 +30,12 @@ from src.models import (
     VALID_ACTIONS,
     VALID_DIRECTIONS,
 )
+from src.sigma_validator import (
+    SIGMA_ALLOWED_BUCKETS,
+    SIGMA_INDEX_HEADERS,
+    SigmaRuleRecord,
+    validate_sigma_rules,
+)
 from src.validator import run_all_gates
 
 FEEDS_DIR = ROOT / "feeds"
@@ -69,6 +75,7 @@ def write_pages_data(
     master_rows: List[List[str]],
     manifest_rows: List[List[str]],
     summary: Dict[str, object],
+    sigma_rules: List[SigmaRuleRecord] = None,
     check_only: bool = False,
     drift: List[str] = None,
 ) -> str:
@@ -166,6 +173,7 @@ def write_pages_data(
         "last_updated": _latest_date(master_rows),
         "stats": {
             "total_indicators": len(master_rows),
+            "total_sigma_rules": len(sigma_rules or []),
             "total_entities": len(entities),
             "ioc_entities": summary.get("ioc_entity_count", len(entities)),
             "kb_only_entities": summary.get("kb_only_entity_count", 0),
@@ -190,6 +198,31 @@ def write_pages_data(
         ],
         "entities": entity_cards,
         "rows": master_rows,
+        "sigma_rules": [
+            {
+                "id": sr.rule_id,
+                "title": sr.title,
+                "bucket": sr.bucket,
+                "filename": sr.filename,
+                "src_path": sr.src_path,
+                "feed_path": sr.feed_path,
+                "status": sr.status,
+                "level": sr.level,
+                "direction": sr.direction,
+                "dc_action": sr.dc_action,
+                "office_action": sr.office_action,
+                "entities": sr.entities,
+                "tags": sr.tags,
+                "description": sr.description,
+                "date": sr.date,
+                "modified": sr.modified,
+                "references": sr.references,
+                "yaml": sr.clean_yaml,
+                "pos": sr.pos_count,
+                "neg": sr.neg_count,
+            }
+            for sr in (sigma_rules or [])
+        ],
     }
     js = "window.DELTA_DATA = " + json.dumps(payload_obj, ensure_ascii=False, separators=(",", ":")) + ";\n"
     digest = _write_bytes(DOCS_DIR / "data.js", js.encode("utf-8"), check_only=check_only, drift=drift)
@@ -444,9 +477,18 @@ def main() -> int:
     if crs.get("available"):
         print(f"  Gate 4 OWASP CRS v4 Ref     : {crs['crs_covered']}/{crs['crs_total']} baseline entries matched")
 
-    if not ok:
-        print(f"\n[FAIL] {len(summary['errors'])} quality gate error(s) detected; build aborted:")
-        for err in summary["errors"]:
+    valid_entity_ids = {e.id for e in entities}
+    sigma_rules, sigma_errors, sigma_stats = validate_sigma_rules(valid_entity_ids=valid_entity_ids)
+    if sigma_stats["rule_count"] or sigma_errors:
+        print(
+            f"  Gate 5 Sigma Rules          : {sigma_stats['rule_count']} rules "
+            f"({sigma_stats['pos_tests']} TP / {sigma_stats['neg_tests']} FP fixtures verified)"
+        )
+
+    all_errors = list(summary["errors"]) + sigma_errors
+    if not ok or sigma_errors:
+        print(f"\n[FAIL] {len(all_errors)} quality gate error(s) detected; build aborted:")
+        for err in all_errors:
             print(f"  - {err}")
         return 1
 
@@ -492,6 +534,56 @@ def main() -> int:
         master_sha,
     ])
 
+    # Compile Sigma feed (pure standard Sigma YAML + feeds/sigma/index.csv)
+    if sigma_rules:
+        sigma_dir = FEEDS_DIR / "sigma"
+        expected_sigma_files = set()
+        sigma_index_rows: List[List[str]] = []
+        level_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+        sigma_sorted = sorted(sigma_rules, key=lambda s: (s.bucket, level_order.get(s.level, 9), s.filename))
+        for sr in sigma_sorted:
+            out_yml = ROOT / sr.feed_path
+            expected_sigma_files.add(out_yml)
+            _write_bytes(out_yml, sr.clean_yaml.encode("utf-8"), check_only=args.check, drift=drift)
+            sigma_index_rows.append([
+                sr.rule_id,
+                sr.title,
+                sr.bucket,
+                sr.status,
+                sr.level,
+                sr.direction,
+                sr.dc_action,
+                sr.office_action,
+                "|".join(sr.entities),
+                "|".join(sr.tags),
+                sr.feed_path,
+                sr.description,
+                sr.date,
+                sr.modified,
+            ])
+
+        # Detect or prune stale Sigma YAML files in feeds/sigma/
+        if sigma_dir.exists():
+            for existing in sorted(sigma_dir.rglob("*.yml")):
+                if existing not in expected_sigma_files:
+                    if args.check:
+                        drift.append(str(existing.relative_to(ROOT)))
+                    else:
+                        existing.unlink()
+
+        sigma_idx_path = sigma_dir / "index.csv"
+        sigma_idx_sha = write_csv(sigma_idx_path, SIGMA_INDEX_HEADERS, sigma_index_rows, check_only=args.check, drift=drift)
+        manifest_rows.append([
+            str(sigma_idx_path.relative_to(ROOT)),
+            "sigma",
+            "all",
+            str(len(sigma_index_rows)),
+            "curated_sigma",
+            _latest_date(sigma_index_rows),
+            "ok",
+            sigma_idx_sha,
+        ])
+
     manifest_path = FEEDS_DIR / "manifest.csv"
     write_csv(
         manifest_path,
@@ -502,7 +594,8 @@ def main() -> int:
     )
 
     pages_sha = write_pages_data(
-        entities, master_sorted, manifest_rows, summary, check_only=args.check, drift=drift
+        entities, master_sorted, manifest_rows, summary,
+        sigma_rules=sigma_rules, check_only=args.check, drift=drift,
     )
 
     if args.check:

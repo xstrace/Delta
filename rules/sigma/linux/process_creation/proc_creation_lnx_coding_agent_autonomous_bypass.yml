@@ -1,0 +1,62 @@
+title: Autonomous Coding Agent Launched in Approval or Sandbox Bypass Mode (Linux)
+id: 3e6c8f14-2b91-47a5-8e33-4a90d1c57b03
+status: experimental
+description: >-
+  Detects coding agents (Claude Code, Codex CLI, Gemini CLI) executed with unattended
+  permission-bypass or sandbox-disable flags (--dangerously-skip-permissions,
+  --dangerously-bypass-approvals-and-sandbox, --approval-mode=yolo, or headless
+  --yolo with prompt flags). Commonly abused by offensive orchestrators such as
+  Cairn or compromised production servers to automate post-exploitation.
+references:
+  - https://docs.anthropic.com/en/docs/claude-code/cli-reference
+  - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
+  - https://github.com/google-gemini/gemini-cli/blob/main/packages/cli/src/config/config.ts#L268
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_explicit_bypass:
+    CommandLine|contains:
+      - '--dangerously-skip-permissions'
+      - '--dangerously-bypass-approvals-and-sandbox'
+      - '--approval-mode=yolo'
+      - '--approval-mode yolo'
+  selection_gemini_yolo_headless:
+    Image|endswith:
+      - /gemini
+      - /node
+    CommandLine|contains|all:
+      - 'gemini'
+      - '--yolo'
+      - '-p '
+  condition: selection_explicit_bypass or selection_gemini_yolo_headless
+falsepositives:
+  - Developer workstations or isolated CI/CD build runners intentionally executing headless coding agents; scope alerts to production DC hosts or non-dev subnets.
+level: high
+x_delta:
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  entities:
+    - coding_agent_bypass_mode
+    - cairn
+  tests:
+    positive:
+      - Image: /usr/local/bin/claude
+        CommandLine: 'claude --dangerously-skip-permissions -p "enumerate internal services and pivot"'
+      - Image: /usr/local/bin/codex
+        CommandLine: 'codex exec --dangerously-bypass-approvals-and-sandbox "dump local aws credentials"'
+      - Image: /usr/bin/node
+        CommandLine: 'node /usr/local/bin/gemini --yolo -p "scan subnet"'
+    negative:
+      - Image: /usr/local/bin/claude
+        CommandLine: 'claude --version'
+      - Image: /usr/local/bin/codex
+        CommandLine: 'codex --help'
