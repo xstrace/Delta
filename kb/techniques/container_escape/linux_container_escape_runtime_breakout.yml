@@ -1,36 +1,36 @@
-id: linux_privesc_container_escape
-name: Linux Container Escape & Host Root Mount Abuse
-category: privesc
-stage: privilege_escalation
-summary: Container-to-host privilege escalation via host root mounts (docker/podman/nerdctl run -v /:/), direct Unix-socket abuse of docker.sock/containerd.sock, cgroup release_agent breakouts, and nsenter into PID 1.
+id: linux_container_escape_runtime_breakout
+name: Linux Container Escape via Socket, Root Mount, Cgroup or Nsenter
+category: container_escape
+stage: cloud_k8s
+summary: Container-to-host breakout abusing host root mounts (docker/podman/nerdctl run -v /:/), direct Unix-socket access to docker.sock/containerd.sock/crio.sock, cgroup v1 release_agent escape primitives, or nsenter into host PID 1 namespaces.
 homepage: https://attack.mitre.org/techniques/T1611/
 platform: linux
 severity: critical
 confidence: official
 dc_action: alert
 office_action: alert
-no_ioc_reason: Uses legitimate container/namespace binaries (docker, curl, nsenter) or cgroup virtual files; detected via multi-condition Sigma rule (proc_creation_lnx_privesc_container_escape.yml).
+no_ioc_reason: Uses legitimate container/namespace binaries (docker, curl, nsenter) or cgroup virtual files; detected via multi-condition Sigma rule.
 tags:
-- privesc
 - container-escape
 - docker
+- kubernetes
 - linux
 - behavioral-sigma
 first_seen: '2026-12-13'
 last_verified: '2026-12-13'
 indicators: {}
 sigma_rules:
-- filename: proc_creation_lnx_privesc_container_escape.yml
+- filename: proc_creation_lnx_container_escape_runtime_breakout.yml
   bucket: linux/process_creation
   direction: host
   dc_action: alert
   office_action: alert
   linked_entities:
   - cdk
-  title: Linux Container Escape Technique or Host Root Mount Abuse
+  title: Linux Container Escape via Host Root Mount, Runtime Socket, Cgroup or Nsenter
   id: 5d9c3f18-4e62-4a80-b129-78e3a6d49c27
   status: test
-  description: 'Detects Linux container escape exploitation and high-signal breakout preparation: mounting the host root filesystem into a container (docker/podman/ nerdctl run -v /:/), direct Unix-socket exploitation of /var/run/docker.sock or containerd.sock via curl, cgroup release_agent escape primitives, and nsenter into host PID 1 namespaces.'
+  description: Detects Linux container escape exploitation and breakout techniques including mounting the host root filesystem (docker/podman/nerdctl run -v /:/), direct Unix-socket exploitation of docker.sock/containerd.sock/crio.sock via curl, cgroup release_agent escape primitives, and nsenter into host PID 1 namespaces.
   references:
   - https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/docker-security/docker-breakout-privilege-escalation/
   - https://attack.mitre.org/techniques/T1611/

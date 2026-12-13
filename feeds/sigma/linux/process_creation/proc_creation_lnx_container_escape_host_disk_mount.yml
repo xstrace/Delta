@@ -1,0 +1,57 @@
+title: Linux Privileged Container Escape via Host Block Device Mount, Debugfs or Chroot
+id: 4a8d2c69-1f37-4e95-a421-85b6d0e37f29
+status: experimental
+description: Detects privileged Linux container breakout techniques that mount raw host block devices (/dev/sda, /dev/vda, /dev/xvda, /dev/nvme) into /mnt, /tmp, or /host, directly inspect/write host ext4 partitions via debugfs, or chroot into mounted host root filesystems to spawn an interactive shell.
+references:
+- https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/docker-security/docker-breakout-privilege-escalation/
+- https://attack.mitre.org/techniques/T1611/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.privilege_escalation
+- attack.t1611
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_mount_disk:
+    Image|endswith:
+    - /mount
+    CommandLine|contains:
+    - /dev/sd
+    - /dev/vd
+    - /dev/xvd
+    - /dev/nvme
+  selection_mount_tmp_target:
+    CommandLine|contains:
+    - ' /mnt'
+    - ' /tmp/'
+    - ' /host'
+    - ' /dev/shm/'
+  selection_debugfs_disk:
+    Image|endswith:
+    - /debugfs
+    CommandLine|contains:
+    - /dev/sd
+    - /dev/vd
+    - /dev/xvd
+    - /dev/nvme
+  selection_chroot_host:
+    Image|endswith:
+    - /chroot
+    CommandLine|contains:
+    - /host
+    - /hostfs
+    - /mnt
+    - /rootfs
+  selection_chroot_shell:
+    CommandLine|contains:
+    - ' sh'
+    - ' /bin/sh'
+    - ' bash'
+    - ' /bin/bash'
+  condition: (selection_mount_disk and selection_mount_tmp_target) or selection_debugfs_disk or (selection_chroot_host and selection_chroot_shell)
+falsepositives:
+- Legitimate OS installers, rescue live-CD maintenance, or bare-metal storage provisioning scripts; prioritize alerting inside Kubernetes/container workloads.
+level: high

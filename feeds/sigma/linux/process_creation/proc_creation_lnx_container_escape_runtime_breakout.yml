@@ -1,7 +1,7 @@
-title: Linux Container Escape Technique or Host Root Mount Abuse
+title: Linux Container Escape via Host Root Mount, Runtime Socket, Cgroup or Nsenter
 id: 5d9c3f18-4e62-4a80-b129-78e3a6d49c27
 status: test
-description: 'Detects Linux container escape exploitation and high-signal breakout preparation: mounting the host root filesystem into a container (docker/podman/ nerdctl run -v /:/), direct Unix-socket exploitation of /var/run/docker.sock or containerd.sock via curl, cgroup release_agent escape primitives, and nsenter into host PID 1 namespaces.'
+description: Detects Linux container escape exploitation and breakout techniques including mounting the host root filesystem (docker/podman/nerdctl run -v /:/), direct Unix-socket exploitation of docker.sock/containerd.sock/crio.sock via curl, cgroup release_agent escape primitives, and nsenter into host PID 1 namespaces.
 references:
 - https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/docker-security/docker-breakout-privilege-escalation/
 - https://attack.mitre.org/techniques/T1611/

@@ -751,7 +751,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=3625e1d85ff3"></script>
+  <script src="data.js?v=31a9c7828781"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
@@ -772,7 +772,7 @@
       "proxyware", "free_ddns", "wildcard_dns", "risky_tld"
     ];
     const TECHNIQUES_CATS = [
-      "reverse_shell", "privesc", "agentic_behavior"
+      "reverse_shell", "privesc", "container_escape", "agentic_behavior"
     ];
     const CAT_LABELS = {
       scanner: "Scanners & Recon",
@@ -795,6 +795,7 @@
       risky_tld: "Risky TLDs",
       reverse_shell: "Reverse Shells",
       privesc: "Privilege Escalation",
+      container_escape: "Container Escape",
       agentic_behavior: "Agentic / LLM Behavior"
     };
     const IND_GROUP_ORDER = ["useragent", "domain", "url", "process", "cmdline", "driver"];

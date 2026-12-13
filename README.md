@@ -10,7 +10,7 @@
 
 ```text
 Delta/
-├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (346 entities)
+├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (347 entities)
 │   ├── tools/                 # Offensive Tooling (9 categories, 188 entities)
 │   │   ├── scanners/          # 49 recon, AD/ADWS, port/web/vuln & ransomware-abused GUI scanners
 │   │   ├── exploits/          # 41 exploit, PrivEsc, non-BYOVD EDR evasion & 14 BYOVD .sys drivers
@@ -31,9 +31,10 @@ Delta/
 │   │   ├── free_ddns/         # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars
 │   │   ├── wildcard_dns/      # 5 IP-encoding / loopback wildcard DNS services
 │   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
-│   ├── techniques/            # Behavioral Post-Compromise Techniques (3 categories, 11 entities with embedded Sigma rules)
+│   ├── techniques/            # Behavioral Post-Compromise Techniques (4 categories, 12 entities with embedded Sigma rules)
 │   │   ├── reverse_shells/    # 4 Linux reverse shell & TTY upgrade technique profiles
-│   │   ├── privesc/           # 4 Linux PrivEsc enumeration, GTFOBins sudo, container escape & tampering profiles
+│   │   ├── privesc/           # 3 Linux PrivEsc enumeration, GTFOBins sudo & tampering profiles
+│   │   ├── container_escape/  # 2 Linux container escape profiles (runtime/socket/cgroup/nsenter + host disk mount/chroot)
 │   │   └── agentic_behavior/  # 3 LLM/Agentic behavioral profiles (WebShell recon, heredoc/tmp scripts, LLM API egress)
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
@@ -62,7 +63,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (91)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (67 rules: 17 behavioral + 50 KB-compiled)
+    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (68 rules: 18 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)
