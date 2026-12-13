@@ -1,0 +1,36 @@
+title: Suspicious Remote Service Installation for Lateral Movement (EventID 7045)
+id: 6e19b4d2-5a83-4c7e-9f10-2d4b8e6a1c75
+status: test
+description: Detects Windows System EventID 7045 (New Service Installed) whose ImagePath executes command interpreters, PowerShell, named pipes, ADMIN$ shares, loopback shares, or PSEXESVC, matching Impacket smbexec/psexec, Metasploit/Cobalt Strike service jumps, and Sysinternals PsExec lateral movement.
+references:
+- https://attack.mitre.org/techniques/T1569/002/
+- https://attack.mitre.org/techniques/T1543/003/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.execution
+- attack.lateral_movement
+- attack.t1569.002
+- attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_eid:
+    EventID: 7045
+  selection_payload:
+    ImagePath|contains:
+    - cmd.exe /c
+    - cmd /c
+    - '%COMSPEC%'
+    - powershell
+    - pwsh
+    - \ADMIN$\
+    - \127.0.0.1\
+    - \\.\pipe\
+    - PSEXESVC
+  condition: selection_eid and selection_payload
+falsepositives:
+- Approved IT software deployment tools or legacy scripts that temporarily register PsExec or cmd wrapper services on workstations.
+level: high

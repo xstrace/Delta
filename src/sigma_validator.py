@@ -1,8 +1,10 @@
 """Sigma Rule Quality Gate, Behavioral Test Evaluator & Clean Compiler for Delta.
 
-Strictly constrains Delta's Sigma feed to 5 canonical logsource buckets:
+Strictly constrains Delta's Sigma feed to 7 canonical logsource buckets:
   - linux/process_creation   (category: process_creation, product: linux)
   - windows/process_creation (category: process_creation, product: windows)
+  - windows/security         (product: windows, service: security)
+  - windows/system           (product: windows, service: system)
   - macos/process_creation   (category: process_creation, product: macos)
   - network/dns              (category: dns)
   - network/http             (category: webserver | proxy)
@@ -49,6 +51,8 @@ SIGMA_INDEX_HEADERS = [
 SIGMA_ALLOWED_BUCKETS: Dict[str, List[Dict[str, str]]] = {
     "linux/process_creation": [{"category": "process_creation", "product": "linux"}],
     "windows/process_creation": [{"category": "process_creation", "product": "windows"}],
+    "windows/security": [{"product": "windows", "service": "security"}],
+    "windows/system": [{"product": "windows", "service": "system"}],
     "macos/process_creation": [{"category": "process_creation", "product": "macos"}],
     "network/dns": [{"category": "dns"}],
     "network/http": [{"category": "webserver"}, {"category": "proxy"}],
@@ -60,6 +64,22 @@ SIGMA_ALLOWED_FIELDS: Dict[str, Set[str]] = {
     },
     "windows/process_creation": {
         "Image", "OriginalFileName", "ParentImage", "CommandLine", "ParentCommandLine", "CurrentDirectory", "User",
+    },
+    "windows/security": {
+        "EventID", "SubjectUserName", "SubjectDomainName", "SubjectLogonId",
+        "TargetUserName", "TargetDomainName", "TargetSid",
+        "ObjectType", "ObjectName", "ObjectDN", "ObjectClass", "Properties", "AccessMask",
+        "AttributeLDAPDisplayName", "AttributeValue",
+        "TicketEncryptionType", "TicketOptions", "PreAuthType",
+        "ServiceName", "ServiceFileName",
+        "LogonType", "LogonProcessName", "AuthenticationPackageName", "LmPackageName",
+        "IpAddress", "WorkstationName", "Status",
+        "Attributes", "Requester", "SidHistory",
+        "ShareName", "RelativeTargetName", "MemberName",
+    },
+    "windows/system": {
+        "EventID", "Provider_Name", "ServiceName", "ImagePath",
+        "ServiceType", "StartType", "AccountName", "Channel",
     },
     "macos/process_creation": {
         "Image", "ParentImage", "CommandLine", "ParentCommandLine", "CurrentDirectory", "User",
@@ -318,7 +338,8 @@ def validate_kb_sigma_rules(
 
             dc_act = str(doc.get("dc_action", "") or ent.dc_action).strip().lower()
             off_act = str(doc.get("office_action", "") or ent.office_action).strip().lower()
-            default_dir = "host" if bucket.endswith("/process_creation") else ("outbound" if bucket == "network/dns" else "all")
+            is_host_bucket = bucket.endswith("/process_creation") or bucket in ("windows/security", "windows/system")
+            default_dir = "host" if is_host_bucket else ("outbound" if bucket == "network/dns" else "all")
             direction = str(doc.get("direction", "") or default_dir).strip().lower()
             linked = [ent.id] + [str(x).strip() for x in (doc.get("linked_entities") or []) if str(x).strip()]
             linked = list(dict.fromkeys(linked))
@@ -329,8 +350,8 @@ def validate_kb_sigma_rules(
                 errors.append(f"[SIGMA_POLICY] {loc}: invalid office_action {off_act!r}")
             if direction not in VALID_DIRECTIONS:
                 errors.append(f"[SIGMA_POLICY] {loc}: invalid direction {direction!r}")
-            if bucket.endswith("/process_creation") and direction != "host":
-                errors.append(f"[SIGMA_POLICY] {loc}: process_creation rule must use direction='host', got {direction!r}")
+            if is_host_bucket and direction != "host":
+                errors.append(f"[SIGMA_POLICY] {loc}: {bucket} rule must use direction='host', got {direction!r}")
             if bucket == "network/dns" and direction != "outbound":
                 errors.append(f"[SIGMA_POLICY] {loc}: network/dns rule must use direction='outbound', got {direction!r}")
             if bucket == "network/http" and direction == "host":

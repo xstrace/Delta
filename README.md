@@ -10,7 +10,7 @@
 
 ```text
 Delta/
-├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (347 entities)
+├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (355 entities)
 │   ├── tools/                 # Offensive Tooling (9 categories, 188 entities)
 │   │   ├── scanners/          # 49 recon, AD/ADWS, port/web/vuln & ransomware-abused GUI scanners
 │   │   ├── exploits/          # 41 exploit, PrivEsc, non-BYOVD EDR evasion & 14 BYOVD .sys drivers
@@ -31,7 +31,8 @@ Delta/
 │   │   ├── free_ddns/         # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars
 │   │   ├── wildcard_dns/      # 5 IP-encoding / loopback wildcard DNS services
 │   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
-│   ├── techniques/            # Behavioral Post-Compromise Techniques (4 categories, 12 entities with embedded Sigma rules)
+│   ├── techniques/            # Behavioral Post-Compromise Techniques (5 categories, 20 entities with embedded Sigma rules)
+│   │   ├── ad_attacks/        # 8 Windows Active Directory attack profiles (DCSync, NTDS/LSASS, Kerberoast/AS-REP, RBCD/ShadowCred, ADCS ESC1/ESC4, PtH/Lateral, Tier-0/GPO/AdminSDHolder/DCShadow, EventLog Clear)
 │   │   ├── reverse_shells/    # 4 Linux reverse shell & TTY upgrade technique profiles
 │   │   ├── privesc/           # 3 Linux PrivEsc enumeration, GTFOBins sudo & tampering profiles
 │   │   ├── container_escape/  # 2 Linux container escape profiles (runtime/socket/cgroup/nsenter + host disk mount/chroot)
@@ -43,7 +44,7 @@ Delta/
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
-│   ├── sigma_validator.py     # Gate 5: validates embedded kb/ sigma_rules across 5 buckets + TP/FP fixture replay
+│   ├── sigma_validator.py     # Gate 5: validates embedded kb/ sigma_rules across 7 buckets + TP/FP fixture replay
 │   ├── sigma_compiler.py      # Auto-compiles category-merged tool & service Sigma rules directly from kb/
 │   ├── build.py               # Validates kb/ and compiles ALL feeds/ (CSV + Sigma) and docs/data.js
 │   ├── doh.py                 # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
@@ -63,7 +64,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (91)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 5 buckets + index.csv (68 rules: 18 behavioral + 50 KB-compiled)
+    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog) + index.csv (84 rules: 34 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

@@ -1,0 +1,37 @@
+title: ADCS Certificate Template and CA Enumeration via Certutil
+id: 8b24d6f1-3c90-4e17-a5d8-1e9f7c3b2a64
+status: test
+description: Detects execution of Windows built-in certutil.exe with template or CA discovery switches (-template, -dstemplate, -adtemplate, -adca, -ca.cert), commonly used during Active Directory Certificate Services (ADCS) reconnaissance prior to ESC1-ESC8 exploitation.
+references:
+- https://attack.mitre.org/techniques/T1649/
+- https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.discovery
+- attack.t1649
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith: \certutil.exe
+  selection_orig:
+    OriginalFileName: CertUtil.exe
+  selection_cli:
+    CommandLine|contains:
+    - -template
+    - /template
+    - -dstemplate
+    - /dstemplate
+    - -adtemplate
+    - /adtemplate
+    - -adca
+    - /adca
+    - -ca.cert
+    - /ca.cert
+  condition: (selection_img or selection_orig) and selection_cli
+falsepositives:
+- Legitimate PKI administrators auditing certificate templates or exporting CA certificates during troubleshooting.
+level: medium

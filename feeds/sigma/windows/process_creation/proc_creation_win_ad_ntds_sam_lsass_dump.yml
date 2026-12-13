@@ -1,0 +1,67 @@
+title: Active Directory NTDS.dit, Registry SAM/SYSTEM Hive or LSASS Comsvcs MiniDump
+id: 2b74e9a1-8c35-4f62-a108-59d3b6c42e32
+status: test
+description: 'Detects built-in Windows LOLBin credential dumping techniques: ntdsutil IFM NTDS extraction, Volume Shadow Copy extraction of ntds.dit via vssadmin/ diskshadow/esentutl/copy, reg.exe save of HKLM SAM/SYSTEM/SECURITY hives, and rundll32.exe comsvcs.dll MiniDump against LSASS.'
+references:
+- https://attack.mitre.org/techniques/T1003/003/
+- https://attack.mitre.org/techniques/T1003/001/
+- https://attack.mitre.org/techniques/T1003/002/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.credential_access
+- attack.t1003.001
+- attack.t1003.002
+- attack.t1003.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_ntdsutil_ifm:
+    Image|endswith:
+    - \ntdsutil.exe
+    CommandLine|contains:
+    - ifm
+    - create full
+  selection_shadow_ntds:
+    CommandLine|contains:
+    - ntds.dit
+    CommandLine|contains|all:
+    - HarddiskVolumeShadowCopy
+  selection_esentutl_vss:
+    Image|endswith:
+    - \esentutl.exe
+    CommandLine|contains:
+    - /vss
+    - ntds.dit
+  selection_reg_save_hives:
+    Image|endswith:
+    - \reg.exe
+    CommandLine|contains:
+    - hklm\sam
+    - hklm\system
+    - hklm\security
+    - hkey_local_machine\sam
+    - hkey_local_machine\system
+    - hkey_local_machine\security
+    CommandLine|contains|all:
+    - save
+  selection_comsvcs_minidump:
+    Image|endswith:
+    - \rundll32.exe
+    CommandLine|contains:
+    - comsvcs
+    CommandLine|contains|all:
+    - minidump
+  selection_comsvcs_ordinal:
+    Image|endswith:
+    - \rundll32.exe
+    CommandLine|contains:
+    - comsvcs.dll,#24
+    - 'comsvcs.dll, #24'
+    - 'comsvcs.dll #24'
+  condition: 1 of selection_*
+falsepositives:
+- Legitimate Domain Controller backup/disaster-recovery jobs running ntdsutil IFM; exclude approved backup service accounts on DCs.
+level: critical

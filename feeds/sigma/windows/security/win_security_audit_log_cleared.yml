@@ -1,0 +1,23 @@
+title: Windows Security Audit Log Cleared (EventID 1102)
+id: 1c4a8e27-6b95-4d13-9a72-4f8e2c5b6d19
+status: test
+description: Detects clearing of the Windows Security audit log via EventID 1102. Attackers routinely wipe Security logs on Domain Controllers and compromised servers after credential dumping or lateral movement to erase forensic evidence.
+references:
+- https://attack.mitre.org/techniques/T1070/001/
+- https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.defense_evasion
+- attack.t1070.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+- Rare manual log maintenance during incident recovery or legacy log archival scripts; should always be verified on Domain Controllers and production servers.
+level: critical

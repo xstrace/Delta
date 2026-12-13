@@ -1,0 +1,229 @@
+id: ad_pass_the_hash_and_remote_service_lateral
+name: Active Directory Pass-the-Hash, Remote Service & Native Lateral Execution
+category: ad_attack
+stage: lateral_movement
+summary: Lateral movement across Active Directory hosts via Pass-the-Hash / Overpass-the-Hash (LogonType 9 NewCredentials), remote Windows service installation (EventID 7045 with shell/pipe/ADMIN$ payloads), and native remote execution primitives (wmic, sc, schtasks, winrs).
+homepage: https://attack.mitre.org/techniques/T1550/002/
+platform: windows
+severity: high
+confidence: official
+dc_action: alert
+office_action: hunting
+no_ioc_reason: Attackers chain stolen NTLM/Kerberos material with built-in Windows RPC/SMB/WMI/WinRM mechanisms; reliable detection combines Security 4624 Type 9, System 7045 service creation, and remote execution process creation commandlines.
+tags:
+- active-directory
+- pass-the-hash
+- lateral-movement
+- psexec
+- windows-eventlog
+- behavioral-sigma
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+indicators: {}
+sigma_rules:
+- filename: win_security_ad_pth_logon_type9.yml
+  bucket: windows/security
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  linked_entities:
+  - mimikatz
+  - rubeus
+  title: Potential Pass-the-Hash or Overpass-the-Hash via Logon Type 9 (NewCredentials)
+  id: 4d8c2a19-7e51-4f3b-b8a2-9c1e5d7f3a40
+  status: test
+  description: >-
+    Detects Windows Security EventID 4624 with LogonType 9 (NewCredentials), LogonProcessName
+    seclogo, and Negotiate authentication package, the primary host-side telemetry produced
+    by Mimikatz sekurlsa::pth, Rubeus createnetonly, and Overpass-the-Hash credential
+    injection.
+  references:
+  - https://attack.mitre.org/techniques/T1550/002/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.lateral_movement
+  - attack.defense_evasion
+  - attack.t1550.002
+  logsource:
+    product: windows
+    service: security
+  detection:
+    selection:
+      EventID: 4624
+      LogonType: 9
+      LogonProcessName|contains: 'seclogo'
+      AuthenticationPackageName|contains: 'Negotiate'
+    condition: selection
+  falsepositives:
+  - Administrators legitimately running runas /netonly to authenticate to remote forest or untrusted-domain resources; tune by workstation/admin tier.
+  level: high
+  tests:
+    positive:
+    - EventID: 4624
+      LogonType: 9
+      LogonProcessName: 'seclogo '
+      AuthenticationPackageName: 'Negotiate'
+      TargetUserName: 'domain_admin'
+    - EventID: 4624
+      LogonType: 9
+      LogonProcessName: 'seclogo'
+      AuthenticationPackageName: 'Negotiate'
+      TargetUserName: 'svc_sql'
+    negative:
+    - EventID: 4624
+      LogonType: 3
+      LogonProcessName: 'Kerberos'
+      AuthenticationPackageName: 'Kerberos'
+      TargetUserName: 'jdoe'
+    - EventID: 4624
+      LogonType: 2
+      LogonProcessName: 'User32 '
+      AuthenticationPackageName: 'Negotiate'
+      TargetUserName: 'jdoe'
+- filename: win_system_ad_suspicious_remote_service_install.yml
+  bucket: windows/system
+  direction: host
+  dc_action: alert
+  office_action: alert
+  linked_entities:
+  - impacket
+  - psexec
+  - netexec
+  title: Suspicious Remote Service Installation for Lateral Movement (EventID 7045)
+  id: 6e19b4d2-5a83-4c7e-9f10-2d4b8e6a1c75
+  status: test
+  description: >-
+    Detects Windows System EventID 7045 (New Service Installed) whose ImagePath executes
+    command interpreters, PowerShell, named pipes, ADMIN$ shares, loopback shares, or
+    PSEXESVC, matching Impacket smbexec/psexec, Metasploit/Cobalt Strike service jumps,
+    and Sysinternals PsExec lateral movement.
+  references:
+  - https://attack.mitre.org/techniques/T1569/002/
+  - https://attack.mitre.org/techniques/T1543/003/
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.execution
+  - attack.lateral_movement
+  - attack.t1569.002
+  - attack.t1543.003
+  logsource:
+    product: windows
+    service: system
+  detection:
+    selection_eid:
+      EventID: 7045
+    selection_payload:
+      ImagePath|contains:
+      - 'cmd.exe /c'
+      - 'cmd /c'
+      - '%COMSPEC%'
+      - 'powershell'
+      - 'pwsh'
+      - '\ADMIN$\'
+      - '\127.0.0.1\'
+      - '\\.\pipe\'
+      - 'PSEXESVC'
+    condition: selection_eid and selection_payload
+  falsepositives:
+  - Approved IT software deployment tools or legacy scripts that temporarily register PsExec or cmd wrapper services on workstations.
+  level: high
+  tests:
+    positive:
+    - EventID: 7045
+      ServiceName: 'BTOBTO'
+      ImagePath: '%COMSPEC% /Q /c echo whoami ^> \\127.0.0.1\C$\__output 2^>^&1'
+    - EventID: 7045
+      ServiceName: 'PSEXESVC'
+      ImagePath: '%SystemRoot%\PSEXESVC.exe'
+    - EventID: 7045
+      ServiceName: 'UpdaterSvc'
+      ImagePath: 'cmd.exe /c powershell -nop -w hidden -enc JABjAD0A'
+    negative:
+    - EventID: 7045
+      ServiceName: 'CrowdStrike Falcon Sensor'
+      ImagePath: 'C:\Program Files\CrowdStrike\CSFalconService.exe'
+    - EventID: 7045
+      ServiceName: 'EdgeUpdate'
+      ImagePath: 'C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe /svc'
+- filename: proc_creation_win_ad_remote_exec_primitives.yml
+  bucket: windows/process_creation
+  direction: host
+  dc_action: alert
+  office_action: hunting
+  linked_entities:
+  - netexec
+  - impacket
+  title: Built-in Windows Remote Execution Primitives (WMIC, SC, Schtasks, WinRS)
+  id: 2a95f3c8-1d4e-4b6a-8c27-5e0f3d9a7b18
+  status: test
+  description: >-
+    Detects Living-off-the-Land remote execution across Active Directory hosts using
+    built-in wmic.exe (/node: process call create), sc.exe (remote UNC service create/config),
+    schtasks.exe (/create on remote /s host), or winrs.exe (-r: remote WinRM shell).
+  references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://attack.mitre.org/techniques/T1021/006/
+  author: Delta Threat Intelligence
+  date: '2026-12-13'
+  modified: '2026-12-13'
+  tags:
+  - attack.lateral_movement
+  - attack.execution
+  - attack.t1047
+  - attack.t1053.005
+  - attack.t1021.006
+  logsource:
+    category: process_creation
+    product: windows
+  detection:
+    selection_wmic:
+      Image|endswith: '\wmic.exe'
+      CommandLine|contains|all:
+      - '/node:'
+      - 'process'
+      - 'create'
+    selection_sc_target:
+      Image|endswith: '\sc.exe'
+      CommandLine|contains: '\\'
+    selection_sc_verb:
+      CommandLine|contains:
+      - ' create '
+      - ' config '
+      - 'binpath='
+    selection_schtasks:
+      Image|endswith: '\schtasks.exe'
+      CommandLine|contains|all:
+      - '/create'
+      - '/s '
+    selection_winrs:
+      Image|endswith: '\winrs.exe'
+      CommandLine|contains:
+      - '-r:'
+      - '/r:'
+    condition: selection_wmic or (selection_sc_target and selection_sc_verb) or selection_schtasks or selection_winrs
+  falsepositives:
+  - IT administration scripts or jump-host automation remotely managing services or scheduled tasks across servers; baseline approved admin hosts.
+  level: high
+  tests:
+    positive:
+    - Image: 'C:\Windows\System32\wbem\WMIC.exe'
+      CommandLine: 'wmic /node:10.10.1.50 process call create "cmd.exe /c whoami"'
+    - Image: 'C:\Windows\System32\sc.exe'
+      CommandLine: 'sc.exe \\DC01 create RemoteSvc binPath= "C:\Windows\Temp\beacon.exe"'
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      CommandLine: 'schtasks /create /s SRV02 /tn SyncTask /tr "C:\Temp\agent.exe" /sc once /st 12:00 /ru SYSTEM'
+    - Image: 'C:\Windows\System32\winrs.exe'
+      CommandLine: 'winrs -r:http://SRV02:5985 cmd.exe'
+    negative:
+    - Image: 'C:\Windows\System32\wbem\WMIC.exe'
+      CommandLine: 'wmic os get caption,version'
+    - Image: 'C:\Windows\System32\sc.exe'
+      CommandLine: 'sc.exe query wuauserv'
+    - Image: 'C:\Windows\System32\schtasks.exe'
+      CommandLine: 'schtasks /query /fo LIST'

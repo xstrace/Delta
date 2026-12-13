@@ -751,7 +751,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="data.js?v=31a9c7828781"></script>
+  <script src="data.js?v=0d9f025bce3b"></script>
   <script>
   (function () {
     const D = window.DELTA_DATA || { schema: [], entities: [], rows: [], feeds: [], stats: {} };
@@ -772,7 +772,7 @@
       "proxyware", "free_ddns", "wildcard_dns", "risky_tld"
     ];
     const TECHNIQUES_CATS = [
-      "reverse_shell", "privesc", "container_escape", "agentic_behavior"
+      "ad_attack", "reverse_shell", "privesc", "container_escape", "agentic_behavior"
     ];
     const CAT_LABELS = {
       scanner: "Scanners & Recon",
@@ -793,6 +793,7 @@
       free_ddns: "Free DDNS",
       wildcard_dns: "Wildcard DNS",
       risky_tld: "Risky TLDs",
+      ad_attack: "Active Directory Attacks",
       reverse_shell: "Reverse Shells",
       privesc: "Privilege Escalation",
       container_escape: "Container Escape",
@@ -818,6 +819,8 @@
     const SIGMA_BUCKETS = [
       "linux/process_creation",
       "windows/process_creation",
+      "windows/security",
+      "windows/system",
       "macos/process_creation",
       "network/dns",
       "network/http"
@@ -1128,7 +1131,7 @@
         }
       });
 
-      // Sigma Rules group (strictly 5 logsource buckets)
+      // Sigma Rules group (strictly 7 logsource buckets)
       if (SIGMA_RULES.length > 0) {
         const matchedBuckets = SIGMA_BUCKETS.filter(b => {
           const rules = sigmaByBucket.get(b) || [];
@@ -1555,7 +1558,7 @@
           </div>
         </div>
         <h1 class="page-title">${esc(title)} <span class="pill mono">${rules.length}</span></h1>
-        <p class="summary">Pure standard Sigma rules across 5 logsource buckets — compiled entirely from <code>kb/</code> (embedded <strong>behavioral</strong> rules + category-merged <strong>KB-compiled</strong> rules).</p>
+        <p class="summary">Pure standard Sigma rules across 7 logsource buckets — compiled entirely from <code>kb/</code> (embedded <strong>behavioral</strong> rules + category-merged <strong>KB-compiled</strong> rules).</p>
         <div class="filter-bar">
           <input id="sigFilterInput" type="text" value="${esc(sigmaSearchQuery)}" placeholder="Filter Sigma rules by title, file, entity..." style="flex:1;min-width:220px" />
           <select id="sigOriginSel" title="Filter by rule origin">

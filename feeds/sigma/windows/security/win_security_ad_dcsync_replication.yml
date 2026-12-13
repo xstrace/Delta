@@ -1,0 +1,40 @@
+title: Active Directory DCSync Directory Replication Access by Non-DC Account
+id: 9a41c2e8-5f10-4d73-b219-83e4c7a01d31
+status: test
+description: Detects DCSync attacks on Domain Controllers via Windows Security EventID 4662 when a non-machine/non-DC account requests MS-DRSR extended replication GUIDs (DS-Replication-Get-Changes, Get-Changes-All, or Get-Changes-In-Filtered-Set). Requires 'Audit Directory Service Access' enabled on Domain Controllers.
+references:
+- https://attack.mitre.org/techniques/T1003/006/
+- https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4662
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.credential_access
+- attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+    - 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+    - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+    - 89e95b76-444d-4c62-991a-0facbeda640c
+    - Replicating Directory Changes
+  filter_machine_and_sync:
+    SubjectUserName|endswith:
+    - $
+  filter_azure_sync:
+    SubjectUserName|startswith:
+    - MSOL_
+    - AAD_
+  filter_system:
+    SubjectUserName:
+    - SYSTEM
+    - LOCAL SERVICE
+    - NETWORK SERVICE
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Legitimate Entra ID Connect / Azure AD Connect sync accounts (MSOL_*, AAD_*) or third-party IAM/PAM password-sync service accounts; allowlist approved sync principals.
+level: critical

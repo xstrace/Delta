@@ -1,0 +1,29 @@
+title: Active Directory AS-REP Roasting Ticket Request Without Pre-Authentication (EventID 4768)
+id: 6e91b4f3-2a78-4c65-8d42-73a5f9c28b34
+status: test
+description: Detects Kerberos TGT requests (EventID 4768) issued without Kerberos pre-authentication (PreAuthType 0) using RC4 encryption (0x17) for non-machine accounts — the primary DC-side indicator of AS-REP Roasting (T1558.004).
+references:
+- https://attack.mitre.org/techniques/T1558/004/
+- https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.credential_access
+- attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: '0'
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_machine:
+    TargetUserName|endswith:
+    - $
+  condition: selection and not filter_machine
+falsepositives:
+- Legacy non-Windows integrations intentionally configured with 'Do not require Kerberos preauthentication' (rare; audit and disable wherever possible).
+level: high

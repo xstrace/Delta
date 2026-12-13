@@ -1,0 +1,23 @@
+title: Windows Event Log Cleared via Eventlog Service (EventID 104)
+id: 9e72b5a1-4c38-4f89-b6d1-7a2c8e4f9b30
+status: test
+description: Detects clearing of any Windows Event Log channel (System, PowerShell, Sysmon, Directory Service, WinRM, etc.) recorded in the System log as EventID 104 from Microsoft-Windows-Eventlog.
+references:
+- https://attack.mitre.org/techniques/T1070/001/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.defense_evasion
+- attack.t1070.001
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 104
+    Provider_Name: Microsoft-Windows-Eventlog
+  condition: selection
+falsepositives:
+- Rare manual log clearing by administrators during troubleshooting; validate channel and operator immediately.
+level: high

@@ -1,0 +1,38 @@
+title: Windows Event Log Clearing or Disabling via Wevtutil or PowerShell
+id: 3a61e8c5-7d24-4b90-a3f6-8d1e4c9b2a57
+status: test
+description: Detects process creation attempting to clear or disable Windows Event Logs using wevtutil.exe (cl / clear-log / sl /e:false) or PowerShell event log clearing cmdlets (Clear-EventLog, Remove-EventLog, ClearEventLog).
+references:
+- https://attack.mitre.org/techniques/T1070/001/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.defense_evasion
+- attack.t1070.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_wevtutil_clear:
+    Image|endswith: \wevtutil.exe
+    CommandLine|contains:
+    - ' cl '
+    - ' clear-log '
+  selection_wevtutil_disable:
+    Image|endswith: \wevtutil.exe
+    CommandLine|contains|all:
+    - ' sl '
+    - /e:false
+  selection_powershell_clear:
+    Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+    CommandLine|contains:
+    - Clear-EventLog
+    - Remove-EventLog
+    - ClearEventLog
+  condition: 1 of selection_*
+falsepositives:
+- Lab or staging reset scripts explicitly clearing test logs.
+level: high

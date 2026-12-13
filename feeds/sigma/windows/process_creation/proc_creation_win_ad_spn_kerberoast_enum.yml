@@ -1,0 +1,34 @@
+title: Active Directory SPN Discovery or PowerShell Kerberoasting Execution
+id: 3f52c8d1-7b40-4e19-a623-91c7d4e63f35
+status: test
+description: Detects domain-wide Service Principal Name (SPN) enumeration using built-in setspn.exe (-Q */*) or PowerShell KerberosRequestorSecurityToken / PowerView SPN discovery commonly executed before or during Kerberoasting.
+references:
+- https://attack.mitre.org/techniques/T1558/003/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.credential_access
+- attack.discovery
+- attack.t1558.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_setspn:
+    Image|endswith:
+    - \setspn.exe
+    CommandLine|contains:
+    - -Q */*
+    - /Q */*
+    - -q */*
+  selection_ps_kerberoast:
+    CommandLine|contains:
+    - KerberosRequestorSecurityToken
+    - Get-DomainUser -SPN
+    - Get-NetUser -SPN
+    - PreauthNotRequired
+  condition: selection_setspn or selection_ps_kerberoast
+falsepositives:
+- Authorized Active Directory administrators auditing domain SPNs with setspn.exe.
+level: high

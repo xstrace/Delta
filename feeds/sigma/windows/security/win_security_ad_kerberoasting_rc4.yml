@@ -1,0 +1,34 @@
+title: Active Directory Kerberoasting Suspicious RC4 TGS Ticket Request (EventID 4769)
+id: 4d83a6c2-1e95-4b70-9c31-62f8e4d15a33
+status: experimental
+description: Detects RC4-encrypted (0x17) Kerberos TGS service ticket requests (EventID 4769) for non-machine, non-krbtgt service principals. Single events serve as hunting signals in legacy RC4 environments; aggregate by IpAddress/ TargetUserName requesting multiple SPNs within a short window to escalate directly to critical Kerberoasting alerts.
+references:
+- https://attack.mitre.org/techniques/T1558/003/
+- https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-13'
+tags:
+- attack.credential_access
+- attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_machine_service:
+    ServiceName|endswith:
+    - $
+  filter_krbtgt:
+    ServiceName:
+    - krbtgt
+  filter_machine_user:
+    TargetUserName|endswith:
+    - $
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Legacy applications or service accounts still configured for RC4 encryption instead of AES256; correlate burst requests across multiple distinct ServiceName values per source IP.
+level: medium
