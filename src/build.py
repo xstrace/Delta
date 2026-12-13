@@ -81,23 +81,79 @@ def write_pages_data(
             "driver_name": len(e.driver_names),
         }
         total_iocs = sum(counts.values())
+        non_proc = counts["useragent"] + counts["domain"] + counts["url"] + counts["cmdline"] + counts["driver_name"]
+        if total_iocs == 0:
+            resilience = "kb_only"
+        elif non_proc > 0:
+            resilience = "resilient"
+        else:
+            resilience = "proc_only"
+
+        rich_iocs = []
+        for tname, attr in (
+            ("useragent", "user_agents"),
+            ("domain", "domains"),
+            ("url", "urls"),
+            ("process_name", "process_names"),
+            ("cmdline", "cmdlines"),
+            ("driver_name", "driver_names"),
+        ):
+            for ind in getattr(e, attr):
+                rich_iocs.append({
+                    "t": tname,
+                    "v": ind.value,
+                    "p": ind.platform,
+                    "sev": ind.severity,
+                    "dc": ind.dc_action,
+                    "off": ind.office_action,
+                    "et": ind.evidence_type,
+                    "src": ind.source,
+                    "ref": ind.evidence_ref,
+                    "q": ind.evidence_quote,
+                    "n": ind.notes,
+                })
+
+        pos_tests = (
+            list(e.positive_ua[:3])
+            + list(e.positive_domains[:3])
+            + list(e.positive_urls[:3])
+            + list(e.positive_process_names[:3])
+            + list(e.positive_cmdlines[:3])
+            + list(e.positive_driver_names[:3])
+        )
+        neg_tests = (
+            list(e.negative_ua[:2])
+            + list(e.negative_domains[:2])
+            + list(e.negative_urls[:2])
+            + list(e.negative_process_names[:2])
+            + list(e.negative_cmdlines[:2])
+            + list(e.negative_driver_names[:2])
+        )
+
         entity_cards.append({
             "id": e.id,
             "name": e.name,
             "category": e.category,
             "stage": e.stage,
             "ioc_status": "has_iocs" if total_iocs > 0 else "kb_only",
+            "resilience": resilience,
             "no_ioc_reason": " ".join(e.no_ioc_reason.replace("`", "").split()),
             "platform": e.platform,
             "severity": e.severity,
+            "confidence": e.confidence,
             "dc_action": e.dc_action,
             "office_action": e.office_action,
             "summary": " ".join(e.summary.replace("`", "").split()),
             "repo": e.repo,
             "homepage": e.homepage,
+            "file_path": e.file_path,
             "tags": e.tags,
+            "first_seen": e.first_seen,
             "last_verified": e.last_verified,
             "counts": counts,
+            "iocs": rich_iocs,
+            "pos": pos_tests[:8],
+            "neg": neg_tests[:6],
         })
 
     payload_obj = {
@@ -175,6 +231,9 @@ IMPACT_HINTS = {
     ("process_name", "rmm"): "Host execution indicates legitimate RMM remote-access software; verify against approved IT inventory (BYO-RMM).",
     ("process_name", "proxyware"): "Host execution indicates residential proxy/bandwidth-sharing software; highly suspicious on enterprise/DC hosts.",
     ("process_name", "tunnel"): "Host execution indicates reverse-tunneling or intranet pivoting from this endpoint.",
+    ("process_name", "offensive_ai_agent"): "Host execution indicates an autonomous AI pentesting agent or offensive MCP server running on this endpoint.",
+    ("cmdline", "offensive_ai_agent"): "Command-line signature indicates an autonomous offensive AI agent, MCP bridge, or no-approval bypass execution.",
+    ("domain", "offensive_ai_agent"): "Outbound connection to hosted offensive AI agent control/telemetry infrastructure.",
 }
 
 

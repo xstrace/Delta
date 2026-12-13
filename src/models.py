@@ -132,6 +132,7 @@ DOMAIN_CATEGORY_TO_FILE = {
     "rmm": "rmm.csv",
     "proxyware": "proxyware.csv",
     "mining_pool": "mining_pools.csv",
+    "offensive_ai_agent": "offensive_ai_agents.csv",
 }
 
 URL_CATEGORY_TO_FILE = {
@@ -157,6 +158,7 @@ PROCESS_CATEGORY_TO_FILE = {
     "tunnel": "tunnels.csv",
     "rmm": "rmm.csv",
     "proxyware": "proxyware.csv",
+    "offensive_ai_agent": "offensive_ai_agents.csv",
 }
 
 CMDLINE_CATEGORY_TO_FILE = {
@@ -169,6 +171,7 @@ CMDLINE_CATEGORY_TO_FILE = {
     "cloud_attack": "cloud_tools.csv",
     "exfil_tool": "exfil_tools.csv",
     "tunnel": "tunnels.csv",
+    "offensive_ai_agent": "offensive_ai_agents.csv",
 }
 
 DRIVER_CATEGORY_TO_FILE = {

@@ -1,0 +1,32 @@
+id: redamon
+name: RedAmon
+category: offensive_ai_agent
+stage: recon
+platform: linux|macos
+summary: Self-hosted graph-driven AI penetration testing framework (3.7k+ stars) featuring explicit stealth prompts that spoof Chrome UAs on core loops while still emitting RedAmon-* UAs in select recon sub-modules.
+severity: high
+confidence: official
+action: block_candidate
+dc_action: block_candidate
+office_action: hunt
+repo: https://github.com/samugit83/redamon
+tags:
+- agentic_pentest
+- ai-agent
+- autonomous-pentest
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+indicators:
+  user_agents:
+  - value: RedAmon-*
+    evidence_type: source_code
+    source: https://github.com/samugit83/redamon/blob/main/recon/helpers/user_agent.py#L10
+    evidence_ref: recon/helpers/user_agent.py:L10
+    evidence_quote: The self-identifying ``RedAmon-*`` agents (js_recon, takeover, the cache
+    notes: Self-identifying User-Agent prefix used by RedAmon recon sub-agents (js_recon, takeover, cache).
+tests:
+  positive_ua:
+  - RedAmon-js_recon/1.0
+  - RedAmon-takeover/1.0
+  negative_ua:
+  - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0

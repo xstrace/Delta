@@ -1,0 +1,20 @@
+id: xalgorix
+name: Xalgorix
+category: offensive_ai_agent
+stage: exploitation
+platform: linux|macos
+summary: Autonomous 22-phase AI penetration testing agent (1.6k+ stars) that exploit-verifies every finding while defaulting its built-in Go HTTP client to standard Windows Chrome User-Agent strings.
+severity: high
+confidence: official
+action: alert_inbound
+dc_action: alert_inbound
+office_action: hunt
+repo: https://github.com/xalgorix/xalgorix
+tags:
+- agentic_pentest
+- ai-agent
+- autonomous-pentest
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+no_ioc_reason: Built-in HTTP client defaults to standard Windows Chrome UA (internal/tools/httpclient/httpclient.go:L70); detect via underlying exploit payloads, OAST callbacks, and automated phase velocity.
+indicators: {}

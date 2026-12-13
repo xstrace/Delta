@@ -1,0 +1,20 @@
+id: t3mp3st
+name: T3MP3ST
+category: offensive_ai_agent
+stage: exploitation
+platform: linux|macos
+summary: Autonomous multi-agent red-teaming platform and offensive-security meta-harness (7.2k+ stars) coordinating CVE hunting, cloud misconfiguration exploitation, and exploit-chain verification.
+severity: critical
+confidence: official
+action: alert_inbound
+dc_action: alert_inbound
+office_action: alert_inbound
+repo: https://github.com/elder-plinius/T3MP3ST
+tags:
+- agentic_pentest
+- red-team
+- multi-agent
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+no_ioc_reason: Runs as a Node.js multi-agent harness orchestrating external arsenal containers without a fixed network UA; detect via underlying scanner/exploit telemetry and machine-speed burst behavior.
+indicators: {}

@@ -1,0 +1,33 @@
+id: mitsu
+name: Mitsu (AI Red-Team Operator)
+category: offensive_ai_agent
+stage: recon
+platform: linux|macos
+summary: Autonomous terminal-based AI red-team operator CLI orchestrating scoped reconnaissance, vulnerability validation, and offensive armory modules.
+severity: high
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/ARCANGEL0/Mitsu
+tags:
+- agentic_pentest
+- ai-agent
+- red-team
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+indicators:
+  process_names:
+  - value: mitsu
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/ARCANGEL0/Mitsu/blob/main/pyproject.toml#L45
+    evidence_ref: pyproject.toml:L45
+    evidence_quote: mitsu = "mitsu.__main__:main"
+tests:
+  positive_process_names:
+  - /usr/local/bin/mitsu
+  negative_process_names:
+  - mitmproxy

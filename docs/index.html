@@ -1,1192 +1,1943 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delta — Open Threat Knowledge Base &amp; Detection Intelligence</title>
+  <title>Delta — Threat Knowledge Base &amp; Analyst Workbench</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #172033;
-      --border: #243047;
-      --text: #e5edf8;
-      --muted: #8ea0bc;
+      --bg: #0c1017;
+      --bg-panel: #111722;
+      --bg-elev: #161e2e;
+      --bg-hover: #1c273b;
+      --bg-active: #1d304d;
+      --border: #233044;
+      --border-strong: #32445f;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --text-faint: #64748b;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-dim: rgba(56, 189, 248, 0.14);
       --crit: #f87171;
-      --crit-bg: rgba(248, 113, 113, 0.15);
+      --crit-bg: rgba(248, 113, 113, 0.14);
       --high: #fb923c;
-      --high-bg: rgba(251, 146, 60, 0.15);
+      --high-bg: rgba(251, 146, 60, 0.14);
       --med: #facc15;
-      --med-bg: rgba(250, 204, 21, 0.14);
+      --med-bg: rgba(250, 204, 21, 0.13);
       --low: #60a5fa;
-      --low-bg: rgba(96, 165, 250, 0.15);
-      --info: #94a3b8;
-      --info-bg: rgba(148, 163, 184, 0.15);
+      --low-bg: rgba(96, 165, 250, 0.14);
       --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.15);
+      --ok-bg: rgba(52, 211, 153, 0.14);
       --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.15);
+      --purple-bg: rgba(192, 132, 252, 0.14);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     [data-theme="light"] {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #d8e1ee;
+      --bg: #f3f5f8;
+      --bg-panel: #ffffff;
+      --bg-elev: #f8fafc;
+      --bg-hover: #eef2f7;
+      --bg-active: #e0effe;
+      --border: #d5dde8;
+      --border-strong: #b6c4d6;
       --text: #0f172a;
-      --muted: #52627a;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.1);
-      --crit: #dc2626;
-      --crit-bg: rgba(220, 38, 38, 0.1);
-      --high: #ea580c;
-      --high-bg: rgba(234, 88, 12, 0.1);
+      --text-dim: #475569;
+      --text-faint: #64748b;
+      --accent: #0369a1;
+      --accent-dim: rgba(3, 105, 161, 0.1);
+      --crit: #b91c1c;
+      --crit-bg: rgba(185, 28, 28, 0.1);
+      --high: #c2410c;
+      --high-bg: rgba(194, 65, 12, 0.1);
       --med: #a16207;
-      --med-bg: rgba(202, 138, 4, 0.13);
-      --low: #2563eb;
-      --low-bg: rgba(37, 99, 235, 0.1);
-      --info: #475569;
-      --info-bg: rgba(71, 85, 105, 0.1);
-      --ok: #059669;
-      --ok-bg: rgba(5, 150, 105, 0.1);
-      --purple: #9333ea;
-      --purple-bg: rgba(147, 51, 234, 0.1);
+      --med-bg: rgba(161, 98, 7, 0.12);
+      --low: #1d4ed8;
+      --low-bg: rgba(29, 78, 216, 0.1);
+      --ok: #047857;
+      --ok-bg: rgba(4, 120, 87, 0.1);
+      --purple: #7e22ce;
+      --purple-bg: rgba(126, 34, 206, 0.1);
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
     body {
-      margin: 0;
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      font-size: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1480px; margin: 0 auto; padding: 18px 20px 48px; }
+    code, .mono { font-family: var(--mono); }
 
-    /* Header */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 16px;
+    /* Top Bar */
+    .topbar {
+      height: 48px;
+      min-height: 48px;
+      background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 21px; color: #fff;
-      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill-meta {
-      font-size: 12px; color: var(--muted);
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 5px 10px; border-radius: 8px;
+    .brand-mark {
+      width: 24px; height: 24px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
     }
-    .btn {
-      background: var(--surface);
+    .brand-sub {
+      color: var(--text-faint);
+      font-weight: 500;
+      font-size: 11.5px;
+      font-family: var(--mono);
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 6px;
+    }
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      padding: 6px 11px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--bg-hover); }
+    .nav-tab.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .topbar-spacer { flex: 1; }
+    .global-search-wrap {
+      position: relative;
+      width: 280px;
+      max-width: 32vw;
+    }
+    .global-search {
+      width: 100%;
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
+      border-radius: 5px;
+      padding: 5px 28px 5px 9px;
       font-size: 12.5px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .global-search:focus { border-color: var(--accent); }
+    .kbd-hint {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-faint);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: 440px;
+      max-width: 90vw;
+      max-height: 420px;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .sd-item {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sd-item:hover { background: var(--bg-hover); }
+    .sd-title { font-weight: 600; font-size: 12.5px; }
+    .sd-sub { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+    .stat-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .stat-strip b { color: var(--text); }
+    .btn {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
       font-weight: 500;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: border-color 0.15s, background 0.15s;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .btn:hover { border-color: var(--accent); background: var(--surface-2); text-decoration: none; }
-    .btn-primary { background: var(--accent); color: #07131e; border-color: transparent; font-weight: 600; }
-    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); color: #07131e; }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .btn-xs { padding: 2px 7px; font-size: 11px; }
 
-    /* KPI Strip */
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Taxonomy Tree */
+    .sidebar {
+      width: 300px;
+      min-width: 260px;
+      max-width: 340px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar.hidden { display: none; }
+    .sidebar-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .seg-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .seg-btn {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .tree-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .tree-input:focus { border-color: var(--accent); }
+    .tree-filters {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: var(--bg);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .tree-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0 24px;
+      user-select: none;
+    }
+    .tree-domain-hdr {
+      padding: 6px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+    .tree-domain-hdr:first-child { border-top: none; margin-top: 0; }
+    .tree-branch-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tree-branch-row:hover { background: var(--bg-hover); }
+    .tree-branch-row.active { background: var(--bg-active); color: var(--accent); }
+    .tree-caret {
+      width: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      display: inline-block;
+      text-align: center;
+    }
+    .tree-count {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+    .tree-leaves {
+      border-left: 1px solid var(--border);
+      margin-left: 16px;
+      padding-left: 4px;
+    }
+    .tree-leaf {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-dim);
+      border-radius: 3px;
+      margin: 1px 4px 1px 0;
+    }
+    .tree-leaf:hover { background: var(--bg-hover); color: var(--text); }
+    .tree-leaf.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .tree-leaf-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-critical { background: var(--crit); }
+    .dot-high { background: var(--high); }
+    .dot-medium { background: var(--med); }
+    .dot-low { background: var(--low); }
+    .dot-info { background: var(--text-faint); }
+    .leaf-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+    }
+
+    /* Right Main Content */
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 16px 22px 48px;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Breadcrumb & Dossier Header */
+    .crumb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .crumbs {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .crumbs a { color: var(--text-dim); cursor: pointer; }
+    .crumbs a:hover { color: var(--accent); }
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .dossier-grid { grid-template-columns: 1fr; }
+    }
+    .dossier-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dossier-summary {
+      margin: 0 0 14px;
+      color: var(--text-dim);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 7px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-critical { color: var(--crit); background: var(--crit-bg); border-color: rgba(248,113,113,0.3); }
+    .b-high { color: var(--high); background: var(--high-bg); border-color: rgba(251,146,60,0.3); }
+    .b-medium { color: var(--med); background: var(--med-bg); border-color: rgba(250,204,21,0.3); }
+    .b-low { color: var(--low); background: var(--low-bg); border-color: rgba(96,165,250,0.3); }
+    .b-info { color: var(--text-dim); background: var(--bg-elev); border-color: var(--border); }
+    .b-ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(52,211,153,0.3); }
+    .b-purple { color: var(--purple); background: var(--purple-bg); border-color: rgba(192,132,252,0.3); }
+    .b-type { color: var(--accent); background: var(--accent-dim); border-color: rgba(56,189,248,0.28); }
+    .b-tag { color: var(--text-dim); background: var(--bg-elev); border-color: var(--border); font-weight: 500; }
+
+    /* ATT&CK Style Infobox */
+    .infobox {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .infobox-hdr {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .infobox-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .infobox-table tr { border-bottom: 1px solid var(--border); }
+    .infobox-table tr:last-child { border-bottom: none; }
+    .infobox-table th {
+      text-align: left;
+      padding: 6px 10px;
+      color: var(--text-faint);
+      font-weight: 600;
+      width: 108px;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .infobox-table td {
+      padding: 6px 10px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .callout-warn {
+      border-left: 3px solid var(--med);
+      background: var(--med-bg);
+    }
+    .callout-info {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Section Headings & Tables */
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-hdr h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .data-table th {
+      background: var(--bg-elev);
+      color: var(--text-dim);
+      font-weight: 600;
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+    .data-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--bg-hover); }
+    .ioc-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .quote-line {
+      margin-top: 4px;
+      padding: 3px 7px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      word-break: break-all;
+    }
+    .note-line {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-faint);
+    }
+
+    /* SIEM Query Box */
+    .query-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .query-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+    }
+    .q-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .q-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .query-pre {
+      margin: 0;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    /* Overview KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .kpi {
-      background: var(--surface);
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
+      border-radius: 5px;
+      padding: 10px 12px;
     }
-    .kpi:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .kpi.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--surface-2); }
-    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 23px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-faint);
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
 
-    /* Tabs */
-    .tabs {
+    /* ATT&CK Style Coverage Matrix */
+    .matrix-scroll {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+    .matrix-cols {
       display: flex;
-      gap: 4px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-start;
+      min-width: max-content;
     }
-    .tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--muted);
-      padding: 9px 16px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: -1px;
-    }
-    .tab:hover { color: var(--text); }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    /* Filters */
-    .filter-bar {
-      background: var(--surface);
+    .matrix-col {
+      width: 196px;
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .matrix-col-hdr {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 9px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .matrix-col-hdr:hover { color: var(--accent); }
+    .matrix-cell {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+    .matrix-cell:last-child { border-bottom: none; }
+    .matrix-cell:hover { background: var(--bg-hover); }
+    .matrix-cell.is-kb-only { opacity: 0.65; }
+    .matrix-cell-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Filter Toolbars */
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
       margin-bottom: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 5px;
     }
-    .filter-bar input[type="text"],
-    .filter-bar select {
-      background: var(--surface-2);
+    .toolbar input, .toolbar select {
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 13px;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--mono);
       outline: none;
     }
-    .filter-bar input[type="text"]:focus,
-    .filter-bar select:focus { border-color: var(--accent); }
-    .search-input { flex: 1 1 260px; min-width: 210px; }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--accent); }
 
-    .toolbar-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    /* Table */
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow-x: auto;
-    }
-    table { width: 100%; border-collapse: collapse; min-width: 960px; }
-    thead th {
-      text-align: left;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    tbody td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      font-size: 13px;
-    }
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--surface-2); }
-    .ind-cell {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      word-break: break-all;
-      max-width: 280px;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .ind-cell:hover { color: var(--accent); }
-    .desc-cell { color: var(--muted); font-size: 12.5px; max-width: 380px; line-height: 1.45; }
-
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: var(--mono);
-      white-space: nowrap;
-    }
-    .sev-critical { color: var(--crit); background: var(--crit-bg); }
-    .sev-high { color: var(--high); background: var(--high-bg); }
-    .sev-medium { color: var(--med); background: var(--med-bg); }
-    .sev-low { color: var(--low); background: var(--low-bg); }
-    .sev-info { color: var(--info); background: var(--info-bg); }
-    .type-badge { color: var(--accent); background: var(--accent-soft); }
-    .plat-badge { color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
-    .stage-badge { color: var(--purple); background: var(--purple-bg); }
-    .status-ioc { color: var(--ok); background: var(--ok-bg); }
-    .status-kb { color: var(--med); background: var(--med-bg); }
-    .act-alert { color: var(--crit); background: var(--crit-bg); }
-    .act-hunt { color: var(--med); background: var(--med-bg); }
-    .act-tag { color: var(--muted); background: var(--info-bg); }
-
-    /* Progress bar for Coverage Matrix */
-    .bar-bg {
-      width: 110px; height: 8px; border-radius: 4px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
-    }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--ok), var(--accent)); }
-
-    /* Pagination */
-    .pager {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-    .pager-btns { display: flex; gap: 6px; align-items: center; }
-
-    /* Entities Grid */
-    .entity-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 12px;
-    }
-    .entity-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.15s;
-    }
-    .entity-card:hover { border-color: var(--accent); }
-    .entity-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .entity-title { font-weight: 700; font-size: 15px; }
-    .entity-id { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .entity-summary { font-size: 12.5px; color: var(--muted); flex: 1; }
-    .no-ioc-note {
-      font-size: 12px;
-      color: var(--text);
-      background: var(--surface-2);
-      border-left: 3px solid var(--med);
-      padding: 6px 9px;
-      border-radius: 4px;
-    }
-    .entity-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .tags { display: flex; gap: 4px; flex-wrap: wrap; }
-
-    /* Live Matcher */
-    .matcher-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .matcher-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .matcher-row input {
-      flex: 1 1 360px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px 12px;
-      font-family: var(--mono);
-      font-size: 13px;
-    }
-    .matcher-row select {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px 12px;
-      font-size: 13px;
-    }
-    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
-    .chip {
-      font-family: var(--mono); font-size: 11.5px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 3px 8px; border-radius: 6px; cursor: pointer;
-    }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-    .match-ok { color: var(--ok); background: var(--ok-bg); padding: 10px 14px; border-radius: 8px; font-weight: 500; }
-    .match-hit-banner { color: var(--crit); background: var(--crit-bg); padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 10px; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      max-width: 780px;
+    /* Triage Matcher */
+    .triage-area {
       width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-    .modal-header h2 { margin: 0; font-family: var(--mono); font-size: 17px; word-break: break-all; }
-    .kv-grid { display: grid; grid-template-columns: 135px 1fr; gap: 8px 12px; font-size: 13px; margin-bottom: 14px; }
-    .kv-k { color: var(--muted); font-weight: 600; }
-    .kv-v { word-break: break-word; }
-    pre.code-snip {
-      background: var(--surface-2);
+      min-height: 150px;
+      background: var(--bg-panel);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 5px;
       padding: 10px 12px;
       font-family: var(--mono);
       font-size: 12px;
-      overflow-x: auto;
-      margin: 6px 0 0;
+      resize: vertical;
+      outline: none;
     }
-    .mini-ind-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .mini-ind-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 7px; padding: 6px 10px; font-size: 12.5px;
-    }
+    .triage-area:focus { border-color: var(--accent); }
+
+    /* Toast */
     .toast {
-      position: fixed; bottom: 22px; right: 22px;
-      background: var(--accent); color: #07131e;
-      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 7px 12px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+      z-index: 100;
     }
     .toast.show { opacity: 1; }
+
+    @media (max-width: 820px) {
+      .stat-strip, .brand-sub { display: none; }
+      .sidebar { position: fixed; top: 48px; bottom: 0; left: 0; z-index: 40; box-shadow: 8px 0 24px rgba(0,0,0,0.45); }
+      .sidebar.mobile-closed { display: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">Δ</div>
-        <div>
-          <h1>Delta Threat Knowledge Base &amp; IOC Platform</h1>
-          <p>Open-source, primary-verified threat entity KB + zero-regex, zero-FP detection feeds</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="pill-meta" id="meta-updated">Updated: —</span>
-        <span class="pill-meta" id="meta-fp">Zero-FP Gate: —</span>
-        <button class="btn" id="btn-theme" title="切换深色/浅色主题">🌓 主题</button>
-        <a class="btn" href="https://github.com/xstrace/Delta" target="_blank" rel="noopener">GitHub 仓库</a>
-      </div>
-    </header>
-
-    <section class="kpi-grid" id="kpi-grid"></section>
-
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="entities">实体知识库 (KB)</button>
-      <button class="tab" data-tab="indicators">指标浏览 &amp; 按需导出 (IOCs)</button>
-      <button class="tab" data-tab="coverage">覆盖矩阵分析 (Coverage)</button>
-      <button class="tab" data-tab="matcher">在线匹配测试 (Live Matcher)</button>
-      <button class="tab" data-tab="feeds">CSV 订阅清单 (Feeds)</button>
-    </nav>
-
-    <!-- Tab 1: Knowledge Base (Entities) -->
-    <section class="panel active" id="panel-entities">
-      <div class="filter-bar">
-        <input type="text" id="e-q" class="search-input" placeholder="搜索实体名称 / ID / 简介 / 标签 / 检测说明 (如 ligolo, suo5, fscan, cobalt, oast)..." />
-        <select id="e-stage"><option value="">全部实战阶段 (Stage)</option></select>
-        <select id="e-cat"><option value="">全部分类 (Category)</option></select>
-        <select id="e-status">
-          <option value="">全部覆盖状态</option>
-          <option value="has_iocs">已有静态 IOC (has_iocs)</option>
-          <option value="kb_only">纯知识/行为检测 (kb_only)</option>
-        </select>
-        <select id="e-plat">
-          <option value="">全部平台 (Platform)</option>
-          <option value="any">any</option>
-          <option value="windows">windows</option>
-          <option value="linux">linux</option>
-          <option value="macos">macos</option>
-        </select>
-        <button class="btn" id="e-reset">重置</button>
-      </div>
-      <div class="toolbar-meta">
-        <span id="ent-count"></span>
-        <span>点击卡片中的 <b>档案详情</b> 查看完整实体信息与一手证据；有静态 IOC 的实体可直接跳转导出</span>
-      </div>
-      <div class="entity-grid" id="ent-grid"></div>
-    </section>
-
-    <!-- Tab 2: Indicators & Custom Export -->
-    <section class="panel" id="panel-indicators">
-      <div class="filter-bar">
-        <input type="text" id="f-q" class="search-input" placeholder="搜索 indicator / entity / 描述 / 来源..." />
-        <select id="f-type">
-          <option value="">全部类型 (Type)</option>
-          <option value="useragent">useragent</option>
-          <option value="domain">domain</option>
-          <option value="url">url</option>
-          <option value="process_name">process_name</option>
-          <option value="cmdline">cmdline</option>
-          <option value="driver_name">driver_name (BYOVD)</option>
-        </select>
-        <select id="f-cat"><option value="">全部分类 (Category)</option></select>
-        <select id="f-plat">
-          <option value="">全部平台 (Platform)</option>
-          <option value="any">any (平台无关)</option>
-          <option value="windows">windows</option>
-          <option value="linux">linux</option>
-          <option value="macos">macos</option>
-        </select>
-        <select id="f-sev">
-          <option value="">全部级别 (Severity)</option>
-          <option value="critical">critical</option>
-          <option value="high">high</option>
-          <option value="medium">medium</option>
-          <option value="low">low</option>
-          <option value="info">info</option>
-        </select>
-        <select id="f-env">
-          <option value="">策略视图: 全部</option>
-          <option value="dc_alert">IDC / 生产告警 (dc != tag_only)</option>
-          <option value="office_alert">办公网告警 (office != tag_only)</option>
-          <option value="dc_strict">仅高危阻断/告警 (block/alert)</option>
-        </select>
-        <button class="btn" id="btn-reset">重置</button>
-        <button class="btn btn-primary" id="btn-export-csv">⬇ CSV</button>
-        <button class="btn" id="btn-export-json">⬇ JSON</button>
-        <button class="btn" id="btn-export-txt">⬇ 纯列表</button>
-      </div>
-      <div class="toolbar-meta">
-        <span id="result-count">加载中...</span>
-        <span>提示：筛选后可按需一键导出 <b>14 列 CSV</b>、<b>JSON</b> 或 <b>纯指标文本列表</b> 直接用于 SIEM/EDR/WAF</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Indicator</th>
-              <th>Type</th>
-              <th>Category</th>
-              <th>Entity</th>
-              <th>Platform</th>
-              <th>Severity</th>
-              <th>DC / Office Action</th>
-              <th>Description</th>
-              <th>Source</th>
-            </tr>
-          </thead>
-          <tbody id="ind-tbody"></tbody>
-        </table>
-      </div>
-      <div class="pager">
-        <span id="pager-info"></span>
-        <div class="pager-btns">
-          <button class="btn" id="pg-prev">上一页</button>
-          <button class="btn" id="pg-next">下一页</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 3: Coverage Matrix -->
-    <section class="panel" id="panel-coverage">
-      <div class="filter-bar">
-        <span style="font-weight:600">统计维度：</span>
-        <button class="btn btn-primary" id="cov-by-cat">按分类 (Category)</button>
-        <button class="btn" id="cov-by-stage">按实战阶段 (Stage)</button>
-        <span style="color:var(--muted);font-size:12.5px;margin-left:auto">点击任意一行可快速跳转查看该维度下的全部实体</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th id="cov-col-label">Category</th>
-              <th>Total KB</th>
-              <th>Has Static IOC</th>
-              <th>KB Only</th>
-              <th>Static IOC 占比</th>
-              <th>UA</th>
-              <th>Domain</th>
-              <th>URL</th>
-              <th>Process</th>
-              <th>Cmdline</th>
-              <th>Driver</th>
-              <th>Total IOCs</th>
-            </tr>
-          </thead>
-          <tbody id="cov-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Tab 4: Live Matcher -->
-    <section class="panel" id="panel-matcher">
-      <div class="matcher-box">
-        <div class="matcher-row">
-          <select id="m-type">
-            <option value="auto">自动识别 (Auto)</option>
-            <option value="useragent">User-Agent</option>
-            <option value="domain">Domain</option>
-            <option value="url">URL</option>
-            <option value="process_name">Process Name / Path</option>
-            <option value="cmdline">Command Line</option>
-            <option value="driver_name">Driver Name (.sys)</option>
-          </select>
-          <input type="text" id="m-input" placeholder="粘贴任意 UA / 域名 / URL / 进程路径 / 命令行进行零正则实时匹配测试..." />
-          <button class="btn btn-primary" id="m-run">执行匹配</button>
-        </div>
-        <div class="preset-chips">
-          <span>快速示例:</span>
-          <button class="chip" data-t="domain" data-v="abc123.bc.scanscanscan.net">OAST 自建域名</button>
-          <button class="chip" data-t="useragent" data-v="Mozilla/5.0 (ARTEX)">ARTEX AI Agent</button>
-          <button class="chip" data-t="url" data-v="https://discord.com/api/webhooks/123456/token">Discord Webhook</button>
-          <button class="chip" data-t="process_name" data-v="C:\Users\Public\fscan64.exe">fscan64.exe</button>
-          <button class="chip" data-t="cmdline" data-v='svchost.exe "privilege::debug" "sekurlsa::logonpasswords"'>改名 Mimikatz</button>
-          <button class="chip" data-t="cmdline" data-v='cmd.exe /c cd /d "C:\www"&whoami&echo 8f3a2c&cd&echo 9d4e5a'>蚁剑 Webshell</button>
-          <button class="chip" data-t="driver_name" data-v="C:\Windows\Temp\RTCore64.sys">BYOVD 驱动</button>
-        </div>
-      </div>
-      <div id="m-result"></div>
-    </section>
-
-    <!-- Tab 5: Feeds Manifest -->
-    <section class="panel" id="panel-feeds">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Feed Path</th>
-              <th>Group</th>
-              <th>Category</th>
-              <th>Rows</th>
-              <th>Update Mode</th>
-              <th>Last Updated</th>
-              <th>SHA256 (12)</th>
-              <th>GitHub Link</th>
-            </tr>
-          </thead>
-          <tbody id="feeds-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <!-- Universal Detail Modal -->
-  <div class="modal-backdrop" id="modal-bg">
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-header">
-        <h2 id="modal-title"></h2>
-        <button class="btn" id="modal-close">✕ 关闭</button>
-      </div>
-      <div class="kv-grid" id="modal-kv"></div>
-      <div id="modal-extra"></div>
+  <header class="topbar">
+    <button class="btn btn-xs" id="toggleSidebarBtn" title="Toggle Taxonomy Tree">☰</button>
+    <div class="brand" id="brandHome" title="Delta Overview">
+      <span class="brand-mark">Δ</span>
+      <span>DELTA</span>
+      <span class="brand-sub">// THREAT KB</span>
     </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="kb">KB Tree</button>
+      <button class="nav-tab" data-view="matrix">ATT&amp;CK Matrix</button>
+      <button class="nav-tab" data-view="indicators">Indicators</button>
+      <button class="nav-tab" data-view="triage">Log Triage</button>
+      <button class="nav-tab" data-view="feeds">Feeds &amp; Gates</button>
+    </nav>
+    <div class="topbar-spacer"></div>
+    <div class="global-search-wrap">
+      <input class="global-search" id="globalSearch" type="text" placeholder="Jump entity / IOC / tag..." autocomplete="off" />
+      <span class="kbd-hint">/</span>
+      <div class="search-dropdown" id="searchDropdown"></div>
+    </div>
+    <div class="stat-strip" id="topStats"></div>
+    <button class="btn btn-xs" id="themeBtn" title="Switch Theme">☀/☾</button>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Collapsible Taxonomy Tree -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="seg-row">
+          <button class="seg-btn active" data-treemode="category">By Category</button>
+          <button class="seg-btn" data-treemode="stage">By Kill-Chain Stage</button>
+        </div>
+        <input class="tree-input" id="treeSearch" type="text" placeholder="Filter tree..." autocomplete="off" />
+        <div class="tree-filters">
+          <button class="chip active" data-tfilter="all">All</button>
+          <button class="chip" data-tfilter="resilient">Resilient</button>
+          <button class="chip" data-tfilter="proc_only">Proc-Only</button>
+          <button class="chip" data-tfilter="kb_only">KB-Only</button>
+          <button class="chip" id="expandAllBtn" style="margin-left:auto" title="Expand/Collapse all">±</button>
+        </div>
+      </div>
+      <div class="tree-body" id="treeBody"></div>
+    </aside>
+
+    <!-- Right Main Workbench Pane -->
+    <main class="main-pane" id="mainPane">
+      <!-- 1. KB Tree Overview / Category / Entity Dossier -->
+      <section class="view-section active" id="view-kb"></section>
+
+      <!-- 2. ATT&CK Style Coverage Matrix -->
+      <section class="view-section" id="view-matrix">
+        <div class="toolbar">
+          <strong style="font-size:12.5px">Coverage Matrix</strong>
+          <select id="matrixGroupBy">
+            <option value="stage">Columns = Kill-Chain Stage (ATT&amp;CK Order)</option>
+            <option value="category">Columns = Entity Category</option>
+          </select>
+          <select id="matrixFilter">
+            <option value="all">All Entities</option>
+            <option value="has_iocs">Has Static IOCs Only</option>
+            <option value="resilient">Rename-Resilient Only</option>
+            <option value="proc_only">Proc-Only (Rename-Fragile)</option>
+            <option value="kb_only">KB-Only (Behavioral Boundary)</option>
+          </select>
+          <span style="margin-left:auto;font-size:11.5px;color:var(--text-dim);font-family:var(--mono)">
+            Dot = Severity · Badge = IOC count · Click cell → Dossier
+          </span>
+        </div>
+        <div class="matrix-scroll" id="matrixBody"></div>
+      </section>
+
+      <!-- 3. Indicators Explorer & Bulk Export -->
+      <section class="view-section" id="view-indicators">
+        <div class="toolbar">
+          <input id="indQuery" type="text" placeholder="Search indicator / entity / description..." style="min-width:240px;flex:1" />
+          <select id="indType"><option value="">All Types</option></select>
+          <select id="indCat"><option value="">All Categories</option></select>
+          <select id="indSev">
+            <option value="">All Severities</option>
+            <option value="critical">critical</option>
+            <option value="high">high</option>
+            <option value="medium">medium</option>
+            <option value="low">low</option>
+            <option value="info">info</option>
+          </select>
+          <select id="indDc">
+            <option value="">All DC Actions</option>
+            <option value="block_candidate">block_candidate</option>
+            <option value="alert_host">alert_host</option>
+            <option value="alert_outbound">alert_outbound</option>
+            <option value="alert_inbound">alert_inbound</option>
+            <option value="hunt">hunt</option>
+            <option value="tag_only">tag_only</option>
+          </select>
+          <button class="btn btn-primary" id="exportCsvBtn">CSV</button>
+          <button class="btn" id="exportTxtBtn">TXT</button>
+          <button class="btn" id="exportJsonBtn">JSON</button>
+          <button class="btn" id="copySplBtn">Copy SPL</button>
+        </div>
+        <div id="indCountBar" style="margin-bottom:8px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim)"></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th>Type</th>
+                <th>Entity</th>
+                <th>Platform</th>
+                <th>Sev</th>
+                <th>DC / Office Policy</th>
+                <th>Description &amp; Provenance</th>
+              </tr>
+            </thead>
+            <tbody id="indTableBody"></tbody>
+          </table>
+        </div>
+        <div id="indPager" style="margin-top:10px;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12px"></div>
+      </section>
+
+      <!-- 4. Batch Log Triage Matcher -->
+      <section class="view-section" id="view-triage">
+        <div class="toolbar">
+          <strong style="font-size:12.5px">Zero-Regex Batch Log Triage</strong>
+          <select id="triageType">
+            <option value="auto">Auto-Detect Per Line (Recommended)</option>
+            <option value="process_name">process_name (exe / path)</option>
+            <option value="cmdline">cmdline (full command line)</option>
+            <option value="driver_name">driver_name (.sys driver)</option>
+            <option value="domain">domain (DNS query / SNI / host)</option>
+            <option value="url">url (HTTP/HTTPS URL)</option>
+            <option value="useragent">useragent (HTTP User-Agent)</option>
+          </select>
+          <button class="btn btn-primary" id="runTriageBtn">Run Triage Match</button>
+          <button class="btn" id="loadSampleTriageBtn">Load Real Attack Samples</button>
+          <button class="btn" id="clearTriageBtn">Clear</button>
+        </div>
+        <textarea class="triage-area" id="triageInput" placeholder="Paste one artifact per line (process paths, cmdlines, DNS domains, URLs, User-Agents, or .sys drivers)..."></textarea>
+        <div id="triageResults" style="margin-top:14px"></div>
+      </section>
+
+      <!-- 5. Feeds & Quality Gates Manifest -->
+      <section class="view-section" id="view-feeds">
+        <div class="kpi-grid" id="feedsKpis"></div>
+        <div class="sec-hdr"><h3>Compiled CSV Feeds Manifest</h3><span class="mono" style="font-size:11.5px;color:var(--text-faint)">Zero-Regex · 14-Column Unified Schema</span></div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Feed Path</th>
+                <th>Indicator Group</th>
+                <th>Category</th>
+                <th>Rows</th>
+                <th>Update Mode</th>
+                <th>Updated</th>
+                <th>SHA256 (12)</th>
+              </tr>
+            </thead>
+            <tbody id="feedsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <div class="toast" id="toast">已复制</div>
+  <div class="toast" id="toast"></div>
 
-  <script src="./data.js"></script>
+  <script src="data.js"></script>
   <script>
-    (function () {
-      const DATA = window.DELTA_DATA;
-      if (!DATA) {
-        document.body.innerHTML = "<div style='padding:40px;font-family:sans-serif'><h2>Missing docs/data.js</h2><p>Run <code>python3 src/build.py</code> to generate <code>docs/data.js</code>.</p></div>";
-        return;
+  (function () {
+    const D = window.DELTA_DATA || { entities: [], rows: [], feeds: [], stats: {} };
+    const GITHUB_BASE = "https://github.com/xstrace/Delta/blob/main/";
+    const RAW_BASE = "https://raw.githubusercontent.com/xstrace/Delta/main/";
+
+    const OFFENSIVE_CATS = [
+      "scanner", "exploit", "credential", "lateral", "c2",
+      "webshell", "cloud_attack", "exfil_tool", "offensive_ai_agent"
+    ];
+    const INFRA_CATS = [
+      "oast", "tunnel", "rmm", "temp_drop", "exfil_webhook",
+      "proxyware", "free_ddns", "wildcard_dns", "risky_tld"
+    ];
+    const STAGE_ORDER = [
+      "recon", "oast", "exploitation", "credential_access",
+      "privilege_escalation", "defense_evasion", "lateral_movement",
+      "tunneling", "c2", "webshell", "cloud_k8s", "exfiltration",
+      "temp_staging", "rmm", "proxyware", "infrastructure"
+    ];
+    const CAT_LABELS = {
+      scanner: "Scanners & Recon",
+      exploit: "Exploits / PrivEsc / EDR Evasion",
+      credential: "Credential Access",
+      lateral: "Lateral Movement",
+      c2: "C2 Frameworks",
+      webshell: "Webshells & HTTP Tunnels",
+      cloud_attack: "Cloud / Entra / K8s Attack",
+      exfil_tool: "Exfiltration CLIs & Clients",
+      offensive_ai_agent: "Offensive AI Agents & MCP",
+      oast: "OAST / OOB Platforms",
+      tunnel: "Reverse Tunnels & Mesh VPN",
+      rmm: "BYO-RMM Software",
+      temp_drop: "Temp Drops & Exfil Clouds",
+      exfil_webhook: "Exfil Webhooks & Catchers",
+      proxyware: "Proxyware Networks",
+      free_ddns: "Abused Free DDNS",
+      wildcard_dns: "Wildcard Loopback DNS",
+      risky_tld: "High-Abuse Risky TLDs"
+    };
+    const STAGE_LABELS = {
+      recon: "01 · Recon & Discovery",
+      oast: "02 · OAST / OOB Callback",
+      exploitation: "03 · Exploitation",
+      credential_access: "04 · Credential Access",
+      privilege_escalation: "05 · Privilege Escalation",
+      defense_evasion: "06 · Defense Evasion / EDR",
+      lateral_movement: "07 · Lateral Movement",
+      tunneling: "08 · Tunneling & Proxying",
+      c2: "09 · Command & Control",
+      webshell: "10 · Webshells",
+      cloud_k8s: "11 · Cloud / Identity / K8s",
+      exfiltration: "12 · Exfiltration",
+      temp_staging: "13 · Temp Staging / Drops",
+      rmm: "14 · RMM Persistence",
+      proxyware: "15 · Proxyware Hijack",
+      infrastructure: "16 · Threat Infrastructure"
+    };
+
+    const entityById = new Map();
+    D.entities.forEach(e => entityById.set(e.id, e));
+
+    // State
+    let currentView = "kb";
+    let treeMode = "category";
+    let treeFilter = "all";
+    let treeQuery = "";
+    let expandedBranches = new Set(["exploit", "rmm", "tunnel", "offensive_ai_agent", "exfil_tool"]);
+    let selectedKind = "overview"; // "overview" | "branch" | "entity"
+    let selectedId = "";
+    let indPage = 1;
+    const IND_PAGE_SIZE = 100;
+    let activeQueryTab = "splunk";
+
+    // Helpers
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+    function copyText(txt, label) {
+      navigator.clipboard.writeText(txt).then(() => toast("Copied " + (label || "to clipboard")));
+    }
+    function sevBadge(sev) {
+      const s = (sev || "info").toLowerCase();
+      return `<span class="badge b-${esc(s)}">${esc(s)}</span>`;
+    }
+    function actBadge(act) {
+      const cls = (act === "block_candidate" || act === "alert_host") ? "b-high"
+        : (act === "alert_outbound" || act === "alert_inbound") ? "b-med"
+        : (act === "hunt") ? "b-low" : "b-info";
+      return `<span class="badge ${cls}">${esc(act || "-")}</span>`;
+    }
+    function resBadge(r) {
+      if (r === "resilient") return `<span class="badge b-ok" title="Has domain, URL, UA, cmdline, or driver IOC that survives binary renaming">Resilient</span>`;
+      if (r === "proc_only") return `<span class="badge b-medium" title="process_name-only; evadable if attacker renames binary">Proc-Only</span>`;
+      return `<span class="badge b-purple" title="Knowledge profile only; requires behavioral detection">KB-Only</span>`;
+    }
+    function totalCount(e) {
+      return Object.values(e.counts || {}).reduce((a, b) => a + b, 0);
+    }
+
+    // Zero-regex matchers mirroring src/models.py
+    function wildcardToRegExp(pat) {
+      const escaped = pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+      return new RegExp("^" + escaped + "$", "i");
+    }
+    function matchUA(sample, pat) {
+      return wildcardToRegExp(pat).test(sample.trim());
+    }
+    function matchDomain(sample, pat) {
+      const s = sample.trim().toLowerCase().replace(/\.$/, "");
+      const p = pat.trim().toLowerCase().replace(/\.$/, "");
+      if (p.startsWith("*.")) {
+        const base = p.slice(2);
+        return s.endsWith("." + base) && s.length > base.length + 1;
       }
+      return s === p;
+    }
+    function matchUrl(sample, pat) {
+      const s = sample.trim().toLowerCase().replace(/^https?:\/\//, "");
+      const p = pat.trim().toLowerCase().replace(/^https?:\/\//, "");
+      return wildcardToRegExp(p).test(s);
+    }
+    function matchProc(sample, pat) {
+      const norm = sample.trim().replace(/\\/g, "/");
+      const base = norm.split("/").pop().toLowerCase();
+      return wildcardToRegExp(pat.toLowerCase()).test(base);
+    }
+    function matchCmd(sample, pat) {
+      return wildcardToRegExp(pat).test(sample.trim());
+    }
+    function matchIndicator(sample, type, pat) {
+      if (type === "useragent") return matchUA(sample, pat);
+      if (type === "domain") return matchDomain(sample, pat);
+      if (type === "url") return matchUrl(sample, pat);
+      if (type === "process_name" || type === "driver_name") return matchProc(sample, pat);
+      if (type === "cmdline") return matchCmd(sample, pat);
+      return false;
+    }
+    function guessType(line) {
+      const s = line.trim();
+      if (/^https?:\/\//i.test(s)) return "url";
+      if (/\.sys$/i.test(s) && !/\s/.test(s)) return "driver_name";
+      if (/^mozilla\/|\/[0-9]+\.[0-9]+/i.test(s) && !s.includes("\\") && !s.startsWith("/")) return "useragent";
+      if (/\s/.test(s)) return "cmdline";
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s) && !/\.(exe|com|dll|ps1|py|sh|bat)$/i.test(s)) return "domain";
+      return "process_name";
+    }
 
-      const C = {
-        IND: 0, TYPE: 1, CAT: 2, ENT: 3, PLAT: 4, SEV: 5, CONF: 6,
-        DC: 7, OFF: 8, DESC: 9, ETYPE: 10, SRC: 11, FIRST: 12, VER: 13
-      };
-      const ROWS = DATA.rows;
-      const ENTITIES = DATA.entities;
-      const PAGE_SIZE = 60;
-      let filtered = ROWS;
-      let page = 1;
-      let covMode = "category";
+    // Theme
+    const savedTheme = localStorage.getItem("delta_theme") || "dark";
+    if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+    document.getElementById("themeBtn").onclick = () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      localStorage.setItem("delta_theme", isLight ? "dark" : "light");
+    };
 
-      const $ = (id) => document.getElementById(id);
-      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    // Sidebar toggle
+    document.getElementById("toggleSidebarBtn").onclick = () => {
+      const sb = document.getElementById("sidebar");
+      if (window.innerWidth <= 820) sb.classList.toggle("mobile-closed");
+      else sb.classList.toggle("hidden");
+    };
 
-      // Theme
-      const savedTheme = localStorage.getItem("delta-theme") || "dark";
-      document.documentElement.setAttribute("data-theme", savedTheme);
-      $("btn-theme").onclick = () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("delta-theme", next);
-      };
+    // Top stats
+    document.getElementById("topStats").innerHTML =
+      `<span><b>${D.stats.total_entities || D.entities.length}</b> Entities</span>` +
+      `<span><b>${D.stats.total_indicators || D.rows.length}</b> IOCs</span>` +
+      `<span>Updated <b>${esc(D.last_updated || "-")}</b></span>`;
 
-      let toastTimer;
-      function showToast(msg) {
-        const el = $("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
-      }
+    // View switching
+    function setView(v) {
+      currentView = v;
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+      if (v === "matrix") renderMatrix();
+      if (v === "indicators") renderIndicators();
+      if (v === "feeds") renderFeeds();
+    }
+    document.querySelectorAll(".nav-tab").forEach(b => b.onclick = () => setView(b.dataset.view));
+    document.getElementById("brandHome").onclick = () => {
+      selectedKind = "overview"; selectedId = "";
+      history.replaceState(null, "", "#overview");
+      setView("kb");
+      renderTree();
+      renderKBMain();
+    };
 
-      // Header metadata
-      $("meta-updated").textContent = `Updated: ${DATA.last_updated}`;
-      const bc = DATA.stats.benign_corpora || {};
-      const totalBenign = (bc.useragent || 0) + (bc.domain || 0) + (bc.process_name || 0) + (bc.cmdline || 0);
-      $("meta-fp").textContent = `Zero-FP Gate: ${totalBenign.toLocaleString()} benign samples (0 hits)`;
+    // Tree Rendering
+    function filteredTreeEntities() {
+      const q = treeQuery.trim().toLowerCase();
+      return D.entities.filter(e => {
+        if (treeFilter === "resilient" && e.resilience !== "resilient") return false;
+        if (treeFilter === "proc_only" && e.resilience !== "proc_only") return false;
+        if (treeFilter === "kb_only" && e.resilience !== "kb_only") return false;
+        if (!q) return true;
+        if (e.id.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)) return true;
+        if ((e.tags || []).some(t => t.toLowerCase().includes(q))) return true;
+        if ((e.iocs || []).some(i => i.v.toLowerCase().includes(q))) return true;
+        return false;
+      });
+    }
 
-      // KPI Strip
-      const typeCounts = {};
-      for (const r of ROWS) typeCounts[r[C.TYPE]] = (typeCounts[r[C.TYPE]] || 0) + 1;
-      const iocEntCount = DATA.stats.ioc_entities ?? ENTITIES.filter((e) => e.ioc_status === "has_iocs").length;
-      const kbOnlyCount = DATA.stats.kb_only_entities ?? ENTITIES.filter((e) => e.ioc_status === "kb_only").length;
+    function renderTree() {
+      const list = filteredTreeEntities();
+      const qActive = treeQuery.trim().length > 0;
+      const body = document.getElementById("treeBody");
+      let html = "";
 
-      const kpis = [
-        { action: "kb_all", label: "KB Entities", val: ENTITIES.length, sub: `${iocEntCount} IOC · ${kbOnlyCount} KB-only` },
-        { action: "ioc_all", label: "Total IOCs", val: ROWS.length, sub: "14-col zero-regex feeds" },
-        { action: "type:useragent", label: "User-Agent", val: typeCounts.useragent || 0, sub: "0 leading wildcards" },
-        { action: "type:domain", label: "Domain & TLD", val: typeCounts.domain || 0, sub: "DNS dot-boundary" },
-        { action: "type:url", label: "URL Patterns", val: typeCounts.url || 0, sub: "Scheme-agnostic" },
-        { action: "type:process_name", label: "Process Name", val: typeCounts.process_name || 0, sub: "OS basename match" },
-        { action: "type:cmdline", label: "Cmdline", val: typeCounts.cmdline || 0, sub: "Single-token, 0 regex" },
-        { action: "type:driver_name", label: "BYOVD Driver", val: typeCounts.driver_name || 0, sub: "Windows .sys killers" },
-      ];
-      function renderKPIs() {
-        $("kpi-grid").innerHTML = kpis.map((k) => `
-          <div class="kpi" data-act="${k.action}">
-            <div class="kpi-label">${k.label}</div>
-            <div class="kpi-val">${k.val.toLocaleString()}</div>
-            <div class="kpi-sub">${k.sub}</div>
-          </div>
-        `).join("");
-        document.querySelectorAll(".kpi").forEach((el) => {
-          el.onclick = () => {
-            const act = el.dataset.act;
-            if (act === "kb_all") {
-              switchTab("entities");
-            } else if (act === "ioc_all") {
-              $("f-type").value = "";
-              switchTab("indicators");
-              applyFilters();
-            } else if (act.startsWith("type:")) {
-              $("f-type").value = act.slice(5);
-              switchTab("indicators");
-              applyFilters();
+      if (treeMode === "category") {
+        const byCat = new Map();
+        list.forEach(e => {
+          if (!byCat.has(e.category)) byCat.set(e.category, []);
+          byCat.get(e.category).push(e);
+        });
+        const renderGroup = (title, cats) => {
+          const present = cats.filter(c => byCat.has(c));
+          if (!present.length) return "";
+          const grpTotal = present.reduce((s, c) => s + byCat.get(c).length, 0);
+          let out = `<div class="tree-domain-hdr"><span>${esc(title)}</span><span>${grpTotal}</span></div>`;
+          present.forEach(cat => {
+            const ents = byCat.get(cat);
+            const open = qActive || expandedBranches.has(cat);
+            const isActiveBranch = selectedKind === "branch" && selectedId === "cat:" + cat;
+            out += `<div class="tree-branch-row ${isActiveBranch ? "active" : ""}" data-branch="cat:${esc(cat)}">
+              <span class="tree-caret" data-toggle="${esc(cat)}">${open ? "▾" : "▸"}</span>
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(CAT_LABELS[cat] || cat)}</span>
+              <span class="tree-count">${ents.length}</span>
+            </div>`;
+            if (open) {
+              out += `<div class="tree-leaves">`;
+              ents.forEach(e => {
+                const act = selectedKind === "entity" && selectedId === e.id;
+                const cnt = totalCount(e);
+                out += `<div class="tree-leaf ${act ? "active" : ""}" data-entity="${esc(e.id)}" title="${esc(e.name)} (${cnt} IOCs)">
+                  <span class="dot dot-${esc(e.severity)}"></span>
+                  <span class="tree-leaf-name">${esc(e.name)}</span>
+                  <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
+                </div>`;
+              });
+              out += `</div>`;
             }
-          };
+          });
+          return out;
+        };
+        html += renderGroup("Offensive Tooling", OFFENSIVE_CATS);
+        html += renderGroup("Threat Infra & Abused Services", INFRA_CATS);
+      } else {
+        const byStage = new Map();
+        list.forEach(e => {
+          const st = e.stage || "recon";
+          if (!byStage.has(st)) byStage.set(st, []);
+          byStage.get(st).push(e);
         });
-      }
-
-      // Populate dropdowns
-      const cats = [...new Set(ROWS.map((r) => r[C.CAT]))].sort();
-      $("f-cat").insertAdjacentHTML("beforeend", cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
-
-      const entCats = [...new Set(ENTITIES.map((e) => e.category))].sort();
-      $("e-cat").insertAdjacentHTML("beforeend", entCats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
-
-      const entStages = [...new Set(ENTITIES.map((e) => e.stage).filter(Boolean))].sort();
-      $("e-stage").insertAdjacentHTML("beforeend", entStages.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join(""));
-
-      function switchTab(name) {
-        document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${name}`));
-      }
-      document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => switchTab(t.dataset.tab)));
-
-      function actionBadge(act) {
-        const cls = act === "tag_only" ? "act-tag" : act === "hunt" ? "act-hunt" : "act-alert";
-        return `<span class="badge ${cls}">${esc(act)}</span>`;
-      }
-
-      // ================= Tab 1: Knowledge Base (Entities) =================
-      function renderEntities() {
-        const q = $("e-q").value.trim().toLowerCase();
-        const stg = $("e-stage").value;
-        const cat = $("e-cat").value;
-        const st = $("e-status").value;
-        const plat = $("e-plat").value;
-
-        const list = ENTITIES.filter((e) => {
-          if (stg && e.stage !== stg) return false;
-          if (cat && e.category !== cat) return false;
-          if (st && e.ioc_status !== st) return false;
-          if (plat && !(e.platform || "any").split("|").includes(plat)) return false;
-          if (q) {
-            const hay = `${e.id} ${e.name} ${e.category} ${e.stage} ${e.summary} ${e.no_ioc_reason || ""} ${(e.tags || []).join(" ")}`.toLowerCase();
-            if (!hay.includes(q)) return false;
+        STAGE_ORDER.filter(s => byStage.has(s)).forEach(st => {
+          const ents = byStage.get(st);
+          const open = qActive || expandedBranches.has("st:" + st);
+          const isActiveBranch = selectedKind === "branch" && selectedId === "stage:" + st;
+          html += `<div class="tree-branch-row ${isActiveBranch ? "active" : ""}" data-branch="stage:${esc(st)}">
+            <span class="tree-caret" data-toggle="st:${esc(st)}">${open ? "▾" : "▸"}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(STAGE_LABELS[st] || st)}</span>
+            <span class="tree-count">${ents.length}</span>
+          </div>`;
+          if (open) {
+            html += `<div class="tree-leaves">`;
+            ents.forEach(e => {
+              const act = selectedKind === "entity" && selectedId === e.id;
+              const cnt = totalCount(e);
+              html += `<div class="tree-leaf ${act ? "active" : ""}" data-entity="${esc(e.id)}">
+                <span class="dot dot-${esc(e.severity)}"></span>
+                <span class="tree-leaf-name">${esc(e.name)}</span>
+                <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
+              </div>`;
+            });
+            html += `</div>`;
           }
-          return true;
-        });
-
-        const nIoc = list.filter((e) => e.ioc_status === "has_iocs").length;
-        const nKb = list.length - nIoc;
-        $("ent-count").textContent = `显示 ${list.length} / ${ENTITIES.length} 个威胁实体（已有静态 IOC: ${nIoc} · 纯知识/行为检测: ${nKb}）`;
-
-        $("ent-grid").innerHTML = list.map((e) => {
-          const totalInd = Object.values(e.counts || {}).reduce((a, b) => a + b, 0);
-          const pills = Object.entries(e.counts || {}).filter(([, n]) => n > 0)
-            .map(([k, n]) => `<span class="badge type-badge">${k}:${n}</span>`).join(" ");
-          const statusBadge = e.ioc_status === "has_iocs"
-            ? `<span class="badge status-ioc">Has IOC (${totalInd})</span>`
-            : `<span class="badge status-kb">KB Only</span>`;
-          const link = e.repo || e.homepage;
-          return `
-            <div class="entity-card">
-              <div class="entity-head">
-                <div>
-                  <div class="entity-title">${esc(e.name)}</div>
-                  <div class="entity-id">${esc(e.id)} · ${esc(e.category)}</div>
-                </div>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
-                  <span class="badge sev-${esc(e.severity)}">${esc(e.severity)}</span>
-                  ${statusBadge}
-                </div>
-              </div>
-              <div class="entity-summary">${esc(e.summary)}</div>
-              ${e.no_ioc_reason ? `<div class="no-ioc-note"><b>检测提示：</b>${esc(e.no_ioc_reason)}</div>` : ""}
-              <div class="tags">
-                <span class="badge stage-badge">${esc(e.stage || "recon")}</span>
-                <span class="badge plat-badge">${esc(e.platform || "any")}</span>
-                ${pills}
-              </div>
-              <div class="entity-foot">
-                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">上游源码/官网 ↗</a>` : `<span style="color:var(--muted)">verified ${esc(e.last_verified)}</span>`}</span>
-                <div style="display:flex;gap:6px">
-                  <button class="btn ent-detail-btn" data-eid="${esc(e.id)}">档案详情</button>
-                  ${totalInd > 0 ? `<button class="btn view-ent" data-ent="${esc(e.id)}">查看 IOC →</button>` : ""}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        document.querySelectorAll(".view-ent").forEach((btn) => {
-          btn.onclick = () => {
-            ["f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).value = ""));
-            $("f-q").value = btn.dataset.ent;
-            switchTab("indicators");
-            applyFilters();
-          };
-        });
-        document.querySelectorAll(".ent-detail-btn").forEach((btn) => {
-          btn.onclick = () => {
-            const ent = ENTITIES.find((x) => x.id === btn.dataset.eid);
-            if (ent) openEntityModal(ent);
-          };
         });
       }
-      ["e-stage", "e-cat", "e-status", "e-plat"].forEach((id) => ($(id).onchange = renderEntities));
-      $("e-q").oninput = renderEntities;
-      $("e-reset").onclick = () => {
-        ["e-q", "e-stage", "e-cat", "e-status", "e-plat"].forEach((id) => ($(id).value = ""));
-        renderEntities();
-      };
 
-      // ================= Tab 2: Indicators & Export =================
-      function applyFilters() {
-        const q = $("f-q").value.trim().toLowerCase();
-        const fType = $("f-type").value;
-        const fCat = $("f-cat").value;
-        const fPlat = $("f-plat").value;
-        const fSev = $("f-sev").value;
-        const fEnv = $("f-env").value;
+      body.innerHTML = html || `<div style="padding:14px;color:var(--text-faint);font-family:var(--mono)">No matching entities.</div>`;
 
-        filtered = ROWS.filter((r) => {
-          if (fType && r[C.TYPE] !== fType) return false;
-          if (fCat && r[C.CAT] !== fCat) return false;
-          if (fSev && r[C.SEV] !== fSev) return false;
-          if (fPlat && !r[C.PLAT].split("|").includes(fPlat)) return false;
-          if (fEnv === "dc_alert" && r[C.DC] === "tag_only") return false;
-          if (fEnv === "office_alert" && r[C.OFF] === "tag_only") return false;
-          if (fEnv === "dc_strict" && (r[C.DC] === "tag_only" || r[C.DC] === "hunt")) return false;
-          if (q) {
-            const hay = `${r[C.IND]} ${r[C.ENT]} ${r[C.CAT]} ${r[C.DESC]} ${r[C.SRC]}`.toLowerCase();
-            if (!hay.includes(q)) return false;
+      body.querySelectorAll(".tree-branch-row").forEach(row => {
+        row.onclick = (ev) => {
+          const branch = row.dataset.branch;
+          const toggleKey = branch.startsWith("cat:") ? branch.slice(4) : "st:" + branch.slice(6);
+          if (ev.target.classList.contains("tree-caret")) {
+            if (expandedBranches.has(toggleKey)) expandedBranches.delete(toggleKey);
+            else expandedBranches.add(toggleKey);
+            renderTree();
+            return;
           }
-          return true;
-        });
-        page = 1;
-        renderTable();
-      }
-
-      function renderTable() {
-        const total = filtered.length;
-        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-        if (page > pages) page = pages;
-        const start = (page - 1) * PAGE_SIZE;
-        const slice = filtered.slice(start, start + PAGE_SIZE);
-
-        $("result-count").textContent = `匹配 ${total.toLocaleString()} / ${ROWS.length.toLocaleString()} 条静态指标`;
-        $("pager-info").textContent = `第 ${page} / ${pages} 页（每页 ${PAGE_SIZE} 条）`;
-        $("pg-prev").disabled = page <= 1;
-        $("pg-next").disabled = page >= pages;
-
-        $("ind-tbody").innerHTML = slice.map((r, idx) => {
-          const gIdx = start + idx;
-          return `
-            <tr>
-              <td class="ind-cell" data-copy="${esc(r[C.IND])}" title="点击复制">${esc(r[C.IND])}</td>
-              <td><span class="badge type-badge">${esc(r[C.TYPE])}</span></td>
-              <td>${esc(r[C.CAT])}</td>
-              <td><code style="font-family:var(--mono);font-size:12px">${esc(r[C.ENT])}</code></td>
-              <td><span class="badge plat-badge">${esc(r[C.PLAT])}</span></td>
-              <td><span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span></td>
-              <td style="white-space:nowrap">${actionBadge(r[C.DC])} <span style="color:var(--muted)">/</span> ${actionBadge(r[C.OFF])}</td>
-              <td class="desc-cell">${esc(r[C.DESC])}</td>
-              <td style="white-space:nowrap">
-                <a href="${esc(r[C.SRC])}" target="_blank" rel="noopener">证据</a>
-                · <a href="#" class="detail-link" data-idx="${gIdx}">详情</a>
-              </td>
-            </tr>
-          `;
-        }).join("");
-
-        document.querySelectorAll("#ind-tbody .ind-cell").forEach((el) => {
-          el.onclick = () => {
-            navigator.clipboard?.writeText(el.dataset.copy);
-            showToast(`已复制: ${el.dataset.copy}`);
-          };
-        });
-        document.querySelectorAll(".detail-link").forEach((el) => {
-          el.onclick = (ev) => {
-            ev.preventDefault();
-            openIndicatorModal(filtered[Number(el.dataset.idx)]);
-          };
-        });
-      }
-
-      // Multi-format download helpers
-      function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-      function csvCell(v) {
-        const s = String(v);
-        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      }
-      $("btn-export-csv").onclick = () => {
-        const lines = [DATA.schema.map(csvCell).join(",")];
-        for (const r of filtered) lines.push(r.map(csvCell).join(","));
-        downloadFile(lines.join("\n") + "\n", `delta_iocs_${filtered.length}.csv`, "text/csv;charset=utf-8");
-        showToast(`已导出 ${filtered.length} 条 CSV`);
-      };
-      $("btn-export-json").onclick = () => {
-        const objs = filtered.map((r) => {
-          const o = {};
-          DATA.schema.forEach((k, i) => (o[k] = r[i]));
-          return o;
-        });
-        downloadFile(JSON.stringify(objs, null, 2) + "\n", `delta_iocs_${filtered.length}.json`, "application/json;charset=utf-8");
-        showToast(`已导出 ${filtered.length} 条 JSON`);
-      };
-      $("btn-export-txt").onclick = () => {
-        const txt = filtered.map((r) => r[C.IND]).join("\n") + "\n";
-        downloadFile(txt, `delta_indicators_${filtered.length}.txt`, "text/plain;charset=utf-8");
-        showToast(`已导出 ${filtered.length} 条纯指标列表`);
-      };
-
-      ["f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).onchange = applyFilters));
-      $("f-q").oninput = applyFilters;
-      $("btn-reset").onclick = () => {
-        ["f-q", "f-type", "f-cat", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).value = ""));
-        applyFilters();
-      };
-      $("pg-prev").onclick = () => { if (page > 1) { page--; renderTable(); window.scrollTo(0, 0); } };
-      $("pg-next").onclick = () => { page++; renderTable(); window.scrollTo(0, 0); };
-
-      // ================= Tab 3: Coverage Matrix =================
-      function renderCoverage() {
-        $("cov-col-label").textContent = covMode === "category" ? "Category" : "Stage";
-        $("cov-by-cat").classList.toggle("btn-primary", covMode === "category");
-        $("cov-by-stage").classList.toggle("btn-primary", covMode === "stage");
-
-        const groups = {};
-        for (const e of ENTITIES) {
-          const k = covMode === "category" ? e.category : (e.stage || "recon");
-          if (!groups[k]) {
-            groups[k] = { key: k, total: 0, hasIoc: 0, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, drv: 0, iocs: 0 };
-          }
-          const g = groups[k];
-          g.total++;
-          if (e.ioc_status === "has_iocs") g.hasIoc++;
-          else g.kbOnly++;
-          const cnt = e.counts || {};
-          g.ua += cnt.useragent || 0;
-          g.dom += cnt.domain || 0;
-          g.url += cnt.url || 0;
-          g.proc += cnt.process_name || 0;
-          g.cmd += cnt.cmdline || 0;
-          g.drv += cnt.driver_name || 0;
-          g.iocs += (cnt.useragent || 0) + (cnt.domain || 0) + (cnt.url || 0) + (cnt.process_name || 0) + (cnt.cmdline || 0) + (cnt.driver_name || 0);
-        }
-        // Include live-collector self-hosted OAST count in oast / oast_selfhosted row
-        const shCount = ROWS.filter((r) => r[C.CAT] === "oast_selfhosted").length;
-        if (shCount > 0) {
-          const targetKey = covMode === "category" ? "oast_selfhosted" : "oast";
-          if (!groups[targetKey]) {
-            groups[targetKey] = { key: targetKey, total: 1, hasIoc: 1, kbOnly: 0, ua: 0, dom: 0, url: 0, proc: 0, cmd: 0, drv: 0, iocs: 0 };
-          }
-          groups[targetKey].dom += shCount;
-          groups[targetKey].iocs += shCount;
-        }
-
-        const list = Object.values(groups).sort((a, b) => b.total - a.total || b.iocs - a.iocs);
-        $("cov-tbody").innerHTML = list.map((g) => {
-          const pct = g.total ? Math.round((g.hasIoc * 100) / g.total) : 0;
-          return `
-            <tr style="cursor:pointer" data-cov-key="${esc(g.key)}">
-              <td><b>${esc(g.key)}</b></td>
-              <td><b>${g.total}</b></td>
-              <td><span class="badge status-ioc">${g.hasIoc}</span></td>
-              <td>${g.kbOnly ? `<span class="badge status-kb">${g.kbOnly}</span>` : `<span style="color:var(--muted)">0</span>`}</td>
-              <td style="white-space:nowrap"><span class="bar-bg"><span class="bar-fill" style="width:${pct}%"></span></span>${pct}%</td>
-              <td>${g.ua || "—"}</td>
-              <td>${g.dom || "—"}</td>
-              <td>${g.url || "—"}</td>
-              <td>${g.proc || "—"}</td>
-              <td>${g.cmd || "—"}</td>
-              <td>${g.drv || "—"}</td>
-              <td><b>${g.iocs.toLocaleString()}</b></td>
-            </tr>
-          `;
-        }).join("");
-
-        document.querySelectorAll("#cov-tbody tr").forEach((tr) => {
-          tr.onclick = () => {
-            const k = tr.dataset.covKey;
-            if (k === "oast_selfhosted") {
-              ["f-q", "f-type", "f-plat", "f-sev", "f-env"].forEach((id) => ($(id).value = ""));
-              $("f-cat").value = "oast_selfhosted";
-              switchTab("indicators");
-              applyFilters();
-              return;
-            }
-            ["e-q", "e-stage", "e-cat", "e-status", "e-plat"].forEach((id) => ($(id).value = ""));
-            if (covMode === "category") $("e-cat").value = k;
-            else $("e-stage").value = k;
-            switchTab("entities");
-            renderEntities();
-          };
-        });
-      }
-      $("cov-by-cat").onclick = () => { covMode = "category"; renderCoverage(); };
-      $("cov-by-stage").onclick = () => { covMode = "stage"; renderCoverage(); };
-
-      // ================= Modals =================
-      function openIndicatorModal(r) {
-        $("modal-title").textContent = r[C.IND];
-        const items = [
-          ["Indicator Type", `<span class="badge type-badge">${esc(r[C.TYPE])}</span>`],
-          ["Category / Entity", `${esc(r[C.CAT])} / <code>${esc(r[C.ENT])}</code>`],
-          ["Platform", `<span class="badge plat-badge">${esc(r[C.PLAT])}</span>`],
-          ["Severity / Conf", `<span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span> · ${esc(r[C.CONF])}`],
-          ["IDC / Office", `${actionBadge(r[C.DC])} / ${actionBadge(r[C.OFF])}`],
-          ["Description", esc(r[C.DESC])],
-          ["Evidence Type", esc(r[C.ETYPE])],
-          ["Primary Source", `<a href="${esc(r[C.SRC])}" target="_blank" rel="noopener">${esc(r[C.SRC])}</a>`],
-          ["Dates", `first_seen: ${esc(r[C.FIRST])} | last_verified: ${esc(r[C.VER])}`],
-        ];
-        $("modal-kv").innerHTML = items.map(([k, v]) => `<div class="kv-k">${k}</div><div class="kv-v">${v}</div>`).join("");
-
-        let snip = "";
-        if (r[C.TYPE] === "domain") snip = `DNS Lookup: query MATCH "${r[C.IND]}"  (boundary-safe)`;
-        else if (r[C.TYPE] === "useragent") snip = `HTTP UA:    http_user_agent MATCH "${r[C.IND]}"`;
-        else if (r[C.TYPE] === "url") snip = `HTTP URL:   strip_scheme(url) MATCH "${r[C.IND]}"`;
-        else if (r[C.TYPE] === "process_name") snip = `EDR Proc:   basename(process.exe) == "${r[C.IND]}"  (${r[C.PLAT]})`;
-        else if (r[C.TYPE] === "driver_name") snip = `Sysmon EID6: basename(ImageLoaded) == "${r[C.IND]}"  (Windows BYOVD)`;
-        else snip = `EDR Cmd:    lower(process.cmdline) MATCH "${r[C.IND]}"  (${r[C.PLAT]})`;
-
-        $("modal-extra").innerHTML = `<div class="kv-k">SIEM / 匹配语法 (Zero-Regex)</div><pre class="code-snip">${esc(snip)}</pre>`;
-        $("modal-bg").classList.add("open");
-      }
-
-      function openEntityModal(e) {
-        $("modal-title").textContent = `${e.name} (${e.id})`;
-        const entRows = ROWS.filter((r) => r[C.ENT] === e.id);
-        const items = [
-          ["Coverage Status", e.ioc_status === "has_iocs" ? `<span class="badge status-ioc">Has Static IOC (${entRows.length})</span>` : `<span class="badge status-kb">KB Only (Behavior / Protocol)</span>`],
-          ["Category / Stage", `${esc(e.category)} · <span class="badge stage-badge">${esc(e.stage)}</span>`],
-          ["Platform", `<span class="badge plat-badge">${esc(e.platform || "any")}</span>`],
-          ["Severity", `<span class="badge sev-${esc(e.severity)}">${esc(e.severity)}</span>`],
-          ["IDC / Office", `${actionBadge(e.dc_action)} / ${actionBadge(e.office_action)}`],
-          ["Summary", esc(e.summary)],
-          ...(e.no_ioc_reason ? [["Why KB-Only", esc(e.no_ioc_reason)]] : []),
-          ...(e.repo ? [["Repository", `<a href="${esc(e.repo)}" target="_blank" rel="noopener">${esc(e.repo)}</a>`]] : []),
-          ...(e.homepage ? [["Homepage", `<a href="${esc(e.homepage)}" target="_blank" rel="noopener">${esc(e.homepage)}</a>`]] : []),
-          ...(e.tags?.length ? [["Tags", e.tags.map((t) => `<span class="badge plat-badge">${esc(t)}</span>`).join(" ")]] : []),
-          ["Last Verified", esc(e.last_verified)],
-        ];
-        $("modal-kv").innerHTML = items.map(([k, v]) => `<div class="kv-k">${k}</div><div class="kv-v">${v}</div>`).join("");
-
-        if (entRows.length) {
-          $("modal-extra").innerHTML = `
-            <div class="kv-k">关联静态指标 (${entRows.length} 条)</div>
-            <div class="mini-ind-list">
-              ${entRows.map((r) => `
-                <div class="mini-ind-row">
-                  <span><span class="badge type-badge">${esc(r[C.TYPE])}</span> <code style="font-family:var(--mono)">${esc(r[C.IND])}</code> <span class="badge plat-badge">${esc(r[C.PLAT])}</span></span>
-                  <a href="${esc(r[C.SRC])}" target="_blank" rel="noopener">一手证据 ↗</a>
-                </div>
-              `).join("")}
-            </div>
-          `;
-        } else {
-          $("modal-extra").innerHTML = `<div class="no-ioc-note">该实体当前未提取低误报静态 IOC，不写入 feeds/*.csv，仅保留在知识库用于分析与行为检测参考。</div>`;
-        }
-        $("modal-bg").classList.add("open");
-      }
-
-      $("modal-close").onclick = () => $("modal-bg").classList.remove("open");
-      $("modal-bg").onclick = (ev) => { if (ev.target === $("modal-bg")) $("modal-bg").classList.remove("open"); };
-
-      // ================= Tab 4: Live Matcher =================
-      function globMatch(candidate, pattern) {
-        const c = candidate.toLowerCase();
-        const p = pattern.toLowerCase();
-        const parts = p.split("*");
-        if (parts.length === 1) return c === p;
-        let pos = 0;
-        if (!p.startsWith("*")) {
-          if (!c.startsWith(parts[0])) return false;
-          pos = parts[0].length;
-        }
-        const last = parts[parts.length - 1];
-        for (let i = 1; i < parts.length - 1; i++) {
-          if (!parts[i]) continue;
-          const idx = c.indexOf(parts[i], pos);
-          if (idx === -1) return false;
-          pos = idx + parts[i].length;
-        }
-        if (!p.endsWith("*")) return c.endsWith(last) && c.length - last.length >= pos;
-        return true;
-      }
-      function matchDomain(cand, pat) {
-        const c = cand.toLowerCase().trim().replace(/\.+$/, "");
-        const p = pat.toLowerCase().trim().replace(/\.+$/, "");
-        if (!c || !p) return false;
-        if (p.startsWith("*.")) {
-          const suf = p.slice(1);
-          return c.endsWith(suf) && c.length > suf.length;
-        }
-        return c === p;
-      }
-      function matchUrl(cand, pat) {
-        return globMatch(cand.trim().toLowerCase().replace(/^https?:\/\//, ""), pat.trim().toLowerCase());
-      }
-      function matchProc(cand, pat) {
-        const base = cand.trim().replace(/^["']|["']$/g, "").replace(/\\/g, "/").split("/").pop().toLowerCase();
-        const p = pat.trim().toLowerCase();
-        if (!base || !p) return false;
-        if (p.endsWith("*") && !p.slice(0, -1).includes("*")) return base.startsWith(p.slice(0, -1));
-        return base === p;
-      }
-      function runMatcher() {
-        const raw = $("m-input").value.trim();
-        const sel = $("m-type").value;
-        if (!raw) { $("m-result").innerHTML = ""; return; }
-        const hits = [];
-        for (const r of ROWS) {
-          const t = r[C.TYPE];
-          if (sel !== "auto" && t !== sel) continue;
-          let ok = false;
-          if (t === "useragent") ok = globMatch(raw, r[C.IND]);
-          else if (t === "domain") ok = matchDomain(raw, r[C.IND]);
-          else if (t === "url") ok = matchUrl(raw, r[C.IND]);
-          else if (t === "process_name" || t === "driver_name") ok = matchProc(raw, r[C.IND]);
-          else if (t === "cmdline") ok = globMatch(raw, r[C.IND]);
-          if (ok) hits.push(r);
-        }
-        if (!hits.length) {
-          $("m-result").innerHTML = `<div class="match-ok">✓ 未命中任何 Delta 威胁指标（零误报安全通过）。</div>`;
-          return;
-        }
-        $("m-result").innerHTML = `
-          <div class="match-hit-banner">⚠ 命中 ${hits.length} 条 Delta 指标</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Matched Pattern</th><th>Type</th><th>Category</th><th>Entity</th><th>Platform</th><th>Severity</th><th>DC / Office</th><th>Description</th></tr></thead>
-              <tbody>
-                ${hits.map((r) => `
-                  <tr>
-                    <td class="ind-cell">${esc(r[C.IND])}</td>
-                    <td><span class="badge type-badge">${esc(r[C.TYPE])}</span></td>
-                    <td>${esc(r[C.CAT])}</td>
-                    <td><code>${esc(r[C.ENT])}</code></td>
-                    <td><span class="badge plat-badge">${esc(r[C.PLAT])}</span></td>
-                    <td><span class="badge sev-${esc(r[C.SEV])}">${esc(r[C.SEV])}</span></td>
-                    <td>${actionBadge(r[C.DC])} / ${actionBadge(r[C.OFF])}</td>
-                    <td class="desc-cell">${esc(r[C.DESC])}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-      $("m-run").onclick = runMatcher;
-      $("m-input").onkeydown = (e) => { if (e.key === "Enter") runMatcher(); };
-      document.querySelectorAll(".chip").forEach((c) => {
-        c.onclick = () => {
-          $("m-type").value = c.dataset.t;
-          $("m-input").value = c.dataset.v;
-          runMatcher();
+          expandedBranches.add(toggleKey);
+          openBranch(branch);
         };
       });
+      body.querySelectorAll(".tree-leaf").forEach(leaf => {
+        leaf.onclick = () => openEntity(leaf.dataset.entity);
+      });
+    }
 
-      // ================= Tab 5: Feeds Manifest =================
-      $("feeds-tbody").innerHTML = DATA.feeds.map((f) => `
+    document.querySelectorAll(".seg-btn").forEach(b => {
+      b.onclick = () => {
+        treeMode = b.dataset.treemode;
+        document.querySelectorAll(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
+        renderTree();
+      };
+    });
+    document.querySelectorAll(".chip[data-tfilter]").forEach(c => {
+      c.onclick = () => {
+        treeFilter = c.dataset.tfilter;
+        document.querySelectorAll(".chip[data-tfilter]").forEach(x => x.classList.toggle("active", x === c));
+        renderTree();
+      };
+    });
+    document.getElementById("treeSearch").oninput = (e) => { treeQuery = e.target.value; renderTree(); };
+    document.getElementById("expandAllBtn").onclick = () => {
+      const allKeys = treeMode === "category"
+        ? [...OFFENSIVE_CATS, ...INFRA_CATS]
+        : STAGE_ORDER.map(s => "st:" + s);
+      const anyClosed = allKeys.some(k => !expandedBranches.has(k));
+      expandedBranches = anyClosed ? new Set(allKeys) : new Set();
+      renderTree();
+    };
+
+    // Open handlers
+    function openEntity(id) {
+      const e = entityById.get(id);
+      if (!e) return;
+      selectedKind = "entity";
+      selectedId = id;
+      expandedBranches.add(e.category);
+      expandedBranches.add("st:" + e.stage);
+      history.replaceState(null, "", "#entity/" + encodeURIComponent(id));
+      setView("kb");
+      renderTree();
+      renderKBMain();
+      document.getElementById("mainPane").scrollTop = 0;
+    }
+    function openBranch(branchKey) {
+      selectedKind = "branch";
+      selectedId = branchKey;
+      history.replaceState(null, "", "#" + branchKey.replace(":", "/"));
+      setView("kb");
+      renderTree();
+      renderKBMain();
+      document.getElementById("mainPane").scrollTop = 0;
+    }
+
+    // SIEM Query Generator for an Entity
+    function buildSiemQuery(e, mode) {
+      const iocs = e.iocs || [];
+      if (!iocs.length) return "# KB-Only entity (no static single-field IOCs).\n# Use behavioral detection: " + (e.no_ioc_reason || e.summary);
+      const byType = {};
+      iocs.forEach(i => { (byType[i.t] = byType[i.t] || []).push(i.v); });
+
+      if (mode === "plain") {
+        return iocs.map(i => i.v).join("\n");
+      }
+      if (mode === "splunk") {
+        const parts = [];
+        if (byType.process_name) parts.push("process_name IN (" + byType.process_name.map(v => `"${v}"`).join(", ") + ")");
+        if (byType.cmdline) parts.push("process IN (" + byType.cmdline.map(v => `"${v}"`).join(", ") + ")");
+        if (byType.driver_name) parts.push("ImageLoaded IN (" + byType.driver_name.map(v => `"*\\${v}"`).join(", ") + ")");
+        if (byType.domain) parts.push("query IN (" + byType.domain.map(v => `"${v}"`).join(", ") + ")");
+        if (byType.url) parts.push("url IN (" + byType.url.map(v => `"${v}"`).join(", ") + ")");
+        if (byType.useragent) parts.push("http_user_agent IN (" + byType.useragent.map(v => `"${v}"`).join(", ") + ")");
+        return `/* Delta Zero-Regex Detection — ${e.name} (${e.id}) */\n` + parts.join("\nOR ");
+      }
+      if (mode === "kql_elastic") {
+        const parts = [];
+        if (byType.process_name) parts.push("process.name : (" + byType.process_name.map(v => `"${v}"`).join(" or ") + ")");
+        if (byType.cmdline) parts.push("process.command_line : (" + byType.cmdline.map(v => `"${v}"`).join(" or ") + ")");
+        if (byType.driver_name) parts.push("file.name : (" + byType.driver_name.map(v => `"${v}"`).join(" or ") + ")");
+        if (byType.domain) parts.push("dns.question.name : (" + byType.domain.map(v => `"${v}"`).join(" or ") + ")");
+        if (byType.url) parts.push("url.full : (" + byType.url.map(v => `"${v}"`).join(" or ") + ")");
+        if (byType.useragent) parts.push("user_agent.original : (" + byType.useragent.map(v => `"${v}"`).join(" or ") + ")");
+        return parts.join("\nor ");
+      }
+      if (mode === "kql_sentinel") {
+        const lines = [`// Delta Detection — ${e.name} (${e.id})`];
+        if (byType.process_name) {
+          lines.push("DeviceProcessEvents | where FileName in~ (" + byType.process_name.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
+        }
+        if (byType.cmdline) {
+          lines.push("DeviceProcessEvents | where ProcessCommandLine has_any (" + byType.cmdline.map(v => `"${v.replace(/^\*|\*$/g, "")}"`).join(", ") + ")");
+        }
+        if (byType.driver_name) {
+          lines.push("DeviceImageLoadEvents | where FileName in~ (" + byType.driver_name.map(v => `"${v}"`).join(", ") + ")");
+        }
+        if (byType.domain) {
+          lines.push("DnsEvents | where Name has_any (" + byType.domain.map(v => `"${v.replace(/^\*\./, "")}"`).join(", ") + ")");
+        }
+        if (byType.url) {
+          lines.push("DeviceNetworkEvents | where RemoteUrl has_any (" + byType.url.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
+        }
+        if (byType.useragent) {
+          lines.push("CommonSecurityLog | where RequestClientApplication has_any (" + byType.useragent.map(v => `"${v.replace(/\*/g, "")}"`).join(", ") + ")");
+        }
+        return lines.join("\n");
+      }
+      return "";
+    }
+
+    // KB Main Pane Renderer
+    function renderKBMain() {
+      const container = document.getElementById("view-kb");
+      if (selectedKind === "entity") {
+        const e = entityById.get(selectedId);
+        if (e) { renderDossier(container, e); return; }
+      }
+      if (selectedKind === "branch") {
+        renderBranchTable(container, selectedId);
+        return;
+      }
+      renderOverview(container);
+    }
+
+    function renderOverview(container) {
+      const resilient = D.entities.filter(e => e.resilience === "resilient").length;
+      const procOnly = D.entities.filter(e => e.resilience === "proc_only").length;
+      const kbOnly = D.entities.filter(e => e.resilience === "kb_only").length;
+      const byType = {};
+      D.rows.forEach(r => { byType[r[1]] = (byType[r[1]] || 0) + 1; });
+
+      const catRows = [...OFFENSIVE_CATS, ...INFRA_CATS].map(cat => {
+        const ents = D.entities.filter(e => e.category === cat);
+        if (!ents.length) return "";
+        const iocCnt = ents.reduce((s, e) => s + totalCount(e), 0);
+        const resCnt = ents.filter(e => e.resilience === "resilient").length;
+        const grp = OFFENSIVE_CATS.includes(cat) ? "Offensive Tooling" : "Threat Infra";
+        return `<tr style="cursor:pointer" data-open-branch="cat:${esc(cat)}">
+          <td><strong>${esc(CAT_LABELS[cat] || cat)}</strong> <span class="mono" style="color:var(--text-faint);font-size:11px">(${esc(cat)})</span></td>
+          <td><span class="badge b-tag">${esc(grp)}</span></td>
+          <td class="mono">${ents.length}</td>
+          <td class="mono">${iocCnt}</td>
+          <td class="mono">${resCnt}/${ents.length}</td>
+        </tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="crumb-bar">
+          <div class="crumbs"><span>DELTA</span> / <strong>Knowledge Base Overview</strong></div>
+          <div style="display:flex;gap:6px">
+            <a class="btn btn-xs" href="${RAW_BASE}feeds/all.csv" target="_blank">Download all.csv ↗</a>
+            <a class="btn btn-xs" href="https://github.com/xstrace/Delta" target="_blank">GitHub Repo ↗</a>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">KB Entities</div><div class="kpi-val">${D.entities.length}</div><div class="kpi-sub">${D.entities.length - kbOnly} IOC · ${kbOnly} KB-Only</div></div>
+          <div class="kpi"><div class="kpi-label">Zero-FP Indicators</div><div class="kpi-val">${D.rows.length}</div><div class="kpi-sub">${byType.domain||0} dom · ${byType.process_name||0} proc · ${byType.cmdline||0} cmd</div></div>
+          <div class="kpi"><div class="kpi-label">Rename-Resilient</div><div class="kpi-val" style="color:var(--ok)">${resilient}</div><div class="kpi-sub">${procOnly} proc-only · ${kbOnly} behavioral</div></div>
+          <div class="kpi"><div class="kpi-label">Network &amp; Drivers</div><div class="kpi-val">${(byType.useragent||0) + (byType.url||0) + (byType.driver_name||0)}</div><div class="kpi-sub">${byType.useragent||0} UA · ${byType.url||0} URL · ${byType.driver_name||0} BYOVD</div></div>
+          <div class="kpi"><div class="kpi-label">Zero-FP Gates</div><div class="kpi-val" style="color:var(--ok)">0 FP</div><div class="kpi-sub">${(D.stats.benign_corpora?.domain||0).toLocaleString()} dom · ${(D.stats.benign_corpora?.useragent||0).toLocaleString()} UA</div></div>
+        </div>
+        <div class="callout callout-info">
+          <strong>Analyst Workbench Navigation:</strong> Use the left taxonomy tree (<strong>By Category</strong> or <strong>By Kill-Chain Stage</strong>) or press <code>/</code> to jump straight to any entity dossier, primary source <code>#Lxx</code> evidence quote, and one-click Splunk/Elastic/Sentinel queries.
+        </div>
+        <div class="sec-hdr"><h3>Taxonomy Breakdown (Click any category to inspect entities)</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Category</th><th>Domain</th><th>Entities</th><th>Curated IOCs</th><th>Rename-Resilient</th></tr></thead>
+          <tbody>${catRows}</tbody>
+        </table>
+      `;
+      container.querySelectorAll("tr[data-open-branch]").forEach(tr => {
+        tr.onclick = () => openBranch(tr.dataset.openBranch);
+      });
+    }
+
+    function renderBranchTable(container, branchKey) {
+      const isCat = branchKey.startsWith("cat:");
+      const key = isCat ? branchKey.slice(4) : branchKey.slice(6);
+      const title = isCat ? (CAT_LABELS[key] || key) : (STAGE_LABELS[key] || key);
+      const ents = D.entities.filter(e => (isCat ? e.category === key : e.stage === key));
+      const rows = ents.map(e => {
+        const cnt = totalCount(e);
+        const types = Object.entries(e.counts || {}).filter(([,v]) => v > 0).map(([k,v]) => `${k}:${v}`).join(" ");
+        return `<tr style="cursor:pointer" data-open-ent="${esc(e.id)}">
+          <td><strong>${esc(e.name)}</strong><div class="mono" style="font-size:11px;color:var(--text-faint)">${esc(e.id)}</div></td>
+          <td>${sevBadge(e.severity)}</td>
+          <td>${resBadge(e.resilience)}</td>
+          <td>${actBadge(e.dc_action)} / ${actBadge(e.office_action)}</td>
+          <td class="mono" style="font-size:11px">${cnt > 0 ? esc(types) : "<span style='color:var(--text-faint)'>kb_only</span>"}</td>
+          <td style="color:var(--text-dim);max-width:360px">${esc(e.summary)}</td>
+        </tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="crumb-bar">
+          <div class="crumbs">
+            <a data-home>DELTA</a> / <span>${isCat ? "Category" : "Stage"}</span> / <strong>${esc(title)}</strong>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--text-dim)">${ents.length} entities</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Entity</th><th>Sev</th><th>Resilience</th><th>DC / Office Policy</th><th>Indicator Breakdown</th><th>Summary</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      container.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
+      container.querySelectorAll("tr[data-open-ent]").forEach(tr => {
+        tr.onclick = () => openEntity(tr.dataset.openEnt);
+      });
+    }
+
+    function renderDossier(container, e) {
+      const cnt = totalCount(e);
+      const isOff = OFFENSIVE_CATS.includes(e.category);
+      const yamlUrl = e.file_path ? GITHUB_BASE + e.file_path : "";
+
+      let callout = "";
+      if (e.resilience === "kb_only") {
+        callout = `<div class="callout callout-warn"><strong>KB-Only Entity (Static Feed Boundary):</strong> ${esc(e.no_ioc_reason || "No low-FP static single-field indicators; detect via behavioral/correlation telemetry.")}</div>`;
+      } else if (e.resilience === "proc_only") {
+        callout = `<div class="callout callout-warn"><strong>Rename-Fragile Notice:</strong> Currently detected via <code>process_name</code> only. If an adversary renames the binary on disk, pair with behavioral/parent-process/network hunting.</div>`;
+      }
+
+      // Group IOCs by type
+      const typeOrder = ["process_name", "cmdline", "driver_name", "domain", "url", "useragent"];
+      let iocSections = "";
+      typeOrder.forEach(t => {
+        const list = (e.iocs || []).filter(x => x.t === t);
+        if (!list.length) return;
+        const trs = list.map((i, idx) => `<tr>
+          <td style="min-width:210px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="ioc-val">${esc(i.v)}</span>
+              <button class="btn btn-xs copy-ioc-btn" data-val="${esc(i.v)}">Copy</button>
+            </div>
+            ${i.q ? `<div class="quote-line">${esc(i.q)}</div>` : ""}
+            ${i.n ? `<div class="note-line">${esc(i.n)}</div>` : ""}
+          </td>
+          <td class="mono" style="white-space:nowrap">${esc(i.p)}</td>
+          <td style="white-space:nowrap">${actBadge(i.dc)}<div style="height:3px"></div>${actBadge(i.off)}</td>
+          <td>
+            <span class="badge b-tag">${esc(i.et)}</span>
+            <div style="margin-top:4px;font-size:11.5px;word-break:break-all">
+              <a href="${esc(i.src)}" target="_blank" rel="noopener">${esc(i.ref || i.src)} ↗</a>
+            </div>
+          </td>
+        </tr>`).join("");
+        iocSections += `
+          <div class="sec-hdr">
+            <h3>${esc(t)} (${list.length})</h3>
+            <button class="btn btn-xs copy-group-btn" data-gtype="${esc(t)}">Copy all ${esc(t)}</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Indicator &amp; Verbatim Evidence Quote</th><th>OS</th><th>DC / Office</th><th>Primary Source Provenance</th></tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        `;
+      });
+
+      const fixturesHtml = ((e.pos && e.pos.length) || (e.neg && e.neg.length)) ? `
+        <div class="sec-hdr"><h3>Validated Test Fixtures (Gate 3 Disjointness)</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="infobox">
+            <div class="infobox-hdr" style="color:var(--ok)">Positive (Must Match)</div>
+            <div style="padding:8px 10px;font-family:var(--mono);font-size:11.5px">
+              ${(e.pos || []).map(x => `<div style="margin-bottom:4px;word-break:break-all">+ ${esc(x)}</div>`).join("") || "<span style='color:var(--text-faint)'>-</span>"}
+            </div>
+          </div>
+          <div class="infobox">
+            <div class="infobox-hdr" style="color:var(--crit)">Negative (Must Not Match)</div>
+            <div style="padding:8px 10px;font-family:var(--mono);font-size:11.5px">
+              ${(e.neg || []).map(x => `<div style="margin-bottom:4px;word-break:break-all">- ${esc(x)}</div>`).join("") || "<span style='color:var(--text-faint)'>-</span>"}
+            </div>
+          </div>
+        </div>` : "";
+
+      const tagsHtml = (e.tags || []).map(t => `<span class="badge b-tag">${esc(t)}</span>`).join(" ");
+
+      container.innerHTML = `
+        <div class="crumb-bar">
+          <div class="crumbs">
+            <a data-home>DELTA</a> /
+            <span>${isOff ? "Offensive Tooling" : "Threat Infra"}</span> /
+            <a data-open-branch="cat:${esc(e.category)}">${esc(CAT_LABELS[e.category] || e.category)}</a> /
+            <strong>${esc(e.id)}</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${yamlUrl ? `<a class="btn btn-xs" href="${esc(yamlUrl)}" target="_blank">YAML Source ↗</a>` : ""}
+            ${e.repo ? `<a class="btn btn-xs" href="${esc(e.repo)}" target="_blank">Upstream Repo ↗</a>` : ""}
+            ${e.homepage && e.homepage !== e.repo ? `<a class="btn btn-xs" href="${esc(e.homepage)}" target="_blank">Docs / Site ↗</a>` : ""}
+            <button class="btn btn-xs" id="copyDeepLinkBtn">Copy Link</button>
+            <button class="btn btn-xs" id="exportEntityJsonBtn">JSON</button>
+          </div>
+        </div>
+
+        <div class="dossier-grid">
+          <div>
+            <h1 class="dossier-title">
+              <span>${esc(e.name)}</span>
+              ${sevBadge(e.severity)}
+              ${resBadge(e.resilience)}
+            </h1>
+            <p class="dossier-summary">${esc(e.summary)}</p>
+            ${callout}
+
+            <div class="sec-hdr"><h3>One-Click SIEM Query Generator</h3></div>
+            <div class="query-box">
+              <div class="query-tabs">
+                <button class="q-tab ${activeQueryTab === "splunk" ? "active" : ""}" data-qtab="splunk">Splunk SPL</button>
+                <button class="q-tab ${activeQueryTab === "kql_elastic" ? "active" : ""}" data-qtab="kql_elastic">Elastic KQL</button>
+                <button class="q-tab ${activeQueryTab === "kql_sentinel" ? "active" : ""}" data-qtab="kql_sentinel">Sentinel KQL</button>
+                <button class="q-tab ${activeQueryTab === "plain" ? "active" : ""}" data-qtab="plain">Plain IOCs</button>
+                <button class="btn btn-xs btn-primary" id="copyQueryBtn" style="margin-left:auto">Copy Query</button>
+              </div>
+              <pre class="query-pre" id="siemQueryPre">${esc(buildSiemQuery(e, activeQueryTab))}</pre>
+            </div>
+
+            ${iocSections}
+            ${fixturesHtml}
+          </div>
+
+          <aside class="infobox">
+            <div class="infobox-hdr">Entity Profile Metadata</div>
+            <table class="infobox-table">
+              <tr><th>ID</th><td class="mono">${esc(e.id)}</td></tr>
+              <tr><th>Category</th><td><a data-open-branch="cat:${esc(e.category)}" style="cursor:pointer">${esc(e.category)}</a></td></tr>
+              <tr><th>Stage</th><td><a data-open-branch="stage:${esc(e.stage)}" style="cursor:pointer">${esc(e.stage)}</a></td></tr>
+              <tr><th>Platform</th><td class="mono">${esc(e.platform)}</td></tr>
+              <tr><th>Severity</th><td>${sevBadge(e.severity)}</td></tr>
+              <tr><th>Confidence</th><td class="mono">${esc(e.confidence || "official")}</td></tr>
+              <tr><th>Resilience</th><td>${resBadge(e.resilience)}</td></tr>
+              <tr><th>DC Action</th><td>${actBadge(e.dc_action)}</td></tr>
+              <tr><th>Office Action</th><td>${actBadge(e.office_action)}</td></tr>
+              <tr><th>IOC Count</th><td class="mono">${cnt}</td></tr>
+              <tr><th>Verified</th><td class="mono">${esc(e.last_verified || "-")}</td></tr>
+              <tr><th>YAML File</th><td class="mono" style="font-size:11px">${esc(e.file_path || "-")}</td></tr>
+              <tr><th>Tags</th><td style="display:flex;gap:4px;flex-wrap:wrap">${tagsHtml || "-"}</td></tr>
+            </table>
+          </aside>
+        </div>
+      `;
+
+      container.querySelector("a[data-home]").onclick = () => document.getElementById("brandHome").click();
+      container.querySelectorAll("[data-open-branch]").forEach(a => a.onclick = () => openBranch(a.dataset.openBranch));
+      container.querySelectorAll(".copy-ioc-btn").forEach(b => b.onclick = () => copyText(b.dataset.val, "indicator"));
+      container.querySelectorAll(".copy-group-btn").forEach(b => {
+        b.onclick = () => {
+          const vals = (e.iocs || []).filter(x => x.t === b.dataset.gtype).map(x => x.v).join("\n");
+          copyText(vals, b.dataset.gtype + " list");
+        };
+      });
+      container.querySelectorAll(".q-tab").forEach(t => {
+        t.onclick = () => {
+          activeQueryTab = t.dataset.qtab;
+          container.querySelectorAll(".q-tab").forEach(x => x.classList.toggle("active", x === t));
+          document.getElementById("siemQueryPre").textContent = buildSiemQuery(e, activeQueryTab);
+        };
+      });
+      document.getElementById("copyQueryBtn").onclick = () => copyText(document.getElementById("siemQueryPre").textContent, "SIEM query");
+      document.getElementById("copyDeepLinkBtn").onclick = () => copyText(window.location.href, "deep link");
+      document.getElementById("exportEntityJsonBtn").onclick = () => {
+        downloadFile(e.id + ".json", JSON.stringify(e, null, 2), "application/json");
+      };
+    }
+
+    // Global Quick Jump Search (/)
+    const gSearch = document.getElementById("globalSearch");
+    const gDrop = document.getElementById("searchDropdown");
+    document.addEventListener("keydown", (ev) => {
+      if ((ev.key === "/" || (ev.key === "k" && (ev.metaKey || ev.ctrlKey))) && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        ev.preventDefault();
+        gSearch.focus();
+        gSearch.select();
+      } else if (ev.key === "Escape") {
+        gDrop.classList.remove("open");
+        gSearch.blur();
+      }
+    });
+    gSearch.oninput = () => {
+      const q = gSearch.value.trim().toLowerCase();
+      if (!q) { gDrop.classList.remove("open"); return; }
+      const hits = [];
+      for (const e of D.entities) {
+        let matchReason = "";
+        if (e.id.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)) matchReason = e.category;
+        else {
+          const hitIoc = (e.iocs || []).find(i => i.v.toLowerCase().includes(q));
+          if (hitIoc) matchReason = `${hitIoc.t}: ${hitIoc.v}`;
+          else if ((e.tags || []).some(t => t.toLowerCase().includes(q))) matchReason = "tag match";
+        }
+        if (matchReason) hits.push({ e, matchReason });
+        if (hits.length >= 20) break;
+      }
+      gDrop.innerHTML = hits.length ? hits.map(h => `
+        <div class="sd-item" data-jump="${esc(h.e.id)}">
+          <div>
+            <div class="sd-title">${esc(h.e.name)}</div>
+            <div class="sd-sub">${esc(h.matchReason)}</div>
+          </div>
+          ${sevBadge(h.e.severity)}
+        </div>
+      `).join("") : `<div style="padding:10px;color:var(--text-faint);font-family:var(--mono)">No matches for "${esc(q)}"</div>`;
+      gDrop.classList.add("open");
+      gDrop.querySelectorAll(".sd-item").forEach(item => {
+        item.onclick = () => {
+          gDrop.classList.remove("open");
+          gSearch.value = "";
+          openEntity(item.dataset.jump);
+        };
+      });
+    };
+    document.addEventListener("click", (ev) => {
+      if (!ev.target.closest(".global-search-wrap")) gDrop.classList.remove("open");
+    });
+
+    // ATT&CK Matrix Renderer
+    function renderMatrix() {
+      const groupBy = document.getElementById("matrixGroupBy").value;
+      const filt = document.getElementById("matrixFilter").value;
+      const ents = D.entities.filter(e => {
+        if (filt === "has_iocs") return e.ioc_status === "has_iocs";
+        if (filt === "resilient") return e.resilience === "resilient";
+        if (filt === "proc_only") return e.resilience === "proc_only";
+        if (filt === "kb_only") return e.resilience === "kb_only";
+        return true;
+      });
+      const order = groupBy === "stage" ? STAGE_ORDER : [...OFFENSIVE_CATS, ...INFRA_CATS];
+      const labels = groupBy === "stage" ? STAGE_LABELS : CAT_LABELS;
+      const groups = new Map();
+      ents.forEach(e => {
+        const k = groupBy === "stage" ? e.stage : e.category;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(e);
+      });
+      const colsHtml = order.filter(k => groups.has(k)).map(k => {
+        const list = groups.get(k);
+        const branchKey = (groupBy === "stage" ? "stage:" : "cat:") + k;
+        const cells = list.map(e => {
+          const cnt = totalCount(e);
+          return `<div class="matrix-cell ${cnt === 0 ? "is-kb-only" : ""}" data-open-ent="${esc(e.id)}" title="${esc(e.name)} — ${esc(e.summary)}">
+            <span class="dot dot-${esc(e.severity)}"></span>
+            <span class="matrix-cell-name">${esc(e.name)}</span>
+            <span class="leaf-meta">${cnt > 0 ? cnt : "KB"}</span>
+          </div>`;
+        }).join("");
+        return `<div class="matrix-col">
+          <div class="matrix-col-hdr" data-open-branch="${esc(branchKey)}">
+            <span>${esc(labels[k] || k)}</span>
+            <span class="mono" style="color:var(--text-faint)">${list.length}</span>
+          </div>
+          ${cells}
+        </div>`;
+      }).join("");
+      const body = document.getElementById("matrixBody");
+      body.innerHTML = `<div class="matrix-cols">${colsHtml}</div>`;
+      body.querySelectorAll("[data-open-ent]").forEach(el => el.onclick = () => openEntity(el.dataset.openEnt));
+      body.querySelectorAll("[data-open-branch]").forEach(el => el.onclick = () => openBranch(el.dataset.openBranch));
+    }
+    document.getElementById("matrixGroupBy").onchange = renderMatrix;
+    document.getElementById("matrixFilter").onchange = renderMatrix;
+
+    // Indicators Explorer
+    function initIndicatorFilters() {
+      const types = [...new Set(D.rows.map(r => r[1]))].sort();
+      const cats = [...new Set(D.rows.map(r => r[2]))].sort();
+      const tSel = document.getElementById("indType");
+      const cSel = document.getElementById("indCat");
+      types.forEach(t => tSel.innerHTML += `<option value="${esc(t)}">${esc(t)}</option>`);
+      cats.forEach(c => cSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`);
+    }
+    function getFilteredIndicators() {
+      const q = document.getElementById("indQuery").value.trim().toLowerCase();
+      const t = document.getElementById("indType").value;
+      const c = document.getElementById("indCat").value;
+      const s = document.getElementById("indSev").value;
+      const dc = document.getElementById("indDc").value;
+      return D.rows.filter(r => {
+        if (t && r[1] !== t) return false;
+        if (c && r[2] !== c) return false;
+        if (s && r[5] !== s) return false;
+        if (dc && r[7] !== dc) return false;
+        if (q && !(r[0].toLowerCase().includes(q) || r[3].toLowerCase().includes(q) || r[9].toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+    function renderIndicators() {
+      const rows = getFilteredIndicators();
+      const totalPages = Math.max(1, Math.ceil(rows.length / IND_PAGE_SIZE));
+      if (indPage > totalPages) indPage = totalPages;
+      const slice = rows.slice((indPage - 1) * IND_PAGE_SIZE, indPage * IND_PAGE_SIZE);
+      document.getElementById("indCountBar").textContent =
+        `Showing ${slice.length} of ${rows.length} matching indicators (page ${indPage}/${totalPages} · total ${D.rows.length})`;
+      const tbody = document.getElementById("indTableBody");
+      tbody.innerHTML = slice.map(r => {
+        const hasEnt = entityById.has(r[3]);
+        return `<tr>
+          <td><span class="ioc-val">${esc(r[0])}</span></td>
+          <td><span class="badge b-type">${esc(r[1])}</span></td>
+          <td class="mono">${hasEnt ? `<a data-open-ent="${esc(r[3])}" style="cursor:pointer">${esc(r[3])}</a>` : esc(r[3])}</td>
+          <td class="mono">${esc(r[4])}</td>
+          <td>${sevBadge(r[5])}</td>
+          <td style="white-space:nowrap">${actBadge(r[7])} / ${actBadge(r[8])}</td>
+          <td>
+            <div style="color:var(--text-dim)">${esc(r[9])}</div>
+            <div style="margin-top:2px;font-size:11px"><span class="badge b-tag">${esc(r[10])}</span> <a href="${esc(r[11])}" target="_blank" rel="noopener">source ↗</a></div>
+          </td>
+        </tr>`;
+      }).join("");
+      tbody.querySelectorAll("a[data-open-ent]").forEach(a => a.onclick = () => openEntity(a.dataset.openEnt));
+
+      const pager = document.getElementById("indPager");
+      pager.innerHTML = `
+        <button class="btn btn-xs" id="pgPrev" ${indPage <= 1 ? "disabled" : ""}>← Prev</button>
+        <span>Page ${indPage} / ${totalPages}</span>
+        <button class="btn btn-xs" id="pgNext" ${indPage >= totalPages ? "disabled" : ""}>Next →</button>
+      `;
+      document.getElementById("pgPrev").onclick = () => { if (indPage > 1) { indPage--; renderIndicators(); } };
+      document.getElementById("pgNext").onclick = () => { if (indPage < totalPages) { indPage++; renderIndicators(); } };
+    }
+    ["indQuery", "indType", "indCat", "indSev", "indDc"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener(id === "indQuery" ? "input" : "change", () => { indPage = 1; renderIndicators(); });
+    });
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const rows = getFilteredIndicators();
+      const csvEsc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const out = [D.schema.join(","), ...rows.map(r => r.map(csvEsc).join(","))].join("\n");
+      downloadFile("delta_indicators.csv", out, "text/csv;charset=utf-8");
+    };
+    document.getElementById("exportTxtBtn").onclick = () => {
+      const rows = getFilteredIndicators();
+      downloadFile("delta_indicators.txt", rows.map(r => r[0]).join("\n"), "text/plain;charset=utf-8");
+    };
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const rows = getFilteredIndicators().map(r => Object.fromEntries(D.schema.map((k, i) => [k, r[i]])));
+      downloadFile("delta_indicators.json", JSON.stringify(rows, null, 2), "application/json");
+    };
+    document.getElementById("copySplBtn").onclick = () => {
+      const rows = getFilteredIndicators().slice(0, 200);
+      const spl = "indicator IN (" + rows.map(r => `"${r[0]}"`).join(", ") + ")";
+      copyText(spl, `SPL (${rows.length} IOCs)`);
+    };
+
+    // Batch Log Triage Matcher
+    function runTriage() {
+      const lines = document.getElementById("triageInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const forced = document.getElementById("triageType").value;
+      const out = document.getElementById("triageResults");
+      if (!lines.length) { out.innerHTML = ""; return; }
+
+      let hitLines = 0;
+      const trs = lines.map(line => {
+        const t = forced === "auto" ? guessType(line) : forced;
+        const matches = D.rows.filter(r => r[1] === t && matchIndicator(line, t, r[0]));
+        if (matches.length) hitLines++;
+        const first = matches[0];
+        if (!first) {
+          return `<tr>
+            <td class="mono" style="word-break:break-all">${esc(line)}</td>
+            <td><span class="badge b-tag">${esc(t)}</span></td>
+            <td><span class="badge b-info">CLEAN</span></td>
+            <td colspan="3" style="color:var(--text-faint)">No zero-FP Delta match</td>
+          </tr>`;
+        }
+        const entLink = entityById.has(first[3])
+          ? `<a data-open-ent="${esc(first[3])}" style="cursor:pointer"><strong>${esc(first[3])}</strong></a>`
+          : esc(first[3]);
+        return `<tr>
+          <td class="mono" style="word-break:break-all">${esc(line)}</td>
+          <td><span class="badge b-type">${esc(t)}</span></td>
+          <td>${sevBadge(first[5])}</td>
+          <td>${entLink}<div class="mono" style="font-size:11px;color:var(--text-faint)">${esc(first[0])}</div></td>
+          <td style="white-space:nowrap">${actBadge(first[7])} / ${actBadge(first[8])}</td>
+          <td style="color:var(--text-dim)">${esc(first[9])}${matches.length > 1 ? ` <span class="badge b-tag">+${matches.length - 1} more</span>` : ""}</td>
+        </tr>`;
+      }).join("");
+
+      out.innerHTML = `
+        <div class="sec-hdr"><h3>Triage Verdict: ${hitLines} / ${lines.length} Lines Matched</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Input Artifact</th><th>Type</th><th>Sev</th><th>Matched Entity &amp; IOC</th><th>DC / Office Policy</th><th>Description</th></tr></thead>
+          <tbody>${trs}</tbody>
+        </table>
+      `;
+      out.querySelectorAll("a[data-open-ent]").forEach(a => a.onclick = () => openEntity(a.dataset.openEnt));
+    }
+    document.getElementById("runTriageBtn").onclick = runTriage;
+    document.getElementById("clearTriageBtn").onclick = () => {
+      document.getElementById("triageInput").value = "";
+      document.getElementById("triageResults").innerHTML = "";
+    };
+    document.getElementById("loadSampleTriageBtn").onclick = () => {
+      document.getElementById("triageType").value = "auto";
+      document.getElementById("triageInput").value = [
+        'C:\\Users\\Public\\EDRSilencer.exe',
+        'cmd.exe /Q /c whoami 1> \\\\127.0.0.1\\ADMIN$\\__1726000.1 2>&1',
+        'C:\\ProgramData\\sync64.exe copy D:\\Shares b2:exfil --multi-thread-streams 12',
+        's3.us-east-1.wasabisys.com',
+        'relay.raylink.live',
+        'C:\\Windows\\Temp\\RTCore64.sys',
+        'HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)',
+        'claude --dangerously-skip-permissions -p "scan subnet"',
+        'https://pastebin.com/raw/AbCd1234',
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0'
+      ].join("\n");
+      runTriage();
+    };
+
+    // Feeds & Gates View
+    function renderFeeds() {
+      const bc = D.stats.benign_corpora || {};
+      document.getElementById("feedsKpis").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Master Rollup</div><div class="kpi-val">${D.rows.length}</div><div class="kpi-sub">feeds/all.csv</div></div>
+        <div class="kpi"><div class="kpi-label">Benign UA Gate</div><div class="kpi-val">${(bc.useragent||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
+        <div class="kpi"><div class="kpi-label">Tranco Domain Gate</div><div class="kpi-val">${(bc.domain||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
+        <div class="kpi"><div class="kpi-label">OS Binary Gate</div><div class="kpi-val">${(bc.process_name||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
+        <div class="kpi"><div class="kpi-label">Admin Cmdline Gate</div><div class="kpi-val">${(bc.cmdline||0).toLocaleString()}</div><div class="kpi-sub">0 collisions</div></div>
+      `;
+      document.getElementById("feedsTableBody").innerHTML = (D.feeds || []).map(f => `
         <tr>
-          <td class="ind-cell">${esc(f.path)}</td>
-          <td><span class="badge type-badge">${esc(f.group)}</span></td>
-          <td>${esc(f.category)}</td>
-          <td style="font-variant-numeric:tabular-nums;font-weight:600">${f.rows.toLocaleString()}</td>
-          <td>${esc(f.mode)}</td>
-          <td>${esc(f.updated)}</td>
-          <td><code style="font-family:var(--mono);font-size:12px">${esc(f.sha256)}</code></td>
-          <td><a href="https://github.com/xstrace/Delta/blob/main/${esc(f.path)}" target="_blank" rel="noopener">查看 CSV ↗</a></td>
+          <td class="mono"><a href="${RAW_BASE + esc(f.path)}" target="_blank" rel="noopener">${esc(f.path)} ↗</a></td>
+          <td><span class="badge b-type">${esc(f.group)}</span></td>
+          <td class="mono">${esc(f.category)}</td>
+          <td class="mono">${f.rows}</td>
+          <td><span class="badge b-tag">${esc(f.mode)}</span></td>
+          <td class="mono">${esc(f.updated)}</td>
+          <td class="mono" style="color:var(--text-faint)">${esc(f.sha256)}</td>
         </tr>
       `).join("");
+    }
 
-      // Init
-      renderKPIs();
-      renderEntities();
-      applyFilters();
-      renderCoverage();
-    })();
+    // URL Hash Router (#entity/<id>, #cat/<cat>, #stage/<stage>)
+    function applyHash() {
+      const h = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+      if (h.startsWith("entity/")) {
+        const id = h.slice(7);
+        if (entityById.has(id)) {
+          selectedKind = "entity"; selectedId = id;
+          const e = entityById.get(id);
+          expandedBranches.add(e.category);
+          expandedBranches.add("st:" + e.stage);
+          return;
+        }
+      } else if (h.startsWith("cat/")) {
+        selectedKind = "branch"; selectedId = "cat:" + h.slice(4);
+        expandedBranches.add(h.slice(4));
+        return;
+      } else if (h.startsWith("stage/")) {
+        selectedKind = "branch"; selectedId = "stage:" + h.slice(6);
+        expandedBranches.add("st:" + h.slice(6));
+        return;
+      }
+      selectedKind = "overview"; selectedId = "";
+    }
+    window.addEventListener("hashchange", () => { applyHash(); renderTree(); renderKBMain(); });
+
+    // Init
+    initIndicatorFilters();
+    applyHash();
+    renderTree();
+    renderKBMain();
+  })();
   </script>
 </body>
 </html>

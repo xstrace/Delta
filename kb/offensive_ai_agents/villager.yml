@@ -1,0 +1,21 @@
+id: villager
+name: Villager (Cyberspike AI Pentest)
+category: offensive_ai_agent
+stage: exploitation
+platform: linux|macos
+summary: DeepSeek-driven autonomous penetration testing and exploitation orchestrator distributed via PyPI (Cyberspike collective) automating Kali tool chains and proxy-rotated attacks in the wild.
+severity: critical
+confidence: high
+action: alert_inbound
+dc_action: alert_inbound
+office_action: alert_inbound
+homepage: https://thehackernews.com/2025/09/researchers-uncover-villager-ai-native.html
+tags:
+- agentic_pentest
+- in_the_wild
+- deepseek
+- apac
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+no_ioc_reason: Orchestrates standard Python HTTP clients and containerized Kali tools behind rotating proxies without a fixed public User-Agent; detect via underlying tool activity, OAST callbacks, and anomalous server egress to LLM APIs.
+indicators: {}

@@ -16,10 +16,25 @@ indicators:
     evidence_ref: packages/engine/src/storage/audit-sink.ts:L126
     evidence_quote: '"user-agent": "0security-audit-sink",'
     notes: Exact audit-sink HTTP User-Agent in 0security engine.
+  domains:
+  - value: cloud.0.security
+    platform: any
+    dc_action: alert_outbound
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/0sec-labs/0security/blob/main/docs/src/content/docs/data-flow.md#L68
+    evidence_ref: docs/src/content/docs/data-flow.md:L68
+    evidence_quote: '| `redteam-brain` | `cloud.0.security`, or the https `ZERO_CLOUD_URL` or `--url` |'
+    notes: Hosted 0security red-team generation and attack-brain endpoint (live DoH verified).
 tests:
   positive_ua:
   - 0security-audit-sink
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+  positive_domains:
+  - cloud.0.security
+  negative_domains:
+  - 0.security
+  - cloud.0.security.example.com
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'

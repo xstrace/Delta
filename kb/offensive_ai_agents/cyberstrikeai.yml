@@ -12,6 +12,12 @@ confidence: high
 action: block_candidate
 indicators:
   user_agents:
+  - value: CyberStrikeAI/*
+    evidence_type: research_article
+    source: https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
+    evidence_ref: 'Elastic Security Labs & Corelight: Agentic Offensive Frameworks Detection (CyberStrikeAI)'
+    evidence_quote: CyberStrikeAI/1.7.4 operator egress and recon User-Agent prefix
+    notes: Primary CyberStrikeAI HTTP framework User-Agent prefix observed in the wild.
   - value: Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/*
     evidence_type: research_article
     source: https://www.elastic.co/security-labs/threat-command/agentic-offensive-frameworks-detection-artex
@@ -20,6 +26,7 @@ indicators:
     notes: WebShell interaction User-Agent documented by Elastic Security Labs.
 tests:
   positive_ua:
+  - CyberStrikeAI/1.7.4
   - Mozilla/5.0 (compatible; CyberStrikeAI-WebShell/1.0)
   negative_ua:
   - Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)

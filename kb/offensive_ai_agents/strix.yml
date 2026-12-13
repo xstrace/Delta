@@ -3,18 +3,31 @@ name: Strix
 category: offensive_ai_agent
 stage: recon
 platform: linux|macos
-summary: Autonomous AI security agent combining headless Playwright browsers and CLI scanners to discover and validate vulnerabilities.
+summary: Leading open-source autonomous AI penetration testing agent (80k+ stars) combining headless Playwright browsers, Caido proxy, and CLI scanners in Docker sandboxes; spoofs standard browser UA on the wire but exposes the strix CLI on operator/pivot hosts.
 severity: high
 confidence: official
-action: alert_inbound
-dc_action: alert_inbound
-office_action: alert_inbound
-no_ioc_reason: Uses standard Playwright Chromium browser UA and external CLI tools without a custom framework UA; detect via headless-browser
-  automation patterns and probe velocity.
+action: alert_host
+dc_action: alert_host
+office_action: hunt
+repo: https://github.com/usestrix/strix
 tags:
+- agentic_pentest
 - ai-agent
 - autonomous-pentest
 first_seen: '2026-12-12'
-last_verified: '2026-12-12'
-indicators: {}
-repo: https://github.com/usestrix/strix
+last_verified: '2026-12-13'
+indicators:
+  process_names:
+  - value: strix
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: hunt
+    evidence_type: source_code
+    source: https://github.com/usestrix/strix/blob/main/pyproject.toml#L58
+    evidence_ref: pyproject.toml:L58
+    evidence_quote: strix = "strix.interface.main:main"
+tests:
+  positive_process_names:
+  - /usr/local/bin/strix
+  negative_process_names:
+  - strace

@@ -1,0 +1,21 @@
+id: shannon
+name: Shannon (Keygraph)
+category: offensive_ai_agent
+stage: exploitation
+platform: linux|macos
+summary: Leading source-aware autonomous web/API AI pentester (53k+ stars) that inspects source code repositories and runs live Playwright browser/exploit validation against target applications.
+severity: high
+confidence: official
+action: alert_inbound
+dc_action: alert_inbound
+office_action: hunt
+repo: https://github.com/KeygraphHQ/shannon
+tags:
+- agentic_pentest
+- ai-agent
+- whitebox-pentest
+- autonomous-pentest
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+no_ioc_reason: Executes exploits via containerized Playwright Chromium workers with standard browser UAs and no hardcoded framework UA; detect via high-velocity multi-stage exploit bursts and OAST callbacks.
+indicators: {}

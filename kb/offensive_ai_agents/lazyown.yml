@@ -1,0 +1,33 @@
+id: lazyown
+name: LazyOwn RedTeam AI
+category: offensive_ai_agent
+stage: exploitation
+platform: linux|macos
+summary: AI-assisted red-team automation framework integrating LLM agents, Linux BOF beacons, and Nuclei/YARA modules for end-to-end offensive operations.
+severity: critical
+confidence: official
+action: alert_host
+dc_action: alert_host
+office_action: alert_host
+repo: https://github.com/grisuno/LazyOwn
+tags:
+- agentic_pentest
+- red-team
+- c2
+first_seen: '2026-12-13'
+last_verified: '2026-12-13'
+indicators:
+  cmdlines:
+  - value: '*lazyown.py*'
+    platform: linux|macos
+    dc_action: alert_host
+    office_action: alert_host
+    evidence_type: source_code
+    source: https://github.com/grisuno/LazyOwn/blob/main/README.md#L1
+    evidence_ref: README.md:L1
+    evidence_quote: '# LazyOwn RedTeam Framework with AI agents, Linux BOF beacon, YARA+Nuclei marketplace'
+tests:
+  positive_cmdlines:
+  - python3 /opt/LazyOwn/lazyown.py
+  negative_cmdlines:
+  - python3 -m unittest

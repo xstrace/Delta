@@ -30,6 +30,23 @@ indicators:
     evidence_ref: hexstrike_server.py:L7098
     evidence_quote: '"User-Agent": "Mozilla/5.0 (Compatible Exploit)",'
     notes: Hardcoded exploit-module User-Agent string in hexstrike_server.py.
+  cmdlines:
+  - value: '*hexstrike_server.py*'
+    platform: windows|linux|macos
+    dc_action: alert_host
+    office_action: alert_host
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
+    evidence_ref: hexstrike_server.py:L17
+    evidence_quote: 'Architecture: Two-script system (hexstrike_server.py + hexstrike_mcp.py)'
+  - value: '*hexstrike_mcp.py*'
+    platform: windows|linux|macos
+    dc_action: alert_host
+    office_action: alert_host
+    evidence_type: source_code
+    source: https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_mcp.py#L16
+    evidence_ref: hexstrike_mcp.py:L16
+    evidence_quote: 'Architecture: MCP Client for AI agent communication with HexStrike server'
 tests:
   positive_ua:
   - HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)
@@ -37,5 +54,10 @@ tests:
   - Mozilla/5.0 (Compatible Exploit)
   negative_ua:
   - Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0
+  positive_cmdlines:
+  - python3 /opt/hexstrike-ai/hexstrike_server.py --port 8888
+  - python3 hexstrike_mcp.py --server http://127.0.0.1:8888
+  negative_cmdlines:
+  - python3 -m http.server 8000
 first_seen: '2026-12-12'
 last_verified: '2026-12-12'
