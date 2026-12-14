@@ -29,6 +29,7 @@ from .models import VALID_ACTIONS, VALID_DIRECTIONS
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES_SIGMA_DIR = ROOT / "rules" / "sigma"
+BENIGN_SIGMA_CORPUS_PATH = ROOT / "src" / "allowlists" / "benign_sigma_events.yml"
 
 SIGMA_INDEX_HEADERS = [
     "id",
@@ -619,3 +620,49 @@ def validate_sigma_rules(
 
     stats["rule_count"] = len(records)
     return records, errors, stats
+
+
+def run_benign_sigma_corpus_gate(
+    sigma_rules: List[SigmaRuleRecord],
+    corpus_path: Path = BENIGN_SIGMA_CORPUS_PATH,
+) -> Tuple[List[str], Dict[str, int]]:
+    """Gate 5B: Stress-test EVERY compiled & curated Sigma rule against the global benign enterprise corpus."""
+    errors: List[str] = []
+    stats = {"benign_events": 0, "evaluations": 0, "collisions": 0}
+    if not corpus_path.exists():
+        return errors, stats
+
+    raw = yaml.load(corpus_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+    if not isinstance(raw, dict):
+        errors.append(f"[SIGMA_CORPUS] {corpus_path}: root must be mapping of bucket -> event list")
+        return errors, stats
+
+    events_by_bucket: Dict[str, List[Dict[str, Any]]] = {}
+    for bucket, evs in raw.items():
+        if bucket not in SIGMA_ALLOWED_BUCKETS:
+            errors.append(f"[SIGMA_CORPUS] unknown bucket {bucket!r} in {corpus_path.name}")
+            continue
+        if isinstance(evs, list):
+            events_by_bucket[bucket] = evs
+            stats["benign_events"] += len(evs)
+
+    for sr in sigma_rules:
+        evs = events_by_bucket.get(sr.bucket)
+        if not evs:
+            continue
+        doc = yaml.load(sr.clean_yaml, Loader=yaml.CSafeLoader) or {}
+        det = doc.get("detection") or {}
+        for idx, ev in enumerate(evs):
+            stats["evaluations"] += 1
+            try:
+                if evaluate_sigma_detection(det, ev):
+                    stats["collisions"] += 1
+                    desc = ev.get("desc", f"event[{idx}]")
+                    errors.append(
+                        f"[SIGMA_BENIGN_FP] {sr.feed_path} FALSE POSITIVE on benign corpus "
+                        f"{sr.bucket}[{idx}] ({desc})"
+                    )
+            except Exception as exc:
+                errors.append(f"[SIGMA_CORPUS_EVAL] {sr.feed_path} error on {sr.bucket}[{idx}]: {exc}")
+
+    return errors, stats

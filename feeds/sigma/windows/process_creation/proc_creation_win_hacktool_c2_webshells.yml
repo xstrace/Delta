@@ -24,11 +24,15 @@ detection:
     Image|endswith:
     - \sliver-client.exe
     - \sliver-server.exe
+  selection_orig_filename:
+    OriginalFileName:
+    - sliver-client.exe
+    - sliver-server.exe
   selection_cmdline:
     CommandLine|contains:
     - '&cd&echo '
     - ';(pwd).path;echo '
-  condition: selection_image_exact or selection_cmdline
+  condition: selection_image_exact or selection_orig_filename or selection_cmdline
 falsepositives:
 - Authorized red-team infrastructure only.
 level: critical

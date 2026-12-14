@@ -1,0 +1,520 @@
+# Global Enterprise Benign Telemetry Corpus for Gate 5B (Sigma Zero-FP Stress Testing)
+# Every single Sigma rule in Delta (both curated behavioral AND KB-compiled) is automatically
+# replayed against every benign event in its bucket on every `python3 src/build.py` run.
+# Any collision immediately fails the build!
+
+linux/process_creation:
+  - desc: Standard CI deploy script with section banner and error suppression
+    ParentImage: /usr/bin/sshd
+    Image: /bin/bash
+    CommandLine: 'bash -c ''echo "=== DEPLOY ==="; ./deploy.sh --prod 2>/dev/null || true'''
+  - desc: Standard CI build info with uname and env truncation
+    ParentImage: /usr/bin/bash
+    Image: /bin/bash
+    CommandLine: 'bash -c ''echo "=== BUILD ==="; uname -a; env | head -n 20'''
+  - desc: Interactive admin echo check without LLM hygiene
+    ParentImage: /usr/bin/sshd
+    Image: /bin/bash
+    CommandLine: 'bash -c ''echo "=== CHECK ==="; whoami'''
+  - desc: Bare-metal/VM sysadmin mounting EBS data disk to /mnt/data
+    ParentImage: /bin/bash
+    Image: /bin/mount
+    CommandLine: 'mount /dev/nvme1n1 /mnt/data'
+  - desc: Bare-metal sysadmin mounting PostgreSQL disk to /var/lib/postgresql
+    ParentImage: /bin/bash
+    Image: /bin/mount
+    CommandLine: 'mount /dev/sdb1 /var/lib/postgresql/data'
+  - desc: Normal tmpfs mount by systemd
+    ParentImage: /usr/lib/systemd/systemd
+    Image: /bin/mount
+    CommandLine: 'mount -t tmpfs tmpfs /var/run/app'
+  - desc: Normal chroot FTP jail service startup
+    ParentImage: /usr/lib/systemd/systemd
+    Image: /usr/sbin/chroot
+    CommandLine: 'chroot /srv/ftp /usr/sbin/vsftpd'
+  - desc: Legitimate package installer setting SUID on shadow-helper (not /bin/sh)
+    ParentImage: /usr/bin/dpkg
+    Image: /bin/chmod
+    CommandLine: 'chmod u+s /usr/libexec/shadow-helper'
+  - desc: Legitimate chmod on shared directory
+    ParentImage: /bin/bash
+    Image: /bin/chmod
+    CommandLine: 'chmod 755 /opt/shared/bin/helper'
+  - desc: Legitimate setcap cap_net_bind_service for web server
+    ParentImage: /usr/bin/dpkg
+    Image: /usr/sbin/setcap
+    CommandLine: 'setcap cap_net_bind_service=+ep /usr/bin/caddy'
+  - desc: Developer Python heredoc parsing local JSON config
+    ParentImage: /usr/bin/sshd
+    Image: /bin/bash
+    CommandLine: 'bash -c "python3 - << ''EOF''\nimport json; print(json.load(open(''/opt/app/config.json''))[''port''])\nEOF"'
+  - desc: Node app running normal temporary CSV report script
+    ParentImage: /usr/bin/node
+    Image: /usr/bin/python3
+    CommandLine: 'python3 /tmp/export_aws_report.py --format csv'
+  - desc: Node app running standard production worker
+    ParentImage: /usr/bin/node
+    Image: /usr/bin/python3
+    CommandLine: 'python3 /opt/app/worker.py --port 8000'
+  - desc: Nginx running benign cache rotation helper
+    ParentImage: /usr/sbin/nginx
+    Image: /bin/sh
+    CommandLine: 'sh -c "/usr/local/bin/rotate-cache.sh --quiet"'
+  - desc: ICMP monitoring script (must not collide with short substring mcp)
+    ParentImage: /usr/bin/python3
+    ParentCommandLine: 'python3 /opt/monitor/icmp_probe.py'
+    Image: /bin/bash
+    CommandLine: 'bash -c "cat /etc/passwd"'
+  - desc: Legitimate MCP docs tool running git rev-parse
+    ParentImage: /usr/bin/python3
+    ParentCommandLine: 'python3 /opt/app/mcp_server.py'
+    Image: /bin/sh
+    CommandLine: 'sh -c "git rev-parse HEAD"'
+  - desc: Developer running claude --version interactively
+    ParentImage: /bin/bash
+    Image: /usr/local/bin/claude
+    CommandLine: 'claude --version'
+  - desc: Normal Docker container run without root filesystem mount
+    ParentImage: /bin/bash
+    Image: /usr/bin/docker
+    CommandLine: 'docker run --rm -v /opt/app/data:/data:ro alpine:3.20 ls /data'
+  - desc: Normal nsenter into container network namespace for tcpdump
+    ParentImage: /bin/bash
+    Image: /usr/bin/nsenter
+    CommandLine: 'nsenter -t 4821 -n ip addr show'
+  - desc: Normal sudo systemctl restart nginx
+    ParentImage: /bin/bash
+    Image: /usr/bin/sudo
+    CommandLine: 'sudo systemctl restart nginx'
+  - desc: Normal sudo python running Django management migration
+    ParentImage: /bin/bash
+    Image: /usr/bin/sudo
+    CommandLine: 'sudo /usr/bin/python3 /opt/app/manage.py migrate'
+  - desc: Normal find searching logs in /var/log
+    ParentImage: /bin/bash
+    Image: /usr/bin/find
+    CommandLine: 'find /var/log/nginx -name "*.log" -mtime +7 -delete'
+  - desc: Normal netcat TCP health check without -e/-c
+    ParentImage: /bin/bash
+    Image: /usr/bin/nc
+    CommandLine: 'nc -zv 10.0.1.5 5432'
+  - desc: Normal OpenSSL TLS certificate inspection without piping to shell
+    ParentImage: /bin/bash
+    Image: /usr/bin/openssl
+    CommandLine: 'openssl s_client -connect api.example.com:443 -servername api.example.com'
+  - desc: Normal rsync backup over SSH
+    ParentImage: /usr/sbin/cron
+    Image: /usr/bin/rsync
+    CommandLine: 'rsync -avz /var/backups/ backup@10.0.0.10:/srv/backups/'
+  - desc: Normal curl healthcheck to localhost
+    ParentImage: /usr/sbin/cron
+    Image: /usr/bin/curl
+    CommandLine: 'curl -fsS http://127.0.0.1:8080/healthz'
+  - desc: Normal python3 HTTP client calling internal microservice
+    ParentImage: /bin/bash
+    Image: /usr/bin/python3
+    CommandLine: 'python3 -c "import urllib.request; print(urllib.request.urlopen(''http://127.0.0.1:8080/health'').status)"'
+  - desc: Normal grep root on /etc/passwd
+    ParentImage: /bin/bash
+    Image: /usr/bin/grep
+    CommandLine: 'grep root /etc/passwd'
+  - desc: Normal systemctl daemon-reload
+    ParentImage: /bin/bash
+    Image: /usr/bin/systemctl
+    CommandLine: 'systemctl daemon-reload'
+  - desc: Normal git status from zsh
+    ParentImage: /bin/zsh
+    Image: /usr/bin/git
+    CommandLine: 'git status --short'
+
+windows/process_creation:
+  - desc: Legitimate SCCM executing Base64 PowerShell compliance script
+    ParentImage: C:\Windows\CCM\CcmExec.exe
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    OriginalFileName: PowerShell.EXE
+    CommandLine: 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand RwBlAHQALQBTAGUAcgB2AGkAYwBlAA=='
+  - desc: Legitimate Intune Management Extension running detection script
+    ParentImage: C:\Program Files (x86)\Microsoft Intune Management Extension\Microsoft.Management.Services.IntuneWindowsAgent.exe
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    OriginalFileName: PowerShell.EXE
+    CommandLine: 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files (x86)\Microsoft Intune Management Extension\Content\DetectionScripts\check.ps1"'
+  - desc: Java service whose directory name contains gemini with -p port flag
+    ParentImage: C:\Program Files\Java\jdk-21\bin\java.exe
+    Image: C:\Program Files\Java\jdk-21\bin\java.exe
+    OriginalFileName: java.exe
+    CommandLine: 'java.exe -jar C:\apps\gemini-api\app.jar -p 8080'
+  - desc: Legitimate Exchange esentutl /vss database integrity check (no ntds.dit)
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\esentutl.exe
+    OriginalFileName: esentutl.exe
+    CommandLine: 'esentutl.exe /vss /mh C:\ExchangeDB\mailbox.edb'
+  - desc: Legitimate reg query on HKLM Run key
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\reg.exe
+    OriginalFileName: reg.exe
+    CommandLine: 'reg.exe query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'
+  - desc: Legitimate reg query on HKLM SYSTEM without save/export
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\reg.exe
+    OriginalFileName: reg.exe
+    CommandLine: 'reg.exe query HKLM\SYSTEM\CurrentControlSet\Services\Tcpip'
+  - desc: Legitimate rundll32 opening Control Panel
+    ParentImage: C:\Windows\explorer.exe
+    Image: C:\Windows\System32\rundll32.exe
+    OriginalFileName: RUNDLL32.EXE
+    CommandLine: 'rundll32.exe shell32.dll,Control_RunDLL'
+  - desc: Legitimate IT remote scheduled task deploying standard backup binary
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\schtasks.exe
+    OriginalFileName: schtasks.exe
+    CommandLine: 'schtasks /create /s SRV02 /tn NightlyBackup /tr "C:\Program Files\Backup\agent.exe" /sc daily /st 02:00'
+  - desc: Legitimate IT remote service status query via sc.exe
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\sc.exe
+    OriginalFileName: sc.exe
+    CommandLine: 'sc.exe \\SRV02 query wuauserv'
+  - desc: Legitimate local WMIC OS version query
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\wbem\WMIC.exe
+    OriginalFileName: wmic.exe
+    CommandLine: 'wmic os get caption,version'
+  - desc: Legitimate wevtutil querying Security log (read-only)
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\wevtutil.exe
+    OriginalFileName: wevtutil.exe
+    CommandLine: 'wevtutil qe Security /c:20 /f:text'
+  - desc: Legitimate PowerShell Get-WinEvent read-only query
+    ParentImage: C:\Windows\explorer.exe
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    OriginalFileName: PowerShell.EXE
+    CommandLine: 'powershell.exe -c "Get-WinEvent -LogName Security -MaxEvents 10"'
+  - desc: Legitimate auditpol /get read-only audit policy check
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\auditpol.exe
+    OriginalFileName: auditpol.exe
+    CommandLine: 'auditpol.exe /get /category:*'
+  - desc: Legitimate setspn single-host lookup (-L)
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\setspn.exe
+    OriginalFileName: setspn.exe
+    CommandLine: 'setspn.exe -L APP01'
+  - desc: Legitimate PowerShell Get-ADUser with standard objectCategory=person filter
+    ParentImage: C:\Windows\explorer.exe
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    OriginalFileName: PowerShell.EXE
+    CommandLine: 'powershell.exe -NoProfile -Command "Get-ADUser -LDAPFilter ''(objectCategory=person)''"'
+  - desc: Legitimate certutil verifying certificate file
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\certutil.exe
+    OriginalFileName: CertUtil.exe
+    CommandLine: 'certutil.exe -verify C:\certs\corp.cer'
+  - desc: Legitimate IIS healthcheck batch script
+    ParentImage: C:\Windows\System32\inetsrv\w3wp.exe
+    Image: C:\Windows\System32\cmd.exe
+    OriginalFileName: Cmd.Exe
+    CommandLine: 'cmd.exe /c C:\inetpub\scripts\healthcheck.bat'
+  - desc: Legitimate PowerShell deploy script with banner and SilentlyContinue (no recon)
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+    OriginalFileName: PowerShell.EXE
+    CommandLine: 'powershell.exe -c "Write-Output ''=== DEPLOY ===''; Get-Service wuauserv -ErrorAction SilentlyContinue"'
+  - desc: Legitimate ICMP monitor Python script spawning cmd whoami (no MCP)
+    ParentImage: C:\Python311\python.exe
+    ParentCommandLine: 'python.exe C:\Tools\icmp_monitor.py'
+    Image: C:\Windows\System32\cmd.exe
+    OriginalFileName: Cmd.Exe
+    CommandLine: 'cmd.exe /c whoami /all'
+  - desc: Legitimate MCP dev server running git status
+    ParentImage: C:\Python311\python.exe
+    ParentCommandLine: 'python.exe C:\Dev\mcp_server.py'
+    Image: C:\Windows\System32\cmd.exe
+    OriginalFileName: Cmd.Exe
+    CommandLine: 'cmd.exe /c git status'
+  - desc: Legitimate nltest DC lookup by IT admin
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\nltest.exe
+    OriginalFileName: nltest.exe
+    CommandLine: 'nltest.exe /dclist:corp.local'
+  - desc: Legitimate robocopy backup job
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\Robocopy.exe
+    OriginalFileName: Robocopy.exe
+    CommandLine: 'robocopy.exe D:\Data E:\Backup /MIR /R:3 /W:5'
+  - desc: Legitimate dotnet build command
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Program Files\dotnet\dotnet.exe
+    OriginalFileName: dotnet.exe
+    CommandLine: 'dotnet.exe build MySolution.sln -c Release --no-restore'
+  - desc: Legitimate gpupdate force
+    ParentImage: C:\Windows\System32\cmd.exe
+    Image: C:\Windows\System32\gpupdate.exe
+    OriginalFileName: gpupdate.exe
+    CommandLine: 'gpupdate.exe /force'
+  - desc: Legitimate msiexec silent installer
+    ParentImage: C:\Windows\System32\services.exe
+    Image: C:\Windows\System32\msiexec.exe
+    OriginalFileName: msiexec.exe
+    CommandLine: 'msiexec.exe /i C:\Installers\agent.msi /qn /norestart'
+
+windows/security:
+  - desc: Normal Domain Controller-to-Controller replication (4662 machine account)
+    EventID: 4662
+    AccessMask: '0x100'
+    SubjectUserName: 'DC02$'
+    Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}'
+  - desc: Normal Entra ID Connect sync replication (MSOL_ account)
+    EventID: 4662
+    AccessMask: '0x100'
+    SubjectUserName: 'MSOL_4a8b12c9e01f'
+    Properties: '%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}'
+  - desc: Normal AzureAD sync replication (AzureAD account)
+    EventID: 4662
+    AccessMask: '0x100'
+    SubjectUserName: 'AzureAD_Sync01'
+    Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}'
+  - desc: Normal non-Control-Access 4662 metadata read (AccessMask 0x10)
+    EventID: 4662
+    AccessMask: '0x10'
+    SubjectUserName: 'jdoe_admin'
+    Properties: '%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}'
+  - desc: Normal Entra Connect updating msDS-KeyCredentialLink (WHfB)
+    EventID: 5136
+    OperationType: '%%14674'
+    SubjectUserName: 'MSOL_12345abcde'
+    ObjectDN: 'CN=Alice,OU=Users,DC=corp,DC=local'
+    AttributeLDAPDisplayName: 'msDS-KeyCredentialLink'
+  - desc: Normal machine account self-updating msDS-KeyCredentialLink
+    EventID: 5136
+    OperationType: '%%14674'
+    SubjectUserName: 'LAPTOP01$'
+    ObjectDN: 'CN=LAPTOP01,OU=Workstations,DC=corp,DC=local'
+    AttributeLDAPDisplayName: 'msDS-KeyCredentialLink'
+  - desc: Normal AD admin deleting/cleaning stale RBCD attribute (Value Deleted %%14675)
+    EventID: 5136
+    OperationType: '%%14675'
+    SubjectUserName: 'ad_admin'
+    ObjectDN: 'CN=FILESRV01,CN=Computers,DC=corp,DC=local'
+    AttributeLDAPDisplayName: 'msDS-AllowedToActOnBehalfOfOtherIdentity'
+  - desc: Normal GPO edit on an ordinary non-default OU GPO
+    EventID: 5136
+    OperationType: '%%14674'
+    SubjectUserName: 'gpo_ops'
+    ObjectDN: 'CN={AAAA1111-2222-3333-4444-555566667777},CN=Policies,CN=System,DC=corp,DC=local'
+    ObjectClass: 'groupPolicyContainer'
+    AttributeLDAPDisplayName: 'gPCMachineExtensionNames'
+  - desc: Normal AD user attribute update (telephoneNumber)
+    EventID: 5136
+    OperationType: '%%14674'
+    SubjectUserName: 'it_helpdesk'
+    ObjectDN: 'CN=Alice Smith,OU=Users,DC=corp,DC=local'
+    ObjectClass: 'user'
+    AttributeLDAPDisplayName: 'telephoneNumber'
+  - desc: Normal internal HTTPS WebServer certificate request with DNS-only SAN
+    EventID: 4886
+    Requester: 'CORP\WS01$'
+    Attributes: 'CertificateTemplate:WebServer\nSAN:dns=intranet.corp.local&dns=app.corp.local'
+  - desc: Normal WorkstationAuthentication certificate enrollment without SAN
+    EventID: 4887
+    Requester: 'CORP\WS02$'
+    Attributes: 'CertificateTemplate:WorkstationAuthentication'
+  - desc: Normal Kerberos TGT request with AES256 and pre-authentication enabled
+    EventID: 4768
+    TargetUserName: 'jdoe'
+    PreAuthType: '2'
+    TicketEncryptionType: '0x12'
+    Status: '0x0'
+  - desc: Normal machine account TGT request
+    EventID: 4768
+    TargetUserName: 'APP01$'
+    PreAuthType: '0'
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  - desc: Normal failed AS-REQ (Status 0x18 bad password, not issued)
+    EventID: 4768
+    TargetUserName: 'jdoe'
+    PreAuthType: '0'
+    TicketEncryptionType: '0x17'
+    Status: '0x18'
+  - desc: Normal non-privileged security group addition (VPN-Users)
+    EventID: 4728
+    SubjectUserName: 'hr_sync'
+    TargetUserName: 'VPN-Users'
+    MemberName: 'CN=alice,CN=Users,DC=corp,DC=local'
+  - desc: Normal non-privileged local group addition (Remote Desktop Users)
+    EventID: 4732
+    SubjectUserName: 'it_helpdesk'
+    TargetUserName: 'Remote Desktop Users'
+    MemberName: 'CN=bob,CN=Users,DC=corp,DC=local'
+  - desc: Normal interactive workstation logon (LogonType 2)
+    EventID: 4624
+    LogonType: 2
+    LogonProcessName: 'User32 '
+    AuthenticationPackageName: 'Negotiate'
+    TargetUserName: 'jdoe'
+  - desc: Normal Kerberos network logon (LogonType 3)
+    EventID: 4624
+    LogonType: 3
+    LogonProcessName: 'Kerberos'
+    AuthenticationPackageName: 'Kerberos'
+    TargetUserName: 'jdoe'
+  - desc: Normal RDP logon (LogonType 10)
+    EventID: 4624
+    LogonType: 10
+    LogonProcessName: 'User32 '
+    AuthenticationPackageName: 'Negotiate'
+    TargetUserName: 'admin_ops'
+  - desc: Normal process creation audit event (4688)
+    EventID: 4688
+    SubjectUserName: 'SYSTEM'
+    SubjectDomainName: 'NT AUTHORITY'
+
+windows/system:
+  - desc: Legitimate CrowdStrike Falcon sensor service install
+    EventID: 7045
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'CSFalconService'
+    ImagePath: 'C:\Program Files\CrowdStrike\CSFalconService.exe'
+  - desc: Legitimate EdgeUpdate service install
+    EventID: 7045
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'EdgeUpdate'
+    ImagePath: 'C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe /svc'
+  - desc: Legitimate Windows Defender service
+    EventID: 7045
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'WinDefend'
+    ImagePath: '"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18\MsMpEng.exe"'
+  - desc: Legitimate SQL Server service install
+    EventID: 7045
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'MSSQLSERVER'
+    ImagePath: '"C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Binn\sqlservr.exe" -sMSSQLSERVER'
+  - desc: Legitimate OpenSSH Server service install
+    EventID: 7045
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'sshd'
+    ImagePath: 'C:\Windows\System32\OpenSSH\sshd.exe'
+  - desc: Non-Eventlog EventID 104 from Kernel-Power (must not collide with log clear)
+    EventID: 104
+    Provider_Name: 'Microsoft-Windows-Kernel-Power'
+    Channel: 'System'
+  - desc: Normal service state change EventID 7036
+    EventID: 7036
+    Provider_Name: 'Service Control Manager'
+    ServiceName: 'W32Time'
+
+macos/process_creation:
+  - desc: Developer running claude --help interactively
+    ParentImage: /bin/zsh
+    Image: /opt/homebrew/bin/claude
+    CommandLine: 'claude --help'
+  - desc: Developer Python script invoking claude -p (not suspicious parent)
+    ParentImage: /usr/bin/python3
+    Image: /opt/homebrew/bin/claude
+    CommandLine: 'claude -p "summarize git log"'
+  - desc: Legitimate ICMP Python script reading ssh config (not MCP)
+    ParentImage: /usr/bin/python3
+    ParentCommandLine: 'python3 /Users/dev/icmp_check.py'
+    Image: /bin/zsh
+    CommandLine: 'zsh -c "cat ~/.ssh/config"'
+  - desc: Legitimate MCP dev server running ls
+    ParentImage: /usr/bin/python3
+    ParentCommandLine: 'python3 /Users/dev/mcp_server.py'
+    Image: /bin/zsh
+    CommandLine: 'zsh -c "ls -la ~/Projects"'
+  - desc: Legitimate launchctl list query
+    ParentImage: /bin/zsh
+    Image: /bin/launchctl
+    CommandLine: 'launchctl list com.apple.Spotlight'
+  - desc: Legitimate Homebrew upgrade
+    ParentImage: /bin/zsh
+    Image: /opt/homebrew/bin/brew
+    CommandLine: 'brew upgrade git'
+  - desc: Legitimate macOS osascript notification
+    ParentImage: /bin/zsh
+    Image: /usr/bin/osascript
+    CommandLine: 'osascript -e ''display notification "Build complete"'''
+
+network/dns:
+  - desc: Normal GitHub lookup
+    query: github.com
+  - desc: Normal Microsoft login lookup
+    query: login.microsoftonline.com
+  - desc: Normal AWS S3 regional endpoint
+    query: s3.us-east-1.amazonaws.com
+  - desc: Normal Google Cloud Storage API
+    query: storage.googleapis.com
+  - desc: Normal Cloudflare CDN
+    query: cdnjs.cloudflare.com
+  - desc: Normal PyPI package mirror
+    query: pypi.org
+  - desc: Normal npm registry
+    query: registry.npmjs.org
+  - desc: Normal Docker Hub registry
+    query: registry-1.docker.io
+  - desc: Normal Apple software update
+    query: swscan.apple.com
+  - desc: Normal Slack workspace API
+    query: edgeapi.slack.com
+  - desc: Normal corporate intranet host
+    query: erp.corp.internal
+  - desc: Normal Aliyun OSS regional bucket
+    query: assets.oss-cn-hangzhou.aliyuncs.com
+
+network/http:
+  - desc: Normal Chrome desktop GET homepage
+    cs-method: GET
+    cs-host: www.example.com
+    cs-uri: /
+    cs-uri-stem: /
+    cs-uri-query: ''
+    c-useragent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+  - desc: Normal Firefox POST login API
+    cs-method: POST
+    cs-host: app.corp.internal
+    cs-uri: /api/v1/login
+    cs-uri-stem: /api/v1/login
+    cs-uri-query: ''
+    c-useragent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14.7; rv:132.0) Gecko/20100101 Firefox/132.0'
+  - desc: Normal Safari GET PHP page
+    cs-method: GET
+    cs-host: portal.corp.internal
+    cs-uri: /index.php?page=dashboard
+    cs-uri-stem: /index.php
+    cs-uri-query: 'page=dashboard'
+    c-useragent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'
+  - desc: Normal curl healthcheck
+    cs-method: GET
+    cs-host: 127.0.0.1
+    cs-uri: /healthz
+    cs-uri-stem: /healthz
+    cs-uri-query: ''
+    c-useragent: 'curl/8.7.1'
+  - desc: Normal Kubernetes kube-probe
+    cs-method: GET
+    cs-host: 10.244.0.12
+    cs-uri: /readyz
+    cs-uri-stem: /readyz
+    cs-uri-query: ''
+    c-useragent: 'kube-probe/1.31'
+  - desc: Normal Prometheus metrics scrape
+    cs-method: GET
+    cs-host: 10.0.2.15
+    cs-uri: /metrics
+    cs-uri-stem: /metrics
+    cs-uri-query: ''
+    c-useragent: 'Prometheus/2.54.1'
+  - desc: Normal GitHub webhook delivery
+    cs-method: POST
+    cs-host: ci.corp.internal
+    cs-uri: /webhooks/github
+    cs-uri-stem: /webhooks/github
+    cs-uri-query: ''
+    c-useragent: 'GitHub-Hookshot/9a1b2c3'
+  - desc: Normal Googlebot crawl
+    cs-method: GET
+    cs-host: www.corp.com
+    cs-uri: /robots.txt
+    cs-uri-stem: /robots.txt
+    cs-uri-query: ''
+    c-useragent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'

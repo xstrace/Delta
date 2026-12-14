@@ -58,6 +58,39 @@ detection:
   selection_image_prefix:
     Image|contains:
     - \tscanplus
+  selection_orig_filename:
+    OriginalFileName:
+    - adfind.exe
+    - advanced_ip_scanner.exe
+    - advanced_port_scanner.exe
+    - afrog.exe
+    - feroxbuster.exe
+    - ffuf.exe
+    - fscan.exe
+    - fscan32.exe
+    - fscan64.exe
+    - gobuster.exe
+    - goby-cmd.exe
+    - goby.exe
+    - gospider.exe
+    - kscan.exe
+    - masscan.exe
+    - naabu.exe
+    - nbtscan.exe
+    - netscan.exe
+    - nmap.exe
+    - nuclei.exe
+    - pingcastle.exe
+    - rustscan.exe
+    - seatbelt.exe
+    - sharphound.exe
+    - sharpview.exe
+    - soaphound.exe
+    - trufflehog.exe
+    - vscan.exe
+  selection_orig_prefix:
+    OriginalFileName|startswith:
+    - tscanplus
   selection_cmdline:
     CommandLine|contains:
     - --collectionmethods
@@ -72,7 +105,7 @@ detection:
     - -sc trustdmp
     - dirsearch.py
     - nikto.pl
-  condition: selection_image_exact or selection_image_prefix or selection_cmdline
+  condition: selection_image_exact or selection_image_prefix or selection_orig_filename or selection_orig_prefix or selection_cmdline
 falsepositives:
 - Authorized security scanners or vulnerability management hosts; exclude approved scanner subnets or office SecOps laptops.
 level: high

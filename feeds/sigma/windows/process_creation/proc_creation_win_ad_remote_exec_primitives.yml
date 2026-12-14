@@ -17,14 +17,20 @@ logsource:
   category: process_creation
   product: windows
 detection:
-  selection_wmic:
+  selection_wmic_img:
     Image|endswith: \wmic.exe
+  selection_wmic_orig:
+    OriginalFileName: wmic.exe
+  selection_wmic_cli:
     CommandLine|contains|all:
     - '/node:'
     - process
     - create
-  selection_schtasks:
+  selection_schtasks_img:
     Image|endswith: \schtasks.exe
+  selection_schtasks_orig:
+    OriginalFileName: schtasks.exe
+  selection_schtasks_cli:
     CommandLine|contains|all:
     - /create
     - '/s '
@@ -38,7 +44,7 @@ detection:
     - rundll32
     - regsvr32
     - certutil
-  condition: (selection_wmic or selection_schtasks) and selection_suspicious_payload
+  condition: (((selection_wmic_img or selection_wmic_orig) and selection_wmic_cli) or ((selection_schtasks_img or selection_schtasks_orig) and selection_schtasks_cli)) and selection_suspicious_payload
 falsepositives:
 - Rare ad-hoc IT administration scripts pushing PowerShell or cmd one-liners remotely via WMIC/schtasks; baseline authorized jump hosts.
 level: high

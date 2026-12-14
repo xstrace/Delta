@@ -1,0 +1,69 @@
+title: LLM Agentic Encoded PowerShell or Temp Script Staging Execution (Windows)
+id: 5c8a1f32-7d94-4e61-a2b8-3f9e0c4d7a15
+status: test
+description: 'Detects Windows counterpart of LLM/Gemini/ARTEX quote-avoidance execution: (1) Web or database server runtimes (IIS w3wp, Tomcat, Java, Nginx, Apache, PHP, Node, SQL Server) spawning PowerShell with -EncodedCommand/-enc or executing temporary .ps1/.py scripts from Windows\Temp, Users\Public, or AppData\Local\Temp; or (2) channel-agnostic staging/execution of temporary .ps1/.py scripts containing high-signal AD/IMDS/credential payloads. Legitimate SCCM/Intune EncodedCommand management scripts are excluded by parent scope.'
+references:
+- https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+- https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+author: Delta Threat Intelligence
+date: '2026-12-14'
+modified: '2026-12-14'
+tags:
+- attack.execution
+- attack.t1059.001
+- attack.t1059.006
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_web_parent_exact:
+    ParentImage|endswith:
+    - \w3wp.exe
+    - \httpd.exe
+    - \nginx.exe
+    - \java.exe
+    - \node.exe
+    - \php-cgi.exe
+    - \php.exe
+    - \caddy.exe
+    - \dotnet.exe
+    - \sqlservr.exe
+  selection_web_parent_versioned:
+    ParentImage|contains:
+    - \tomcat
+  selection_ps_img:
+    Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+  selection_ps_orig:
+    OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+  selection_encoded:
+    CommandLine|contains:
+    - ' -enc '
+    - ' -encodedcommand '
+    - ' -ec '
+    - ' -e '
+  selection_tmp_dir:
+    CommandLine|contains:
+    - \Windows\Temp\
+    - \Users\Public\
+    - \AppData\Local\Temp\
+  selection_tmp_ext:
+    CommandLine|contains:
+    - .ps1
+    - .py
+  selection_high_signal_payload:
+    CommandLine|contains:
+    - 169.254.169.254
+    - '[adsisearcher]'
+    - DirectorySearcher
+    - KerberosRequestorSecurityToken
+    - MiniDump
+    - \.aws\credentials
+    - \.ssh\id_
+  condition: ((selection_web_parent_exact or selection_web_parent_versioned) and (((selection_ps_img or selection_ps_orig) and selection_encoded) or (selection_tmp_dir and selection_tmp_ext))) or (selection_tmp_dir and selection_tmp_ext and selection_high_signal_payload)
+falsepositives:
+- Rare custom IIS/Tomcat web applications intentionally launching encoded PowerShell maintenance commands.
+level: high

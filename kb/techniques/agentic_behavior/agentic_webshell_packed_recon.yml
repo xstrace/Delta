@@ -175,24 +175,34 @@ sigma_rules:
     category: process_creation
     product: windows
   detection:
-    selection_shell:
+    selection_shell_img:
       Image|endswith:
       - \cmd.exe
       - \powershell.exe
       - \pwsh.exe
+    selection_shell_orig:
+      OriginalFileName:
+      - Cmd.Exe
+      - PowerShell.EXE
+      - pwsh.dll
     selection_banner_cmd:
       CommandLine|contains:
       - 'echo '
       - 'Write-Output '
+      - 'Write-Host '
     selection_banner_marker:
       CommandLine|contains:
       - '==='
+      - '--- '
     selection_win_hygiene:
       CommandLine|contains:
       - '2>nul'
       - '2>$null'
       - 'SilentlyContinue'
+      - 'ErrorActionPreference'
       - 'Select-Object -First'
+      - 'Select -First'
+      - 'ConvertTo-Json'
     selection_win_high_recon:
       CommandLine|contains:
       - 'whoami /all'
@@ -200,6 +210,8 @@ sigma_rules:
       - 'nltest'
       - 'net group'
       - 'net localgroup'
+      - '[adsisearcher]'
+      - 'DirectorySearcher'
       - '169.254.169.254'
     selection_web_parent_exact:
       ParentImage|endswith:
@@ -212,6 +224,7 @@ sigma_rules:
       - \php.exe
       - \caddy.exe
       - \dotnet.exe
+      - \sqlservr.exe
     selection_web_parent_versioned:
       ParentImage|contains:
       - \tomcat
@@ -223,8 +236,9 @@ sigma_rules:
       - 'net group'
       - 'nltest'
       - 'systeminfo'
+      - '[adsisearcher]'
       - '169.254.169.254'
-    condition: selection_shell and selection_banner_cmd and selection_banner_marker and ((selection_win_hygiene and selection_win_high_recon) or ((selection_web_parent_exact or selection_web_parent_versioned) and selection_web_recon))
+    condition: (selection_shell_img or selection_shell_orig) and selection_banner_cmd and selection_banner_marker and ((selection_win_hygiene and selection_win_high_recon) or ((selection_web_parent_exact or selection_web_parent_versioned) and selection_web_recon))
   falsepositives:
   - Authorized incident-response triage scripts or administrative diagnostic endpoints combining formatted section banners with error-suppressed AD/privilege queries.
   level: critical

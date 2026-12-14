@@ -25,6 +25,9 @@ detection:
   selection_image_exact:
     Image|endswith:
     - \pentestagent.exe
+  selection_orig_filename:
+    OriginalFileName:
+    - pentestagent.exe
   selection_cmdline:
     CommandLine|contains:
     - --approval-mode=yolo
@@ -33,7 +36,7 @@ detection:
     - :OSPROBE_%OS%:END
     - hexstrike_mcp.py
     - hexstrike_server.py
-  condition: selection_image_exact or selection_cmdline
+  condition: selection_image_exact or selection_orig_filename or selection_cmdline
 falsepositives:
 - Authorized AppSec/red-team hosts or developer workstations intentionally running autonomous coding CLIs.
 level: critical

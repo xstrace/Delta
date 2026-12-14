@@ -20,7 +20,11 @@ detection:
     Image|endswith:
     - \earnapp.exe
     - \honeygain.exe
-  condition: selection_image_exact
+  selection_orig_filename:
+    OriginalFileName:
+    - earnapp.exe
+    - honeygain.exe
+  condition: selection_image_exact or selection_orig_filename
 falsepositives:
 - Unauthorized personal software on corporate workstations; highly anomalous on production servers.
 level: high

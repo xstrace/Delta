@@ -44,10 +44,28 @@ detection:
     - \storageexplorer.exe
     - \winscp.com
     - \winscp.exe
+  selection_orig_filename:
+    OriginalFileName:
+    - azcopy.exe
+    - coscli.exe
+    - cyberduck.exe
+    - filezilla.exe
+    - fzputtygen.exe
+    - gdrive.exe
+    - megacmdserver.exe
+    - megasync.exe
+    - obsutil.exe
+    - ossutil.exe
+    - rclone.exe
+    - s3browser-con.exe
+    - s3browser.exe
+    - s5cmd.exe
+    - storageexplorer.exe
+    - winscp.exe
   selection_cmdline:
     CommandLine|contains:
     - --multi-thread-streams
-  condition: selection_image_exact or selection_cmdline
+  condition: selection_image_exact or selection_orig_filename or selection_cmdline
 falsepositives:
 - Legitimate backup/sync jobs or developer workstations using rclone, azcopy, ossutil, or WinSCP; baseline approved hosts.
 level: high

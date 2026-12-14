@@ -327,6 +327,8 @@ def compile_kb_sigma_rules(
         for gslug, (glabel, cats, level, dc, off, tags, fp_note) in PROC_GROUPS.items():
             exact_imgs: List[str] = []
             prefix_imgs: List[str] = []
+            orig_exact: List[str] = []
+            orig_prefix: List[str] = []
             cmd_tokens: List[str] = []
             contrib_ents: List[EntityProfile] = []
             refs: List[str] = ["https://github.com/xstrace/Delta"]
@@ -348,8 +350,12 @@ def compile_kb_sigma_rules(
                         cmd_tokens.append(p.value.rstrip("*"))
                     elif p.value.endswith("*"):
                         prefix_imgs.append(sep + p.value[:-1])
+                        if target_os == "windows":
+                            orig_prefix.append(p.value[:-1])
                     else:
                         exact_imgs.append(sep + p.value)
+                        if target_os == "windows" and p.value.lower().endswith(".exe"):
+                            orig_exact.append(p.value)
                     if p.source and p.source not in seen_refs:
                         seen_refs.add(p.source)
                         refs.append(p.source)
@@ -370,6 +376,8 @@ def compile_kb_sigma_rules(
 
             exact_imgs = sorted(set(exact_imgs))
             prefix_imgs = sorted(set(prefix_imgs))
+            orig_exact = sorted(set(orig_exact))
+            orig_prefix = sorted(set(orig_prefix))
             cmd_tokens = sorted(set(cmd_tokens))
             if not (exact_imgs or prefix_imgs or cmd_tokens):
                 continue
@@ -382,6 +390,12 @@ def compile_kb_sigma_rules(
             if prefix_imgs:
                 det["selection_image_prefix"] = {"Image|contains": prefix_imgs}
                 cond_parts.append("selection_image_prefix")
+            if orig_exact:
+                det["selection_orig_filename"] = {"OriginalFileName": orig_exact}
+                cond_parts.append("selection_orig_filename")
+            if orig_prefix:
+                det["selection_orig_prefix"] = {"OriginalFileName|startswith": orig_prefix}
+                cond_parts.append("selection_orig_prefix")
             if cmd_tokens:
                 det["selection_cmdline"] = {"CommandLine|contains": cmd_tokens}
                 cond_parts.append("selection_cmdline")

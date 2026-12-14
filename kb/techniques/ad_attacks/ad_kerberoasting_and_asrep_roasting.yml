@@ -51,9 +51,14 @@ sigma_rules:
   detection:
     selection:
       EventID: 4768
-      PreAuthType: '0'
-      TicketEncryptionType: '0x17'
-      Status: '0x0'
+      PreAuthType:
+      - '0'
+      TicketEncryptionType:
+      - '0x17'
+      - '23'
+      Status:
+      - '0x0'
+      - '0'
     filter_machine:
       TargetUserName|endswith:
       - '$'
@@ -112,9 +117,13 @@ sigma_rules:
     category: process_creation
     product: windows
   detection:
-    selection_setspn:
+    selection_setspn_img:
       Image|endswith:
       - \setspn.exe
+    selection_setspn_orig:
+      OriginalFileName:
+      - setspn.exe
+    selection_setspn_cli:
       CommandLine|contains:
       - '-Q */*'
       - '/Q */*'
@@ -125,7 +134,11 @@ sigma_rules:
       - 'Get-DomainUser -SPN'
       - 'Get-NetUser -SPN'
       - 'PreauthNotRequired'
-    condition: selection_setspn or selection_ps_kerberoast
+    selection_ps_adsisearcher_spn:
+      CommandLine|contains|all:
+      - 'adsisearcher'
+      - 'servicePrincipalName'
+    condition: ((selection_setspn_img or selection_setspn_orig) and selection_setspn_cli) or selection_ps_kerberoast or selection_ps_adsisearcher_spn
   falsepositives:
   - Authorized Active Directory administrators performing rare full-domain SPN audits with setspn.exe -Q */*.
   level: high

@@ -35,6 +35,7 @@ from src.sigma_validator import (
     SIGMA_ALLOWED_BUCKETS,
     SIGMA_INDEX_HEADERS,
     SigmaRuleRecord,
+    run_benign_sigma_corpus_gate,
     validate_kb_sigma_rules,
 )
 from src.validator import run_all_gates
@@ -486,11 +487,17 @@ def main() -> int:
     curated_sigma, curated_sigma_errors, curated_sigma_stats = validate_kb_sigma_rules(entities)
     compiled_sigma, compiled_sigma_errors, compiled_sigma_stats = compile_kb_sigma_rules(entities)
     sigma_rules = curated_sigma + compiled_sigma
-    sigma_errors = curated_sigma_errors + compiled_sigma_errors
+    benign_sigma_errors, benign_sigma_stats = run_benign_sigma_corpus_gate(sigma_rules)
+    sigma_errors = curated_sigma_errors + compiled_sigma_errors + benign_sigma_errors
     print(
         f"  Gate 5 Sigma Rules          : {len(sigma_rules)} total "
         f"(curated={curated_sigma_stats['rule_count']} [{curated_sigma_stats['pos_tests']} TP/{curated_sigma_stats['neg_tests']} FP], "
         f"compiled_kb={compiled_sigma_stats['rule_count']} [{compiled_sigma_stats['pos_tests']} TP/{compiled_sigma_stats['neg_tests']} FP])"
+    )
+    print(
+        f"  Gate 5B Sigma Benign Corpus : {benign_sigma_stats['benign_events']} enterprise events x "
+        f"{len(sigma_rules)} rules = {benign_sigma_stats['evaluations']:,} evaluations "
+        f"(collisions={benign_sigma_stats['collisions']})"
     )
 
     all_errors = list(summary["errors"]) + sigma_errors

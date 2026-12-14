@@ -18,7 +18,9 @@ logsource:
 detection:
   selection:
     EventID: 4624
-    LogonType: 9
+    LogonType:
+    - 9
+    - '9'
     LogonProcessName|contains: seclogo
     AuthenticationPackageName|contains: Negotiate
   condition: selection

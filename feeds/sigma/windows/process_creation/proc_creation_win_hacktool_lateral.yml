@@ -38,6 +38,19 @@ detection:
     - \remcom.exe
     - \sharpsqltools.exe
     - \sharpwmi.exe
+  selection_orig_filename:
+    OriginalFileName:
+    - crackmapexec.exe
+    - csexec.exe
+    - netexec.exe
+    - nxc.exe
+    - paexec.exe
+    - psexec.exe
+    - psexec64.exe
+    - psexesvc.exe
+    - remcom.exe
+    - sharpsqltools.exe
+    - sharpwmi.exe
   selection_cmdline:
     CommandLine|contains:
     - \\127.0.0.1\admin$\__
@@ -55,7 +68,7 @@ detection:
     - ticketer.py
     - wmiexec.py
     - xp_cmdshell
-  condition: selection_image_exact or selection_cmdline
+  condition: selection_image_exact or selection_orig_filename or selection_cmdline
 falsepositives:
 - Authorized administrative jump-hosts or red-team testing.
 level: critical

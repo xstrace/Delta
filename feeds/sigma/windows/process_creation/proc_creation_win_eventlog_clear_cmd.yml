@@ -1,7 +1,7 @@
 title: Windows Event Log Clearing or Disabling via Wevtutil or PowerShell
 id: 3a61e8c5-7d24-4b90-a3f6-8d1e4c9b2a57
 status: test
-description: Detects process creation attempting to clear or disable Windows Event Logs using wevtutil.exe (cl / clear-log / sl /e:false) or PowerShell event log clearing cmdlets (Clear-EventLog, Remove-EventLog, ClearEventLog).
+description: Detects process creation attempting to clear, disable, or blind Windows Event Logs and Audit Policies using wevtutil.exe (cl / clear-log / sl /e:false), PowerShell cmdlets or .NET EventLogSession.ClearLog(), or auditpol.exe (/clear / /remove /allusers / disabling success+failure auditing). Uses OriginalFileName alongside Image to defeat binary renaming.
 references:
 - https://attack.mitre.org/techniques/T1070/001/
 author: Delta Threat Intelligence
@@ -14,25 +14,47 @@ logsource:
   category: process_creation
   product: windows
 detection:
-  selection_wevtutil_clear:
+  selection_wevtutil_img:
     Image|endswith: \wevtutil.exe
+  selection_wevtutil_orig:
+    OriginalFileName: wevtutil.exe
+  selection_wevtutil_clear:
     CommandLine|contains:
     - ' cl '
     - ' clear-log '
   selection_wevtutil_disable:
-    Image|endswith: \wevtutil.exe
     CommandLine|contains|all:
     - ' sl '
     - /e:false
-  selection_powershell_clear:
+  selection_ps_img:
     Image|endswith:
     - \powershell.exe
     - \pwsh.exe
+  selection_ps_orig:
+    OriginalFileName:
+    - PowerShell.EXE
+    - pwsh.dll
+  selection_ps_clear:
     CommandLine|contains:
     - Clear-EventLog
     - Remove-EventLog
     - ClearEventLog
-  condition: 1 of selection_*
+    - EventLogSession
+    - .ClearLog(
+  selection_auditpol_img:
+    Image|endswith: \auditpol.exe
+  selection_auditpol_orig:
+    OriginalFileName: auditpol.exe
+  selection_auditpol_clear:
+    CommandLine|contains:
+    - /clear
+    - /remove /allusers
+  selection_auditpol_disable:
+    CommandLine|contains|all:
+    - /set
+    - /success:disable
+    - /failure:disable
+  condition: ((selection_wevtutil_img or selection_wevtutil_orig) and (selection_wevtutil_clear or selection_wevtutil_disable)) or ((selection_ps_img or selection_ps_orig) and selection_ps_clear) or ((selection_auditpol_img or selection_auditpol_orig) and (selection_auditpol_clear or selection_auditpol_disable))
 falsepositives:
 - Lab or staging reset scripts explicitly clearing test logs.
 level: high

@@ -24,12 +24,16 @@ detection:
     Image|endswith:
     - \roadrecon.exe
     - \roadtx.exe
+  selection_orig_filename:
+    OriginalFileName:
+    - roadrecon.exe
+    - roadtx.exe
   selection_cmdline:
     CommandLine|contains:
     - get-aadint
     - invoke-aadint
     - invoke-globalmailsearch
-  condition: selection_image_exact or selection_cmdline
+  condition: selection_image_exact or selection_orig_filename or selection_cmdline
 falsepositives:
 - Authorized cloud security auditing or CSPM tooling on dedicated security hosts.
 level: high

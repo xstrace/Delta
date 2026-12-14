@@ -40,11 +40,11 @@ Delta/
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                       # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 61 admin/dev cmdlines
+│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 61 cmdlines + 109 Sigma enterprise benign events
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
-│   ├── sigma_validator.py     # Gate 5: validates embedded kb/ sigma_rules across 7 buckets + TP/FP fixture replay
+│   ├── sigma_validator.py     # Gate 5 & 5B: validates kb/ sigma_rules across 7 buckets + TP/FP replay + global benign enterprise corpus
 │   ├── sigma_compiler.py      # Auto-compiles category-merged tool & service Sigma rules directly from kb/
 │   ├── build.py               # Validates kb/ and compiles ALL feeds/ (CSV + Sigma) and docs/data.js
 │   ├── doh.py                 # Zero-dependency DNS-over-HTTPS (DoH) resolver (zero plaintext UDP/53 queries)
@@ -64,7 +64,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog) + index.csv (82 rules: 32 behavioral + 50 KB-compiled)
+    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog & PE OriginalFileName) + index.csv (83 rules: 33 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

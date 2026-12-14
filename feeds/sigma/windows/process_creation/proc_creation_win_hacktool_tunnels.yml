@@ -49,6 +49,30 @@ detection:
   selection_image_prefix:
     Image|contains:
     - \ew_for_win
+  selection_orig_filename:
+    OriginalFileName:
+    - 3proxy.exe
+    - bore.exe
+    - chisel.exe
+    - cloudflared.exe
+    - code-tunnel.exe
+    - cpolar.exe
+    - easytier-cli.exe
+    - easytier-core.exe
+    - frpc.exe
+    - frps.exe
+    - gost.exe
+    - iox.exe
+    - ngrok.exe
+    - plink.exe
+    - tor.exe
+    - windows_x64_admin.exe
+    - windows_x64_agent.exe
+    - windows_x86_agent.exe
+    - zerotier-one.exe
+  selection_orig_prefix:
+    OriginalFileName|startswith:
+    - ew_for_win
   selection_cmdline:
     CommandLine|contains:
     - -s rcsocks
@@ -64,7 +88,7 @@ detection:
     - 'powercat -l '
     - powercat.ps1
     - r:socks
-  condition: selection_image_exact or selection_image_prefix or selection_cmdline
+  condition: selection_image_exact or selection_image_prefix or selection_orig_filename or selection_orig_prefix or selection_cmdline
 falsepositives:
 - Developers legitimately running ngrok, cloudflared, or Tailscale on office endpoints; alert strictly on production servers.
 level: high

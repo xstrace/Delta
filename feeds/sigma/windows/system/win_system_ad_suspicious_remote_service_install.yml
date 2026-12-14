@@ -26,10 +26,20 @@ detection:
     - cmd.exe /q /c
     - cmd /q /c
     - cmd.exe /b /c
+    - cmd.exe /k
+    - cmd /k
     - '%COMSPEC%'
     - powershell
     - pwsh
+    - rundll32
+    - mshta
+    - regsvr32
+    - wscript
+    - cscript
+    - certutil
     - \ADMIN$\
+    - \C$\
+    - \IPC$\
     - \127.0.0.1\
     - \\.\pipe\
     - PSEXESVC

@@ -17,9 +17,14 @@ logsource:
 detection:
   selection:
     EventID: 4768
-    PreAuthType: '0'
-    TicketEncryptionType: '0x17'
-    Status: '0x0'
+    PreAuthType:
+    - '0'
+    TicketEncryptionType:
+    - '0x17'
+    - '23'
+    Status:
+    - '0x0'
+    - '0'
   filter_machine:
     TargetUserName|endswith:
     - $

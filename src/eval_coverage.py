@@ -24,18 +24,24 @@ from typing import Dict, List, Tuple
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
-from models import (  # noqa: E402
+from src.models import (  # noqa: E402
     match_cmdline,
     match_domain,
     match_process_name,
     match_ua,
     match_url,
 )
+from src.sigma_validator import (  # noqa: E402
+    BENIGN_SIGMA_CORPUS_PATH,
+    evaluate_sigma_detection,
+)
 
 FEEDS_ALL = ROOT / "feeds" / "all.csv"
+SIGMA_DIR = ROOT / "feeds" / "sigma"
 SCENARIOS_FILE = ROOT / "tests" / "scenarios" / "attack_chains.yml"
+EVASION_FILE = ROOT / "tests" / "scenarios" / "adversarial_evasion.yml"
 KB_DIR = ROOT / "kb"
 
 MATCHERS = {
@@ -168,12 +174,73 @@ def audit_rename_fragility() -> dict:
     }
 
 
+def load_compiled_sigma_by_bucket(sigma_dir: Path = SIGMA_DIR) -> Dict[str, List[Tuple[str, dict]]]:
+    by_bucket: Dict[str, List[Tuple[str, dict]]] = defaultdict(list)
+    if not sigma_dir.exists():
+        return by_bucket
+    for p in sorted(sigma_dir.rglob("*.yml")):
+        rel = p.relative_to(sigma_dir)
+        if len(rel.parts) != 3:
+            continue
+        bucket = f"{rel.parts[0]}/{rel.parts[1]}"
+        doc = yaml.load(p.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+        det = doc.get("detection") or {}
+        by_bucket[bucket].append((str(p.relative_to(ROOT)), det))
+    return by_bucket
+
+
+def evaluate_adversarial_evasion(
+    sigma_by_bucket: Dict[str, List[Tuple[str, dict]]],
+    evasion_file: Path = EVASION_FILE,
+) -> dict:
+    if not evasion_file.exists():
+        return {"total": 0, "caught": 0, "cases": []}
+    spec = yaml.load(evasion_file.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+    out_cases = []
+    caught = 0
+    for c in spec.get("cases", []):
+        bucket = c["bucket"]
+        ev = c["event"]
+        hits = []
+        for rule_path, det in sigma_by_bucket.get(bucket, []):
+            if evaluate_sigma_detection(det, ev):
+                hits.append(rule_path)
+        ok = bool(hits)
+        if ok:
+            caught += 1
+        out_cases.append({"id": c["id"], "name": c["name"], "bucket": bucket, "detected": ok, "hits": hits})
+    return {"total": len(out_cases), "caught": caught, "cases": out_cases}
+
+
+def evaluate_benign_sigma_fpr(
+    sigma_by_bucket: Dict[str, List[Tuple[str, dict]]],
+    corpus_path: Path = BENIGN_SIGMA_CORPUS_PATH,
+) -> dict:
+    if not corpus_path.exists():
+        return {"events": 0, "evaluations": 0, "fps": []}
+    raw = yaml.load(corpus_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+    events_total = 0
+    evals = 0
+    fps = []
+    for bucket, evs in raw.items():
+        if not isinstance(evs, list):
+            continue
+        events_total += len(evs)
+        for rule_path, det in sigma_by_bucket.get(bucket, []):
+            for idx, ev in enumerate(evs):
+                evals += 1
+                if evaluate_sigma_detection(det, ev):
+                    fps.append({"rule": rule_path, "bucket": bucket, "desc": ev.get("desc", f"event[{idx}]")})
+    return {"events": events_total, "evaluations": evals, "fps": fps}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Delta attacker-perspective coverage evaluator")
     ap.add_argument("--json", action="store_true", help="Emit full JSON report")
     args = ap.parse_args()
 
     feed_by_type = load_feed_index()
+    sigma_by_bucket = load_compiled_sigma_by_bucket()
     spec = yaml.load(SCENARIOS_FILE.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
 
     chain_results = []
@@ -189,6 +256,8 @@ def main() -> int:
         dfir_results.append({"default": default_res, "renamed": renamed_res})
 
     fragility = audit_rename_fragility()
+    evasion = evaluate_adversarial_evasion(sigma_by_bucket)
+    benign_fpr = evaluate_benign_sigma_fpr(sigma_by_bucket)
 
     if args.json:
         print(
@@ -197,6 +266,8 @@ def main() -> int:
                     "attack_chains": chain_results,
                     "dfir_blind_tests": dfir_results,
                     "rename_fragility": fragility,
+                    "adversarial_evasion": evasion,
+                    "benign_sigma_fpr": benign_fpr,
                 },
                 indent=2,
             )
@@ -248,11 +319,30 @@ def main() -> int:
     print(
         f"  Rename-Resilient (domain/url/ua/cmdline/driver): {fragility['resilient_count']}/{fragility['total_entities']}\n"
         f"  Rename-Fragile (process_name-ONLY)             : {fragility['fragile_proc_only_count']}/{fragility['total_entities']} "
-        f"(critical/high={len(fragility['fragile_critical_high'])})\n"
+        f"(critical/high={len(fragility['fragile_critical_high'])}; Windows .exe mitigated via PE OriginalFileName in Sigma)\n"
         f"  KB-Only (no static IOC by design)              : {fragility['kb_only_count']}/{fragility['total_entities']}\n"
         f"  Fragile breakdown by category                  : {fragility['fragile_by_category']}"
     )
-    return 0
+
+    print(
+        f"\n=== 4. Adversarial Evasion & Anti-Bypass Benchmark ({evasion['caught']}/{evasion['total']} caught, "
+        f"{(100.0 * evasion['caught'] / evasion['total']) if evasion['total'] else 0.0:.1f}%) ==="
+    )
+    for c in evasion["cases"]:
+        mark = "[CAUGHT]" if c["detected"] else "[MISSED]"
+        rules_str = ", ".join(Path(x).name for x in c["hits"]) or "-"
+        print(f"  {mark} {c['id']:32s} | {c['name']} ({rules_str})")
+
+    fpr_pct = (100.0 * len(benign_fpr["fps"]) / benign_fpr["evaluations"]) if benign_fpr["evaluations"] else 0.0
+    print(
+        f"\n=== 5. Enterprise Benign Telemetry Stress Test (Gate 5B) ===\n"
+        f"  Events: {benign_fpr['events']} | Rule x Event Evaluations: {benign_fpr['evaluations']:,} | "
+        f"False Positives: {len(benign_fpr['fps'])} (FPR = {fpr_pct:.4f}%)"
+    )
+    for fp in benign_fpr["fps"]:
+        print(f"  [FP] {fp['rule']} on {fp['bucket']} ({fp['desc']})")
+
+    return 1 if (evasion["caught"] < evasion["total"] or benign_fpr["fps"]) else 0
 
 
 if __name__ == "__main__":
