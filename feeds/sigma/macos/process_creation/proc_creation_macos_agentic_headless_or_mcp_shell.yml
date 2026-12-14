@@ -1,13 +1,13 @@
 title: Headless Coding Agent or MCP Server Spawning Recon Shell (macOS)
 id: 1a7c5e39-4d82-4b15-8c06-6e29b4f78a09
-status: experimental
+status: test
 description: 'Detects multi-condition autonomous agent execution on macOS: (1) coding CLIs (claude, codex, gemini, opencode) launched in non-interactive headless mode from suspicious automation parents (osascript, cron, java, launchd); or (2) Python/Node MCP servers spawning macOS shells accessing keychain, SSH/AWS credentials, or cloud metadata.'
 references:
 - https://docs.anthropic.com/en/docs/claude-code/cli-reference
 - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
 author: Delta Threat Intelligence
 date: '2026-12-13'
-modified: '2026-12-13'
+modified: '2026-12-14'
 tags:
 - attack.execution
 - attack.credential_access
@@ -39,14 +39,21 @@ detection:
     ParentImage|contains:
     - /python
     ParentCommandLine|contains:
-    - mcp
     - fastmcp
+    - mcp_server
+    - mcp-server
+    - -m mcp
+    - mcp.py
+    - /mcp/
   selection_mcp_parent_node:
     ParentImage|endswith:
     - /node
     ParentCommandLine|contains:
-    - mcp
-    - fastmcp
+    - '@modelcontextprotocol'
+    - mcp-server
+    - mcp_server
+    - mcp.js
+    - /mcp/
   selection_shell:
     Image|endswith:
     - /sh

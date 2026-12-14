@@ -1,13 +1,13 @@
 title: LLM Agentic Inline Python Heredoc or /tmp Script Execution From Web Runtime
 id: 9b41a7e2-3d64-48c0-a5e1-19c7b2f83e02
-status: experimental
-description: Detects web or application server runtimes spawning shells or Python to execute LLM-characteristic inline heredoc scripts (such as GPT/Codex "python3 - <<'PY'" or Gemini "python3 - << 'EOF'" / temporary "/tmp/*.py" scripts) containing post-compromise discovery, network, or cloud-metadata logic.
+status: test
+description: Detects Linux web or application server runtimes spawning shells or Python to execute LLM-characteristic inline heredoc scripts (python3 - <<'PY' / <<EOF) or temporary /tmp|/var/tmp .py scripts containing high-signal IMDS, credential, socket, or command-execution payloads — or executing any Python script directly from in-memory /dev/shm/.
 references:
 - https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
 - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
 author: Delta Threat Intelligence
 date: '2026-12-13'
-modified: '2026-12-13'
+modified: '2026-12-14'
 tags:
 - attack.execution
 - attack.t1059.006
@@ -37,8 +37,11 @@ detection:
     - <<'PY'
     - <<"PY"
     - << 'PY'
+    - <<PY
     - <<'EOF'
+    - <<"EOF"
     - << 'EOF'
+    - <<EOF
     CommandLine|contains|all:
     - python
   selection_tmp_py_img_py:
@@ -53,26 +56,30 @@ detection:
   selection_tmp_py_path:
     CommandLine|contains:
     - /tmp/
-    - /dev/shm/
     - /var/tmp/
     CommandLine|contains|all:
+    - .py
+  selection_devshm_py:
+    CommandLine|contains|all:
+    - /dev/shm/
     - .py
   selection_suspicious_payload:
     CommandLine|contains:
     - 169.254.169.254
     - /etc/shadow
     - /etc/passwd
-    - subprocess
-    - socket
-    - urllib
-    - aws
-    - kube
-    - base64
-    - cat <<
-    - python3 /tmp/
-    - python /tmp/
-    - /dev/shm/
-  condition: (selection_parent_exact or selection_parent_versioned) and (selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_suspicious_payload
+    - /.aws/credentials
+    - /.ssh/
+    - /var/run/secrets/kubernetes.io
+    - socket.socket
+    - socket.connect
+    - pty.spawn
+    - subprocess.Popen
+    - subprocess.check_output
+    - os.popen(
+    - urllib.request
+    - http.client
+  condition: (selection_parent_exact or selection_parent_versioned) and ((((selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_suspicious_payload)) or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_devshm_py))
 falsepositives:
-- Build/CI workers or notebook backends running under Java/Node that legitimately invoke Python scripts from /tmp.
+- Build/CI workers or Jupyter notebook backends running under Java/Node that legitimately run Python heredocs performing HTTP/socket calls; scope out known notebook runners.
 level: high

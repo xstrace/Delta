@@ -1,0 +1,73 @@
+title: LLM Agentic Packed Reconnaissance via Shell Banner & Output Hygiene (Windows)
+id: 6c19e3a5-9d24-40f8-87b1-7f4e2a61c505
+status: test
+description: 'Detects cross-model LLM packed reconnaissance on Windows in two high-confidence paths: (1) channel-agnostic cmd/PowerShell commands combining echo/Write-Output section banners (===) WITH error-suppression/truncation hygiene (2>nul, 2>$null, SilentlyContinue, Select-Object -First) AND high-signal AD/privilege/IMDS discovery; or (2) Windows web/app runtimes (IIS w3wp, Apache, Nginx, Java, Tomcat, Node, PHP, Caddy, Dotnet) spawning shells with section banners and Windows host discovery.'
+references:
+- https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+- https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+author: Delta Threat Intelligence
+date: '2026-12-13'
+modified: '2026-12-14'
+tags:
+- attack.execution
+- attack.discovery
+- attack.t1059.001
+- attack.t1059.003
+- attack.t1505.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_shell:
+    Image|endswith:
+    - \cmd.exe
+    - \powershell.exe
+    - \pwsh.exe
+  selection_banner_cmd:
+    CommandLine|contains:
+    - 'echo '
+    - 'Write-Output '
+  selection_banner_marker:
+    CommandLine|contains:
+    - ===
+  selection_win_hygiene:
+    CommandLine|contains:
+    - 2>nul
+    - 2>$null
+    - SilentlyContinue
+    - Select-Object -First
+  selection_win_high_recon:
+    CommandLine|contains:
+    - whoami /all
+    - whoami /priv
+    - nltest
+    - net group
+    - net localgroup
+    - 169.254.169.254
+  selection_web_parent_exact:
+    ParentImage|endswith:
+    - \w3wp.exe
+    - \httpd.exe
+    - \nginx.exe
+    - \java.exe
+    - \node.exe
+    - \php-cgi.exe
+    - \php.exe
+    - \caddy.exe
+    - \dotnet.exe
+  selection_web_parent_versioned:
+    ParentImage|contains:
+    - \tomcat
+  selection_web_recon:
+    CommandLine|contains:
+    - whoami
+    - ipconfig
+    - net user
+    - net group
+    - nltest
+    - systeminfo
+    - 169.254.169.254
+  condition: selection_shell and selection_banner_cmd and selection_banner_marker and ((selection_win_hygiene and selection_win_high_recon) or ((selection_web_parent_exact or selection_web_parent_versioned) and selection_web_recon))
+falsepositives:
+- Authorized incident-response triage scripts or administrative diagnostic endpoints combining formatted section banners with error-suppressed AD/privilege queries.
+level: critical

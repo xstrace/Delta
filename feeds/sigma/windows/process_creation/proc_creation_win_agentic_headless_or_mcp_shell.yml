@@ -1,14 +1,14 @@
 title: Headless Coding Agent or MCP Server Spawning OS Recon Shell (Windows)
 id: 8e40b2c7-1f58-49a3-b6d4-5c38e9a12d06
-status: experimental
-description: 'Detects multi-condition autonomous agent execution on Windows: (1) coding agents (claude, codex, gemini, opencode) launched in non-interactive headless mode from server/scheduled parents (w3wp, services, java, svchost); or (2) Python/Node MCP servers spawning cmd.exe or PowerShell to run Windows discovery or cloud-metadata collection without invoking known scanner binaries.'
+status: test
+description: 'Detects multi-condition autonomous agent execution on Windows: (1) coding agents (claude, codex, gemini, opencode) launched in non-interactive headless mode from server/scheduled parents (w3wp, services, java, svchost, schtasks); or (2) Python/Node MCP servers spawning cmd.exe or PowerShell to run high-signal AD, privilege, credential, or cloud-metadata collection.'
 references:
 - https://docs.anthropic.com/en/docs/claude-code/cli-reference
 - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
 - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
 author: Delta Threat Intelligence
 date: '2026-12-13'
-modified: '2026-12-13'
+modified: '2026-12-14'
 tags:
 - attack.execution
 - attack.discovery
@@ -25,12 +25,22 @@ detection:
     - \svchost.exe
     - \java.exe
     - \schtasks.exe
-  selection_coding_cli:
+  selection_coding_img:
+    Image|endswith:
+    - \claude.exe
+    - \codex.exe
+    - \gemini.exe
+    - \opencode.exe
+  selection_coding_cli_invocation:
     CommandLine|contains:
-    - claude
-    - codex
-    - gemini
-    - opencode
+    - 'claude -p '
+    - claude --print
+    - 'claude.exe -p '
+    - 'codex exec '
+    - 'codex.exe exec '
+    - 'gemini -p '
+    - gemini --yolo
+    - 'opencode -p '
   selection_headless_args:
     CommandLine|contains:
     - ' -p '
@@ -42,14 +52,21 @@ detection:
     ParentImage|contains:
     - \python
     ParentCommandLine|contains:
-    - mcp
     - fastmcp
+    - mcp_server
+    - mcp-server
+    - -m mcp
+    - mcp.py
+    - \mcp\
   selection_mcp_parent_node:
     ParentImage|endswith:
     - \node.exe
     ParentCommandLine|contains:
-    - mcp
-    - fastmcp
+    - '@modelcontextprotocol'
+    - mcp-server
+    - mcp_server
+    - mcp.js
+    - \mcp\
   selection_shell:
     Image|endswith:
     - \cmd.exe
@@ -57,14 +74,14 @@ detection:
     - \pwsh.exe
   selection_win_recon:
     CommandLine|contains:
-    - whoami
-    - ipconfig
+    - whoami /all
+    - whoami /priv
     - nltest
-    - net user
     - net group
-    - systeminfo
+    - net localgroup
+    - cmdkey /list
     - 169.254.169.254
-  condition: (selection_server_parent and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_win_recon)
+  condition: (selection_server_parent and ((selection_coding_img and selection_headless_args) or selection_coding_cli_invocation)) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_win_recon)
 falsepositives:
-- Authorized developer workstations running local MCP servers with shell plugins or Windows CI runners executing unattended coding CLI tasks.
+- Authorized developer workstations running local MCP servers with security audit plugins or Windows CI runners executing unattended coding CLI tasks.
 level: high

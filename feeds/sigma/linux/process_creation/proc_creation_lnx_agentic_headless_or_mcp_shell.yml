@@ -1,14 +1,14 @@
 title: Headless Coding Agent or MCP Server Spawning OS Recon Shell (Linux)
 id: 3e6c8f14-2b91-47a5-8e33-4a90d1c57b03
-status: experimental
-description: 'Detects multi-condition autonomous agent execution behaviors on Linux that cannot be captured by single-field IOC feeds: (1) coding CLIs (claude, codex, gemini, opencode, aider) spawned in non-interactive headless mode from server, web, cron, or container-shim parents; or (2) Python/Node MCP servers spawning OS shells to run host discovery, credential, or cloud-metadata commands without invoking known scanner binaries.'
+status: test
+description: 'Detects multi-condition autonomous agent execution behaviors on Linux that cannot be captured by single-field IOC feeds: (1) coding CLIs (claude, codex, gemini, opencode, aider) spawned in non-interactive headless mode from server, web, or cron parents; or (2) Python/Node MCP servers spawning OS shells to access credentials, shadow/passwd, or cloud metadata.'
 references:
 - https://docs.anthropic.com/en/docs/claude-code/cli-reference
 - https://github.com/openai/codex/blob/main/codex-rs/cli/src/main.rs#L3271
 - https://github.com/0x4m4/hexstrike-ai/blob/master/hexstrike_server.py#L17
 author: Delta Threat Intelligence
 date: '2026-12-13'
-modified: '2026-12-13'
+modified: '2026-12-14'
 tags:
 - attack.execution
 - attack.discovery
@@ -48,14 +48,21 @@ detection:
     ParentImage|contains:
     - /python
     ParentCommandLine|contains:
-    - mcp
     - fastmcp
+    - mcp_server
+    - mcp-server
+    - -m mcp
+    - mcp.py
+    - /mcp/
   selection_mcp_parent_node:
     ParentImage|endswith:
     - /node
     ParentCommandLine|contains:
-    - mcp
-    - fastmcp
+    - '@modelcontextprotocol'
+    - mcp-server
+    - mcp_server
+    - mcp.js
+    - /mcp/
   selection_shell:
     Image|endswith:
     - /sh
@@ -67,12 +74,13 @@ detection:
     - /etc/passwd
     - /etc/shadow
     - 169.254.169.254
+    - /.aws/credentials
+    - /.ssh/
+    - /var/run/secrets/kubernetes.io
     - id;
     - whoami;
     - whoami &&
-    - ss -
-    - 'netstat '
   condition: ((selection_server_parent_exact or selection_server_parent_versioned) and selection_coding_cli and selection_headless_args) or ((selection_mcp_parent_py or selection_mcp_parent_node) and selection_shell and selection_shell_recon)
 falsepositives:
-- Authorized CI/CD automation runners invoking headless coding agents via systemd/cron, or approved local developer MCP tools running diagnostic shell commands.
+- Authorized CI/CD automation runners invoking headless coding agents via cron, or approved local developer MCP tools running security audit shells.
 level: high
