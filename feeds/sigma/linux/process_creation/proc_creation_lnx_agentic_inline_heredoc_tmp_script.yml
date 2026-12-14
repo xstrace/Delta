@@ -1,7 +1,7 @@
-title: LLM Agentic Inline Python Heredoc or /tmp Script Execution From Web Runtime
+title: LLM Agentic Inline Python Heredoc or /tmp Script Post-Compromise Execution (Linux)
 id: 9b41a7e2-3d64-48c0-a5e1-19c7b2f83e02
 status: test
-description: Detects Linux web or application server runtimes spawning shells or Python to execute LLM-characteristic inline heredoc scripts (python3 - <<'PY' / <<EOF) or temporary /tmp|/var/tmp .py scripts containing high-signal IMDS, credential, socket, or command-execution payloads — or executing any Python script directly from in-memory /dev/shm/.
+description: 'Detects Gemini and GPT/Codex LLM post-compromise execution stylometry on Linux across three high-confidence paths: (1) channel-agnostic (SSH, reverse shell, container exec, coding agent) inline Python heredocs (python3 - <<''EOF'', <<''PY'') or staged /tmp|/var/tmp|/dev/shm .py scripts (including cat << ''EOF'' > /tmp/*.py) accessing cloud IMDS, /etc/shadow, AWS/SSH/K8s secrets, or spawning sockets/PTYs; (2) Web/App server runtimes executing Python heredocs or /tmp .py scripts with network/command-execution APIs; or (3) Web/App runtimes executing any .py script directly from in-memory /dev/shm/.'
 references:
 - https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
 - https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
@@ -16,22 +16,6 @@ logsource:
   category: process_creation
   product: linux
 detection:
-  selection_parent_exact:
-    ParentImage|endswith:
-    - /nginx
-    - /apache2
-    - /httpd
-    - /java
-    - /node
-    - /gunicorn
-    - /uvicorn
-    - /caddy
-    - /dotnet
-    - /openresty
-  selection_parent_versioned:
-    ParentImage|contains:
-    - /php-fpm
-    - /php-cgi
   selection_heredoc_py:
     CommandLine|contains:
     - <<'PY'
@@ -57,13 +41,35 @@ detection:
     CommandLine|contains:
     - /tmp/
     - /var/tmp/
-    CommandLine|contains|all:
-    - .py
-  selection_devshm_py:
-    CommandLine|contains|all:
     - /dev/shm/
+    CommandLine|contains|all:
     - .py
-  selection_suspicious_payload:
+  selection_high_signal_payload:
+    CommandLine|contains:
+    - 169.254.169.254
+    - /etc/shadow
+    - /.aws/credentials
+    - /.ssh/id_
+    - /var/run/secrets/kubernetes.io
+    - pty.spawn
+    - socket.connect
+  selection_web_parent_exact:
+    ParentImage|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /java
+    - /node
+    - /gunicorn
+    - /uvicorn
+    - /caddy
+    - /dotnet
+    - /openresty
+  selection_web_parent_versioned:
+    ParentImage|contains:
+    - /php-fpm
+    - /php-cgi
+  selection_web_payload:
     CommandLine|contains:
     - 169.254.169.254
     - /etc/shadow
@@ -79,7 +85,11 @@ detection:
     - os.popen(
     - urllib.request
     - http.client
-  condition: (selection_parent_exact or selection_parent_versioned) and ((((selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_suspicious_payload)) or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_devshm_py))
+  selection_devshm_py:
+    CommandLine|contains|all:
+    - /dev/shm/
+    - .py
+  condition: ((selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_high_signal_payload) or ((selection_web_parent_exact or selection_web_parent_versioned) and (((selection_heredoc_py or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_tmp_py_path)) and selection_web_payload) or ((selection_tmp_py_img_py or selection_tmp_py_img_sh) and selection_devshm_py)))
 falsepositives:
-- Build/CI workers or Jupyter notebook backends running under Java/Node that legitimately run Python heredocs performing HTTP/socket calls; scope out known notebook runners.
+- Rare cloud-automation or security-audit scripts legitimately executing inline Python heredocs querying IMDS or reading Kubernetes service account tokens.
 level: high

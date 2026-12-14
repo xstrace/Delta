@@ -67,6 +67,7 @@ sigma_rules:
     selection_banner_marker:
       CommandLine|contains:
       - '==='
+      - '-----'
       - '--- '
       - ' ---'
       - '### '
@@ -75,6 +76,7 @@ sigma_rules:
       - '2>/dev/null || true'
       - '2>/dev/null; true'
       - '| head -n'
+      - '| sed -n'
       - 'nl -ba'
     selection_recon:
       CommandLine|contains:

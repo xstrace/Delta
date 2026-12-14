@@ -31,6 +31,7 @@ detection:
   selection_banner_marker:
     CommandLine|contains:
     - ===
+    - '-----'
     - '--- '
     - ' ---'
     - '### '
@@ -39,6 +40,7 @@ detection:
     - 2>/dev/null || true
     - 2>/dev/null; true
     - '| head -n'
+    - '| sed -n'
     - nl -ba
   selection_recon:
     CommandLine|contains:
