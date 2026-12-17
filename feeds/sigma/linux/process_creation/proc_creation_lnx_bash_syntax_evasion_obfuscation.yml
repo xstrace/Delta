@@ -1,0 +1,71 @@
+title: Linux Bash Syntax Obfuscation via IFS Substitution, Wildcard Globs, Hex ANSI-C or Brace Exec
+id: 8c5e2b74-1a90-4f38-9d26-5b1e8c4a7f92
+status: test
+description: 'Detects high-confidence Bash/sh command-line obfuscation patterns engineered to bypass WAF and EDR string matching: (1) ${IFS}/$IFS space-replacement combined with execution/download/credential commands (excluding normal IFS= assignments); (2) wildcard glob binary paths (/???/bin/, /???/??t, /bin/???); (3) ANSI-C hex escaped strings ($''\x...) inside shell/eval commands; and (4) Bash brace-expansion spaceless invocation ({curl,..., {wget,..., {bash,..., {cat,...).'
+references:
+- https://attack.mitre.org/techniques/T1027/010/
+- https://book.hacktricks.wiki/en/linux-hardening/bypass-bash-restrictions/
+author: Delta Threat Intelligence
+date: '2026-12-17'
+modified: '2026-12-17'
+tags:
+- attack.defense_evasion
+- attack.execution
+- attack.t1027.010
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_ifs_var:
+    CommandLine|contains:
+    - ${IFS}
+    - $IFS$
+    - $IFS/
+    - $IFS-
+  selection_ifs_cmd:
+    CommandLine|contains:
+    - curl
+    - wget
+    - bash
+    - sh
+    - python
+    - perl
+    - base64
+    - eval
+    - chmod
+    - /etc/passwd
+    - /etc/shadow
+  selection_glob_bin:
+    CommandLine|contains:
+    - /???/bin/
+    - '/???/??t '
+    - /???/s??n/
+    - '/bin/??? '
+    - /bin/b?sh
+    - /?in/ba
+  selection_shell_img:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /zsh
+  selection_ansic_hex:
+    CommandLine|contains:
+    - $'\x
+  selection_brace_exec:
+    CommandLine|contains:
+    - '{curl,'
+    - '{wget,'
+    - '{bash,'
+    - '{sh,'
+    - '{cat,'
+    - '{nc,'
+    - '{ncat,'
+    - '{python,'
+    - '{python3,'
+    - '{base64,'
+  condition: (selection_ifs_var and selection_ifs_cmd) or selection_glob_bin or (selection_shell_img and selection_ansic_hex) or selection_brace_exec
+falsepositives:
+- Security testing / CTF exercises or extremely rare legacy shell scripts referencing ${IFS} directly inside command arguments.
+level: high

@@ -10,7 +10,7 @@
 
 ```text
 Delta/
-├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (355 entities)
+├── kb/                        # Single Source of Truth: ALL feeds/ (CSV + Sigma) compile from kb/ (358 entities)
 │   ├── tools/                 # Offensive Tooling (9 categories, 188 entities)
 │   │   ├── scanners/          # 49 recon, AD/ADWS, port/web/vuln & ransomware-abused GUI scanners
 │   │   ├── exploits/          # 41 exploit, PrivEsc, non-BYOVD EDR evasion & 14 BYOVD .sys drivers
@@ -31,16 +31,17 @@ Delta/
 │   │   ├── free_ddns/         # 12 PSL/official-verified abused free-subdomain & free-DDNS registrars
 │   │   ├── wildcard_dns/      # 5 IP-encoding / loopback wildcard DNS services
 │   │   └── risky_tlds/        # 3 IANA/Spamhaus-verified high-abuse TLD sets (25 TLDs, hunting)
-│   ├── techniques/            # Behavioral Post-Compromise Techniques (5 categories, 20 entities with embedded Sigma rules)
+│   ├── techniques/            # Behavioral Post-Compromise Techniques (6 categories, 23 entities with embedded Sigma rules)
 │   │   ├── ad_attacks/        # 8 Windows Active Directory attack profiles (DCSync, NTDS/LSASS, Kerberoast/AS-REP, RBCD/ShadowCred, ADCS ESC1/ESC4, PtH/Lateral, Tier-0/GPO/AdminSDHolder/DCShadow, EventLog Clear)
 │   │   ├── reverse_shells/    # 4 Linux reverse shell & TTY upgrade technique profiles
 │   │   ├── privesc/           # 3 Linux PrivEsc enumeration, GTFOBins sudo & tampering profiles
 │   │   ├── container_escape/  # 2 Linux container escape profiles (runtime/socket/cgroup/nsenter + host disk mount/chroot)
+│   │   ├── cmd_obfuscation/   # 3 Linux command-line obfuscation & in-memory encoded execution profiles (Python/Perl/PHP/Ruby/Node, base64/hex/rev pipes, IFS/glob/hex/brace)
 │   │   └── agentic_behavior/  # 3 LLM/Agentic behavioral profiles (WebShell recon, heredoc/tmp scripts, LLM API egress)
 │   ├── excluded_tools.csv     # Audit log of excluded tool indicator types
 │   └── excluded_domains.csv   # Audit log of audited dead/parked/hijacked/high-FP domains
 ├── src/                       # Validation, live fingerprinting & compilation engine (zero heavy dependencies)
-│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 61 cmdlines + 109 Sigma enterprise benign events
+│   ├── allowlists/            # 14,323 benign UAs + 49,913 Tranco domains + 2,002 OS binaries + 61 cmdlines + 114 Sigma enterprise benign events
 │   ├── collectors/            # Live-verified dynamic collectors (oast_selfhosted.py via SOA/HTTP fingerprinting)
 │   ├── models.py              # Unified 15-column schema (direction + alert/hunting) & zero-regex wildcard matchers
 │   ├── validator.py           # Quality, PSL/TLD, OS-platform, zero-FP & strict primary-provenance gates
@@ -64,7 +65,7 @@ Delta/
     ├── process/             # scanners.csv, exploits.csv, credentials.csv, lateral.csv, c2.csv, cloud_tools.csv, exfil_tools.csv, rmm.csv, tunnels.csv, proxyware.csv, offensive_ai_agents.csv, all.csv (295)
     ├── cmdline/             # credentials.csv, lateral.csv, scanners.csv, exploits.csv, exfil_tools.csv, cloud_tools.csv, tunnels.csv, webshells.csv, offensive_ai_agents.csv, all.csv (90)
     ├── driver/              # byovd.csv, all.csv (14 Windows .sys BYOVD EDR-killer drivers)
-    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog & PE OriginalFileName) + index.csv (83 rules: 33 behavioral + 50 KB-compiled)
+    └── sigma/               # Pure standard Sigma YAML feeds across 7 buckets (incl. Windows Security/System EventLog & PE OriginalFileName) + index.csv (86 rules: 36 behavioral + 50 KB-compiled)
 ```
 
 ## Unified CSV Schema (15 Columns — Orthogonal Direction & Policy)

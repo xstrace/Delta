@@ -1,0 +1,60 @@
+title: Linux Base64, Hex or Reversed String Decoded and Piped to Shell
+id: 2a8c7f14-9e63-4d25-b8a1-4c9e3f7b2d61
+status: test
+description: Detects Linux command-line obfuscation where Base64-decoded (base64 -d / --decode, openssl base64 -d), Hex-decoded (xxd -r, printf '\x...', echo -e '\x...'), or character-reversed (| rev |) data is piped directly into a command interpreter (sh, bash, dash, zsh) or evaluated via eval.
+references:
+- https://attack.mitre.org/techniques/T1027/010/
+- https://attack.mitre.org/techniques/T1140/
+author: Delta Threat Intelligence
+date: '2026-12-17'
+modified: '2026-12-17'
+tags:
+- attack.defense_evasion
+- attack.execution
+- attack.t1027.010
+- attack.t1140
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_decode_b64:
+    CommandLine|contains:
+    - base64 -d
+    - base64 --decode
+    - base64 -D
+    - base64 -di
+    - openssl base64 -d
+    - openssl enc -base64 -d
+  selection_decode_hex:
+    CommandLine|contains:
+    - xxd -r
+    - xxd -p -r
+    - printf '\x
+    - printf "\x
+    - echo -e '\x
+    - echo -e "\x
+  selection_shell_exec:
+    CommandLine|contains:
+    - '| sh'
+    - '| bash'
+    - '| /bin/sh'
+    - '| /bin/bash'
+    - '| dash'
+    - '| zsh'
+    - '|sh'
+    - '|bash'
+    - '| eval'
+    - 'eval '
+  selection_rev_to_shell:
+    CommandLine|contains:
+    - '| rev | sh'
+    - '| rev | bash'
+    - '| rev | /bin/sh'
+    - '| rev | /bin/bash'
+    - '|rev|sh'
+    - '|rev|bash'
+  condition: ((selection_decode_b64 or selection_decode_hex) and selection_shell_exec) or selection_rev_to_shell
+falsepositives:
+- Rare cloud-init or bootstrap deployment scripts that inline Base64-encoded shell scripts directly into bash; baseline approved provisioning parents.
+level: high

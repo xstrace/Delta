@@ -86,6 +86,7 @@ VALID_CATEGORIES = {
     "privesc",
     "container_escape",
     "ad_attack",
+    "cmd_obfuscation",
     "agentic_behavior",
     # Future / optional categories
     "scanner_crawler",
@@ -121,6 +122,7 @@ CATEGORY_STAGE_DEFAULTS: Dict[str, str] = {
     "privesc": "privilege_escalation",
     "container_escape": "cloud_k8s",
     "ad_attack": "credential_access",
+    "cmd_obfuscation": "defense_evasion",
     "agentic_behavior": "recon",
     "scanner_crawler": "recon",
     "script_client": "recon",
@@ -224,6 +226,7 @@ CATEGORY_POLICY_DEFAULTS: Dict[str, Tuple[str, str, str]] = {
     "privesc": ("critical", "alert", "alert"),
     "container_escape": ("critical", "alert", "alert"),
     "ad_attack": ("critical", "alert", "alert"),
+    "cmd_obfuscation": ("high", "alert", "hunting"),
     "agentic_behavior": ("high", "alert", "hunting"),
     "scanner_crawler": ("info", "hunting", "hunting"),
     "script_client": ("info", "hunting", "hunting"),

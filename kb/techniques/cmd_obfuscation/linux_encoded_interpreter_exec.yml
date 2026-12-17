@@ -1,0 +1,158 @@
+id: linux_encoded_interpreter_exec
+name: Linux Encoded or Compressed In-Memory Interpreter Execution
+category: cmd_obfuscation
+stage: defense_evasion
+summary: One-liner execution of Base64/Hex-decoded or Zlib/Gzip/Bz2-decompressed payloads directly in memory via Python, Perl, PHP, Ruby, or Node (e.g., exec(zlib.decompress(binascii.a2b_base64(...)))). Used by Metasploit/Sliver stagers and webshells as well as Ansible/Mitogen/Salt RPC bootstrappers; recommended for hunting/monitoring with allowlisting by parent/user.
+homepage: https://attack.mitre.org/techniques/T1027/010/
+platform: linux
+severity: medium
+confidence: official
+dc_action: hunting
+office_action: hunting
+no_ioc_reason: Dynamic decode-and-execute one-liners use legitimate OS script interpreters (python3, perl, php, ruby, node) and overlap with legitimate automation frameworks like Ansible/Mitogen; requires multi-condition Sigma monitoring rather than static CSV blocking.
+tags:
+- obfuscation
+- encoded-command
+- defense-evasion
+- fileless
+- linux
+- behavioral-sigma
+first_seen: '2026-12-17'
+last_verified: '2026-12-17'
+indicators: {}
+sigma_rules:
+- filename: proc_creation_lnx_encoded_interpreter_exec.yml
+  bucket: linux/process_creation
+  direction: host
+  dc_action: hunting
+  office_action: hunting
+  linked_entities:
+  - metasploit
+  title: Linux Encoded or Compressed In-Memory Script Execution (Python, Perl, PHP, Ruby, Node)
+  id: 6d42a9e1-3b75-4c88-9e14-7f2c5a8d1b30
+  status: test
+  description: >-
+    Detects command-line invocation of Linux script interpreters (Python, Perl, PHP,
+    Ruby, Node) decoding Base64/Hex or decompressing Zlib/Gzip/Bz2/LZMA payloads
+    directly into dynamic execution primitives (exec, eval, compile, os.system,
+    subprocess). Captures fileless stagers and obfuscated payloads as well as
+    legitimate RPC bootstrappers (Ansible AnsiballZ, Mitogen, Salt) for monitoring
+    and baseline auditing.
+  references:
+  - https://attack.mitre.org/techniques/T1027/010/
+  - https://attack.mitre.org/techniques/T1140/
+  author: Delta Threat Intelligence
+  date: '2026-12-17'
+  modified: '2026-12-17'
+  tags:
+  - attack.defense_evasion
+  - attack.execution
+  - attack.t1027.010
+  - attack.t1140
+  - attack.t1059.006
+  logsource:
+    category: process_creation
+    product: linux
+  detection:
+    selection_py_ctx:
+      CommandLine|contains:
+      - 'python'
+    selection_py_decode:
+      CommandLine|contains:
+      - 'b64decode'
+      - 'a2b_base64'
+      - 'decodestring'
+      - 'zlib.decompress'
+      - 'bz2.decompress'
+      - 'lzma.decompress'
+      - 'gzip.decompress'
+      - 'bytes.fromhex'
+      - 'codecs.decode'
+    selection_py_exec:
+      CommandLine|contains:
+      - 'exec('
+      - 'eval('
+      - 'compile('
+      - 'os.system('
+      - 'subprocess.'
+    selection_perl_ctx:
+      CommandLine|contains:
+      - 'perl'
+    selection_perl_decode:
+      CommandLine|contains:
+      - 'decode_base64'
+      - 'MIME::Base64'
+      - 'pack("H*"'
+      - "pack('H*'"
+    selection_perl_exec:
+      CommandLine|contains:
+      - 'eval'
+      - 'system('
+      - 'exec('
+    selection_php_ctx:
+      CommandLine|contains:
+      - 'php'
+    selection_php_decode:
+      CommandLine|contains:
+      - 'base64_decode('
+      - 'gzinflate('
+      - 'gzuncompress('
+      - 'hex2bin('
+    selection_php_exec:
+      CommandLine|contains:
+      - 'eval('
+      - 'assert('
+      - 'system('
+      - 'passthru('
+      - 'shell_exec('
+    selection_ruby_ctx:
+      CommandLine|contains:
+      - 'ruby'
+    selection_ruby_decode:
+      CommandLine|contains:
+      - 'Base64.decode64'
+      - 'Zlib::Inflate'
+    selection_ruby_exec:
+      CommandLine|contains:
+      - 'eval('
+      - 'system('
+      - 'exec('
+    selection_node_ctx:
+      CommandLine|contains:
+      - 'node'
+    selection_node_decode:
+      CommandLine|contains:
+      - 'Buffer.from('
+      - 'atob('
+    selection_node_b64:
+      CommandLine|contains:
+      - 'base64'
+      - 'hex'
+    selection_node_exec:
+      CommandLine|contains:
+      - 'eval('
+      - 'Function('
+      - 'child_process'
+    condition: (selection_py_ctx and selection_py_decode and selection_py_exec) or (selection_perl_ctx and selection_perl_decode and selection_perl_exec) or (selection_php_ctx and selection_php_decode and selection_php_exec) or (selection_ruby_ctx and selection_ruby_decode and selection_ruby_exec) or (selection_node_ctx and selection_node_decode and selection_node_b64 and selection_node_exec)
+  falsepositives:
+  - Legitimate configuration-management and RPC frameworks such as Ansible (AnsiballZ), Mitogen, Salt, and remote IDE servers (VS Code / JetBrains); monitor as hunting telemetry and allowlist approved automation users or parent SSH sessions where needed.
+  level: medium
+  tests:
+    positive:
+    - Image: /bin/bash
+      CommandLine: '/bin/bash -c /usr/bin/python3 -c ''import sys;sys.path=[p for p in sys.path if p];import binascii,os,select,zlib;exec(zlib.decompress(binascii.a2b_base64(sys.argv[1]),-15))'''
+    - Image: /usr/bin/python3
+      CommandLine: 'python3 -c "import base64,zlib;exec(zlib.decompress(base64.b64decode(''eJxL...'')))"'
+    - Image: /usr/bin/perl
+      CommandLine: 'perl -MMIME::Base64 -e "eval(decode_base64(''c3lzdGVtKCJpZCIpOw==''))"'
+    - Image: /usr/bin/php
+      CommandLine: 'php -r "eval(gzinflate(base64_decode(''K87P...'')));"'
+    - Image: /usr/bin/node
+      CommandLine: 'node -e "eval(Buffer.from(''Y29uc29sZS5sb2coMSk='', ''base64'').toString())"'
+    negative:
+    - Image: /usr/bin/python3
+      CommandLine: 'python3 -c "import base64; print(base64.b64decode(''aGVsbG8=''))"'
+    - Image: /usr/bin/python3
+      CommandLine: 'python3 -c "import json, zlib; print(len(zlib.compress(b''test'')))"'
+    - Image: /usr/bin/node
+      CommandLine: 'node -e "console.log(Buffer.from(''aGVsbG8='', ''base64'').toString())"'

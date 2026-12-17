@@ -126,6 +126,26 @@ linux/process_creation:
     ParentImage: /bin/zsh
     Image: /usr/bin/git
     CommandLine: 'git status --short'
+  - desc: Normal bash while IFS= read loop (must not collide with ${IFS} obfuscation)
+    ParentImage: /bin/bash
+    Image: /bin/bash
+    CommandLine: 'bash -c "while IFS= read -r line; do echo \"$line\"; done < /opt/app/list.txt"'
+  - desc: Normal bash ANSI-C newline assignment IFS=$'\n' (must not collide with $'\x hex)
+    ParentImage: /bin/bash
+    Image: /bin/bash
+    CommandLine: 'bash -c "IFS=$''\n'' read -r -a arr <<< \"a\nb\""'
+  - desc: Normal base64 decoding into a file without piping to shell
+    ParentImage: /bin/bash
+    Image: /bin/bash
+    CommandLine: 'bash -c "echo aGVsbG8= | base64 -d > /tmp/msg.txt"'
+  - desc: Normal python3 base64 print without exec/eval
+    ParentImage: /bin/bash
+    Image: /usr/bin/python3
+    CommandLine: 'python3 -c "import base64; print(base64.b64decode(''aGVsbG8=''))"'
+  - desc: Normal brace expansion for file paths (not command binary)
+    ParentImage: /bin/bash
+    Image: /bin/bash
+    CommandLine: 'bash -c "cp /opt/app/{a,b}.conf /tmp/"'
 
 windows/process_creation:
   - desc: Legitimate SCCM executing Base64 PowerShell compliance script
